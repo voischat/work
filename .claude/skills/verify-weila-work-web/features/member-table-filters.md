@@ -12,7 +12,7 @@ Login, click 成员管理. The 类型 and 部门 column headers show a filter ic
 
 ## Driving it with ego-browser
 
-`BASE` is the `Local:` URL from the dev-server log. Arco mounts filter popups lazily and keeps closed ones in the DOM, so act on the visibly rendered `.arco-table-filters-content`.
+`BASE` is the `Local:` URL from the dev-server log. The table mounts the filter popup only while it is open, so act on the rendered `.data-table-filter-popup`.
 
 ```js
 const driver = await import('<repo>/.claude/skills/lib/ego-driver.ts') // <repo> = absolute path to the weila-work checkout
@@ -26,18 +26,18 @@ await page.events() // drop the initial-load requests
 
 // open the 类型 filter
 await page.evaluate(() => {
-  const th = [...document.querySelectorAll('.arco-table-th')].find(t => (t.textContent || '').startsWith('类型'))
-  th.querySelector('.arco-table-filters').click()
+  const th = [...document.querySelectorAll('.data-table-th')].find(t => (t.textContent || '').startsWith('类型'))
+  th.querySelector('.data-table-filter').click()
 })
 await page.waitForTimeout(700)
 
 // pick 成员 and confirm, in the visible popup
 await page.evaluate(() => {
-  const box = [...document.querySelectorAll('.arco-table-filters-content')].find(c => c.getClientRects().length)
+  const box = [...document.querySelectorAll('.data-table-filter-popup')].find(c => c.getClientRects().length)
   ;[...box.querySelectorAll('label')].find(l => l.textContent.trim() === '成员').click()
 })
 await page.evaluate(() => {
-  const foot = [...document.querySelectorAll('.arco-table-filters-bottom')].find(f => f.getClientRects().length)
+  const foot = [...document.querySelectorAll('.data-table-filter-actions')].find(f => f.getClientRects().length)
   ;[...foot.querySelectorAll('button')].find(b => b.textContent.trim() === '确定').click()
 })
 await page.waitForTimeout(3500)

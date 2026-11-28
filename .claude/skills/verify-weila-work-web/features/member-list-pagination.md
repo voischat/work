@@ -38,12 +38,12 @@ console.log(
 // rows, deterministically; await page.snapshot() is the semantic alternative
 console.log(
   await page.evaluate(() =>
-    [...document.querySelectorAll('.arco-table td')].map((td) => td.textContent.trim()).join(' | '),
+    [...document.querySelectorAll('.data-table td')].map((td) => td.textContent.trim()).join(' | '),
   ),
 )
 
 // the click cannot fire while seed data fits one page (see Gotchas)
-await page.click(`xpath=(//li[normalize-space(.)="2"])[1]`, { label: 'go to page 2' })
+await page.click('.data-table-page[data-page="2"]', { label: 'go to page 2' })
 await page.waitForTimeout(2000)
 await pump(6, 250)
 console.log(

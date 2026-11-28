@@ -3,12 +3,12 @@
 ## Sub-features
 
 - First page loads on route entry with page state 0 (wire `page=0`).
-- Arco pager click sends the next index (`page=1` for UI page 2) and renders that slice.
+- A pager click sends the next index (`page=1` for UI page 2) and renders that slice.
 - Total count drives the pager's page count (13 groups, size 10 → 2 pages).
 
 ## How to get to it (user POV)
 
-Login, then click 群组管理 in the left menu, or open `#/contact/group` directly. The table lists managed groups with an Arco pager below it.
+Login, then click 群组管理 in the left menu, or open `#/contact/group` directly. The table lists managed groups with a pager below it.
 
 ## Driving it with ego-browser
 
@@ -38,7 +38,7 @@ console.log(
 // rows, deterministically; await page.snapshot() is the semantic alternative
 console.log(
   await page.evaluate(() =>
-    [...document.querySelectorAll('.arco-table td')].map((td) => td.textContent.trim()).join(' | '),
+    [...document.querySelectorAll('.data-table td')].map((td) => td.textContent.trim()).join(' | '),
   ),
 )
 
