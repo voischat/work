@@ -105,18 +105,18 @@ Table rows, deterministically:
 ```js
 console.log(
   await page.evaluate(() =>
-    [...document.querySelectorAll('.arco-table td')].map((td) => td.textContent.trim()).join(' | '),
+    [...document.querySelectorAll('.data-table td')].map((td) => td.textContent.trim()).join(' | '),
   ),
 )
 ```
 
-The pager lives under `.arco-pagination`; the plain CSS for a page button (`.arco-pagination-item:nth-of-type(2)`) matches both the `li` and its inner span, and ego requires exactly one match, so click pager page N by indexed xpath, `await page.click('xpath=(//li[normalize-space(.)="2"])[1]')`. `await page.snapshot()` shows the semantic tree when you need element roles or `loc=` hints.
+The pager is `.data-table-pager`; each page is a unique `button[data-page="N"]`, so click page N directly, `await page.click('.data-table-page[data-page="2"]')`. `await page.snapshot()` shows the semantic tree when you need element roles or `loc=` hints.
 
 Notes that cost an hour if unknown:
 
 - Login creds: `$WEILA_QA_ACCOUNT` / `$WEILA_QA_PASSWORD`. Do not check 记住密码.
 - Request logs and probes carry the real auth query values; `driver.scrubUrl` masks `token`/`sign`/`et`/`uuid`/`appid`, so print URLs through it. Snapshots and screenshots do not carry the query string.
-- Arco's `@page-change` event and its pager UI are 1-based; the wire `page` param is 0-based (PR #4). UI page N sends `page=N-1`.
+- The pager shows 1-based page numbers; the wire `page` param is 0-based (PR #4). UI page N sends `page=N-1`.
 - A long-idle session silently bounces to `#/login`. Before asserting a failure after minutes of idle, run `await page.url()`; if it shows `#/login`, re-login and retry before concluding the page is broken.
 
 ## Backend probing
@@ -189,7 +189,7 @@ The drive stays on thin ego-browser primitives (goto/snapshot, fill/click with t
     return { x: r.x, width: r.width }
   }, '<selector>')
   ```
-  When a control changes cell content in an Arco auto-fit table (mask/reveal, long value), assert the column width is unchanged by the toggle.
+  When a control changes cell content in an auto-fit table (mask/reveal, long value), assert the column width is unchanged by the toggle.
 - Capture console errors: `page.on` does not exist in the ego runtime. `page.cdp('Runtime.enable')` before acting, then drain `page.events()` and filter `Runtime.exceptionThrown` and `Runtime.consoleAPICalled` with `type === 'error'`. `task.page(label)` only returns an already-created page — new labels need `task.newPage()`. `page.cdp('egoAutomated.disable')` before a reload suppresses the automation marker.
 
 ## Feature map

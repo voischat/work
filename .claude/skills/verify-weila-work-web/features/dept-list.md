@@ -38,7 +38,7 @@ console.log(
 // rows, deterministically; await page.snapshot() is the semantic alternative
 console.log(
   await page.evaluate(() =>
-    [...document.querySelectorAll('.arco-table td')].map((td) => td.textContent.trim()).join(' | '),
+    [...document.querySelectorAll('.data-table td')].map((td) => td.textContent.trim()).join(' | '),
   ),
 )
 
