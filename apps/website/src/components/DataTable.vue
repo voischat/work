@@ -1,11 +1,9 @@
 <script setup lang="ts" generic="Row">
 import type { TableColumn, TableFilters, TableFilterValue } from '~/utils/tableModel'
+import { onClickOutside, onKeyStroke, useEventListener } from '@vueuse/core'
 import { computed, reactive, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { filterRows } from '~/utils/tableModel'
-
-import '@arco-design/web-vue/es/style/index.css'
-import '@arco-design/web-vue/es/table/style/index.css'
+import { filterRows, pageItems } from '~/utils/tableModel'
 
 const props = withDefaults(defineProps<{
   columns: TableColumn<Row>[]
@@ -29,12 +27,36 @@ const page = defineModel<number>('page', { required: true })
 
 const { t } = useI18n()
 
+const popupWidth = 130
+
 const filters = shallowRef<TableFilters>({})
 const draft = reactive<Record<string, TableFilterValue[]>>({})
-const openKey = shallowRef<string>()
+const popup = shallowRef<{ key: string, left: number, top: number }>()
+const popupElement = shallowRef<HTMLElement>()
 
 const visibleRows = computed(() => filterRows(props.data, props.columns, filters.value))
-const hasFixedRight = computed(() => props.columns.some(column => column.fixedRight))
+const pageCount = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
+const pagerItems = computed(() => pageItems(page.value + 1, pageCount.value))
+const activeFilter = computed(() => {
+  const key = popup.value?.key
+  return key
+    ? props.columns.find(column => column.key === key)?.filter
+    : undefined
+})
+
+const paddingClass = computed(() => props.size === 'large'
+  ? 'py-[9px]'
+  : 'py-[7px]')
+
+onClickOutside(popupElement, (event) => {
+  const target = event.target
+  if (target instanceof Element && target.closest('.data-table-filter'))
+    return
+  closeFilter()
+})
+onKeyStroke('Escape', closeFilter)
+useEventListener(window, 'resize', closeFilter)
+useEventListener(window, 'scroll', closeFilter)
 
 function cellValue(row: Row, key: string): unknown {
   return (row as Record<string, unknown>)[key]
@@ -44,29 +66,41 @@ function isFilterActive(key: string): boolean {
   return Boolean(filters.value[key]?.length)
 }
 
-function onFilterVisible(key: string, visible: boolean): void {
-  if (visible) {
-    draft[key] = [
-      ...(filters.value[key] ?? []),
-    ]
-    openKey.value = key
+function openFilter(key: string, event: MouseEvent): void {
+  if (popup.value?.key === key) {
+    closeFilter()
     return
   }
 
-  if (openKey.value === key)
-    openKey.value = undefined
+  const trigger = event.currentTarget
+
+  if (!(trigger instanceof HTMLElement))
+    return
+
+  draft[key] = [
+    ...(filters.value[key] ?? []),
+  ]
+
+  const rect = trigger.getBoundingClientRect()
+  const left = Math.min(Math.max(4, rect.left + rect.width / 2 - popupWidth / 2), window.innerWidth - popupWidth - 4)
+
+  popup.value = { key, left, top: rect.bottom + 1 }
 }
 
-function setDraftValue(key: string, value: string | number | boolean): void {
-  draft[key] = typeof value === 'boolean'
-    ? []
-    : [value]
+function closeFilter(): void {
+  popup.value = undefined
 }
 
-function setDraftValues(key: string, values: boolean | (string | number | boolean)[]): void {
-  draft[key] = Array.isArray(values)
-    ? values.filter((value): value is TableFilterValue => typeof value !== 'boolean')
-    : []
+function setDraftValue(key: string, value: TableFilterValue): void {
+  draft[key] = [value]
+}
+
+function toggleDraftOption(key: string, value: TableFilterValue, event: Event): void {
+  const checked = (event.target as HTMLInputElement).checked
+  const current = draft[key] ?? []
+  draft[key] = checked
+    ? [...current, value]
+    : current.filter(item => item !== value)
 }
 
 function applyFilter(key: string): void {
@@ -79,7 +113,7 @@ function applyFilter(key: string): void {
     delete next[key]
 
   filters.value = next
-  openKey.value = undefined
+  closeFilter()
   emit('filterChange', next)
 }
 
@@ -88,8 +122,8 @@ function resetFilter(key: string): void {
   applyFilter(key)
 }
 
-function onPageChange(uiPage: number): void {
-  page.value = uiPage - 1
+function goToPage(index: number): void {
+  page.value = index
 }
 
 function onRowClick(row: Row, event: MouseEvent): void {
@@ -97,7 +131,7 @@ function onRowClick(row: Row, event: MouseEvent): void {
 
   if (!(target instanceof HTMLElement))
     return
-  if (!target.classList.contains('arco-table-td') && !target.classList.contains('arco-table-cell'))
+  if (target.tagName !== 'TD' && !target.classList.contains('data-table-cell'))
     return
 
   emit('rowClick', row, event)
@@ -105,138 +139,177 @@ function onRowClick(row: Row, event: MouseEvent): void {
 </script>
 
 <template>
-  <div
-    class="arco-table arco-table-border arco-table-hover"
-    :class="[
-      `arco-table-size-${size}`,
-      {
-        'arco-table-empty': !visibleRows.length,
-        'arco-table-layout-fixed': fixedLayout,
-        'arco-table-has-fixed-col-right': hasFixedRight,
-      },
-    ]"
-  >
-    <div class="arco-table-container">
-      <div class="arco-table-content arco-table-content-scroll-x">
-        <table class="arco-table-element" cellpadding="0" cellspacing="0">
-          <colgroup>
-            <col
+  <div class="data-table w-full">
+    <div class="data-table-scroll overflow-x-auto border-t border-l border-r border-[#e5e6eb]" @scroll.passive="closeFilter">
+      <table
+        class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-[#1d2129]"
+        :class="fixedLayout ? 'table-fixed' : 'table-auto'"
+      >
+        <colgroup>
+          <col
+            v-for="column in columns"
+            :key="column.key"
+            :style="column.width ? { width: `${column.width}px` } : undefined"
+          >
+        </colgroup>
+        <thead>
+          <tr>
+            <th
               v-for="column in columns"
               :key="column.key"
-              :style="column.width ? { width: `${column.width}px` } : undefined"
+              class="data-table-th relative border-b border-[#e5e6eb] bg-[#f2f3f5] p-0 text-left font-medium"
+              :class="{ 'sticky right-0 z-20': column.fixedRight }"
             >
-          </colgroup>
-          <thead>
-            <tr class="arco-table-tr">
-              <th
-                v-for="column in columns"
-                :key="column.key"
-                class="arco-table-th"
-                :class="{ 'arco-table-col-fixed-right': column.fixedRight, 'arco-table-col-fixed-right-first': column.fixedRight }"
-                :style="column.fixedRight ? { right: '0' } : undefined"
-              >
-                <span class="arco-table-cell arco-table-cell-align-left">
-                  <span class="arco-table-th-title">{{ column.title }}</span>
-                </span>
+              <div class="flex items-center px-[16px]" :class="paddingClass">
+                {{ column.title }}
+              </div>
 
-                <a-trigger
-                  v-if="column.filter"
-                  :popup-visible="openKey === column.key"
-                  trigger="click"
-                  position="bottom"
-                  auto-fit-position
-                  @popup-visible-change="visible => onFilterVisible(column.key, visible)"
-                >
-                  <span
-                    class="arco-icon-hover arco-table-filters"
-                    :class="{
-                      'arco-table-filters-active': isFilterActive(column.key),
-                      'arco-table-filters-open': openKey === column.key,
-                    }"
-                  >
-                    <icon-filter />
-                  </span>
-                  <template #content>
-                    <div class="arco-table-filters-content">
-                      <ul class="arco-table-filters-list">
-                        <li
-                          v-for="option in column.filter.options"
-                          :key="option.value"
-                          class="arco-table-filters-item"
-                        >
-                          <a-radio
-                            v-if="!column.filter.multiple"
-                            :model-value="draft[column.key]?.[0]"
-                            :value="option.value"
-                            @change="value => setDraftValue(column.key, value)"
-                          >
-                            {{ option.label }}
-                          </a-radio>
-                          <a-checkbox
-                            v-else
-                            :model-value="draft[column.key] ?? []"
-                            :value="option.value"
-                            uninject-group-context
-                            @change="values => setDraftValues(column.key, values)"
-                          >
-                            {{ option.label }}
-                          </a-checkbox>
-                        </li>
-                      </ul>
-                      <div class="arco-table-filters-bottom">
-                        <a-button size="mini" @click="resetFilter(column.key)">
-                          {{ t('table.reset') }}
-                        </a-button>
-                        <a-button size="mini" type="primary" @click="applyFilter(column.key)">
-                          {{ t('table.ok') }}
-                        </a-button>
-                      </div>
-                    </div>
-                  </template>
-                </a-trigger>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="!visibleRows.length" class="arco-table-tr arco-table-tr-empty">
-              <td class="arco-table-td" :colspan="columns.length">
-                <span class="arco-table-cell">
-                  <a-empty />
-                </span>
-              </td>
-            </tr>
-            <tr
-              v-for="(row, index) in visibleRows"
-              :key="index"
-              class="arco-table-tr"
-              @click="onRowClick(row, $event)"
-            >
-              <td
-                v-for="column in columns"
-                :key="column.key"
-                class="arco-table-td"
-                :class="{ 'arco-table-col-fixed-right': column.fixedRight, 'arco-table-col-fixed-right-first': column.fixedRight }"
-                :style="column.fixedRight ? { right: '0' } : undefined"
+              <button
+                v-if="column.filter"
+                type="button"
+                class="data-table-filter absolute right-0 top-0 flex h-full w-[24px] items-center justify-center text-[#4e5969] transition-colors hover:bg-[#e5e6eb]"
+                :class="{ 'data-table-filter-active text-primary': isFilterActive(column.key) }"
+                :aria-expanded="popup?.key === column.key"
+                aria-haspopup="dialog"
+                :aria-label="column.title"
+                @click="openFilter(column.key, $event)"
               >
-                <span class="arco-table-cell arco-table-cell-align-left">
-                  <slot :name="`cell-${column.key}`" :record="row" :index="index">
-                    {{ cellValue(row, column.key) }}
-                  </slot>
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                <i class="i-carbon-filter text-[13px]" />
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="!visibleRows.length">
+            <td :colspan="columns.length" class="data-table-empty border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
+              <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
+                <i class="i-carbon-data-table text-[42px] text-[#c9cdd4]" />
+                <span>{{ t('no-data') }}</span>
+              </div>
+            </td>
+          </tr>
+          <tr
+            v-for="(row, index) in visibleRows"
+            :key="index"
+            class="group"
+            @click="onRowClick(row, $event)"
+          >
+            <td
+              v-for="column in columns"
+              :key="column.key"
+              class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle group-hover:bg-[#f7f8fa]"
+              :class="{ 'sticky right-0 z-10': column.fixedRight }"
+            >
+              <div class="data-table-cell flex items-center px-[16px]" :class="paddingClass">
+                <slot :name="`cell-${column.key}`" :record="row" :index="index">
+                  {{ cellValue(row, column.key) }}
+                </slot>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <div v-if="visibleRows.length" class="arco-table-pagination">
-      <a-pagination
-        :total="total"
-        :current="page + 1"
-        :page-size="pageSize"
-        @change="onPageChange"
-      />
+    <div v-if="visibleRows.length" class="data-table-pager mt-[12px] flex items-center justify-end gap-[4px]">
+      <button
+        type="button"
+        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[#4e5969] transition-colors hover:bg-[#f2f3f5] disabled:cursor-not-allowed disabled:opacity-40"
+        :disabled="page === 0"
+        aria-label="previous page"
+        @click="goToPage(page - 1)"
+      >
+        <i class="i-carbon-chevron-left text-[13px]" />
+      </button>
+
+      <template v-for="(item, index) in pagerItems" :key="index">
+        <span v-if="item === 'ellipsis'" class="flex h-[32px] w-[32px] items-center justify-center text-[#86909c]">
+          …
+        </span>
+        <button
+          v-else
+          type="button"
+          class="data-table-page flex h-[32px] min-w-[32px] items-center justify-center rounded-[2px] px-[4px] text-[14px] transition-colors hover:bg-[#f2f3f5]"
+          :class="item === page + 1 ? 'bg-[#e8f3ff] font-medium text-primary' : 'text-[#4e5969]'"
+          :data-page="item"
+          @click="goToPage(item - 1)"
+        >
+          {{ item }}
+        </button>
+      </template>
+
+      <button
+        type="button"
+        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[#4e5969] transition-colors hover:bg-[#f2f3f5] disabled:cursor-not-allowed disabled:opacity-40"
+        :disabled="page >= pageCount - 1"
+        aria-label="next page"
+        @click="goToPage(page + 1)"
+      >
+        <i class="i-carbon-chevron-right text-[13px]" />
+      </button>
+    </div>
+
+    <div
+      v-if="popup && activeFilter"
+      ref="popupElement"
+      class="data-table-filter-popup fixed z-[1002] rounded-[2px] border border-[#e5e6eb] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.1)]"
+      :style="{ left: `${popup.left}px`, top: `${popup.top}px`, width: `${popupWidth}px` }"
+      :data-filter-key="popup.key"
+    >
+      <ul class="max-h-[200px] overflow-y-auto py-[4px]">
+        <li
+          v-for="option in activeFilter.options"
+          :key="option.value"
+          class="flex h-[32px] items-center px-[12px] text-[14px]"
+        >
+          <label class="flex w-full cursor-pointer items-center">
+            <input
+              v-if="!activeFilter.multiple"
+              type="radio"
+              class="mr-[8px] accent-primary"
+              :name="`data-table-filter-${popup.key}`"
+              :value="option.value"
+              :checked="draft[popup.key]?.[0] === option.value"
+              @change="setDraftValue(popup.key, option.value)"
+            >
+            <input
+              v-else
+              type="checkbox"
+              class="mr-[8px] accent-primary"
+              :value="option.value"
+              :checked="draft[popup.key]?.includes(option.value)"
+              @change="toggleDraftOption(popup.key, option.value, $event)"
+            >
+            <span>{{ option.label }}</span>
+          </label>
+        </li>
+      </ul>
+      <div class="data-table-filter-actions flex h-[38px] items-center border-t border-[#e5e6eb] px-[12px]">
+        <button
+          type="button"
+          class="mr-[8px] h-[24px] rounded-[2px] bg-[#f2f3f5] px-[8px] text-[12px] text-[#1d2129] hover:bg-[#e5e6eb]"
+          @click="resetFilter(popup.key)"
+        >
+          {{ t('table.reset') }}
+        </button>
+        <button
+          type="button"
+          class="h-[24px] rounded-[2px] bg-primary px-[8px] text-[12px] text-white hover:opacity-90"
+          @click="applyFilter(popup.key)"
+        >
+          {{ t('table.ok') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.data-table-scroll {
+  scrollbar-width: none;
+}
+
+.data-table-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>

@@ -21,6 +21,30 @@ export interface TableColumn<Row> {
 
 export type TableFilters = Record<string, TableFilterValue[]>
 
+type TablePageItem = number | 'ellipsis'
+
+export function pageItems(current: number, count: number): TablePageItem[] {
+  if (count <= 7)
+    return Array.from({ length: count }, (_, index) => index + 1)
+
+  const active = Math.min(Math.max(1, current), count)
+  const items: TablePageItem[] = [1]
+  const start = Math.max(2, active - 2)
+  const end = Math.min(count - 1, active + 2)
+
+  if (start > 2)
+    items.push('ellipsis')
+
+  for (let page = start; page <= end; page++)
+    items.push(page)
+
+  if (end < count - 1)
+    items.push('ellipsis')
+
+  items.push(count)
+  return items
+}
+
 export function filterRows<Row>(
   rows: Row[],
   columns: TableColumn<Row>[],
