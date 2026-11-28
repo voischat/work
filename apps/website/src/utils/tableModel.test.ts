@@ -1,6 +1,6 @@
 import type { TableColumn } from './tableModel'
 import { describe, expect, it } from 'vitest'
-import { filterRows } from './tableModel'
+import { filterRows, pageItems } from './tableModel'
 
 interface Row {
   id: number
@@ -68,5 +68,41 @@ describe('filterRows', () => {
     expect(filterRows(rows, columns, {
       name: ['1'],
     })).toBe(rows)
+  })
+})
+
+describe('pageItems', () => {
+  it('lists every page when there are seven or fewer', () => {
+    expect(pageItems(1, 7)).toEqual([1, 2, 3, 4, 5, 6, 7])
+  })
+
+  it('keeps a single page visible', () => {
+    expect(pageItems(1, 1)).toEqual([1])
+  })
+
+  it('shows the first pages with a trailing ellipsis', () => {
+    expect(pageItems(1, 12)).toEqual([1, 2, 3, 'ellipsis', 12])
+  })
+
+  it('shows both edges with a middle window', () => {
+    expect(pageItems(6, 12)).toEqual([
+      1,
+      'ellipsis',
+      4,
+      5,
+      6,
+      7,
+      8,
+      'ellipsis',
+      12,
+    ])
+  })
+
+  it('shows the last pages with a leading ellipsis', () => {
+    expect(pageItems(12, 12)).toEqual([1, 'ellipsis', 10, 11, 12])
+  })
+
+  it('clamps a current page beyond the last page', () => {
+    expect(pageItems(15, 12)).toEqual([1, 'ellipsis', 10, 11, 12])
   })
 })
