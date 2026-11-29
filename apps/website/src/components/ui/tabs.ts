@@ -1,4 +1,4 @@
-import type { InjectionKey, Ref } from 'vue'
+import type { InjectionKey } from 'vue'
 
 export interface TabPaneRecord {
   key: string
@@ -6,10 +6,8 @@ export interface TabPaneRecord {
 }
 
 export interface TabsContext {
-  activeKey: Ref<string>
   register: (record: TabPaneRecord) => void
   unregister: (record: TabPaneRecord) => void
-  select: (key: string) => void
 }
 
 export const tabsKey: InjectionKey<TabsContext> = Symbol('ui-tabs')

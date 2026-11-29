@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TabPaneRecord } from './tabs'
-import { computed, getCurrentInstance, inject, onUnmounted, watch } from 'vue'
+import { TabsPanel } from '@ui-sdk/vue/tabs'
+import { getCurrentInstance, inject, onUnmounted, watch } from 'vue'
 import { tabsKey } from './tabs'
 
 const props = withDefaults(defineProps<{
@@ -21,13 +22,11 @@ watch(() => props.title, (title) => {
   record.title = title
 })
 
-const active = computed(() => tabs?.activeKey.value === record.key)
-
 onUnmounted(() => tabs?.unregister(record))
 </script>
 
 <template>
-  <div v-show="active" class="ui-tab-pane">
+  <TabsPanel :value="record.key" keep-mounted class="ui-tab-pane">
     <slot />
-  </div>
+  </TabsPanel>
 </template>

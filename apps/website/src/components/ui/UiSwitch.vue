@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { computed, shallowRef, watch } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -45,37 +46,41 @@ const trackStyle = computed(() => ({
     : (props.uncheckedColor ?? 'var(--ui-color-fill-4)'),
 }))
 
-async function toggle() {
-  if (props.disabled)
-    return
-  const next = checked.value ? props.uncheckedValue : props.checkedValue
-  if (props.beforeChange) {
-    const allowed = await props.beforeChange(next)
-    if (!allowed)
-      return
-  }
+function apply(next: boolean) {
   if (props.modelValue === undefined)
-    internal.value = !checked.value
-  emit('update:modelValue', next)
-  emit('change', next)
+    internal.value = next
+  const value = next ? props.checkedValue : props.uncheckedValue
+  emit('update:modelValue', value)
+  emit('change', value)
+}
+
+function onCheckedChange(next: boolean, details: { cancel: () => void }) {
+  details.cancel()
+  if (!props.beforeChange) {
+    apply(next)
+    return
+  }
+  Promise.resolve(props.beforeChange(next ? props.checkedValue : props.uncheckedValue))
+    .then((allowed) => {
+      if (allowed)
+        apply(next)
+    })
 }
 </script>
 
 <template>
-  <button
-    type="button"
-    role="switch"
-    :aria-checked="checked"
+  <Switch
+    :checked="checked"
+    :disabled="disabled"
     class="ui-switch" :class="[checked && 'ui-switch-checked', disabled && 'ui-switch-disabled']"
     :style="trackStyle"
-    :disabled="disabled"
-    @click="toggle"
+    @checked-change="onCheckedChange"
   >
-    <span class="ui-switch-handle" />
-  </button>
+    <SwitchThumb class="ui-switch-handle" />
+  </Switch>
 </template>
 
-<style scoped>
+<style>
 .ui-switch {
   position: relative;
   box-sizing: border-box;

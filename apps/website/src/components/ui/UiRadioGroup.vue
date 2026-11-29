@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RadioGroup } from '@ui-sdk/vue/radio'
 import { computed, provide, toRef } from 'vue'
 import { radioKey } from './radio'
 
@@ -17,15 +18,29 @@ const emit = defineEmits<{
   'change': [value: string | number]
 }>()
 
-function select(value: string | number) {
-  emit('update:modelValue', value)
-  emit('change', value)
+const values = new Map<string, string | number>()
+
+function registerValue(value: string | number) {
+  values.set(String(value), value)
+}
+
+function unregisterValue(value: string | number) {
+  values.delete(String(value))
+}
+
+function onValueChange(value: string | null) {
+  if (value === null)
+    return
+  const original = values.get(value) ?? value
+  emit('update:modelValue', original)
+  emit('change', original)
 }
 
 provide(radioKey, {
   value: toRef(props, 'modelValue'),
   type: toRef(props, 'type'),
-  select,
+  registerValue,
+  unregisterValue,
 })
 
 const classes = computed(() => [
@@ -36,12 +51,12 @@ const classes = computed(() => [
 </script>
 
 <template>
-  <div :class="classes">
+  <RadioGroup :value="modelValue === undefined ? null : String(modelValue)" :class="classes" @value-change="onValueChange">
     <slot />
-  </div>
+  </RadioGroup>
 </template>
 
-<style scoped>
+<style>
 .ui-radio-group {
   display: inline-flex;
 }
