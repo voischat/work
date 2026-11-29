@@ -3,13 +3,16 @@ import { createRequire } from 'node:module'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 
-const require = createRequire(resolve(import.meta.dirname, '../apps/website/package.json'))
-const { parse } = require('vue/compiler-sfc') as {
+interface CompilerSfc {
   parse: (
     source: string,
     options: { filename: string },
   ) => { descriptor: { template?: { ast?: AstNode } } }
 }
+
+const require = createRequire(resolve(import.meta.dirname, '../apps/website/package.json'))
+const sfc: CompilerSfc = require('vue/compiler-sfc')
+const { parse } = sfc
 
 interface AstNode {
   type: number
@@ -52,7 +55,7 @@ for (const file of walk(root)) {
 }
 
 const totalTags = [...tags.values()].reduce((sum, entry) => sum + entry.count, 0)
-const rows = [...tags.entries()].sort((a, b) => b[1].count - a[1].count)
+const rows = [...tags.entries()].toSorted((a, b) => b[1].count - a[1].count)
 
 console.log('Arco usage')
 console.log(`tags ${totalTags}, types ${rows.length}, import files ${imports.length}`)
