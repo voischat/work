@@ -167,11 +167,11 @@ function openGroupChat(group: GroupModel) {
 </script>
 
 <template>
-  <a-page-header
+  <UiPageHeader
     :show-back="false"
     :title="$t($route.meta.name || '')"
   >
-    <a-card>
+    <UiCard>
       <template #title>
         <UiSpace>
           <CreateGroupModal />
@@ -235,6 +235,6 @@ function openGroupChat(group: GroupModel) {
           </UiButton>
         </template>
       </a-modal>
-    </a-card>
-  </a-page-header>
+    </UiCard>
+  </UiPageHeader>
 </template>

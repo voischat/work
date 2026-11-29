@@ -45,11 +45,11 @@ const { mutateAsync, isPending } = useWeilaMutation<{
   <ModalTrigger v-if="hasTrigger" v-model:open="open" :trigger="{ intent: 'danger' }" :title=" t('delete.modal.title') ">
     <slot />
     <template #content>
-      <a-list my-4>
-        <a-list-item v-if="member">
+      <UiList my-4>
+        <UiListItem v-if="member">
           {{ member.name }} ({{ member.user_num }})
-        </a-list-item>
-      </a-list>
+        </UiListItem>
+      </UiList>
     </template>
     <template #footer>
       <UiButton
@@ -69,11 +69,11 @@ const { mutateAsync, isPending } = useWeilaMutation<{
     :mask-closable="false"
     :esc-to-close="!isPending"
   >
-    <a-list my-4>
-      <a-list-item v-if="member">
+    <UiList my-4>
+      <UiListItem v-if="member">
         {{ member.name }} ({{ member.user_num }})
-      </a-list-item>
-    </a-list>
+      </UiListItem>
+    </UiList>
     <template #footer>
       <UiButton :disabled="isPending" @click="open = false">
         {{ t('button.cancel') }}

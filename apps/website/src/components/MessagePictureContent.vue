@@ -13,8 +13,8 @@ const visible = shallowRef(false)
 
 <template>
   <img :class="classes" :src="`${content.image}?x-oss-process=style/hw160`" max-size-80 min-size-60 @click="visible = true">
-  <a-image-preview
-    v-model:visible="visible"
+  <UiImagePreview
+    v-model="visible"
     :src="content.image"
   />
 </template>

@@ -27,12 +27,12 @@ const selfInfoStore = useSelfInfoStore()
 
 <template>
   <div p4>
-    <a-empty v-if="!corp" />
+    <UiEmpty v-if="!corp" />
     <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
       <div border p-6>
         <header flex justify-between>
           <div flex>
-            <a-image
+            <UiImage
               height="70"
               width="70"
               :src="corp.avatar"
@@ -66,16 +66,16 @@ const selfInfoStore = useSelfInfoStore()
       </div>
       <div grid="~ cols-4 gap-2" my4>
         <RouterLink to="/contact/member" border rounded-lg p4>
-          <a-statistic :title="$t('member-count') " :value="corp.member_cnt" show-group-separator />
+          <UiStatistic :title="$t('member-count') " :value="corp.member_cnt" show-group-separator />
         </RouterLink>
         <RouterLink to="/contact/dept" border rounded-lg p4>
-          <a-statistic :title="$t('dept-count') " :value="corp.dept_cnt" show-group-separator />
+          <UiStatistic :title="$t('dept-count') " :value="corp.dept_cnt" show-group-separator />
         </RouterLink>
         <RouterLink to="/contact/group" border rounded-lg p4>
-          <a-statistic :title="$t('group-count')" :value="corp.group_cnt" show-group-separator />
+          <UiStatistic :title="$t('group-count')" :value="corp.group_cnt" show-group-separator />
         </RouterLink>
         <RouterLink to="/contact/member" border rounded-lg p4>
-          <a-statistic :title="$t('device-count')" :value="corp.device_cnt" show-group-separator />
+          <UiStatistic :title="$t('device-count')" :value="corp.device_cnt" show-group-separator />
         </RouterLink>
       </div>
     </div>

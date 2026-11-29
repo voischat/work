@@ -47,9 +47,9 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
   <div flex="~ justify-between" border-b p4 pr10>
     <UiSpace>
       <img alt="logo" rounded-full size-10 src="/src/assets/logo.png">
-      <a-typography-title :style="{ margin: 0, fontSize: '18px' }" :heading="5" max-lg:hidden>
+      <h1 :style="{ margin: 0, fontSize: '18px' }" max-lg:hidden>
         {{ t('project.name') }}
-      </a-typography-title>
+      </h1>
       <UiTag color="green" shape="round">
         {{ $t('v-version') }} {{ version }}
       </UiTag>

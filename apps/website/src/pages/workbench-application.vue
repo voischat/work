@@ -96,11 +96,11 @@ function confirmDelete() {
 </script>
 
 <template>
-  <a-page-header
+  <UiPageHeader
     :show-back="false"
     :title="$t($route.meta.name || '')"
   >
-    <a-card>
+    <UiCard>
       <template #title>
         <CreateApplicationModal v-if="selfInfoStore.isOwner" @success="refetch" />
       </template>
@@ -115,7 +115,7 @@ function confirmDelete() {
         </UiLink>
       </template>
 
-      <a-result
+      <UiResult
         v-if="!selfInfoStore.isOwner"
         status="403"
         :subtitle="t('application.no-permission')"
@@ -161,6 +161,6 @@ function confirmDelete() {
           </UiButton>
         </template>
       </a-modal>
-    </a-card>
-  </a-page-header>
+    </UiCard>
+  </UiPageHeader>
 </template>
