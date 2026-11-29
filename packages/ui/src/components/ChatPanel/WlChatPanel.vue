@@ -606,11 +606,17 @@ async function handlePttStop() {
 
     <div class="flex-1 overflow-hidden p-4">
       <div v-if="selectedSession" class="flex h-full flex-col gap-4">
-        <div v-if="!isSelectedSessionInvalid" class="flex flex-none items-center justify-between">
-          <h2 class="text-lg font-semibold">
-            {{ selectedSession.sessionName || selectedSession.sessionId }}
-          </h2>
-          <div class="flex items-center gap-2">
+        <div
+          v-if="!isSelectedSessionInvalid"
+          class="flex flex-none items-center justify-between gap-2"
+        >
+          <div class="flex min-w-0 items-center gap-1">
+            <slot name="session-back" />
+            <h2 class="truncate text-lg font-semibold">
+              {{ selectedSession.sessionName || selectedSession.sessionId }}
+            </h2>
+          </div>
+          <div class="flex flex-none items-center gap-2">
             <slot name="session-actions" :session="selectedSession" />
           </div>
         </div>

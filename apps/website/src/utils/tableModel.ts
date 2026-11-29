@@ -17,6 +17,7 @@ export interface TableColumn<Row> {
   width?: number
   fixedRight?: boolean
   filter?: TableColumnFilter<Row>
+  mobileHide?: boolean
 }
 
 export type TableFilters = Record<string, TableFilterValue[]>

@@ -726,7 +726,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
         <template #session-footer>
           <ChatLauncher :core="weilaCore" />
         </template>
-        <template #session-actions>
+        <template #session-back>
           <div class="md:hidden">
             <UiButton variant="text" @click="backToList">
               <template #icon>
@@ -734,6 +734,8 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
               </template>
             </UiButton>
           </div>
+        </template>
+        <template #session-actions>
           <UiButton
             v-if="selectedSessionType !== undefined && (isGroupSessionType(selectedSessionType) || isIndividualSessionType(selectedSessionType))"
             variant="text"

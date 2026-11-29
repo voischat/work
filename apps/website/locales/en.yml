@@ -494,6 +494,7 @@ reset-password-form:
   title: Reset Password
 search: Search
 selected: Selected
+select-member: Select member
 settings:
   language: Language
   navbar:

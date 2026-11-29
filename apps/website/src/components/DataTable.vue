@@ -36,7 +36,8 @@ const cardColumns = computed(() => props.columns.filter(column =>
   column !== actionColumn.value
   && column !== avatarColumn.value
   && column !== primaryColumn.value
-  && column !== stateColumn.value,
+  && column !== stateColumn.value
+  && !column.mobileHide,
 ))
 
 const popupWidth = 130
@@ -177,7 +178,7 @@ function onCardClick(row: Row, event: MouseEvent): void {
           </div>
           <div v-if="primaryColumn" class="data-table-card-primary">
             <slot :name="`cell-${primaryColumn.key}`" :record="row" :index="index">
-              {{ cellValue(row, primaryColumn.key) }}
+              {{ cellValue(row, primaryColumn.key) || cellValue(row, 'user_num') }}
             </slot>
           </div>
           <div v-if="stateColumn" class="data-table-card-state" @click.stop>

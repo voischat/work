@@ -488,6 +488,7 @@ reset-password-form:
   title: 重置密码
 search: 搜索
 selected: 已选择
+select-member: 选择成员
 settings:
   language: 语言
   navbar:

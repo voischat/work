@@ -82,10 +82,12 @@ const columns = computed<TableColumn<Member>[]>(() => [
   {
     key: 'grp_cnt',
     title: t('group-count'),
+    mobileHide: true,
   },
   {
     key: 'job_num',
     title: t('job-number'),
+    mobileHide: true,
   },
   {
     key: 'dept_ids',
@@ -101,18 +103,22 @@ const columns = computed<TableColumn<Member>[]>(() => [
   {
     key: 'created',
     title: t('created'),
+    mobileHide: true,
   },
   {
     key: 'phone',
     title: t('phone'),
+    mobileHide: true,
   },
   {
     key: 'track',
     title: t('track'),
+    mobileHide: true,
   },
   {
     key: 'loc_share',
     title: t('loc_share'),
+    mobileHide: true,
   },
   {
     key: 'actions',

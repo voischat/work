@@ -27,6 +27,16 @@ const selectedOrgItems = shallowRef<OrgTreeSelectedItem[]>([])
 const selectedUserKeys = computed(() => String(selectedOrgItems.value[0]?.id ?? ''))
 const selectedDate = useRouteQuery('date', new Date().toISOString().split('T')[0])
 const satelliteVisible = shallowRef(false)
+const pickerOpen = shallowRef(false)
+const selectedLabel = computed(() => {
+  const item = selectedOrgItems.value[0]
+  return item?.member.name || item?.member.user_num || ''
+})
+
+watch(selectedOrgItems, (items) => {
+  if (pickerOpen.value && items.length)
+    pickerOpen.value = false
+})
 const capsuleRef = shallowRef<InstanceType<typeof MapStatusCapsule>>()
 
 const {
@@ -107,8 +117,17 @@ watch(map, (m) => {
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col md:flex-row">
-    <aside class="flex min-h-0 w-full shrink-0 flex-col border-b border-neutral-200 bg-white max-h-[42dvh] md:w-86 md:max-h-none md:border-b-0 md:border-r">
+  <div class="track-layout flex h-full min-h-0">
+    <div class="track-toolbar md:hidden">
+      <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
+      <UiButton variant="outline" class="track-picker-trigger" @click="pickerOpen = true">
+        <template #icon>
+          <i class="i-carbon-user" />
+        </template>
+        <span class="truncate">{{ selectedLabel || t('select-member') }}</span>
+      </UiButton>
+    </div>
+    <aside class="track-aside min-h-0 shrink-0 flex-col border-neutral-200 bg-white">
       <div class="border-b border-neutral-100 p-4">
         <div class="mb-3 text-base font-medium">
           {{ t('user-track') }}
@@ -145,5 +164,106 @@ watch(map, (m) => {
         <MapTypeSwitcher v-model="satelliteVisible" />
       </ElAmap>
     </div>
+
+    <Teleport to="body">
+      <div v-if="pickerOpen" class="track-picker-root">
+        <header class="track-picker-header">
+          <span class="track-picker-title">{{ t('select-member') }}</span>
+          <button type="button" class="track-picker-close" @click="pickerOpen = false">
+            <i class="i-carbon-close" />
+          </button>
+        </header>
+        <div class="track-picker-body">
+          <OrgTree v-model:selected="selectedOrgItems" select-mode="solo" />
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
+
+<style scoped>
+.track-layout {
+  flex-direction: column;
+}
+
+.track-aside {
+  display: none;
+}
+
+.track-toolbar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--ui-color-bg-1);
+  border-bottom: 1px solid var(--ui-color-border-2);
+}
+
+.track-picker-trigger {
+  flex: none;
+  max-width: 46%;
+}
+
+.track-picker-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-color-bg-1);
+}
+
+.track-picker-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0 16px;
+  border-bottom: 1px solid var(--ui-color-border-2);
+}
+
+.track-picker-title {
+  color: var(--ui-color-text-1);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.track-picker-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ui-color-text-2);
+  font-size: 18px;
+  background: none;
+  border: 0;
+  border-radius: var(--ui-radius-circle);
+}
+
+.track-picker-body {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+@media (min-width: 768px) {
+  .track-layout {
+    flex-direction: row;
+  }
+
+  .track-aside {
+    display: flex;
+    flex-direction: column;
+    width: 344px;
+    border-right: 1px solid var(--ui-color-border-2);
+  }
+
+  .track-toolbar {
+    display: none;
+  }
+}
+</style>
