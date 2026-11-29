@@ -105,7 +105,7 @@ $inspect(data)
           <li v-for="message in page.messages" id="message-list" :key="message.msg_id" flex gap1 p-3>
             <section>
               <a-avatar :image-url="users[message.user_id]?.avatar">
-                <IconUser />
+                <i class="i-carbon-user" />
               </a-avatar>
             </section>
             <section>

@@ -149,7 +149,7 @@ const submit = handleSubmit((values: any) => {
       <a-form-item field="password" hide-label>
         <a-input-password v-model="form.password" :placeholder="t('login.form.password.placeholder')" allow-clear>
           <template #prefix>
-            <icon-lock />
+            <i class="i-carbon-locked" />
           </template>
         </a-input-password>
       </a-form-item>

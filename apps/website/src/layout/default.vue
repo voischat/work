@@ -26,8 +26,8 @@ const sidebarCollapsed = shallowRef(false)
         @click="sidebarCollapsed = !sidebarCollapsed"
       >
         <template #icon>
-          <icon-right v-if="sidebarCollapsed" />
-          <icon-left v-else />
+          <i v-if="sidebarCollapsed" class="i-carbon-chevron-right" />
+          <i v-else class="i-carbon-chevron-left" />
         </template>
       </a-button>
     </div>

@@ -18,7 +18,7 @@ const { data: legal } = useWeilaFetch<Legal>('corp/legal/get-legal', {}, {
 <template>
   <a-tag v-if="legal?.state === 8" color="orangered">
     <template #icon>
-      <icon-check-circle-fill />
+      <i class="i-carbon-checkmark-filled" />
     </template>
     {{ $t('adt', [legal.category === 0 ? t('org.enterprise') : t('org.personal')]) }}
   </a-tag>

@@ -108,14 +108,14 @@ function getBurstModeLabel(mode?: number) {
         <EditGroupModal :group="group" @success="handleGroupUpdated">
           <a-button type="text" size="mini">
             <template #icon>
-              <icon-edit />
+              <i class="i-carbon-edit" />
             </template>
             {{ t('button.edit') }}
           </a-button>
         </EditGroupModal>
         <a-button status="danger" type="text" @click="emits('close')">
           <template #icon>
-            <icon-close />
+            <i class="i-carbon-close" />
           </template>
         </a-button>
       </div>
@@ -155,7 +155,7 @@ function getBurstModeLabel(mode?: number) {
           <AddGroupMemberModal :group-id="groupId" @success="handleMembersChanged">
             <a-button type="primary">
               <template #icon>
-                <icon-plus />
+                <i class="i-carbon-add" />
               </template>
               {{ t('button.add-group-member') }}
             </a-button>
@@ -180,7 +180,7 @@ function getBurstModeLabel(mode?: number) {
                 <a-dropdown position="br" :hide-on-select="false">
                   <a-button type="text" size="mini">
                     <template #icon>
-                      <icon-more />
+                      <i class="i-carbon-overflow-menu-horizontal" />
                     </template>
                   </a-button>
                   <template #content>

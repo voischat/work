@@ -113,7 +113,7 @@ function goTo(path: string) {
               <CertificationTag v-if="selfInfoStore.isOwner" />
             </div>
           </div>
-          <IconRight />
+          <i class="i-carbon-chevron-right" />
         </div>
         <template #content>
           <div bg-white border p4 rounded-lg space-y-4>

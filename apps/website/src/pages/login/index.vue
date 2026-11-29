@@ -206,7 +206,7 @@ const loginBySms = handleSmsLogin((values: any) => {
               :placeholder="t('login.form.password.placeholder')" allow-clear :invisible-button="false"
             >
               <template #prefix>
-                <icon-lock />
+                <i class="i-carbon-locked" />
               </template>
             </a-input-password>
           </a-form-item>

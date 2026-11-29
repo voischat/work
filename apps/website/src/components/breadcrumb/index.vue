@@ -17,7 +17,7 @@ const { t } = useI18n()
 <template>
   <a-breadcrumb class="container-breadcrumb">
     <a-breadcrumb-item>
-      <icon-apps />
+      <i class="i-carbon-apps" />
     </a-breadcrumb-item>
     <a-breadcrumb-item v-for="item in items" :key="item">
       {{ t(item) }}
