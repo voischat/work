@@ -1,0 +1,122 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parseSessionServiceMsg > parses every valid service payload 1`] = `
+{
+  "alarm-geofence": {
+    "msgType": 8,
+    "servicePayload": {
+      "address": "Gate",
+      "geofenceId": 3,
+      "latitude": 30.1,
+      "locationType": 0,
+      "longitude": 120.2,
+      "timestamp": 1794454768,
+      "transitionType": 2,
+      "type": "alarm-geofence",
+      "userAvatar": "https://cdn.example.com/bob.jpg",
+      "userId": 2,
+      "userNick": "Bob",
+      "userNumber": "70000002",
+    },
+  },
+  "alarm-power": {
+    "msgType": 8,
+    "servicePayload": {
+      "info": "Battery 5%",
+      "timestamp": 1794454768,
+      "type": "alarm-power",
+      "userAvatar": "https://cdn.example.com/ann.jpg",
+      "userId": 1,
+      "userNick": "Ann",
+      "userNumber": "70000001",
+    },
+  },
+  "alarm-sos": {
+    "msgType": 8,
+    "servicePayload": {
+      "address": "Park",
+      "info": "Help",
+      "latitude": 30.3,
+      "locationType": 0,
+      "longitude": 120.4,
+      "timestamp": 1794454768,
+      "type": "alarm-sos",
+      "userAvatar": "https://cdn.example.com/cid.jpg",
+      "userId": 3,
+      "userNick": "Cid",
+      "userNumber": "70000003",
+    },
+  },
+  "file": {
+    "fileInfo": {
+      "fileName": "doc.pdf",
+      "fileSize": 4096,
+      "fileThumbnail": "https://cdn.example.com/pdf.png",
+      "fileUrl": "https://cdn.example.com/doc.pdf",
+    },
+    "msgType": 4,
+  },
+  "group-destroy": {
+    "msgType": 8,
+    "servicePayload": {
+      "type": "group-destroy",
+    },
+  },
+  "image": {
+    "fileInfo": {
+      "fileName": "",
+      "fileSize": 0,
+      "fileUrl": "http://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001922/20261125/1875437_142130_1.jpg",
+    },
+    "msgType": 2,
+  },
+  "location": {
+    "location": {
+      "address": "Hangzhou",
+      "latitude": 30.123,
+      "locationType": "gcj02",
+      "longitude": 120.456,
+      "mapUrl": "https://cdn.example.com/map.jpg",
+      "name": "Office",
+    },
+    "msgType": 5,
+  },
+  "qrcode": {
+    "msgType": 8,
+    "servicePayload": {
+      "desc": "Scan me",
+      "name": "My Card",
+      "sessionId": "80001922",
+      "sessionType": 1,
+      "type": "qrcode",
+      "url": "https://cdn.example.com/qr.png",
+    },
+  },
+  "session-member-change": {
+    "msgType": 8,
+    "servicePayload": {
+      "action": "join",
+      "members": [
+        {
+          "nick": "张三",
+          "userId": 1,
+        },
+        {
+          "nick": "李四",
+          "userId": 2,
+        },
+      ],
+      "type": "session-member-change",
+    },
+  },
+  "video": {
+    "fileInfo": {
+      "fileName": "clip.mp4",
+      "fileSize": 2048,
+      "fileThumbnail": "https://cdn.example.com/clip.jpg",
+      "fileUrl": "https://cdn.example.com/clip.mp4",
+    },
+    "msgType": 3,
+  },
+}
+`;
