@@ -9,20 +9,6 @@ const VIP_QUERY_TIMEOUT = 8000
 
 export const install: UserModule = ({ app, router }) => {
   router.beforeEach(async (to, _, next) => {
-    const isProduction = import.meta.env.PROD
-
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera
-    const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream
-    const isAndroid = /android/i.test(userAgent)
-    const isMobileDevice = isIOS || isAndroid
-
-    const isMobilePage = to.path === '/mobile'
-
-    if (isProduction && isMobileDevice && !isMobilePage) {
-      next({ path: '/mobile', replace: true })
-      return
-    }
-
     const requiresAuth = to.meta.requiresAuth ?? true
 
     if (requiresAuth && !localStorage.getItem('token')) {
