@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { objectEntries } from '@antfu/utils'
-import Message from '@arco-design/web-vue/es/message'
 import md5 from 'md5'
 import * as v from 'valibot'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const { t } = useI18n()
@@ -18,7 +18,7 @@ const { form, handleSubmit, rules, reset } = useForm(v.object({
 
 const { mutate, isPending } = useWeilaMutation('corp/user/change-password', {
   onSuccess() {
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     reset()
     open.value = false
   },

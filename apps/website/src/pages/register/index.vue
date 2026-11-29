@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { SendVerifySmsBody } from '~/api/verify-sms'
-import { Message } from '@arco-design/web-vue'
 import md5 from 'md5'
 import * as v from 'valibot'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useSmsCountdown } from '~/composables/useSmsCountdown'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
@@ -46,7 +46,7 @@ const { mutate: regist } = useWeilaMutation<{
 }>('/corp/auth/regist', {
   onSuccess() {
     router.push('/login')
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
   },
 })
 
@@ -55,17 +55,17 @@ const { countdown, isCounting: isActive, updateSendTime } = useSmsCountdown('sms
 
 function handleSendSmsCode() {
   if (!data.value?.id) {
-    Message.error(t('message.verify-code-error'))
+    toast.error(t('message.verify-code-error'))
     return
   }
 
   if (!imageCode.value.trim()) {
-    Message.warning(t('binding-phone-form.placeholder.image-verifycode'))
+    toast.warning(t('binding-phone-form.placeholder.image-verifycode'))
     return
   }
 
   if (!form.value.phone) {
-    Message.error(t('message.get-phone-error'))
+    toast.error(t('message.get-phone-error'))
     return
   }
 
@@ -77,7 +77,7 @@ function handleSendSmsCode() {
     smstype: 'work-regist',
   }, {
     onSuccess: () => {
-      Message.success(t('message.success'))
+      toast.success(t('message.success'))
       updateSendTime()
     },
   })
@@ -85,7 +85,7 @@ function handleSendSmsCode() {
 
 const submit = handleSubmit((values: any) => {
   if (!privacyAgreed.value) {
-    Message.error(t('form.error.privacy-agreement-required'))
+    toast.error(t('form.error.privacy-agreement-required'))
     return
   }
   regist({

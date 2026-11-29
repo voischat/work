@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { AvatarUploaderExpose, Corp } from '~/types'
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { isRemoteImage } from '~/utils/is'
@@ -35,7 +35,7 @@ const { mutateAsync: change, isPending } = useWeilaMutation('corp/org/change-org
   onSuccess: () => {
     reset()
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     qc.invalidateQueries({
       queryKey: ['corp/org/get-my-org'],
     })

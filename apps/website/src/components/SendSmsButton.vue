@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { SendVerifySmsBody } from '~/api/verify-sms'
-import Message from '@arco-design/web-vue/es/message'
 import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { timestamp } from '~/shared/states'
 import { $inspect } from '~/utils/inspect'
@@ -27,7 +27,7 @@ const state = computed<'idle' | 'countdown'>(() => countdown.value <= 0
 
 const { mutate: sendSMS, isPending } = useWeilaMutation<SendVerifySmsBody>('common/send-sms-verifycode', {
   onSuccess() {
-    Message.success({
+    toast.success({
       content: t('sendSMS.success.hint'),
     })
     lastSendTime.value = timestamp.value

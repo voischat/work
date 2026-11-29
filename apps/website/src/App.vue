@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import en from '@arco-design/web-vue/es/locale/lang/en-us'
 import zhCN from '@arco-design/web-vue/es/locale/lang/zh-cn'
-import Message from '@arco-design/web-vue/es/message'
 import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
 import { isWeilaRes, v2Query } from '@wl/network'
 import { storeToRefs } from 'pinia'
@@ -9,6 +8,8 @@ import { stringifyQuery } from 'ufo'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteUpdate } from 'vue-router'
+import { toast } from '~/components/ui/toast'
+import ToastHost from '~/components/ui/ToastHost.vue'
 import { useBundleInfo } from '~/composables/useBundleInfo'
 import { appname, useWeilaApi } from '~/composables/useWeilaApi'
 import { useAuthStore } from '~/stores/auth'
@@ -60,7 +61,7 @@ weilaApi.value.hook('request:prepare', async (ctx) => {
 
     if (Date.now() - lastRefreshNotice > 1000) {
       lastRefreshNotice = Date.now()
-      Message.error('登录已过期，请重新登录')
+      toast.error('登录已过期，请重新登录')
     }
 
     window.location.replace('/#/login')
@@ -158,6 +159,7 @@ function onError(error: any) {
 <template>
   <a-config-provider :locale="arcoLang">
     <router-view />
+    <ToastHost />
     <VueQueryDevtools />
   </a-config-provider>
 </template>

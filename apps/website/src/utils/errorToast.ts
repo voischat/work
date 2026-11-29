@@ -1,4 +1,4 @@
-import Message from '@arco-design/web-vue/es/message'
+import { toast } from '~/components/ui/toast'
 
 export const ERROR_TOAST_DURATION_MS = 3_000
 
@@ -10,7 +10,7 @@ export function toastError(message: string) {
     return
 
   lastShownAt.set(message, now)
-  Message.error({ content: message, duration: ERROR_TOAST_DURATION_MS })
+  toast.error({ content: message, duration: ERROR_TOAST_DURATION_MS })
   setTimeout(() => {
     if (lastShownAt.get(message) === now)
       lastShownAt.delete(message)

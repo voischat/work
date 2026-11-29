@@ -53,5 +53,6 @@ declare module 'vue' {
     SideBar: typeof import('./components/SideBar.vue')['default']
     TheCropper: typeof import('./components/TheCropper.vue')['default']
     TheModal: typeof import('./components/TheModal.vue')['default']
+    ToastHost: typeof import('./components/ui/ToastHost.vue')['default']
   }
 }

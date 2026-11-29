@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { AvatarUploaderExpose } from '~/types'
-import Message from '@arco-design/web-vue/es/message'
 import * as v from 'valibot'
 import { shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useWeilaStore } from '~/stores/weila'
 import { isRemoteImage } from '~/utils/is'
@@ -35,7 +35,7 @@ const { form, rules, handleSubmit, reset } = useForm(v.object({
 const { mutateAsync: change, isPending } = useWeilaMutation('corp/group/change-group', {
   onSuccess: () => {
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     emits('success')
     reset()
     weilaStore.core?.weila_refreshSessionList()

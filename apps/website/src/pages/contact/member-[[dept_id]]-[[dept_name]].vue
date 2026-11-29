@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Member } from '~/types/api'
 import type { TableFilters } from '~/utils/tableModel'
-import Message from '@arco-design/web-vue/es/message'
 import { WL_IDbSessionType } from '@vois/weila-sdk-core'
 import { useDebounce } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { useWeilaStore } from '~/stores/weila'
@@ -88,7 +88,7 @@ async function handleSendMessage(member: Member) {
     return
 
   if (!member.user_id) {
-    Message.error('成员缺少用户 ID')
+    toast.error('成员缺少用户 ID')
     return
   }
 
@@ -98,7 +98,7 @@ async function handleSendMessage(member: Member) {
     const core = weilaCore.value ?? await initSdk()
 
     if (!core) {
-      Message.error('SDK 初始化失败，请重新登录后再试')
+      toast.error('SDK 初始化失败，请重新登录后再试')
       return
     }
 
@@ -123,7 +123,7 @@ async function handleSendMessage(member: Member) {
   }
   catch (err) {
     console.error('[Member] Failed to start session:', err)
-    Message.error('发送消息失败')
+    toast.error('发送消息失败')
   }
   finally {
     startingSessionUserId.value = undefined

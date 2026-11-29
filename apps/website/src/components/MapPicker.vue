@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { UnwrapRef } from 'vue'
-import { Message } from '@arco-design/web-vue'
 import { useQuery } from '@tanstack/vue-query'
 import { ElAmap } from '@vuemap/vue-amap'
 import { useGeolocation } from '@vueuse/core'
 import { toBlob } from 'html-to-image'
 import { computed, nextTick, shallowRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 
 interface RegeoV2 {
@@ -54,13 +54,13 @@ watchEffect(() => {
     return
 
   if (!isSupported.value)
-    return Message.error(t('chat.location-picker.not-supported'))
+    return toast.error(t('chat.location-picker.not-supported'))
 
   if (coordsError.value) {
     const key = coordsError.value.code === 1
       ? 'chat.location-picker.permission-denied'
       : 'chat.location-picker.failed'
-    return Message.error(t(key, { code: coordsError.value.code }))
+    return toast.error(t(key, { code: coordsError.value.code }))
   }
 })
 
@@ -181,7 +181,7 @@ function handleMapInit(m: AMap.Map) {
 
 function confirm() {
   if (!regeo.value) {
-    Message.error('请选择一个位置')
+    toast.error('请选择一个位置')
     return
   }
 

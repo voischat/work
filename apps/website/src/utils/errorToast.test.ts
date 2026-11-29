@@ -1,14 +1,14 @@
-import Message from '@arco-design/web-vue/es/message'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from '~/components/ui/toast'
 import { ERROR_TOAST_DURATION_MS, toastError } from './errorToast'
 
-vi.mock('@arco-design/web-vue/es/message', () => ({
-  default: {
+vi.mock('~/components/ui/toast', () => ({
+  toast: {
     error: vi.fn(),
   },
 }))
 
-const error = vi.mocked(Message.error)
+const error = vi.mocked(toast.error)
 
 describe('toastError', () => {
   beforeEach(() => {

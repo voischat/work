@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { SendVerifySmsBody } from '~/api/verify-sms'
-import { Message } from '@arco-design/web-vue'
 import md5 from 'md5'
 import * as v from 'valibot'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
@@ -44,7 +44,7 @@ let currentPhoneInfo: {
 
 const { mutate: resetPassword, isPending: isSubmiting } = useWeilaMutation('/corp/auth/reset-password', {
   onSuccess() {
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     router.push('/login')
   },
 })
@@ -58,7 +58,7 @@ const submit = handleSubmit((values: any) => {
 
 function handleSendSmsCode() {
   if (!form.value.phone) {
-    Message.warning(t('message.please-enter-phone-number'))
+    toast.warning(t('message.please-enter-phone-number'))
     return
   }
 
@@ -75,17 +75,17 @@ function handleSendSmsCode() {
 
 function handleImageCodeConfirm() {
   if (!data.value?.id) {
-    Message.error(t('message.verify-code-error'))
+    toast.error(t('message.verify-code-error'))
     return
   }
 
   if (!imageCode.value.trim()) {
-    Message.warning(t('binding-phone-form.placeholder.image-verifycode'))
+    toast.warning(t('binding-phone-form.placeholder.image-verifycode'))
     return
   }
 
   if (!currentPhoneInfo) {
-    Message.error(t('message.get-phone-error'))
+    toast.error(t('message.get-phone-error'))
     return
   }
 
@@ -99,7 +99,7 @@ function handleImageCodeConfirm() {
     onSuccess: () => {
       imageCodeModalVisible.value = false
       imageCode.value = ''
-      Message.success(t('message.success'))
+      toast.success(t('message.success'))
     },
   })
 }

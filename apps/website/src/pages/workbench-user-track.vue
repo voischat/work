@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { OrgTreeSelectedItem } from '~/components/orgTreeSelection'
-import { Message } from '@arco-design/web-vue'
 import { ElAmap, ElAmapLayerSatellite } from '@vuemap/vue-amap'
 import { ElAmapLoca, ElAmapLocaLine } from '@vuemap/vue-amap-loca'
 import { useRouteQuery } from '@vueuse/router'
 import dayjs from 'dayjs'
-
 import { computed, shallowRef, triggerRef, watch } from 'vue'
+
 import { useI18n } from 'vue-i18n'
 import MapStatusCapsule from '~/components/MapStatusCapsule.vue'
+import { toast } from '~/components/ui/toast'
 import { useMapInteraction } from '~/composables/useMapInteraction'
 import { useUserTrack } from '~/composables/useTrackData'
 import { $inspect } from '~/utils/inspect'
@@ -131,7 +131,7 @@ watch(map, (m) => {
         :fields="trackFields"
         :can-fetch="canFetch"
         @focus="onFocusAllMarkers"
-        @refresh="() => refetch().then(() => Message.success(t('message.refresh-success')))"
+        @refresh="() => refetch().then(() => toast.success(t('message.refresh-success')))"
         @item-click="handleTrackClick"
       />
 

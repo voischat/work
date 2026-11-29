@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { Member } from '~/types/api'
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, useSlots } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 defineProps<{
@@ -26,7 +26,7 @@ const { mutateAsync, isPending } = useWeilaMutation<{
 }>('corp/group/delete-group-member', {
   onSuccess() {
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     qc.invalidateQueries({
       queryKey: ['corp/group/get-group-member-list'],
     })

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Member } from '~/types/api'
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 defineProps<{
@@ -20,7 +20,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 }>('corp/address/delete-member', {
   onSuccess: () => {
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
 
     qc.invalidateQueries({
       queryKey: ['corp/address/get-member-list'],

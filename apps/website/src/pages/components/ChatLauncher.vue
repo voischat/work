@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { WeilaCore } from '@vois/weila-sdk-core'
 import IconMessage from '@arco-design/web-vue/es/icon/icon-message'
-import Message from '@arco-design/web-vue/es/message'
 import { WL_IDbSessionType } from '@vois/weila-sdk-core'
 import { storeToRefs } from 'pinia'
 import { computed, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
+import { toast } from '~/components/ui/toast'
 import { useWeilaStore } from '~/stores/weila'
 import ChatSessionPickerModal from './ChatSessionPickerModal.vue'
 
@@ -41,7 +41,7 @@ async function handleSelect(payload: {
     payload.sessionType === WL_IDbSessionType.SESSION_CORP_INDIVIDUAL_TYPE
     && Number(payload.sessionId) === currentUserId.value
   ) {
-    Message.warning('不能和自己发起个人对话')
+    toast.warning('不能和自己发起个人对话')
     return
   }
 
@@ -70,7 +70,7 @@ async function handleSelect(payload: {
   }
   catch (err) {
     console.error('[ChatLauncher] Failed to start session:', err)
-    Message.error('发起会话失败')
+    toast.error('发起会话失败')
   }
 }
 </script>

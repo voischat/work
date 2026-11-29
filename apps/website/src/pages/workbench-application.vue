@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { AppItem, AppListResponse } from '~/api/application'
 import type { TableColumn } from '~/utils/tableModel'
-import Message from '@arco-design/web-vue/es/message'
-
 import { useClipboard } from '@vueuse/core'
+
 import { ref as deepRef, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useSelfInfoStore } from '~/stores/selfInfo'
@@ -72,7 +72,7 @@ async function copyKey(key: string) {
   if (!key)
     return
   await copy(key)
-  Message.success(t('button.copied'))
+  toast.success(t('button.copied'))
 }
 
 const selectedForDelete = deepRef<AppItem>()
@@ -81,7 +81,7 @@ const isDeleteModalOpen = shallowRef(false)
 const { mutate: deleteApp, isPending: isDeletePending } = useWeilaMutation<unknown, { appid: string }>('corp/api/manage/delete-app', {
   onSuccess() {
     isDeleteModalOpen.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     if ((data.value?.apps?.length ?? 0) === 1 && curPage.value > 0)
       curPage.value--
     refetch()
