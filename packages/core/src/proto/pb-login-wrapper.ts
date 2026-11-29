@@ -1,7 +1,7 @@
 import { WLBuildMsgRet } from './pb-wrapper-data'
 import { WL } from './weilapb'
 import { BuildWeilaMsg } from './pb-wrapper'
-import { MD5 } from 'crypto-js'
+import md5Hash from 'crypto-js/md5.js'
 import Long from 'long'
 
 const WeilaPBLoginWrapper = {
@@ -18,13 +18,13 @@ const WeilaPBLoginWrapper = {
     const signature = JSON.stringify({
       et,
       app_id: appId,
-      sign: MD5(et + appKey).toString(),
+      sign: md5Hash(et + appKey).toString(),
     })
 
     const loginMsg = WL.Login.LoginMessage.create({
       reqLoginApp: {
         account,
-        password: md5 ? MD5(password).toString() : password,
+        password: md5 ? md5Hash(password).toString() : password,
         countryCode,
         signature,
         pduVersion: 4,

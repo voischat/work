@@ -1,0 +1,39 @@
+# Cold-load benchmark
+
+`scripts/load-bench.ts` measures what a browser pays before the SDK is usable:
+
+```bash
+pnpm -C packages/core run build
+pnpm -C packages/core run bench:load
+```
+
+The harness serves `dist` over HTTP with gzip, drives Chromium through Playwright, applies Fast 3G network conditions (1.6 Mbps down, 750 kbps up, 150 ms RTT) and 4x CPU throttling, then times a dynamic `import('/sdk.mjs')` in a blank page. Each run uses a fresh browser context, so nothing is cached between runs. It prints the per-run samples, the median transfer size and the decoded body size as JSON.
+
+## Result
+
+| Metric                 | Before                          | After                           | Delta  |
+| ---------------------- | ------------------------------- | ------------------------------- | ------ |
+| Load, median of 5 runs | 3,444 ms (range 3,438 to 3,496) | 2,338 ms (range 2,332 to 2,343) | -32.1% |
+| Transfer               | 585 KB                          | 398 KB                          | -32.0% |
+| Decoded                | 4,846 KB                        | 4,134 KB                        | -14.7% |
+| Gzip bundle            | 597 KB                          | 406 KB                          | -32.0% |
+
+## What changed
+
+- `ali-oss` (1.49 MB of source, 666 KB minified) is now a dynamic `import('ali-oss')` in `src/main/ali-oss.ts` and an external in the rspack build. The generated `sdk.mjs` contains `import("ali-oss")` and no ali-oss code. Bundlers resolve it into their own on-demand chunk; the website's production build emits `aliyun-oss-sdk-*.js` and Vite's dev pre-bundle emits `aliyun-oss-sdk-*.js` in the dep cache.
+- `crypto-js` imports moved from the package barrel to its subpath modules (`crypto-js/md5.js`, `crypto-js/aes.js`, the encoders, ECB mode and zero padding). The barrel pulled in every cipher, hash and padding mode.
+- The build cleans stale output while keeping the separately built worklets.
+
+Tradeoff: direct ESM use without a bundler now needs an import map entry for `ali-oss`. Every in-repo and published consumer goes through Vite or another bundler, which resolves the dependency from `node_modules` and splits it on its own.
+
+## Why the number is what it is
+
+At 1.6 Mbps, 398 KB takes about 1.99 s to transfer, and 585 KB takes about 2.93 s. Transfer is about 85% of the measured load in both runs, so the limiter is bandwidth, not parse or execute time. The measured saving (1.11 s) is slightly larger than the bandwidth arithmetic predicts (0.94 s), which is consistent with also parsing and executing 712 KB fewer bytes under 4x CPU throttling.
+
+What the number is not measuring: login, network setup, worklet loading or index opens. It stops when the module finishes evaluating. Further gains need fewer bytes, not faster code.
+
+## Consumer check
+
+- `pnpm run build:web` succeeds; the website entry chunk has zero `x-oss-` occurrences and the 664 KB `aliyun-oss-sdk-*.js` chunk sits beside it.
+- The Vite dev pre-bundle rewrites the dynamic import to `./aliyun-oss-sdk-*.js`, which the dev server serves with a 200.
+- `tests/dist-smoke.spec.ts` fails if `dist/sdk.mjs` ever contains ali-oss or stops emitting the dynamic import.

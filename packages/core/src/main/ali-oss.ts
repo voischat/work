@@ -1,6 +1,6 @@
 import { WeilaDB } from 'db/db'
 import { fetchWithTimeout, toError } from 'main/utils'
-import OSS from 'ali-oss'
+import type OSS from 'ali-oss'
 import { createLogger } from 'log/logger'
 import { isNumber, isRecord, isString } from 'main/type-guards'
 import {
@@ -120,8 +120,9 @@ class AliOssHelper {
     if (!this.inited) {
       const result = await this.getKeysFromServer()
       const interval = this.expireTimeout * 1000 - new Date().getTime()
+      const { default: OssClient } = await import(/* webpackChunkName: "ali-oss" */ 'ali-oss')
 
-      const cacheClient = new OSS({
+      const cacheClient = new OssClient({
         region: 'oss-cn-shenzhen',
         accessKeyId: result.accessKeyId,
         accessKeySecret: result.accessKeySecret,
@@ -131,7 +132,7 @@ class AliOssHelper {
         refreshSTSTokenInterval: interval,
       })
 
-      const avatarClient = new OSS({
+      const avatarClient = new OssClient({
         region: 'oss-cn-shenzhen',
         accessKeyId: result.accessKeyId,
         accessKeySecret: result.accessKeySecret,

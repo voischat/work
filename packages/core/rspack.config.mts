@@ -63,6 +63,7 @@ export default {
   output: {
     path: path.resolve(ROOT, 'dist'),
     filename: '[name].mjs',
+    clean: { keep: /worklets\// },
     module: true,
     globalObject: 'globalThis',
     publicPath: '/',
@@ -79,6 +80,8 @@ export default {
       proto: path.resolve(SRC, 'proto'),
     },
   },
+  externals: { 'ali-oss': 'ali-oss' },
+  externalsType: 'import',
   module: {
     rules: [
       {

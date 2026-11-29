@@ -58,6 +58,13 @@ test('wasm and wav assets are served with a body', async () => {
   }
 })
 
+test('keeps ali-oss out of the eager bundle and imports it only on demand', () => {
+  const sdk = readFileSync(join(PACKAGE, 'dist/sdk.mjs'), 'utf8')
+
+  expect(sdk).not.toContain('x-oss-')
+  expect(sdk).toContain('import("ali-oss")')
+})
+
 test('createWeilaCore builds a core in the browser', async () => {
   const result = await page.evaluate(() => {
     try {
