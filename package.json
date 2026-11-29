@@ -47,6 +47,7 @@
     "postinstall": "pnpm run build:sdk",
     "lint:staged": "nano-staged",
     "manifests": "node scripts/manifest-checks.ts",
+    "arco:usage": "node scripts/arco-usage.ts",
     "build:sdk": "turbo run build --filter='./packages/*'",
     "typecheck:tsc:sdk": "turbo run typecheck:tsc --filter='./packages/*'",
     "test:sdk": "turbo run test:run --filter='./packages/*'",
