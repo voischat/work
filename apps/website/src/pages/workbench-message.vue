@@ -717,7 +717,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
             @click="showLocationPanel = !showLocationPanel"
           >
             <template #icon>
-              <icon-location />
+              <i class="i-carbon-location" />
             </template>
             {{ $t('chat.member-location') }}
           </a-button>
@@ -727,7 +727,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
             @click="showGroupSettingsPanel = !showGroupSettingsPanel"
           >
             <template #icon>
-              <icon-more-vertical />
+              <i class="i-carbon-overflow-menu-vertical" />
             </template>
             {{ t('group.settings.title') }}
           </a-button>
@@ -746,7 +746,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
             <span font-medium>{{ $t('chat.member-location') }}</span>
             <a-button status="danger" type="text" @click="showLocationPanel = false">
               <template #icon>
-                <icon-close />
+                <i class="i-carbon-close" />
               </template>
             </a-button>
           </div>

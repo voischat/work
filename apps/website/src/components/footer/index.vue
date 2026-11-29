@@ -13,7 +13,7 @@ const { toggle: toggleLocales } = useToggleLocales()
       <a-tooltip :content="t('settings.language')">
         <a-button class="nav-btn" type="outline" shape="circle" @click="toggleLocales">
           <template #icon>
-            <icon-language />
+            <i class="i-carbon-translate" />
           </template>
         </a-button>
       </a-tooltip>

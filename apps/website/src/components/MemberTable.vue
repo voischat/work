@@ -194,7 +194,7 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
 
     <template #cell-avatar="{ record }">
       <a-avatar :image-url="record.avatar">
-        <IconUser />
+        <i class="i-carbon-user" />
       </a-avatar>
     </template>
 

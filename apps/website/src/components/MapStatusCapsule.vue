@@ -109,10 +109,10 @@ defineExpose({ flashMessage })
           :key="statusKey"
           class="flex items-center gap-1.5 md:gap-2"
         >
-          <icon-info-circle v-if="state === 'idle'" />
-          <icon-check-circle v-else-if="state === 'success'" />
-          <icon-empty v-else-if="state === 'empty'" />
-          <icon-exclamation-circle v-else-if="state === 'error'" />
+          <i v-if="state === 'idle'" class="i-carbon-information" />
+          <i v-else-if="state === 'success'" class="i-carbon-checkmark-outline" />
+          <i v-else-if="state === 'empty'" class="i-carbon-document-blank" />
+          <i v-else-if="state === 'error'" class="i-carbon-warning-alt" />
 
           <template v-if="state === 'success'">
             <span class="shrink-0 whitespace-nowrap">{{ t('location-status.success-prefix') }}</span>
@@ -135,7 +135,7 @@ defineExpose({ flashMessage })
           :title="t('location-status.focus')"
           @click="emit('focus')"
         >
-          <icon-compass />
+          <i class="i-carbon-compass" />
           <span>{{ t('button.checkout') }}</span>
         </button>
 
@@ -152,7 +152,7 @@ defineExpose({ flashMessage })
             class="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-4 py-2 text-base text-neutral-600 shadow-sm transition-colors hover:bg-neutral-100 whitespace-nowrap"
             :title="t('location-status.track')"
           >
-            <icon-message />
+            <i class="i-carbon-chat" />
             <span>{{ t('location-status.track') }}</span>
           </button>
           <template #content>
@@ -183,7 +183,7 @@ defineExpose({ flashMessage })
           :title="t('button.refresh')"
           @click="emit('refresh')"
         >
-          <icon-refresh />
+          <i class="i-carbon-renew" />
           <span>{{ t('button.refresh') }}</span>
         </button>
       </div>

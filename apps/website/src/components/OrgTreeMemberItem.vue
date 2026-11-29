@@ -69,10 +69,10 @@ function getMemberTypeLabel(member: Member) {
       :class="{ 'is-on': selected }"
       aria-hidden="true"
     >
-      <IconCheck v-if="selected" />
+      <i v-if="selected" class="i-carbon-checkmark" />
     </span>
     <a-avatar :image-url="member.avatar?.replace(/^https?:/, '')" :size="32">
-      <IconUser />
+      <i class="i-carbon-user" />
     </a-avatar>
     <span class="min-w-0 flex-1">
       <span class="org-tree-member-item__title">

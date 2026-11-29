@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { WeilaCore } from '@vois/weila-sdk-core'
-import IconMessage from '@arco-design/web-vue/es/icon/icon-message'
 import { WL_IDbSessionType } from '@vois/weila-sdk-core'
 import { storeToRefs } from 'pinia'
 import { computed, shallowRef } from 'vue'
@@ -85,7 +84,7 @@ async function handleSelect(payload: {
       @click="openModal"
     >
       <template #icon>
-        <IconMessage />
+        <i class="i-carbon-chat" />
       </template>
       <span>{{ $t('chat.start-conversation') }}</span>
     </a-button>

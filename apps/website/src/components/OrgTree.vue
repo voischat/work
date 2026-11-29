@@ -236,8 +236,8 @@ function selectMember(member: Member, dept: DeptModel) {
               <span class="org-tree__dept-name">{{ item.dept.name }}</span>
               <span class="org-tree__dept-meta">{{ t('org-tree.dept-member-count', { count: item.dept.user_count }) }}</span>
             </span>
-            <IconRight
-              class="org-tree__chevron"
+            <i
+              class="i-carbon-chevron-right org-tree__chevron"
               :class="{ 'rotate-90': item.expanded }"
             />
           </button>

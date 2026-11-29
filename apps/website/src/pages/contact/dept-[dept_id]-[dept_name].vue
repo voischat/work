@@ -174,7 +174,7 @@ async function handleSendMessage(member: Member) {
             >
               <a-button>
                 <template #icon>
-                  <icon-down />
+                  <i class="i-carbon-chevron-down" />
                 </template>
               </a-button>
               <template #content>

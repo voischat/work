@@ -55,15 +55,16 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
       <a-typography-title :style="{ margin: 0, fontSize: '18px' }" :heading="5" max-lg:hidden>
         {{ t('project.name') }}
       </a-typography-title>
-      <icon-menu-fold
+      <i
         v-if="!topMenu && appStore.device === 'mobile'" style="font-size: 22px; cursor: pointer"
+        class="i-carbon-menu"
         @click="toggleDrawerMenu"
       />
       <a-tag color="green" shape="round">
         {{ $t('v-version') }} {{ version }}
       </a-tag>
       <a-tag shape="round" color="gray" space-x-2>
-        <icon-code-sandbox /> <span>{{ $t('build-time') }} {{ buildTime }}</span>
+        <i class="i-carbon-code" /> <span>{{ $t('build-time') }} {{ buildTime }}</span>
       </a-tag>
     </a-space>
     <a-space size="large">
@@ -71,7 +72,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
         <a-tooltip :content="t('settings.language')">
           <a-button class="nav-btn" type="outline" shape="circle" @click="toggleLocales">
             <template #icon>
-              <icon-language />
+              <i class="i-carbon-translate" />
             </template>
           </a-button>
         </a-tooltip>
@@ -79,7 +80,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
       <a-trigger trigger="click" position="br" :popup-translate="[0, 8]">
         <a-button class="nav-btn" type="outline" shape="circle">
           <template #icon>
-            <icon-book />
+            <i class="i-carbon-book" />
           </template>
         </a-button>
         <template #content>
@@ -107,15 +108,15 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
       >
         <a-button class="nav-btn" type="outline" shape="circle" @click="toggleFullScreen">
           <template #icon>
-            <icon-fullscreen-exit v-if="isFullscreen" />
-            <icon-fullscreen v-else />
+            <i v-if="isFullscreen" class="i-carbon-minimize" />
+            <i v-else class="i-carbon-maximize" />
           </template>
         </a-button>
       </a-tooltip>
 
       <a-dropdown trigger="click" :popup-max-height="false">
         <a-avatar hover:op75 cursor-pointer :image-url="selfInfoStore.selfInfo?.avatar">
-          <IconUser />
+          <i class="i-carbon-user" />
         </a-avatar>
 
         <template #content>

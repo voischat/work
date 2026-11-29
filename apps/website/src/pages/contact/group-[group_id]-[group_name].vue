@@ -238,7 +238,7 @@ function openMember(member: Member) {
       >
         <template #cell-avatar="{ record }">
           <a-avatar :image-url="record.avatar?.replace(/^https?:/, '')">
-            <IconUser />
+            <i class="i-carbon-user" />
           </a-avatar>
         </template>
         <template #cell-online_status="{ record }">

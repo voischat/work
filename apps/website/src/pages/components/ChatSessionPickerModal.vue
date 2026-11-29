@@ -195,7 +195,7 @@ function handleSelectGroup(group: GroupModel) {
                 <template #trigger="{ open }">
                   <a-button type="outline" long class="mt-3" @click="open">
                     <template #icon>
-                      <icon-plus />
+                      <i class="i-carbon-add" />
                     </template>
                     {{ $t('group.create') }}
                   </a-button>

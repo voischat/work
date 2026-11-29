@@ -188,7 +188,7 @@ function openGroupChat(group: GroupModel) {
       >
         <template #cell-avatar="{ record }">
           <a-avatar :image-url="record.avatar?.replace(/^https?:/, '')">
-            <IconUser />
+            <i class="i-carbon-user" />
           </a-avatar>
         </template>
         <template #cell-burst_mode="{ record }">
@@ -210,7 +210,7 @@ function openGroupChat(group: GroupModel) {
             <a-dropdown :hide-on-select="false">
               <a-button @click="ensureGroupMembership(record.id)">
                 <template #icon>
-                  <icon-down />
+                  <i class="i-carbon-chevron-down" />
                 </template>
               </a-button>
               <template #content>
