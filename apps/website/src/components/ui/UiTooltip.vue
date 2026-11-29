@@ -1,25 +1,35 @@
 <script setup lang="ts">
-import UiTrigger from './UiTrigger.vue'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
 
 withDefaults(defineProps<{
   content?: string
   position?: 'top' | 'bottom' | 'left' | 'right'
 }>(), {
+  content: '',
   position: 'top',
 })
+defineSlots<{
+  trigger?: (scope: { props: Record<string, unknown> }) => unknown
+  content?: () => unknown
+  default?: () => unknown
+}>()
 </script>
 
 <template>
-  <UiTrigger trigger="hover" :position="position" :popup-translate="[0, -4]">
-    <slot />
-    <template #content>
+  <Tooltip :delay="80" :close-delay="80">
+    <TooltipTrigger>
+      <template #render="{ props }">
+        <slot name="trigger" :props="props" />
+      </template>
+    </TooltipTrigger>
+    <TooltipContent :side="position" :side-offset="4">
       <div class="ui-tooltip">
         <slot name="content">
           {{ content }}
         </slot>
       </div>
-    </template>
-  </UiTrigger>
+    </TooltipContent>
+  </Tooltip>
 </template>
 
 <style scoped>

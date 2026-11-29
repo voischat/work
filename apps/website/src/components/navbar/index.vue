@@ -23,6 +23,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+const profileOpen = shallowRef(false)
+
 const { logout } = useAuthStore()
 const { isFullscreen, toggle: toggleFullScreen } = useFullscreen()
 
@@ -80,88 +82,99 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
       <div class="navbar-desktop">
         <li v-if="isDev">
           <UiTooltip :content="t('settings.language')">
-            <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
-              <template #icon>
-                <i class="i-carbon-translate" />
-              </template>
-            </UiButton>
+            <template #trigger="{ props: triggerProps }">
+              <UiButton v-bind="triggerProps" class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
+                <template #icon>
+                  <i class="i-carbon-translate" />
+                </template>
+              </UiButton>
+            </template>
           </UiTooltip>
         </li>
-        <UiTrigger trigger="click" position="br" :popup-translate="[0, 8]">
-          <UiButton class="nav-btn" variant="outline" shape="circle">
-            <template #icon>
-              <i class="i-carbon-book" />
-            </template>
-          </UiButton>
-          <template #content>
-            <div bg-white border rounded-lg p2 shadow-lg>
-              <UiLink
-                href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer"
-                block p2
-              >
-                {{ t('online-docs') }}
-              </UiLink>
-              <UiLink :href="webGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
-                {{ t('web-guide') }}
-              </UiLink>
-              <UiLink :href="appGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
-                {{ t('app-guide') }}
-              </UiLink>
-            </div>
+        <UiPopover side="bottom" align="end" :side-offset="8">
+          <template #trigger="{ props: triggerProps }">
+            <UiButton v-bind="triggerProps" class="nav-btn" variant="outline" shape="circle">
+              <template #icon>
+                <i class="i-carbon-book" />
+              </template>
+            </UiButton>
           </template>
-        </UiTrigger>
+          <div bg-white border rounded-lg p2 shadow-lg>
+            <UiLink
+              href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer"
+              block p2
+            >
+              {{ t('online-docs') }}
+            </UiLink>
+            <UiLink :href="webGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
+              {{ t('web-guide') }}
+            </UiLink>
+            <UiLink :href="appGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
+              {{ t('app-guide') }}
+            </UiLink>
+          </div>
+        </UiPopover>
         <UiTooltip
           :content="isFullscreen
             ? t('settings.navbar.screen.toExit')
             : t('settings.navbar.screen.toFull')
           "
         >
-          <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleFullScreen">
-            <template #icon>
-              <i v-if="isFullscreen" class="i-carbon-minimize" />
-              <i v-else class="i-carbon-maximize" />
-            </template>
-          </UiButton>
+          <template #trigger="{ props: triggerProps }">
+            <UiButton v-bind="triggerProps" class="nav-btn" variant="outline" shape="circle" @click="toggleFullScreen">
+              <template #icon>
+                <i v-if="isFullscreen" class="i-carbon-minimize" />
+                <i v-else class="i-carbon-maximize" />
+              </template>
+            </UiButton>
+          </template>
         </UiTooltip>
       </div>
 
-      <UiDropdown trigger="click" :popup-max-height="false">
-        <UiAvatar hover:op75 cursor-pointer :src="selfInfoStore.selfInfo?.avatar">
-          <i class="i-carbon-user" />
-        </UiAvatar>
+      <UiPopover v-model:open="profileOpen" side="bottom" align="start" :side-offset="8">
+        <template #trigger="{ props: triggerProps }">
+          <button
+            v-bind="triggerProps"
+            type="button"
+            class="flex items-center border-0 bg-transparent p-0 cursor-pointer"
+            :aria-label="selfInfoStore.selfInfo?.name ?? 'Account'"
+          >
+            <UiAvatar hover:op75 :src="selfInfoStore.selfInfo?.avatar">
+              <i class="i-carbon-user" />
+            </UiAvatar>
+          </button>
+        </template>
 
-        <template #content>
-          <div class="p4 flex-col gap-[15px] text-center items-center justify-center">
-            <div v-if="selfInfoStore.selfInfo" class="flex flex-col gap-2">
-              <div class="text-lg text-primary font-semibold">
-                {{ selfInfoStore.selfInfo.name }}
-              </div>
-              <div class="text-secondary text-sm">
-                {{ t('weila-number') }}: {{ selfInfoStore.selfInfo.user_num }}
-              </div>
-              <div class="flex items-center gap-2">
-                <UiTag color="blue" mxa>
-                  +{{ selfInfoStore.selfInfo.country_code }} {{ selfInfoStore.selfInfo.bind_phone }}
-                </UiTag>
-              </div>
+        <div class="p4 flex-col gap-[15px] text-center items-center justify-center bg-white border rounded-lg shadow-lg min-w-[220px]" @click="profileOpen = false">
+          <div v-if="selfInfoStore.selfInfo" class="flex flex-col gap-2">
+            <div class="text-lg text-primary font-semibold">
+              {{ selfInfoStore.selfInfo.name }}
             </div>
-            <div flex="~ col" mt6 gap2>
-              <UiButton @click="bindingPhoneModalVisible = true">
-                {{ t('binding-phone') }}
-              </UiButton>
-              <UiButton @click="resetPasswordModalVisible = true">
-                {{ t('button.reset-password') }}
-              </UiButton>
-              <UiButton @click="tryLogout">
-                {{ t('logout') }}
-              </UiButton>
-              <UiButton intent="danger" @click="deleteAccountModalVisible = true">
-                {{ t('button.delete-account') }}
-              </UiButton>
+            <div class="text-secondary text-sm">
+              {{ t('weila-number') }}: {{ selfInfoStore.selfInfo.user_num }}
+            </div>
+            <div class="flex items-center gap-2">
+              <UiTag color="blue" mxa>
+                +{{ selfInfoStore.selfInfo.country_code }} {{ selfInfoStore.selfInfo.bind_phone }}
+              </UiTag>
             </div>
           </div>
-        </template>
-      </UiDropdown>
+          <div flex="~ col" mt6 gap2>
+            <UiButton @click="bindingPhoneModalVisible = true">
+              {{ t('binding-phone') }}
+            </UiButton>
+            <UiButton @click="resetPasswordModalVisible = true">
+              {{ t('button.reset-password') }}
+            </UiButton>
+            <UiButton @click="tryLogout">
+              {{ t('logout') }}
+            </UiButton>
+            <UiButton intent="danger" @click="deleteAccountModalVisible = true">
+              {{ t('button.delete-account') }}
+            </UiButton>
+          </div>
+        </div>
+      </UiPopover>
     </UiSpace>
   </div>
 

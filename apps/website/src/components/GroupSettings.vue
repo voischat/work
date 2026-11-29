@@ -178,11 +178,13 @@ function getBurstModeLabel(mode?: number) {
             >
               <template #actions>
                 <UiDropdown position="br" :hide-on-select="false">
-                  <UiButton variant="text" size="mini">
-                    <template #icon>
-                      <i class="i-carbon-overflow-menu-horizontal" />
-                    </template>
-                  </UiButton>
+                  <template #trigger="{ props: triggerProps }">
+                    <UiButton v-bind="triggerProps" variant="text" size="mini">
+                      <template #icon>
+                        <i class="i-carbon-overflow-menu-horizontal" />
+                      </template>
+                    </UiButton>
+                  </template>
                   <template #content>
                     <UiDoption @click="handleEditMember(member)">
                       {{ t('button.edit') }}

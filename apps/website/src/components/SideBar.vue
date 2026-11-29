@@ -102,51 +102,56 @@ function goTo(path: string) {
       auto-open
       @menu-item-click="goTo"
     >
-      <UiTrigger v-if="corp" position="bl" :unmount-on-close="true" :popup-translate="[5, 5]" trigger="hover">
-        <div cursor-pointer text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between @click="goTo('/contact/org')">
-          <div flex gap-2 items-center>
-            <UiImage width="40" height="40" :src="corp.avatar" rounded-full size-10 />
-            <div>
-              <div font-bold truncate>
-                {{ corp.name }}
+      <UiPopover v-if="corp" side="bottom" align="start" :side-offset="5" :align-offset="5" hover>
+        <template #trigger="{ props: triggerProps }">
+          <button
+            v-bind="triggerProps"
+            type="button"
+            class="w-full cursor-pointer bg-transparent text-left text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between"
+            @click="goTo('/contact/org')"
+          >
+            <div flex gap-2 items-center>
+              <UiImage width="40" height="40" :src="corp.avatar" rounded-full size-10 />
+              <div>
+                <div font-bold truncate>
+                  {{ corp.name }}
+                </div>
+                <CertificationTag v-if="selfInfoStore.isOwner" />
               </div>
-              <CertificationTag v-if="selfInfoStore.isOwner" />
             </div>
-          </div>
-          <i class="i-carbon-chevron-right" />
-        </div>
-        <template #content>
-          <div bg-white border p4 rounded-lg space-y-4>
-            <UiDescriptions
-              :column="1"
-              :data="[
-                { label: t('corp.number'), value: String(corp?.num ?? '') },
-              ]"
-              bordered
-            />
-
-            <UiDescriptions
-              v-if="vip?.level"
-              :column="1"
-              :data="[
-                { label: t('vip.level'), value: vip?.name },
-                { label: t('vip.enable.time'), value: new Date(vip?.created * 1000).toLocaleDateString() },
-                { label: t('vip.expired.time'), value: new Date(vip?.expired * 1000).toLocaleDateString() },
-              ].filter(i => i && i.value)"
-              bordered
-            />
-            <UiDescriptions
-              :column="1"
-              :data="objectKeys(limitLabels).map((limit) => {
-                return {
-                  label: t(limitLabels[limit]),
-                  value: String(vip?.[limit] ?? ''),
-                }
-              }).filter(i => i.value)" bordered
-            />
-          </div>
+            <i class="i-carbon-chevron-right" />
+          </button>
         </template>
-      </UiTrigger>
+        <div bg-white border p4 rounded-lg space-y-4>
+          <UiDescriptions
+            :column="1"
+            :data="[
+              { label: t('corp.number'), value: String(corp?.num ?? '') },
+            ]"
+            bordered
+          />
+
+          <UiDescriptions
+            v-if="vip?.level"
+            :column="1"
+            :data="[
+              { label: t('vip.level'), value: vip?.name },
+              { label: t('vip.enable.time'), value: new Date(vip?.created * 1000).toLocaleDateString() },
+              { label: t('vip.expired.time'), value: new Date(vip?.expired * 1000).toLocaleDateString() },
+            ].filter(i => i && i.value)"
+            bordered
+          />
+          <UiDescriptions
+            :column="1"
+            :data="objectKeys(limitLabels).map((limit) => {
+              return {
+                label: t(limitLabels[limit]),
+                value: String(vip?.[limit] ?? ''),
+              }
+            }).filter(i => i.value)" bordered
+          />
+        </div>
+      </UiPopover>
       <UiMenuItem key="/contact/org">
         {{ $t('home') }}
       </UiMenuItem>

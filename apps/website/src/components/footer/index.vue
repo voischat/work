@@ -11,11 +11,13 @@ const { toggle: toggleLocales } = useToggleLocales()
   <footer flex="~ col center" p4 gap2 text-center>
     <p v-if="isDev">
       <UiTooltip :content="t('settings.language')">
-        <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
-          <template #icon>
-            <i class="i-carbon-translate" />
-          </template>
-        </UiButton>
+        <template #trigger="{ props: triggerProps }">
+          <UiButton v-bind="triggerProps" class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
+            <template #icon>
+              <i class="i-carbon-translate" />
+            </template>
+          </UiButton>
+        </template>
       </UiTooltip>
     </p>
     <p>
