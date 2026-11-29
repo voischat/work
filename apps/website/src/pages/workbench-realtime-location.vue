@@ -36,16 +36,16 @@ watch(selectedType, () => {
 <template>
   <div h-full min-h-0 flex flex-col>
     <div flex shrink-0 gap2 p4 bg-base>
-      <a-radio-group v-model="selectedType" type="button">
-        <a-radio value="group">
+      <UiRadioGroup v-model="selectedType" type="button">
+        <UiRadio value="group">
           {{ t('group.name') }}
-        </a-radio>
-        <a-radio value="dept">
+        </UiRadio>
+        <UiRadio value="dept">
           {{ t('dept.name') }}
-        </a-radio>
-      </a-radio-group>
+        </UiRadio>
+      </UiRadioGroup>
 
-      <a-select
+      <UiSelect
         v-model="selectedId"
         :options="currentOptions"
         :placeholder="t('hint.please-select')"

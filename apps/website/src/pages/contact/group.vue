@@ -207,7 +207,7 @@ function openGroupChat(group: GroupModel) {
                 {{ t('button.edit') }}
               </UiButton>
             </EditGroupModal>
-            <a-dropdown :hide-on-select="false">
+            <UiDropdown :hide-on-select="false">
               <UiButton @click="ensureGroupMembership(record.id)">
                 <template #icon>
                   <i class="i-carbon-chevron-down" />
@@ -215,26 +215,26 @@ function openGroupChat(group: GroupModel) {
               </UiButton>
               <template #content>
                 <div flex="~ col" p0>
-                  <a-doption v-if="canSendGroupMessage(record)" @click="openGroupChat(record)">
+                  <UiDoption v-if="canSendGroupMessage(record)" @click="openGroupChat(record)">
                     {{ t('button.send-message') }}
-                  </a-doption>
-                  <a-doption type="warning" @click="selectedGroup = record; isDeleteGroupModalOpen = true">
+                  </UiDoption>
+                  <UiDoption type="warning" @click="selectedGroup = record; isDeleteGroupModalOpen = true">
                     {{ t('button.delete') }}
-                  </a-doption>
+                  </UiDoption>
                 </div>
               </template>
-            </a-dropdown>
+            </UiDropdown>
           </div>
         </template>
       </DataTable>
-      <a-modal v-model:visible="isDeleteGroupModalOpen" :title="t('delete.modal.title')">
+      <UiModal v-model="isDeleteGroupModalOpen" :title="t('delete.modal.title')">
         <p>{{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}</p>
         <template #footer>
           <UiButton variant="primary" :loading="isDeleteGroupPending" @click="deleteGroup({ group_id: selectedGroup?.id })">
             {{ t('button.submit') }}
           </UiButton>
         </template>
-      </a-modal>
+      </UiModal>
     </UiCard>
   </UiPageHeader>
 </template>

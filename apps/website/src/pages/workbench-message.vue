@@ -768,8 +768,8 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
         />
       </a-resize-box>
     </div>
-    <a-modal
-      v-model:visible="isLocationPickerOpen" title="发送位置" :footer="false" width="min(960px, 92vw)"
+    <UiModal
+      v-model="isLocationPickerOpen" title="发送位置" :footer="false" width="min(960px, 92vw)"
       :mask-closable="!isSendingLocation" :esc-to-close="!isSendingLocation" :closable="!isSendingLocation"
       body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
     >
@@ -777,18 +777,18 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
       <div v-if="isSendingLocation" absolute inset-0 z-10 flex items-center justify-center bg-white:70 backdrop-blur-sm>
         <UiSpin tip="正在上传位置图片..." />
       </div>
-    </a-modal>
-    <a-modal
-      v-model:visible="isLocationModalOpen" title="查看位置" :footer="false" width="min(960px, 92vw)"
+    </UiModal>
+    <UiModal
+      v-model="isLocationModalOpen" title="查看位置" :footer="false" width="min(960px, 92vw)"
       body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
     >
       <LocationViewer
         v-if="isLocationModalOpen && displayedLocation" :latitude="displayedLocation.latitude"
         :longitude="displayedLocation.longitude" :name="displayedLocation.name" :address="displayedLocation.address"
       />
-    </a-modal>
-    <a-modal
-      v-model:visible="isDeleteSessionModalOpen" :title="t('chat.delete-session.title')" :footer="false"
+    </UiModal>
+    <UiModal
+      v-model="isDeleteSessionModalOpen" :title="t('chat.delete-session.title')" :footer="false"
       :mask-closable="!isDeletingSession" :esc-to-close="!isDeletingSession" :closable="!isDeletingSession"
     >
       <div>{{ t('chat.delete-session.content', { name: pendingDeleteSessionName }) }}</div>
@@ -800,7 +800,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           {{ t('button.confirm') }}
         </UiButton>
       </div>
-    </a-modal>
+    </UiModal>
     <ChatSessionPickerModal
       v-model:visible="isForwardPickerOpen"
       :core="weilaCore"

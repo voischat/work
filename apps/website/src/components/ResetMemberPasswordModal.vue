@@ -40,7 +40,7 @@ const submit = handleSubmit((values: any) => {
 </script>
 
 <template>
-  <a-modal v-model:visible="open" :title="t('reset-password.button')" :footer="false">
+  <UiModal v-model="open" :title="t('reset-password.button')" :footer="false">
     <UiDescriptions
       v-if="member"
       :column="1"
@@ -63,5 +63,5 @@ const submit = handleSubmit((values: any) => {
         </UiButton>
       </a-form-item>
     </a-form>
-  </a-modal>
+  </UiModal>
 </template>

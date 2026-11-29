@@ -168,7 +168,7 @@ async function handleSendMessage(member: Member) {
               {{ t('edit') }}
             </UiButton>
 
-            <a-dropdown
+            <UiDropdown
               v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
               :hide-on-select="false"
             >
@@ -179,22 +179,22 @@ async function handleSendMessage(member: Member) {
               </UiButton>
               <template #content>
                 <div flex="~ col" p0>
-                  <a-doption
+                  <UiDoption
                     v-if="!selfInfoStore.isCurrentUser(record.user_id)"
                     :disabled="startingSessionUserId === record.user_id"
                     @click="handleSendMessage(record)"
                   >
                     {{ t('button.send-message') }}
-                  </a-doption>
-                  <a-doption v-if="record.type !== 255" @click="selectedItem = record; isResetPasswordModalOpen = true">
+                  </UiDoption>
+                  <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isResetPasswordModalOpen = true">
                     {{ t('reset-password.button') }}
-                  </a-doption>
-                  <a-doption v-if="record.type !== 255" @click="selectedItem = record; isDeleteMemberModalOpen = true">
+                  </UiDoption>
+                  <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isDeleteMemberModalOpen = true">
                     {{ t('注销成员') }}
-                  </a-doption>
+                  </UiDoption>
                 </div>
               </template>
-            </a-dropdown>
+            </UiDropdown>
           </UiButtonGroup>
         </template>
       </MemberTable>

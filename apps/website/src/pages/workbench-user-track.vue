@@ -114,7 +114,7 @@ watch(map, (m) => {
           {{ t('user-track') }}
         </div>
         <div class="flex gap-2">
-          <a-date-picker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
+          <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
         </div>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto">

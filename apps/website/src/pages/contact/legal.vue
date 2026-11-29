@@ -129,7 +129,7 @@ function createUploadHandler(assign: (url: string) => void) {
     </UiSkeleton>
     <div v-else>
       <div p8 border-b>
-        <a-steps
+        <UiSteps
           :current="(() => {
             if (!data)
               return 1
@@ -142,11 +142,11 @@ function createUploadHandler(assign: (url: string) => void) {
           })()"
           w-300
         >
-          <a-step :title="$t('legal-form.step.fill-info')" :description="$t('legal-form.step.description.fill-info')" />
-          <a-step :title="$t('legal-form.step.waiting-verify')" :description="$t('legal-form.step.description.waiting-verify')" />
-          <a-step v-if="data?.state === 9" :title="$t('legal-form.step.failed')" :description="$t('legal-form.step.description.failed')" />
-          <a-step v-else :title="$t('legal-form.step.success')" :description="$t('legal-form.step.description.success')" />
-        </a-steps>
+          <UiStep :title="$t('legal-form.step.fill-info')" :description="$t('legal-form.step.description.fill-info')" />
+          <UiStep :title="$t('legal-form.step.waiting-verify')" :description="$t('legal-form.step.description.waiting-verify')" />
+          <UiStep v-if="data?.state === 9" :title="$t('legal-form.step.failed')" :description="$t('legal-form.step.description.failed')" />
+          <UiStep v-else :title="$t('legal-form.step.success')" :description="$t('legal-form.step.description.success')" />
+        </UiSteps>
       </div>
 
       <div v-if="data" p4 border-b>
@@ -188,11 +188,11 @@ function createUploadHandler(assign: (url: string) => void) {
       </div>
 
       <div v-if="data?.category !== 0" p4 border-b>
-        <a-radio-group v-model="category" type="button">
-          <a-radio :value="0">
+        <UiRadioGroup v-model="category" type="button">
+          <UiRadio :value="0">
             {{ $t('legal.enterprise') }}
-          </a-radio>
-        </a-radio-group>
+          </UiRadio>
+        </UiRadioGroup>
       </div>
       <div>
         <a-form

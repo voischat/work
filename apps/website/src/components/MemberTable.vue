@@ -174,7 +174,7 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
     @filter-change="filters => emit('filterChange', filters)"
   >
     <template #cell-state="{ record }">
-      <a-switch
+      <UiSwitch
         :disabled="record.type === 255"
         :default-checked="Boolean(!record.state)"
         :checked-value="0"
@@ -189,7 +189,7 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
         <template #unchecked>
           {{ t('member-state.paused') }}
         </template>
-      </a-switch>
+      </UiSwitch>
     </template>
 
     <template #cell-avatar="{ record }">

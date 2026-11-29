@@ -27,7 +27,7 @@ function handleSuccess() {
       {{ t('button.create-group') }}
     </UiButton>
   </slot>
-  <a-modal v-model:visible="open" :title=" t('button.create-group') " :footer="false">
+  <UiModal v-model="open" :title=" t('button.create-group') " :footer="false">
     <CreateGroupForm v-if="open" :dept-id="props.deptId" @success="handleSuccess" />
-  </a-modal>
+  </UiModal>
 </template>

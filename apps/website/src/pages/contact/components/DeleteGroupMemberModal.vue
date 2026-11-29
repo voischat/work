@@ -62,9 +62,9 @@ const { mutateAsync, isPending } = useWeilaMutation<{
       </UiButton>
     </template>
   </ModalTrigger>
-  <a-modal
+  <UiModal
     v-else
-    v-model:visible="open"
+    v-model="open"
     :title="t('delete.modal.title')"
     :mask-closable="false"
     :esc-to-close="!isPending"
@@ -87,5 +87,5 @@ const { mutateAsync, isPending } = useWeilaMutation<{
         {{ t('button.submit') }}
       </UiButton>
     </template>
-  </a-modal>
+  </UiModal>
 </template>

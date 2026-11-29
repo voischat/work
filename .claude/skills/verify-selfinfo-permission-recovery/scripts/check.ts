@@ -43,7 +43,7 @@ const switchState = (): Promise<string> =>
       (el) => el.textContent.trim() === '部门管理员',
     )
     const item = label?.closest('.arco-form-item')
-    const sw = item?.querySelector('button.arco-switch')
+    const sw = item?.querySelector('button.ui-switch')
     return sw ? (sw.disabled ? 'disabled' : 'enabled') : 'missing'
   })
 
@@ -53,7 +53,7 @@ const ensureConsole = async (): Promise<void> => {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await page.waitForFunction(
-        () => Boolean(document.querySelector('.arco-menu')) || location.hash.includes('#/contact/'),
+        () => Boolean(document.querySelector('.ui-menu')) || location.hash.includes('#/contact/'),
         undefined,
         { timeout: 15000 },
       )

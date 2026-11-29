@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { ModalConfig } from '@arco-design/web-vue'
 import type { UiButtonProps } from '~/components/ui/button'
+import type { UiModalProps } from '~/components/ui/modal'
 
 withDefaults(defineProps<{
   title: string
   trigger?: UiButtonProps
-  modal?: Omit<ModalConfig, 'content' | 'footer'>
+  modal?: Omit<UiModalProps, 'modelValue' | 'title'>
 }>(), {
   trigger: () => ({}),
   modal: () => ({}),
@@ -28,11 +28,11 @@ const open = defineModel('open', { default: false })
       </UiButton>
     </slot>
   </div>
-  <a-modal v-if="open" v-bind="modal" v-model:visible="open" :footer="!!slots.footer" :title>
+  <UiModal v-if="open" v-bind="modal" v-model="open" :footer="!!slots.footer" :title>
     <slot name="content" />
 
     <template #footer>
       <slot name="footer" />
     </template>
-  </a-modal>
+  </UiModal>
 </template>

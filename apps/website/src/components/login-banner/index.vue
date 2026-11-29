@@ -16,11 +16,11 @@ const carouselItem = computed(() => [
 <template>
   <div class="banner" w-550px>
     <div class="banner-inner">
-      <a-carousel class="carousel" animation-name="fade">
-        <a-carousel-item v-for="item in carouselItem" :key="item.slogan" flex items-center bg="#f7f7f7">
+      <UiCarousel class="carousel">
+        <UiCarouselItem v-for="item in carouselItem" :key="item.slogan" flex items-center bg="#f7f7f7">
           <img :src="item.image">
-        </a-carousel-item>
-      </a-carousel>
+        </UiCarouselItem>
+      </UiCarousel>
     </div>
   </div>
 </template>

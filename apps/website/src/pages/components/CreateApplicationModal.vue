@@ -42,7 +42,7 @@ const submit = handleSubmit(() => {
   <UiButton variant="primary" @click="open = true">
     {{ t('application.create') }}
   </UiButton>
-  <a-modal v-model:visible="open" :title="t('application.create')" :footer="false">
+  <UiModal v-model="open" :title="t('application.create')" :footer="false">
     <a-form :rules :model="form" auto-label-width @submit="submit">
       <a-form-item field="name" :label="t('application.name-label')">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
@@ -53,5 +53,5 @@ const submit = handleSubmit(() => {
         </UiButton>
       </a-form-item>
     </a-form>
-  </a-modal>
+  </UiModal>
 </template>

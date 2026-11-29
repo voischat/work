@@ -91,7 +91,7 @@ $inspect(data)
       <h1 class="text-2xl font-bold">
         {{ route.params.group_name }}
       </h1>
-      <a-date-picker v-model="date" />
+      <UiDatePicker v-model="date" />
     </header>
     <div relative of-scroll>
       <UiEmpty v-if="!data?.pages.length || !Object.keys(users).length" absolute position-center />

@@ -133,7 +133,7 @@ console.log(
     '.org-tree-member-item[aria-pressed="true"]',
   ),
 )
-await page.click('.arco-modal-footer .arco-btn-primary')
+await page.click('.ui-modal-footer .ui-btn-primary')
 await page.waitForTimeout(3000)
 await drain(8, 250) // events buffer until read
 

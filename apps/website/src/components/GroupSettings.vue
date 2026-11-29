@@ -177,21 +177,21 @@ function getBurstModeLabel(mode?: number) {
               @select="handleEditMember(member)"
             >
               <template #actions>
-                <a-dropdown position="br" :hide-on-select="false">
+                <UiDropdown position="br" :hide-on-select="false">
                   <UiButton variant="text" size="mini">
                     <template #icon>
                       <i class="i-carbon-overflow-menu-horizontal" />
                     </template>
                   </UiButton>
                   <template #content>
-                    <a-doption @click="handleEditMember(member)">
+                    <UiDoption @click="handleEditMember(member)">
                       {{ t('button.edit') }}
-                    </a-doption>
-                    <a-doption @click="memberToDelete = member; isDeleteModalOpen = true">
+                    </UiDoption>
+                    <UiDoption @click="memberToDelete = member; isDeleteModalOpen = true">
                       <span class="text-red-6">{{ t('button.delete') }}</span>
-                    </a-doption>
+                    </UiDoption>
                   </template>
-                </a-dropdown>
+                </UiDropdown>
               </template>
             </OrgTreeMemberItem>
           </div>

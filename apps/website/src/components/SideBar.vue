@@ -96,13 +96,13 @@ function goTo(path: string) {
 
 <template>
   <div h-full>
-    <a-menu
+    <UiMenu
       :selected-keys="[curPath]"
       :style="{ width: '200px', height: '100%' }"
       auto-open
       @menu-item-click="goTo"
     >
-      <a-trigger v-if="corp" position="bl" auto-fit-position :unmount-on-close="true" :popup-translate="[5, 5]" trigger="hover">
+      <UiTrigger v-if="corp" position="bl" :unmount-on-close="true" :popup-translate="[5, 5]" trigger="hover">
         <div cursor-pointer text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between @click="goTo('/contact/org')">
           <div flex gap-2 items-center>
             <UiImage width="40" height="40" :src="corp.avatar" rounded-full size-10 />
@@ -146,22 +146,22 @@ function goTo(path: string) {
             />
           </div>
         </template>
-      </a-trigger>
-      <a-menu-item key="/contact/org">
+      </UiTrigger>
+      <UiMenuItem key="/contact/org">
         {{ $t('home') }}
-      </a-menu-item>
-      <a-sub-menu v-for="{ name, submenu } in menu" :key="name">
+      </UiMenuItem>
+      <UiSubMenu v-for="{ name, submenu } in menu" :key="name">
         <template #title>
           {{ name }}
         </template>
-        <a-menu-item
+        <UiMenuItem
           v-for="i in submenu" :key="i.path"
           v-tips="() => isPathVipGated(i.path, vip, i.meta?.vip) ? t('tooltips.vip-unsupported') : ''"
           :disabled="isPathVipGated(i.path, vip, i.meta?.vip)"
         >
           {{ $t(i.meta.name || '') }}
-        </a-menu-item>
-      </a-sub-menu>
-    </a-menu>
+        </UiMenuItem>
+      </UiSubMenu>
+    </UiMenu>
   </div>
 </template>

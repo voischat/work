@@ -52,7 +52,7 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
 </script>
 
 <template>
-  <a-modal v-model:visible="open" :footer="false">
+  <UiModal v-model="open" :footer="false">
     <template #title>
       <div>{{ t('binding-phone-form.title') }}</div>
     </template>
@@ -64,12 +64,12 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
     <a-form style="margin: 0 auto; width: fit-content;" :model="form" :rules layout="vertical" @submit="submit">
       <a-form-item field="phone" hide-label>
         <UiInputGroup>
-          <a-select v-model="form.country_code" style="width: 100px" :placeholder="t('binding-phone-form.placeholder.country-code')">
-            <a-option value="86" label="+86" />
-            <a-option value="852" label="+852" />
-            <a-option value="853" label="+853" />
-            <a-option value="886" label="+886" />
-          </a-select>
+          <UiSelect v-model="form.country_code" style="width: 100px" :placeholder="t('binding-phone-form.placeholder.country-code')">
+            <UiOption value="86" label="+86" />
+            <UiOption value="852" label="+852" />
+            <UiOption value="853" label="+853" />
+            <UiOption value="886" label="+886" />
+          </UiSelect>
           <UiInput
             v-model="form.phone"
             :placeholder="t('binding-phone-form.placeholder.phone')"
@@ -115,5 +115,5 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
         </UiButton>
       </a-form-item>
     </a-form>
-  </a-modal>
+  </UiModal>
 </template>

@@ -96,11 +96,11 @@ defineExpose({
     </p>
   </div>
 
-  <a-modal v-model:visible="isCropperModalVisible" :footer="false" :title=" t('crop.avatar') ">
+  <UiModal v-model="isCropperModalVisible" :footer="false" :title=" t('crop.avatar') ">
     <!-- @vue-expect-error type error -->
     <TheCropper v-if="file" :file="file" @save="onSave" />
     <div v-else>
       {{ t('no-data') }}
     </div>
-  </a-modal>
+  </UiModal>
 </template>

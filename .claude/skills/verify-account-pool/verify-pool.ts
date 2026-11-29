@@ -78,10 +78,10 @@ try {
           ? 'enabled'
           : 'missing'
       const actual = await page.evaluate((name) => {
-        const el = [...document.querySelectorAll('.arco-menu-item')].find(
+        const el = [...document.querySelectorAll('.ui-menu-item')].find(
           (x) => x.textContent.trim() === name,
         )
-        return el ? (el.className.includes('arco-menu-disabled') ? 'disabled' : 'enabled') : 'missing'
+        return el ? (el.className.includes('ui-menu-item-disabled') ? 'disabled' : 'enabled') : 'missing'
       }, item)
       if (actual === expected) note(`PASS ${tier} sidebar ${item} ${actual}`)
       else note(`FAIL ${tier} sidebar ${item} expected ${expected}, got '${actual}'`)

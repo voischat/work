@@ -87,14 +87,14 @@ try {
 
   const sidebarState = (item: string): Promise<string> =>
     page.evaluate((name) => {
-      const el = [...document.querySelectorAll('.arco-menu-item')].find(
+      const el = [...document.querySelectorAll('.ui-menu-item')].find(
         (x) => x.textContent.trim() === name,
       )
-      return el ? (el.className.includes('arco-menu-disabled') ? 'disabled' : 'enabled') : 'missing'
+      return el ? (el.className.includes('ui-menu-item-disabled') ? 'disabled' : 'enabled') : 'missing'
     }, item)
   const hoverTitle = (item: string): Promise<string> =>
     page.evaluate((name) => {
-      const el = [...document.querySelectorAll('.arco-menu-item')].find(
+      const el = [...document.querySelectorAll('.ui-menu-item')].find(
         (x) => x.textContent.trim() === name,
       )
       if (!el) return ''
@@ -123,14 +123,14 @@ try {
   // (the 106 pool orgs are named 微喇标准版/微喇旗舰版 ...). The sidebar uses
   // UnoCSS attributify syntax, so the trigger carries no class to match.
   const hoverCorp = await page.evaluate(() => {
-    const trigger = document.querySelector('.arco-menu [cursor-pointer]')
+    const trigger = document.querySelector('.ui-menu [cursor-pointer]')
     if (!trigger) return false
     trigger.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }))
     return true
   })
   if (hoverCorp) await page.waitForTimeout(500)
   const badge = await page.evaluate(() => {
-    const popup = [...document.querySelectorAll('.arco-trigger-popup')]
+    const popup = [...document.querySelectorAll('.ui-trigger-popup')]
       .find(p => (p.textContent || '').includes('会员等级'))
     if (!popup) return 'none'
     const match = (popup.textContent || '').match(/会员等级(.+?)会员生效时间/)
@@ -153,7 +153,7 @@ try {
     await page.waitForTimeout(2000)
     await page.screenshot({ path: join(CFG.outDir, `${shot}.png`) })
     return await page.evaluate(() => {
-      const m = [...document.querySelectorAll('.arco-modal')]
+      const m = [...document.querySelectorAll('.ui-modal')]
         .filter((x) => x.offsetParent !== null)
         .pop()
       if (!m) return { error: 'no visible modal' }
@@ -174,7 +174,7 @@ try {
       }
       const locEl = labelEls.find((l) => l.textContent.includes('位置共享'))
       const locRow = locEl ? locEl.closest('.arco-form-item') || locEl.parentElement : null
-      const locSwitch = locRow ? locRow.querySelector('.arco-switch') : null
+      const locSwitch = locRow ? locRow.querySelector('.ui-switch') : null
       let locTitle = ''
       if (locSwitch) {
         locSwitch.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }))
@@ -199,7 +199,7 @@ try {
   }
   const closeModals = (): Promise<void> =>
     page.evaluate(() => {
-      [...document.querySelectorAll('.arco-modal .arco-modal-close-btn')]
+      [...document.querySelectorAll('.ui-modal .ui-modal-close')]
         .filter((b) => b.offsetParent !== null)
         .forEach((b) => b.click())
     })

@@ -37,18 +37,18 @@ Linked-SDK changes: re-pointing `apps/website/node_modules/@vois/weila-sdk-core`
 await page.goto(`${BASE}/`, { timeout: 30000 })
 await page.waitForTimeout(8000)
 let snap = await page.snapshot()
-if (!snap.includes('用户名/手机号') && !snap.includes('arco-menu')) {
+if (!snap.includes('用户名/手机号') && !snap.includes('ui-menu')) {
   await page.goto(`${BASE}/`, { timeout: 30000 }) // first module-graph transform can stall a blank load
   await page.waitForTimeout(8000)
   snap = await page.snapshot()
 }
-console.log(snap.includes('用户名/手机号') || snap.includes('arco-menu') ? 'APP_OK' : 'APP_EMPTY')
+console.log(snap.includes('用户名/手机号') || snap.includes('ui-menu') ? 'APP_OK' : 'APP_EMPTY')
 console.log(snap.split('\n').slice(0, 20).join('\n'))
 ```
 
 One retry is the allowance — the first cold transform of App.vue can stall the initial load without any error. Two empty snapshots in a row means a real break: read `grep -v "\[vite\] (client)" <logfile>` for server-side errors.
 
-The blank-page trap also hits post-login navigation: after the 登录 click, wait for the URL to move off `#/login` and for the console sidebar (`.arco-menu`) to mount before driving further.
+The blank-page trap also hits post-login navigation: after the 登录 click, wait for the URL to move off `#/login` and for the console sidebar (`.ui-menu`) to mount before driving further.
 
 The Ego profile keeps its localStorage across TaskSpaces, so the session on screen can come from an earlier run, from a [pool account](../verify-account-pool/SKILL.md), or from a person at the browser. If the snapshot shows the console sidebar instead of the login form, a session is already active; do not clear site storage to force the form. Check who is signed in before driving the form by hand: the corp name sits in the sidebar's `[cursor-pointer]` block.
 

@@ -153,14 +153,14 @@ function confirmDelete() {
         </template>
       </DataTable>
 
-      <a-modal v-model:visible="isDeleteModalOpen" :title="t('button.delete')">
+      <UiModal v-model="isDeleteModalOpen" :title="t('button.delete')">
         <p>{{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}</p>
         <template #footer>
           <UiButton variant="primary" :loading="isDeletePending" @click="confirmDelete">
             {{ t('button.submit') }}
           </UiButton>
         </template>
-      </a-modal>
+      </UiModal>
     </UiCard>
   </UiPageHeader>
 </template>
