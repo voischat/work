@@ -1,5 +1,18 @@
 <script setup lang="ts">
-import { computed, onUnmounted, shallowRef, watch } from 'vue'
+import {
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+  DatePicker,
+  DatePickerContent,
+  DatePickerTrigger,
+} from '@ui-sdk/vue/date-picker'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(defineProps<{
@@ -18,32 +31,8 @@ const emit = defineEmits<{
 }>()
 
 const { locale } = useI18n()
-const open = shallowRef(false)
 
-function parse(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match)
-    return undefined
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-}
-
-function format(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${month}-${day}`
-}
-
-const view = shallowRef(parse(props.modelValue) ?? new Date())
-const selected = computed(() => parse(props.modelValue))
-const monthLabel = computed(() => {
-  const year = view.value.getFullYear()
-  const month = view.value.getMonth() + 1
-  return locale.value.startsWith('zh')
-    ? `${year}年${month}月`
-    : `${year}-${String(month).padStart(2, '0')}`
-})
-
-const weekdays = computed(() => locale.value.startsWith('zh')
+const weekdayLabels = computed(() => locale.value.startsWith('zh')
   ? ['一', '二', '三', '四', '五', '六', '日']
   : [
       'Mo',
@@ -55,101 +44,70 @@ const weekdays = computed(() => locale.value.startsWith('zh')
       'Su',
     ])
 
-const days = computed(() => {
-  const first = new Date(view.value.getFullYear(), view.value.getMonth(), 1)
-  const offset = (first.getDay() + 6) % 7
-  const start = new Date(first)
-  start.setDate(first.getDate() - offset)
-  return Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(start)
-    date.setDate(start.getDate() + index)
-    return {
-      date,
-      inMonth: date.getMonth() === view.value.getMonth(),
-      selected: selected.value?.getTime() === date.getTime(),
-      today: format(new Date()) === format(date),
-      disabled: props.disabledDate?.(date) ?? false,
-    }
-  })
+function toDate(iso: string) {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Date(year!, month! - 1, day!)
+}
+
+const unavailable = computed(() => {
+  if (!props.disabledDate)
+    return undefined
+  return (iso: string) => props.disabledDate!(toDate(iso))
 })
 
-function shiftMonth(delta: number) {
-  view.value = new Date(view.value.getFullYear(), view.value.getMonth() + delta, 1)
-}
-
-function choose(date: Date) {
-  const value = format(date)
-  emit('update:modelValue', value)
-  emit('change', value)
-  open.value = false
-}
-
-watch(() => props.modelValue, (value) => {
-  const date = parse(value)
-  if (date)
-    view.value = date
-})
-
-let stopClick: (() => void) | undefined
-
-function onDocumentPointerDown(event: MouseEvent) {
-  if (!open.value)
+function onValueChange(value: string | string[] | null) {
+  if (Array.isArray(value))
     return
-  const root = (event.target as HTMLElement).closest?.('.ui-date-picker')
-  if (root)
-    return
-  open.value = false
+  const next = value ?? ''
+  emit('update:modelValue', next)
+  emit('change', next)
 }
-
-function bind() {
-  document.addEventListener('mousedown', onDocumentPointerDown, true)
-  stopClick = () => document.removeEventListener('mousedown', onDocumentPointerDown, true)
-}
-
-bind()
-onUnmounted(() => stopClick?.())
 </script>
 
 <template>
-  <span class="ui-date-picker">
-    <span class="ui-date-trigger" :class="[open && 'ui-date-trigger-open']" @click="open = !open">
+  <DatePicker
+    :value="modelValue || null"
+    :unavailable="unavailable"
+    :locale="locale"
+    :week-starts-on="1"
+    fixed-weeks
+    show-outside-days
+    presentation="popover"
+    class="ui-date-picker"
+    @value-change="onValueChange"
+  >
+    <DatePickerTrigger class="ui-date-trigger">
       <span v-if="modelValue" class="ui-date-value">{{ modelValue }}</span>
       <span v-else class="ui-date-placeholder">{{ placeholder }}</span>
       <i class="ui-date-icon i-carbon-calendar" />
-    </span>
-    <div v-if="open" class="ui-date-popup">
+    </DatePickerTrigger>
+    <DatePickerContent class="ui-date-popup" side="bottom" align="start" :side-offset="4">
       <div class="ui-date-header">
-        <button type="button" class="ui-date-nav" @click="shiftMonth(-1)">
+        <CalendarPrevious class="ui-date-nav">
           <i class="i-carbon-chevron-left" />
-        </button>
-        <span class="ui-date-month">{{ monthLabel }}</span>
-        <button type="button" class="ui-date-nav" @click="shiftMonth(1)">
+        </CalendarPrevious>
+        <CalendarHeading class="ui-date-month" />
+        <CalendarNext class="ui-date-nav">
           <i class="i-carbon-chevron-right" />
-        </button>
+        </CalendarNext>
       </div>
-      <div class="ui-date-weekdays">
-        <span v-for="day in weekdays" :key="day">{{ day }}</span>
-      </div>
-      <div class="ui-date-days">
-        <button
-          v-for="cell in days" :key="cell.date.getTime()"
-          type="button"
-          class="ui-date-day" :class="[
-            !cell.inMonth && 'ui-date-day-outside',
-            cell.selected && 'ui-date-day-selected',
-            cell.today && 'ui-date-day-today',
-          ]"
-          :disabled="cell.disabled"
-          @click="choose(cell.date)"
-        >
-          {{ cell.date.getDate() }}
-        </button>
-      </div>
-    </div>
-  </span>
+      <CalendarGrid class="ui-date-grid">
+        <CalendarWeekdays v-slot="{ index }">
+          <CalendarWeekday v-slot="{ state }" :index="index" class="ui-date-weekday">
+            {{ weekdayLabels[index] ?? state.label }}
+          </CalendarWeekday>
+        </CalendarWeekdays>
+        <CalendarWeeks v-slot="{ cell }">
+          <CalendarDay v-slot="{ state }" :value="cell.date" class="ui-date-day">
+            <span class="ui-date-day-label">{{ Number(state.date.slice(-2)) }}</span>
+          </CalendarDay>
+        </CalendarWeeks>
+      </CalendarGrid>
+    </DatePickerContent>
+  </DatePicker>
 </template>
 
-<style scoped>
+<style>
 .ui-date-picker {
   position: relative;
   display: inline-flex;
@@ -164,7 +122,9 @@ onUnmounted(() => stopClick?.())
   height: 32px;
   padding: 0 12px;
   color: var(--ui-color-text-1);
+  font-family: inherit;
   font-size: 14px;
+  text-align: left;
   background: var(--ui-color-fill-2);
   border: 1px solid transparent;
   border-radius: var(--ui-radius-sm);
@@ -175,7 +135,7 @@ onUnmounted(() => stopClick?.())
   background: var(--ui-color-fill-3);
 }
 
-.ui-date-trigger-open {
+.ui-date-trigger[data-open] {
   background: var(--ui-color-bg-2);
   border-color: var(--ui-color-primary);
 }
@@ -205,10 +165,6 @@ onUnmounted(() => stopClick?.())
 }
 
 .ui-date-popup {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 1100;
   box-sizing: border-box;
   width: 280px;
   padding: 12px;
@@ -242,63 +198,76 @@ onUnmounted(() => stopClick?.())
   background: var(--ui-color-fill-2);
 }
 
+.ui-date-nav[data-disabled] {
+  color: var(--ui-color-text-4);
+  cursor: not-allowed;
+}
+
 .ui-date-month {
   color: var(--ui-color-text-1);
   font-size: 14px;
   font-weight: 500;
 }
 
-.ui-date-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  margin-bottom: 4px;
+.ui-date-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ui-date-weekday {
+  width: 14.2857%;
+  height: 24px;
+  padding: 0;
   color: var(--ui-color-text-3);
   font-size: 12px;
+  font-weight: 400;
   text-align: center;
 }
 
-.ui-date-days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-
 .ui-date-day {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   height: 32px;
+  padding: 0;
   color: var(--ui-color-text-1);
   font-family: inherit;
   font-size: 14px;
-  background: none;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.ui-date-day-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border: 1px solid transparent;
   border-radius: var(--ui-radius-sm);
   cursor: pointer;
 }
 
-.ui-date-day:hover {
+.ui-date-day:not([data-disabled]):hover .ui-date-day-label {
   background: var(--ui-color-fill-2);
 }
 
-.ui-date-day-outside {
+.ui-date-day[data-outside] .ui-date-day-label {
   color: var(--ui-color-text-4);
 }
 
-.ui-date-day-today {
+.ui-date-day[data-today]:not([data-selected]) .ui-date-day-label {
   border-color: var(--ui-color-primary);
 }
 
-.ui-date-day-selected {
+.ui-date-day[data-selected] .ui-date-day-label {
   color: #fff;
   background: var(--ui-color-primary);
 }
 
-.ui-date-day-selected:hover {
+.ui-date-day[data-selected]:hover .ui-date-day-label {
   background: var(--ui-color-primary-hover);
 }
 
-.ui-date-day:disabled {
+.ui-date-day[data-disabled] .ui-date-day-label {
   color: var(--ui-color-text-4);
   background: none;
   cursor: not-allowed;
