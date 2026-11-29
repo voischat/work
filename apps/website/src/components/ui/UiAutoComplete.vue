@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { computed, onUnmounted, shallowRef, useTemplateRef } from 'vue'
-import UiInput from './UiInput.vue'
+import {
+  Autocomplete,
+  AutocompleteClear,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+} from '@ui-sdk/vue/autocomplete'
+import { computed, shallowRef, useTemplateRef } from 'vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string | number
@@ -19,92 +26,79 @@ const emit = defineEmits<{
   'select': [value: string]
 }>()
 
-const open = shallowRef(false)
-const rootRef = useTemplateRef<HTMLElement>('rootRef')
 const value = computed(() => String(props.modelValue ?? ''))
-
-const filtered = computed(() => {
+const open = shallowRef(false)
+const anchorRef = useTemplateRef<HTMLElement>('anchorRef')
+const visibleData = computed(() => {
   const keyword = value.value.trim().toLowerCase()
   if (!keyword)
     return props.data
   return props.data.filter(item => item.toLowerCase().includes(keyword))
 })
 
-function onInput(next: string) {
+function onValueChange(next: string, details: { reason: string }) {
   emit('update:modelValue', next)
-  open.value = true
+  if (details.reason === 'item-press')
+    emit('select', next)
 }
 
-function choose(item: string) {
-  emit('update:modelValue', item)
-  emit('select', item)
-  open.value = false
+function onOpenChange(next: boolean) {
+  open.value = next
 }
-
-let stopClick: (() => void) | undefined
-
-function onDocumentPointerDown(event: MouseEvent) {
-  if (!open.value)
-    return
-  if (rootRef.value?.contains(event.target as Node))
-    return
-  open.value = false
-}
-
-function onFocusOut(event: FocusEvent) {
-  const next = event.relatedTarget as Node | null
-  if (next && rootRef.value?.contains(next))
-    return
-  open.value = false
-}
-
-function bind() {
-  document.addEventListener('mousedown', onDocumentPointerDown, true)
-  stopClick = () => document.removeEventListener('mousedown', onDocumentPointerDown, true)
-}
-
-bind()
-onUnmounted(() => stopClick?.())
 </script>
 
 <template>
-  <span ref="rootRef" class="ui-autocomplete" @focusout="onFocusOut">
-    <UiInput
-      :model-value="modelValue"
-      :placeholder="placeholder"
-      :clearable="clearable"
-      @update:model-value="onInput"
-      @focusin="open = true"
-    />
-    <div v-if="open && filtered.length" class="ui-autocomplete-popup">
-      <button
-        v-for="item in filtered" :key="item"
-        type="button"
-        class="ui-autocomplete-option"
-        @mousedown.prevent
-        @click="choose(item)"
-      >
-        <slot name="option" :data="{ label: item }">
-          {{ item }}
-        </slot>
-      </button>
-    </div>
-  </span>
+  <div class="ui-autocomplete">
+    <Autocomplete
+      :value="value"
+      :items="data"
+      open-on-focus
+      filter="contains"
+      @value-change="onValueChange"
+      @open-change="onOpenChange"
+    >
+      <span ref="anchorRef" class="ui-input ui-input-medium" :class="{ 'ui-input-focused': open }">
+        <AutocompleteInput
+          class="ui-input-inner"
+          :placeholder="placeholder"
+          :aria-label="placeholder"
+        />
+        <AutocompleteClear v-if="clearable" class="ui-input-clear" aria-label="Clear">
+          <i class="i-carbon-close-filled" />
+        </AutocompleteClear>
+      </span>
+      <AutocompleteContent v-if="visibleData.length" class="ui-autocomplete-popup" :anchor="anchorRef" :side-offset="4">
+        <AutocompleteList>
+          <AutocompleteItem
+            v-for="item in visibleData"
+            :key="item"
+            :value="item"
+            class="ui-autocomplete-option"
+          >
+            <slot name="option" :data="{ label: item }">
+              {{ item }}
+            </slot>
+          </AutocompleteItem>
+        </AutocompleteList>
+      </AutocompleteContent>
+    </Autocomplete>
+  </div>
 </template>
 
-<style scoped>
+<style>
 .ui-autocomplete {
-  position: relative;
   display: block;
   width: 100%;
 }
 
+.ui-autocomplete .ui-input:focus-within {
+  background: var(--ui-color-bg-2);
+  border-color: var(--ui-color-primary);
+}
+
 .ui-autocomplete-popup {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  z-index: 1100;
+  box-sizing: border-box;
+  min-width: calc(var(--anchor-width, 200px) + 24px);
   max-height: 240px;
   padding: 4px 0;
   overflow-y: auto;
@@ -129,7 +123,7 @@ onUnmounted(() => stopClick?.())
   cursor: pointer;
 }
 
-.ui-autocomplete-option:hover {
+.ui-autocomplete-option[data-highlighted] {
   background: var(--ui-color-fill-2);
 }
 </style>

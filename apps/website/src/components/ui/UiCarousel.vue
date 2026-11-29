@@ -1,64 +1,44 @@
 <script setup lang="ts">
-import { onUnmounted, provide, shallowRef } from 'vue'
-import { carouselKey } from './carousel'
+import { Carousel, CarouselContent, CarouselViewport } from '@ui-sdk/vue/carousel'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   autoplay?: boolean
   interval?: number
 }>(), {
   autoplay: true,
   interval: 4000,
 })
-
-const items = shallowRef<number[]>([])
-const active = shallowRef(0)
-let nextId = 0
-
-function register() {
-  const id = nextId++
-  items.value = [...items.value, id]
-  return id
-}
-
-function unregister(id: number) {
-  items.value = items.value.filter(item => item !== id)
-  if (active.value >= items.value.length)
-    active.value = 0
-}
-
-let timer: ReturnType<typeof setInterval> | undefined
-
-if (props.autoplay) {
-  timer = setInterval(() => {
-    if (items.value.length > 1)
-      active.value = (active.value + 1) % items.value.length
-  }, props.interval)
-}
-
-onUnmounted(() => {
-  if (timer)
-    clearInterval(timer)
-})
-
-provide(carouselKey, {
-  active,
-  register,
-  unregister,
-  indexOf: (id: number) => items.value.indexOf(id),
-})
 </script>
 
 <template>
-  <div class="ui-carousel">
-    <slot />
-  </div>
+  <Carousel
+    class="ui-carousel"
+    aria-label="Carousel"
+    :default-playing="autoplay"
+    :interval="interval"
+    loop
+  >
+    <CarouselViewport class="ui-carousel-viewport">
+      <CarouselContent class="ui-carousel-content">
+        <slot />
+      </CarouselContent>
+    </CarouselViewport>
+  </Carousel>
 </template>
 
 <style scoped>
 .ui-carousel {
-  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ui-carousel-viewport {
   width: 100%;
   height: 100%;
   overflow: hidden;
+}
+
+.ui-carousel-content {
+  height: 100%;
 }
 </style>
