@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { UiModalProps } from './modal'
-import { computed, onUnmounted, watch } from 'vue'
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/vue/dialog'
+import { computed } from 'vue'
 
 const props = withDefaults(defineProps<UiModalProps>(), {
   modelValue: false,
@@ -26,116 +27,89 @@ const widthStyle = computed(() => {
     : props.width
 })
 
-let lockCount = 0
-let previousOverflow = ''
-
-function lockScroll() {
-  if (lockCount++ === 0) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-  }
-}
-
-function unlockScroll() {
-  if (lockCount > 0 && --lockCount === 0)
-    document.body.style.overflow = previousOverflow
-}
-
-function close() {
+function onOpenChange(open: boolean, details: { reason: string, cancel: () => void }) {
+  if (open)
+    return
+  if (details.reason === 'escape-key' && !props.escToClose)
+    return details.cancel()
+  if (details.reason === 'outside-press' && !props.maskClosable)
+    return details.cancel()
   emit('update:modelValue', false)
   emit('cancel')
 }
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.defaultPrevented)
-    return
-  if (event.key === 'Escape' && props.escToClose)
-    close()
-}
-
-watch(() => props.modelValue, (open) => {
-  if (open) {
-    lockScroll()
-    document.addEventListener('keydown', onKeydown)
-  }
-  else {
-    unlockScroll()
-    document.removeEventListener('keydown', onKeydown)
-  }
-}, { immediate: true })
-
-onUnmounted(() => {
-  if (props.modelValue) {
-    unlockScroll()
-    document.removeEventListener('keydown', onKeydown)
-  }
-})
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="ui-modal-fade">
-      <div v-if="modelValue" class="ui-modal-root">
-        <div class="ui-modal-mask" @click="maskClosable && close()" />
-        <div class="ui-modal-wrapper" @click.self="maskClosable && close()">
-          <div class="ui-modal" :style="{ width: widthStyle }">
-            <div v-if="title || closable" class="ui-modal-header">
-              <div class="ui-modal-title">
-                {{ title }}
-              </div>
-              <button v-if="closable" type="button" class="ui-modal-close" @click="close">
-                <i class="i-carbon-close" />
-              </button>
-            </div>
-            <div class="ui-modal-body" :style="bodyStyle">
-              <slot />
-            </div>
-            <div v-if="footer !== false && $slots.footer" class="ui-modal-footer">
-              <slot name="footer" />
-            </div>
-          </div>
-        </div>
+  <Dialog :open="modelValue" @open-change="onOpenChange">
+    <DialogBackdrop class="ui-modal-mask" />
+    <DialogContent
+      class="ui-modal"
+      :style="{ width: widthStyle }"
+      :aria-label="title || undefined"
+      initial-focus="content"
+    >
+      <div v-if="title || closable" class="ui-modal-header">
+        <DialogTitle v-if="title" class="ui-modal-title">
+          {{ title }}
+        </DialogTitle>
+        <span v-else class="ui-modal-title" aria-hidden="true" />
+        <DialogClose v-if="closable" class="ui-modal-close" aria-label="Close">
+          <i class="i-carbon-close" />
+        </DialogClose>
       </div>
-    </Transition>
-  </Teleport>
+      <div class="ui-modal-body" :style="bodyStyle">
+        <slot />
+      </div>
+      <div v-if="footer !== false && $slots.footer" class="ui-modal-footer">
+        <slot name="footer" />
+      </div>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <style scoped>
-.ui-modal-root {
+.ui-modal-mask {
   position: fixed;
   inset: 0;
-  z-index: 1001;
-}
-
-.ui-modal-mask {
-  position: absolute;
-  inset: 0;
+  z-index: calc(var(--ui-z-modal) - 1);
   background: rgb(29 33 41 / 60%);
+  transition: opacity 0.2s ease;
 }
 
-.ui-modal-wrapper {
-  position: absolute;
-  inset: 0;
+.ui-modal-mask[data-starting-style],
+.ui-modal-mask[data-ending-style] {
+  opacity: 0;
+}
+
+.ui-modal[data-slot='dialog-content'] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: var(--ui-z-modal);
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 40px 16px;
-  overflow: auto;
-}
-
-.ui-modal {
-  position: relative;
-  display: block;
-  flex: none;
+  flex-direction: column;
+  width: 520px;
   max-width: calc(100vw - 32px);
-  margin: auto;
+  height: fit-content;
+  max-height: calc(100dvh - 40px);
+  margin: auto !important;
+  padding: 0;
   overflow: hidden;
   color: var(--ui-color-text-1);
   line-height: 1.5715;
   text-align: left;
   white-space: initial;
   background: var(--ui-color-bg-3);
+  border: 0;
   border-radius: var(--ui-radius-md);
+  outline: none;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 12%);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ui-modal[data-starting-style],
+.ui-modal[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-12px);
 }
 
 .ui-modal-header {
@@ -179,8 +153,11 @@ onUnmounted(() => {
 }
 
 .ui-modal-body {
+  flex: 1;
+  min-height: 0;
   padding: 24px 20px;
   overflow: auto;
+  overscroll-behavior: contain;
   color: var(--ui-color-text-1);
   font-size: 14px;
 }
@@ -192,38 +169,13 @@ onUnmounted(() => {
   border-top: 1px solid var(--ui-color-border-2);
 }
 
-.ui-modal-fade-enter-active,
-.ui-modal-fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.ui-modal-fade-enter-active .ui-modal,
-.ui-modal-fade-leave-active .ui-modal {
-  transition: transform 0.2s ease;
-}
-
-.ui-modal-fade-enter-from,
-.ui-modal-fade-leave-to {
-  opacity: 0;
-}
-
-.ui-modal-fade-enter-from .ui-modal,
-.ui-modal-fade-leave-to .ui-modal {
-  transform: translateY(-12px);
-}
-
 @media (max-width: 767.98px) {
-  .ui-modal-wrapper {
-    padding: 0;
-  }
-
-  .ui-modal {
-    display: flex;
-    flex-direction: column;
+  .ui-modal[data-slot='dialog-content'] {
     width: 100% !important;
     max-width: none;
+    max-height: none;
     height: 100dvh;
-    margin: 0;
+    margin: 0 !important;
     border-radius: 0;
   }
 

@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import type { SelectOptionRecord } from './select'
-import { computed, nextTick, onMounted, onUnmounted, provide, shallowRef, useTemplateRef, watch } from 'vue'
+import {
+  Select,
+  SelectContent,
+  SelectEmpty,
+  SelectInput,
+  SelectItem,
+  SelectItemIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/vue/select'
+import { computed, provide, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { selectKey } from './select'
-import UiTrigger from './UiTrigger.vue'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   modelValue?: string | number
@@ -32,14 +44,12 @@ const placeholderText = computed(() => props.placeholder || (locale.value.starts
   ? '请选择'
   : 'Please select'))
 const fillStyle = computed(() => props.inline
-  ? undefined
+  ? { width: 'auto' }
   : { width: '100%' })
 
-const open = shallowRef(false)
-const search = shallowRef('')
-const popupWidth = shallowRef('120px')
-const viewRef = useTemplateRef<HTMLElement>('viewRef')
 const registered = shallowRef<SelectOptionRecord[]>([])
+const internalValue = shallowRef<string | number | null>(null)
+const search = shallowRef('')
 
 function register(record: SelectOptionRecord) {
   registered.value = [...registered.value, record]
@@ -49,104 +59,97 @@ function unregister(record: SelectOptionRecord) {
   registered.value = registered.value.filter(item => item !== record)
 }
 
-function select(value: string | number) {
-  emit('update:modelValue', value)
-  emit('change', value)
-  open.value = false
-  search.value = ''
-}
-
-function isSelected(value: string | number) {
-  return props.modelValue === value
-}
-
 provide(selectKey, {
   register,
   unregister,
-  select,
-  isSelected,
 })
 
 const options = computed<SelectOptionRecord[]>(() => props.options ?? registered.value)
-const selectedLabel = computed(() => options.value.find(option => option.value === props.modelValue)?.label ?? '')
-const filtered = computed(() => {
+const currentValue = computed(() => props.modelValue === undefined
+  ? internalValue.value
+  : props.modelValue)
+const visibleOptions = computed(() => {
   const keyword = search.value.trim().toLowerCase()
   if (!keyword)
     return options.value
   return options.value.filter(option => option.label.toLowerCase().includes(keyword))
 })
 
-function choose(option: SelectOptionRecord) {
-  if (option.disabled)
-    return
-  select(option.value)
+function onSearchInput(event: Event) {
+  search.value = (event.target as HTMLInputElement).value
 }
 
-function measure() {
-  if (viewRef.value)
-    popupWidth.value = `${viewRef.value.offsetWidth}px`
-}
-
-watch(open, (value) => {
-  if (value)
-    nextTick(measure)
-  else
+function onOpenChange(open: boolean) {
+  if (!open)
     search.value = ''
-})
-
-let stopClick: (() => void) | undefined
-
-function onDocumentPointerDown(event: MouseEvent) {
-  if (!open.value)
-    return
-  const target = event.target as Node
-  if (viewRef.value?.contains(target) || (target as HTMLElement).closest?.('.ui-select-popup'))
-    return
-  open.value = false
 }
 
-onMounted(() => {
-  document.addEventListener('mousedown', onDocumentPointerDown, true)
-  stopClick = () => document.removeEventListener('mousedown', onDocumentPointerDown, true)
-})
+function itemToLabel(value: string | number) {
+  return options.value.find(option => option.value === value)?.label ?? String(value)
+}
 
-onUnmounted(() => stopClick?.())
+function onValueChange(value: string | number | null) {
+  if (value === null)
+    return
+  if (props.modelValue === undefined)
+    internalValue.value = value
+  emit('update:modelValue', value)
+  emit('change', value)
+}
 </script>
 
 <template>
-  <UiTrigger v-model:popup-visible="open" trigger="click" position="bl" :popup-translate="[0, 4]" block :style="fillStyle">
-    <span ref="viewRef" class="ui-select" :class="[open && 'ui-select-open']">
-      <span v-if="selectedLabel" class="ui-select-value">{{ selectedLabel }}</span>
-      <span v-else class="ui-select-placeholder">{{ placeholderText }}</span>
+  <Select
+    v-model:query="search"
+    :value="currentValue ?? null"
+    :items="options"
+    :placeholder="placeholderText"
+    presentation="popover"
+    :item-to-label="itemToLabel"
+    @open-change="onOpenChange"
+    @value-change="onValueChange"
+  >
+    <SelectTrigger v-bind="$attrs" class="ui-select" :style="fillStyle">
+      <SelectValue class="ui-select-value" />
       <i class="ui-select-arrow i-carbon-chevron-down" />
-    </span>
-    <template #content>
-      <div class="ui-select-popup" :style="{ minWidth: popupWidth }">
-        <input
-          v-if="allowSearch"
-          v-model="search"
-          class="ui-select-search"
-          :placeholder="placeholderText"
-          @click.stop
+    </SelectTrigger>
+    <SelectContent
+      class="ui-select-popup"
+      side="bottom"
+      align="start"
+      :side-offset="4"
+      :collision-padding="8"
+    >
+      <SelectInput
+        v-if="allowSearch"
+        class="ui-select-search"
+        :placeholder="placeholderText"
+        :aria-label="placeholderText"
+        @input="onSearchInput"
+      />
+      <SelectList class="ui-select-list">
+        <SelectItem
+          v-for="option in visibleOptions"
+          :key="String(option.value)"
+          :value="option.value"
+          :label="option.label"
+          :disabled="option.disabled"
+          class="ui-select-option"
         >
-        <div class="ui-select-list">
-          <button
-            v-for="option in filtered" :key="(String(option.value))"
-            type="button"
-            class="ui-select-option" :class="[option.value === modelValue && 'ui-select-option-selected']"
-            :disabled="option.disabled"
-            @click="choose(option)"
-          >
-            <span>{{ option.label }}</span>
-            <i v-if="option.value === modelValue" class="i-carbon-checkmark" />
-          </button>
-          <div v-if="!filtered.length" class="ui-select-empty">
-            {{ empty }}
-          </div>
-        </div>
-      </div>
-    </template>
-  </UiTrigger>
+          <span>{{ option.label }}</span>
+          <SelectItemIndicator>
+            <i class="i-carbon-checkmark" />
+          </SelectItemIndicator>
+        </SelectItem>
+      </SelectList>
+      <SelectEmpty v-if="!visibleOptions.length" class="ui-select-empty">
+        {{ empty }}
+      </SelectEmpty>
+    </SelectContent>
+  </Select>
+  <div class="ui-select-registry" aria-hidden="true">
+    <slot />
+  </div>
 </template>
 
 <style scoped>
@@ -158,7 +161,9 @@ onUnmounted(() => stopClick?.())
   height: 32px;
   padding: 0 12px;
   color: var(--ui-color-text-1);
+  font-family: inherit;
   font-size: 14px;
+  text-align: left;
   background: var(--ui-color-fill-2);
   border: 1px solid transparent;
   border-radius: var(--ui-radius-sm);
@@ -170,24 +175,19 @@ onUnmounted(() => stopClick?.())
   background: var(--ui-color-fill-3);
 }
 
-.ui-select-open {
+.ui-select[data-open] {
   background: var(--ui-color-bg-2);
   border-color: var(--ui-color-primary);
+}
+
+.ui-select[data-placeholder] .ui-select-value {
+  color: var(--ui-color-text-3);
 }
 
 .ui-select-value {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.ui-select-placeholder {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--ui-color-text-3);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -200,7 +200,7 @@ onUnmounted(() => stopClick?.())
   transition: transform 0.2s ease;
 }
 
-.ui-select-open .ui-select-arrow {
+.ui-select[data-open] .ui-select-arrow {
   transform: rotate(180deg);
 }
 
@@ -208,11 +208,12 @@ onUnmounted(() => stopClick?.())
   box-sizing: border-box;
   max-height: 260px;
   padding: 4px 0;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--ui-color-bg-1);
   border: 1px solid var(--ui-color-fill-3);
   border-radius: var(--ui-radius-md);
   box-shadow: 0 4px 10px rgb(0 0 0 / 10%);
+  min-width: var(--anchor-width, 120px);
 }
 
 .ui-select-search {
@@ -226,6 +227,11 @@ onUnmounted(() => stopClick?.())
   border: 0;
   border-bottom: 1px solid var(--ui-color-fill-2);
   outline: none;
+}
+
+.ui-select-list {
+  max-height: 220px;
+  overflow-y: auto;
 }
 
 .ui-select-option {
@@ -245,17 +251,17 @@ onUnmounted(() => stopClick?.())
   cursor: pointer;
 }
 
-.ui-select-option:hover {
+.ui-select-option[data-highlighted] {
   background: var(--ui-color-fill-2);
 }
 
-.ui-select-option-selected {
+.ui-select-option[data-selected] {
   color: var(--ui-color-primary);
   font-weight: 500;
   background: var(--ui-color-fill-1);
 }
 
-.ui-select-option:disabled {
+.ui-select-option[data-disabled] {
   color: var(--ui-color-text-4);
   cursor: not-allowed;
 }
@@ -267,6 +273,10 @@ onUnmounted(() => stopClick?.())
   text-align: center;
 }
 
+.ui-select-registry {
+  display: none;
+}
+
 @media (max-width: 767.98px) {
   .ui-select {
     height: 36px;
@@ -274,6 +284,10 @@ onUnmounted(() => stopClick?.())
 
   .ui-select-popup {
     max-height: 50dvh;
+  }
+
+  .ui-select-list {
+    max-height: calc(50dvh - 36px);
   }
 }
 </style>

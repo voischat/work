@@ -53,11 +53,10 @@ const { mutate, isPending } = useWeilaMutation<never, {
       <UiPopconfirm
         :content="t('delete-member-modal.confirm-content')"
         type="warning"
+        :trigger-loading="isPending"
         @ok="mutate({ user_id: member!.user_id })"
       >
-        <UiButton variant="primary" :loading="isPending">
-          {{ t('button.submit') }}
-        </UiButton>
+        {{ t('button.submit') }}
       </UiPopconfirm>
     </template>
   </UiModal>

@@ -1,15 +1,26 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
+import type { UiButtonProps } from './button'
+import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from '@ui-sdk/vue/popover'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiButton from './UiButton.vue'
-import UiTrigger from './UiTrigger.vue'
 
 withDefaults(defineProps<{
   content?: string
   type?: 'normal' | 'warning' | 'danger'
+  triggerVariant?: UiButtonProps['variant']
+  triggerIntent?: UiButtonProps['intent']
+  triggerSize?: UiButtonProps['size']
+  triggerLoading?: boolean
+  triggerClass?: string
 }>(), {
   content: '',
   type: 'warning',
+  triggerVariant: 'primary',
+  triggerIntent: 'normal',
+  triggerSize: 'medium',
+  triggerLoading: false,
+  triggerClass: '',
 })
 
 const emit = defineEmits<{
@@ -17,7 +28,6 @@ const emit = defineEmits<{
 }>()
 
 const { locale } = useI18n()
-const open = shallowRef(false)
 
 const okText = computed(() => locale.value.startsWith('zh')
   ? '确定'
@@ -26,36 +36,56 @@ const cancelText = computed(() => locale.value.startsWith('zh')
   ? '取消'
   : 'Cancel')
 
-function cancel() {
-  open.value = false
-}
-
 function confirm() {
-  open.value = false
   emit('ok')
 }
 </script>
 
 <template>
-  <UiTrigger v-model:popup-visible="open" trigger="click" position="top" :popup-translate="[0, -8]">
-    <slot />
-    <template #content>
-      <div class="ui-popconfirm" :class="[`ui-popconfirm-${type}`]">
-        <div class="ui-popconfirm-content">
-          <i v-if="type !== 'normal'" class="ui-popconfirm-icon i-carbon-warning-alt" />
-          <span>{{ content }}</span>
-        </div>
-        <div class="ui-popconfirm-footer">
-          <UiButton size="mini" @click="cancel">
-            {{ cancelText }}
-          </UiButton>
-          <UiButton size="mini" variant="primary" @click="confirm">
-            {{ okText }}
-          </UiButton>
-        </div>
+  <Popover>
+    <PopoverTrigger>
+      <template #render="{ props }">
+        <UiButton
+          v-bind="props"
+          :variant="triggerVariant"
+          :intent="triggerIntent"
+          :size="triggerSize"
+          :loading="triggerLoading"
+          :class="triggerClass"
+        >
+          <slot />
+        </UiButton>
+      </template>
+    </PopoverTrigger>
+    <PopoverContent
+      class="ui-popconfirm" :class="[`ui-popconfirm-${type}`]"
+      side="top"
+      align="center"
+      :side-offset="8"
+      :aria-label="content"
+    >
+      <PopoverTitle class="ui-popconfirm-content">
+        <i v-if="type !== 'normal'" class="ui-popconfirm-icon i-carbon-warning-alt" />
+        <span>{{ content }}</span>
+      </PopoverTitle>
+      <div class="ui-popconfirm-footer">
+        <PopoverClose>
+          <template #render="{ props }">
+            <UiButton v-bind="props" size="mini">
+              {{ cancelText }}
+            </UiButton>
+          </template>
+        </PopoverClose>
+        <PopoverClose>
+          <template #render="{ props }">
+            <UiButton v-bind="props" size="mini" variant="primary" @click="confirm">
+              {{ okText }}
+            </UiButton>
+          </template>
+        </PopoverClose>
       </div>
-    </template>
-  </UiTrigger>
+    </PopoverContent>
+  </Popover>
 </template>
 
 <style scoped>
@@ -73,8 +103,10 @@ function confirm() {
   display: flex;
   gap: 8px;
   align-items: flex-start;
+  margin: 0;
   color: var(--ui-color-text-1);
   font-size: 14px;
+  font-weight: 400;
   line-height: 22px;
 }
 

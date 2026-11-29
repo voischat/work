@@ -27,6 +27,8 @@
     "@antfu/utils": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@tanstack/vue-query-devtools": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/vue": "catalog:",
     "@unocss/reset": "catalog:",
     "@valibot/i18n": "catalog:",
     "@videojs-player/vue": "catalog:",
