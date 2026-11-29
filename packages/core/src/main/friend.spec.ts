@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLFriendModule from 'main/friend'
+import { createFriendModule } from 'main/friend'
 import { WeilaDB } from 'db/db'
 import { WL_IDbSettingID } from 'db/db-data'
 import { WeilaPbFriendWrapper } from 'proto/pb-friend-wrapper'
@@ -22,8 +22,7 @@ function makeFriendModule(send: WL_CoreInterface['sendPbMsg'] = vi.fn()) {
     getLoginUserInfo: vi.fn(),
   }
 
-  const friendModule = new WLFriendModule(coreInterface)
-  expect(friendModule).toBeInstanceOf(WLFriendModule)
+  const friendModule = createFriendModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_FRIEND)
 
@@ -49,7 +48,7 @@ function buildResponse(
   })
 }
 
-describe('WLFriendModule response routing', () => {
+describe('createFriendModule response routing', () => {
   it('routes GET_FRIENDINFO responses so initFriends() can resolve', () => {
     const { rspPbMsg, handler } = makeFriendModule()
 
@@ -140,7 +139,7 @@ describe('WLFriendModule response routing', () => {
   })
 })
 
-describe('WLFriendModule friend sync cursor', () => {
+describe('createFriendModule friend sync cursor', () => {
   afterEach(() => {
     WeilaDB.close()
   })

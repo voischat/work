@@ -15,7 +15,6 @@ import {
 } from 'db/db-data'
 import { dbEnum } from 'db/db-enum'
 import { createLogger } from 'log/logger'
-import { AsyncTime } from 'main/utils'
 import { isNumber } from 'main/type-guards'
 import {
   WL_AnswerStatus,
@@ -31,12 +30,12 @@ type FriendResponseRoute = (
   friendMessage: WL.Friend.IFriendMessage | null | undefined,
 ) => void
 
-export default class WLFriendModule {
-  private readonly responseRoutes = new Map<number, FriendResponseRoute>([
+export function createFriendModule(coreInterface: WL_CoreInterface) {
+  const responseRoutes = new Map<number, FriendResponseRoute>([
     [
       WL.Friend.FriendCommandId.FRIEND_COMMAND_GET_FRIENDINFO,
       (serviceHead, friendMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           friendMessage ? friendMessage.rspGetFriendInfo : null,
@@ -46,7 +45,7 @@ export default class WLFriendModule {
     [
       WL.Friend.FriendCommandId.FRIEND_COMMAND_GET_FRIEND_USERINFO,
       (serviceHead, friendMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           friendMessage ? friendMessage.rspGetFriendUserInfo : null,
@@ -56,25 +55,25 @@ export default class WLFriendModule {
     [
       WL.Friend.FriendCommandId.FRIEND_COMMAND_ANSWER_FRIEND_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Friend.FriendCommandId.FRIEND_COMMAND_DELETE_FRIEND,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Friend.FriendCommandId.FRIEND_COMMAND_FRIEND_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Friend.FriendCommandId.FRIEND_COMMAND_GET_ONLINE_FRIEND,
       (serviceHead, friendMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           friendMessage ? friendMessage.rspGetOnlineFriend : null,
@@ -83,14 +82,9 @@ export default class WLFriendModule {
     ],
   ])
 
-  constructor(private coreInterface: WL_CoreInterface) {
-    this.coreInterface.registerPbMsgHandler(
-      WL.Service.ServiceID.SERVICE_FRIEND,
-      this.onPbMsgHandler.bind(this),
-    )
-  }
+  coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_FRIEND, onPbMsgHandler)
 
-  private onPbMsgHandler(data: WL.Service.IServiceMessage): void {
+  function onPbMsgHandler(data: WL.Service.IServiceMessage): void {
     const serverMessage: WL.Service.IServiceMessage = data
     const serviceHead = serverMessage.serviceHead
 
@@ -100,7 +94,7 @@ export default class WLFriendModule {
       const commandId = serviceHead.commandId
 
       if (commandId !== undefined && commandId !== null) {
-        const route = this.responseRoutes.get(commandId)
+        const route = responseRoutes.get(commandId)
 
         if (route) route(serviceHead, serverMessage.friendMessage)
       }
@@ -119,7 +113,7 @@ export default class WLFriendModule {
         WeilaDB.getInstance()
           .delFriendInfos([userId])
           .then(() => {
-            this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_FRIEND_DELETED_IND, userId)
+            coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_FRIEND_DELETED_IND, userId)
           })
           .catch((reason) => {
             log.error('删除好友:%d失败', userId, reason)
@@ -176,7 +170,7 @@ export default class WLFriendModule {
             await WeilaDB.getInstance().putFriendInfo(friendInfo)
             log.info('变更好友成功')
 
-            this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_FRIEND_MODIFIED_IND, friendInfo)
+            coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_FRIEND_MODIFIED_IND, friendInfo)
           })
           .catch((reason) => {
             log.error('好友信息变更失败', reason)
@@ -213,7 +207,7 @@ export default class WLFriendModule {
             id: await WeilaDB.getInstance().putNotification(notificationData),
           }
 
-          this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, notification)
+          coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, notification)
         })()
       } else if (
         serviceHead.commandId === WL.Friend.FriendCommandId.FRIEND_COMMAND_ANSWER_FRIEND_INVITE
@@ -241,7 +235,7 @@ export default class WLFriendModule {
             id: await WeilaDB.getInstance().putNotification(notificationData),
           }
 
-          this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, notification)
+          coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, notification)
         })()
       } else if (serviceHead.commandId === WL.Friend.FriendCommandId.FRIEND_COMMAND_NEW_FRIEND) {
         const ntfNewFriend = friendMessage.ntfNewFriend
@@ -276,7 +270,7 @@ export default class WLFriendModule {
           }
 
           const friend = await WeilaDB.getInstance().getFriend(friendInfo.userId)
-          this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_FRIEND_NEW_IND, friend)
+          coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_FRIEND_NEW_IND, friend)
         })().catch((reason) => {
           log.error('保存好友信息出错:', reason)
         })
@@ -284,8 +278,7 @@ export default class WLFriendModule {
     }
   }
 
-  @AsyncTime()
-  public async initFriends(): Promise<boolean> {
+  async function initFriends(): Promise<boolean> {
     const dbInstance: WeilaDB = WeilaDB.getInstance()
     let result = false
 
@@ -305,7 +298,7 @@ export default class WLFriendModule {
     log.info('最近更新时间:', lastUpdateTime)
 
     if (buildResult.resultCode === 0) {
-      const rspGetFriendInfo: WL.Friend.IRspGetFriendInfo = await this.coreInterface.sendPbMsg(
+      const rspGetFriendInfo: WL.Friend.IRspGetFriendInfo = await coreInterface.sendPbMsg(
         buildResult,
         30000,
       )
@@ -353,12 +346,12 @@ export default class WLFriendModule {
     return Promise.reject('获取好友信息出错:' + buildResult.resultCode)
   }
 
-  public async getFriendUserInfos(userIds: number[]): Promise<boolean> {
+  async function getFriendUserInfos(userIds: number[]): Promise<boolean> {
     const buildResult = WeilaPbFriendWrapper.buildGetFriendUserInfoReq(userIds)
 
     if (buildResult.resultCode === 0) {
       const rspGetFriendUser: WL.Friend.IRspGetFriendUserInfo =
-        await this.coreInterface.sendPbMsg(buildResult)
+        await coreInterface.sendPbMsg(buildResult)
 
       const userInfoRaws = WeilaDB.getInstance().convertFromUserRaw(
         rspGetFriendUser.userInfos ?? [],
@@ -370,7 +363,7 @@ export default class WLFriendModule {
     return Promise.reject('创建信息出错:' + buildResult.resultCode)
   }
 
-  public async answerFriendInvite(
+  async function answerFriendInvite(
     inviterUserId: number,
     answerStatus: number,
     info: string,
@@ -382,13 +375,13 @@ export default class WLFriendModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject('创建信息出错:' + buildMsgRet.resultCode)
   }
 
-  public async deleteFriends(userIds: number[], subUserId?: number): Promise<boolean> {
+  async function deleteFriends(userIds: number[], subUserId?: number): Promise<boolean> {
     const deleteUserIds: number[] = []
     const sendPromises: Promise<unknown>[] = []
 
@@ -397,7 +390,7 @@ export default class WLFriendModule {
 
       if (buildMsgRet.resultCode === 0) {
         deleteUserIds.push(userId)
-        sendPromises.push(this.coreInterface.sendPbMsg(buildMsgRet))
+        sendPromises.push(coreInterface.sendPbMsg(buildMsgRet))
       }
     }
 
@@ -410,12 +403,12 @@ export default class WLFriendModule {
     return true
   }
 
-  public async getOnlineFriends(): Promise<WL_IDbFriend[]> {
+  async function getOnlineFriends(): Promise<WL_IDbFriend[]> {
     const buildMsgRet = WeilaPbFriendWrapper.buildGetOnlineFriendsReq()
 
     if (buildMsgRet.resultCode === 0) {
       const rspGetOnlineFriend: WL.Friend.RspGetOnlineFriend =
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+        await coreInterface.sendPbMsg(buildMsgRet)
 
       return WeilaDB.getInstance().getFriends(rspGetOnlineFriend.userIds)
     }
@@ -423,11 +416,11 @@ export default class WLFriendModule {
     return Promise.reject('创建获取在线好友信息出错:' + buildMsgRet.resultCode)
   }
 
-  public async inviteFriend(inviteeId: number, detail: string, remark: string): Promise<boolean> {
+  async function inviteFriend(inviteeId: number, detail: string, remark: string): Promise<boolean> {
     const buildMsgRet = WeilaPbFriendWrapper.buildFriendInviteReq(inviteeId, detail, remark)
 
     if (buildMsgRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildMsgRet)
+      await coreInterface.sendPbMsg(buildMsgRet)
 
       return true
     }
@@ -435,7 +428,7 @@ export default class WLFriendModule {
     return Promise.reject('创建邀请好友信息出错:' + buildMsgRet.resultCode)
   }
 
-  public async inviteFriendsForDevice(
+  async function inviteFriendsForDevice(
     inviteeIds: number[],
     subUserId: number,
     detail: string,
@@ -451,7 +444,7 @@ export default class WLFriendModule {
       )
 
       if (buildMsgRet.resultCode === 0) {
-        sendPromises.push(this.coreInterface.sendPbMsg(buildMsgRet))
+        sendPromises.push(coreInterface.sendPbMsg(buildMsgRet))
       }
     }
 
@@ -460,12 +453,12 @@ export default class WLFriendModule {
     return true
   }
 
-  public async getDeviceSubFriends(subUserId: number): Promise<WL_IDbFriend[]> {
+  async function getDeviceSubFriends(subUserId: number): Promise<WL_IDbFriend[]> {
     const buildMsgRet = WeilaPbFriendWrapper.buildGetSubFriendInfoReq(subUserId)
 
     if (buildMsgRet.resultCode === 0) {
       const friends: WL_IDbFriend[] = []
-      const rsp: WL.Friend.IRspGetFriendInfo = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Friend.IRspGetFriendInfo = await coreInterface.sendPbMsg(buildMsgRet)
       log.info('getDeviceSubFriends', rsp)
 
       if (rsp.friendInfos) {
@@ -500,4 +493,18 @@ export default class WLFriendModule {
 
     return Promise.reject('创建获取设备好友信息出错:' + buildMsgRet.resultCode)
   }
+
+  return {
+    onPbMsgHandler,
+    initFriends,
+    getFriendUserInfos,
+    answerFriendInvite,
+    deleteFriends,
+    getOnlineFriends,
+    inviteFriend,
+    inviteFriendsForDevice,
+    getDeviceSubFriends,
+  }
 }
+
+export type FriendModule = ReturnType<typeof createFriendModule>
