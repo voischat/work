@@ -148,4 +148,37 @@ onUpdated(report)
   background: var(--ui-color-danger-light-1);
   border-color: transparent;
 }
+
+@media (max-width: 767.98px) {
+  .ui-form-item {
+    display: block;
+  }
+
+  .ui-form-item-label {
+    flex: none;
+    width: auto !important;
+    justify-content: flex-start;
+    padding-right: 0;
+    margin-bottom: 6px;
+    line-height: 22px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .ui-form-item-control {
+    width: 100%;
+  }
+
+  .ui-form-item-control > :deep(.ui-input),
+  .ui-form-item-control > :deep(.ui-date-picker),
+  .ui-form-item-control > :deep(.ui-autocomplete),
+  .ui-form-item-control > :deep(.ui-input-group) {
+    max-width: 100%;
+  }
+
+  .ui-form-item-control > :deep(.ui-btn) {
+    width: 100%;
+    margin-left: 0;
+  }
+}
 </style>

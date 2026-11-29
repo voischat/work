@@ -109,3 +109,19 @@ onUnmounted(stopDrag)
   right: 2px;
 }
 </style>
+
+<style scoped>
+@media (max-width: 767.98px) {
+  .ui-resize-box {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    width: 100% !important;
+    height: auto;
+  }
+
+  .ui-resize-handle {
+    display: none;
+  }
+}
+</style>

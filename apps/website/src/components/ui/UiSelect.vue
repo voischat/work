@@ -266,4 +266,14 @@ onUnmounted(() => stopClick?.())
   font-size: 14px;
   text-align: center;
 }
+
+@media (max-width: 767.98px) {
+  .ui-select {
+    height: 36px;
+  }
+
+  .ui-select-popup {
+    max-height: 50dvh;
+  }
+}
 </style>

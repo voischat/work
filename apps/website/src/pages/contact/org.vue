@@ -29,14 +29,14 @@ const selfInfoStore = useSelfInfoStore()
   <div p4>
     <UiEmpty v-if="!corp" />
     <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
-      <div border p-6>
-        <header flex justify-between>
+      <div class="border p-6 max-md:p-4">
+        <header class="flex justify-between max-md:flex-col max-md:gap-3">
           <div flex>
             <UiImage
               height="70"
               width="70"
               :src="corp.avatar"
-              class="mr-4 rounded object-cover size-20"
+              class="mr-4 rounded object-cover size-20 max-md:mr-3 max-md:size-14"
             />
 
             <div space-y-4>
@@ -56,7 +56,7 @@ const selfInfoStore = useSelfInfoStore()
             </div>
           </div>
 
-          <UiSpace v-if="selfInfoStore.isOwner">
+          <UiSpace v-if="selfInfoStore.isOwner" class="max-md:w-full">
             <EditCorpModal />
             <UiButton variant="primary" @click="$router.push('/contact/legal')">
               {{ $t('org.auth') }}
@@ -64,7 +64,7 @@ const selfInfoStore = useSelfInfoStore()
           </UiSpace>
         </header>
       </div>
-      <div grid="~ cols-4 gap-2" my4>
+      <div grid="~ cols-2 gap-2 md:cols-4" my4>
         <RouterLink to="/contact/member" border rounded-lg p4>
           <UiStatistic :title="$t('member-count') " :value="corp.member_cnt" show-group-separator />
         </RouterLink>

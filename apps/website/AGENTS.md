@@ -39,6 +39,16 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 | `pnpm -C apps/website run typecheck` | TypeScript 检查 |
 | `pnpm test` | Vitest |
 
+
+## Mobile
+
+- 断点：`< 768px` 为手机。默认布局隐藏侧栏，导航栏出现菜单按钮，`SideBar` 进入抽屉；DataTable 切换为两列卡片；`UiModal` 全屏；表单标签上置、输入全宽；`UiSteps` 纵向；消息页单栏（会话列表/聊天二选一，带返回）；位置/群组设置面板以全屏覆盖层出现。
+- 桌面端 `>= 768px` 保持原样；移动改造后 1440×900 截图与改造前 SSIM 0.998 以上。
+- 平板 768–1023 仍使用桌面壳与横向滚动表格，后续再扩到抽屉/卡片。
+- 新组件必须在 `< 768px` 下可用：不要在 scoped 样式里写死宽度；表单、弹窗、表格按上述行为适配。安全区使用 `env(safe-area-inset-*)`。
+- `router-guard` 不再按 UA 跳 `/mobile`；`/mobile` 仍是 App 下载页。
+- 移动验证：ego-browser 设 `390×844`、`mobile: true`，逐页检查 `document.documentElement.scrollWidth <= innerWidth`，并走登录、表格筛选/编辑、抽屉导航、消息会话、文件/位置面板。
+
 ## Code Style
 
 - ESLint: `@antfu/eslint-config` with Vue i18n plugin + TanStack Query rules。本目录由 ESLint 与 `eslint --fix` 管理，SDK 侧由 Oxlint/Oxfmt 管理。

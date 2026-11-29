@@ -200,4 +200,10 @@ function clear() {
 .ui-input-focused .ui-input-clear {
   visibility: visible;
 }
+
+@media (max-width: 767.98px) {
+  .ui-input {
+    height: 36px;
+  }
+}
 </style>

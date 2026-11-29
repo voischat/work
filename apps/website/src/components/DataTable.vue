@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="Row">
 import type { TableColumn, TableFilters, TableFilterValue } from '~/utils/tableModel'
-import { onClickOutside, onKeyStroke, useEventListener } from '@vueuse/core'
+import { onClickOutside, onKeyStroke, useEventListener, useMediaQuery } from '@vueuse/core'
 import { computed, reactive, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { filterRows, pageItems } from '~/utils/tableModel'
@@ -26,6 +26,18 @@ const emit = defineEmits<{
 const page = defineModel<number>('page', { required: true })
 
 const { t } = useI18n()
+
+const isMobile = useMediaQuery('(max-width: 767.98px)')
+const actionColumn = computed(() => props.columns.find(column => column.key === 'actions'))
+const avatarColumn = computed(() => props.columns.find(column => column.key === 'avatar'))
+const primaryColumn = computed(() => props.columns.find(column => column.key === 'name' || column.key === 'title'))
+const stateColumn = computed(() => props.columns.find(column => column.key === 'state'))
+const cardColumns = computed(() => props.columns.filter(column =>
+  column !== actionColumn.value
+  && column !== avatarColumn.value
+  && column !== primaryColumn.value
+  && column !== stateColumn.value,
+))
 
 const popupWidth = 130
 
@@ -136,11 +148,74 @@ function onRowClick(row: Row, event: MouseEvent): void {
 
   emit('rowClick', row, event)
 }
+
+function onCardClick(row: Row, event: MouseEvent): void {
+  const target = event.target
+
+  if (target instanceof Element && target.closest('button, a, input, select, textarea, label, .ui-switch, .ui-checkbox, .ui-radio'))
+    return
+
+  emit('rowClick', row, event)
+}
 </script>
 
 <template>
   <div class="data-table w-full">
-    <div class="data-table-scroll overflow-x-auto border-t border-l border-r border-[#e5e6eb]" @scroll.passive="closeFilter">
+    <div v-if="isMobile" class="data-table-cards">
+      <div v-if="!visibleRows.length" class="data-table-card-empty">
+        <i class="i-carbon-data-table" />
+        <span>{{ t('no-data') }}</span>
+      </div>
+      <div
+        v-for="(row, index) in visibleRows" :key="index"
+        class="data-table-card"
+        @click="onCardClick(row, $event)"
+      >
+        <div v-if="primaryColumn || avatarColumn || stateColumn" class="data-table-card-head">
+          <div v-if="avatarColumn" class="data-table-card-avatar">
+            <slot :name="`cell-${avatarColumn.key}`" :record="row" :index="index" />
+          </div>
+          <div v-if="primaryColumn" class="data-table-card-primary">
+            <slot :name="`cell-${primaryColumn.key}`" :record="row" :index="index">
+              {{ cellValue(row, primaryColumn.key) }}
+            </slot>
+          </div>
+          <div v-if="stateColumn" class="data-table-card-state" @click.stop>
+            <slot :name="`cell-${stateColumn.key}`" :record="row" :index="index" />
+          </div>
+        </div>
+
+        <div class="data-table-card-grid">
+          <div v-for="column in cardColumns" :key="column.key" class="data-table-card-field">
+            <div class="data-table-card-label">
+              <span>{{ column.title }}</span>
+              <button
+                v-if="column.filter"
+                type="button"
+                class="data-table-filter data-table-card-filter"
+                :class="{ 'data-table-filter-active': isFilterActive(column.key) }"
+                :aria-expanded="popup?.key === column.key"
+                :aria-label="column.title"
+                @click.stop="openFilter(column.key, $event)"
+              >
+                <i class="i-carbon-filter" />
+              </button>
+            </div>
+            <div class="data-table-card-value">
+              <slot :name="`cell-${column.key}`" :record="row" :index="index">
+                {{ cellValue(row, column.key) }}
+              </slot>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="actionColumn" class="data-table-card-actions" @click.stop>
+          <slot :name="`cell-${actionColumn.key}`" :record="row" :index="index" />
+        </div>
+      </div>
+    </div>
+
+    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-[#e5e6eb]" @scroll.passive="closeFilter">
       <table
         class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-[#1d2129]"
         :class="fixedLayout ? 'table-fixed' : 'table-auto'"
@@ -311,5 +386,125 @@ function onRowClick(row: Row, event: MouseEvent): void {
 
 .data-table-scroll::-webkit-scrollbar {
   display: none;
+}
+
+.data-table-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.data-table-card-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 32px 16px;
+  color: #86909c;
+  background: #fff;
+  border: 1px solid #e5e6eb;
+  border-radius: 8px;
+}
+
+.data-table-card-empty .i-carbon-data-table {
+  color: #c9cdd4;
+  font-size: 42px;
+}
+
+.data-table-card {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e6eb;
+  border-radius: 8px;
+}
+
+.data-table-card-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f2f3f5;
+}
+
+.data-table-card-avatar {
+  flex: none;
+}
+
+.data-table-card-avatar :deep(img) {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.data-table-card-primary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.data-table-card-state {
+  flex: none;
+}
+
+.data-table-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding-top: 8px;
+}
+
+.data-table-card-field {
+  min-width: 0;
+}
+
+.data-table-card-label {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  color: #86909c;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-table-card-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: #86909c;
+  background: none;
+  border: 0;
+}
+
+.data-table-card-filter.data-table-filter-active {
+  color: var(--ui-color-primary);
+}
+
+.data-table-card-value {
+  color: #1d2129;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.data-table-card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #f2f3f5;
+}
+
+@media (max-width: 767.98px) {
+  .data-table-pager {
+    justify-content: center;
+  }
 }
 </style>

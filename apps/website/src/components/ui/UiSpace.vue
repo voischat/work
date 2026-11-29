@@ -71,4 +71,14 @@ const style = computed(() => ({
 .ui-space-wrap {
   flex-wrap: wrap;
 }
+
+@media (max-width: 767.98px) {
+  .ui-space-horizontal {
+    flex-wrap: wrap;
+  }
+
+  .ui-space-horizontal > :slotted(*) {
+    flex: 0 1 auto;
+  }
+}
 </style>

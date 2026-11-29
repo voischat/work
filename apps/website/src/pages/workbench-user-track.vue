@@ -107,8 +107,8 @@ watch(map, (m) => {
 </script>
 
 <template>
-  <div h-full min-h-0 flex>
-    <aside class="w-86 shrink-0 border-r border-neutral-200 bg-white flex flex-col min-h-0">
+  <div class="flex h-full min-h-0 flex-col md:flex-row">
+    <aside class="flex min-h-0 w-full shrink-0 flex-col border-b border-neutral-200 bg-white max-h-[42dvh] md:w-86 md:max-h-none md:border-b-0 md:border-r">
       <div class="border-b border-neutral-100 p-4">
         <div class="mb-3 text-base font-medium">
           {{ t('user-track') }}

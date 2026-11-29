@@ -35,7 +35,7 @@ watch(selectedType, () => {
 
 <template>
   <div h-full min-h-0 flex flex-col>
-    <div flex shrink-0 gap2 p4 bg-base>
+    <div flex flex-wrap shrink-0 gap2 p4 bg-base>
       <UiRadioGroup v-model="selectedType" type="button">
         <UiRadio value="group">
           {{ t('group.name') }}

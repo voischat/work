@@ -98,7 +98,7 @@ function goTo(path: string) {
   <div h-full>
     <UiMenu
       :selected-keys="[curPath]"
-      :style="{ width: '200px', height: '100%' }"
+      :style="{ height: '100%' }"
       auto-open
       @menu-item-click="goTo"
     >

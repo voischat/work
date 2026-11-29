@@ -95,4 +95,10 @@ function confirm() {
   gap: 8px;
   margin-top: 12px;
 }
+
+@media (max-width: 767.98px) {
+  .ui-popconfirm {
+    max-width: calc(100vw - 24px);
+  }
+}
 </style>

@@ -11,6 +11,16 @@ import { version } from '../../../package.json'
 import BindingPhone from '../BindingPhone.vue'
 import DeleteAccount from '../DeleteAccount.vue'
 
+withDefaults(defineProps<{
+  showMenu?: boolean
+}>(), {
+  showMenu: false,
+})
+
+const emit = defineEmits<{
+  toggleMenu: []
+}>()
+
 const { t } = useI18n()
 
 const { logout } = useAuthStore()
@@ -44,65 +54,76 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
 </script>
 
 <template>
-  <div flex="~ justify-between" border-b p4 pr10>
+  <div class="navbar" flex="~ justify-between items-center" border-b>
     <UiSpace>
-      <img alt="logo" rounded-full size-10 src="/src/assets/logo.png">
+      <div v-if="showMenu" class="navbar-menu">
+        <UiButton variant="text" shape="circle" @click="emit('toggleMenu')">
+          <template #icon>
+            <i class="i-carbon-menu" />
+          </template>
+        </UiButton>
+      </div>
+      <img alt="logo" rounded-full size-10 max-md:size-8 src="/src/assets/logo.png">
       <h1 :style="{ margin: 0, fontSize: '18px' }" max-lg:hidden>
         {{ t('project.name') }}
       </h1>
-      <UiTag color="green" shape="round">
-        {{ $t('v-version') }} {{ version }}
-      </UiTag>
-      <UiTag shape="round" color="gray" space-x-2>
-        <i class="i-carbon-code" /> <span>{{ $t('build-time') }} {{ buildTime }}</span>
-      </UiTag>
+      <div class="navbar-meta">
+        <UiTag color="green" shape="round">
+          {{ $t('v-version') }} {{ version }}
+        </UiTag>
+        <UiTag shape="round" color="gray" space-x-2>
+          <i class="i-carbon-code" /> <span>{{ $t('build-time') }} {{ buildTime }}</span>
+        </UiTag>
+      </div>
     </UiSpace>
     <UiSpace size="large">
-      <li v-if="isDev">
-        <UiTooltip :content="t('settings.language')">
-          <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
+      <div class="navbar-desktop">
+        <li v-if="isDev">
+          <UiTooltip :content="t('settings.language')">
+            <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
+              <template #icon>
+                <i class="i-carbon-translate" />
+              </template>
+            </UiButton>
+          </UiTooltip>
+        </li>
+        <UiTrigger trigger="click" position="br" :popup-translate="[0, 8]">
+          <UiButton class="nav-btn" variant="outline" shape="circle">
             <template #icon>
-              <i class="i-carbon-translate" />
+              <i class="i-carbon-book" />
+            </template>
+          </UiButton>
+          <template #content>
+            <div bg-white border rounded-lg p2 shadow-lg>
+              <UiLink
+                href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer"
+                block p2
+              >
+                {{ t('online-docs') }}
+              </UiLink>
+              <UiLink :href="webGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
+                {{ t('web-guide') }}
+              </UiLink>
+              <UiLink :href="appGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
+                {{ t('app-guide') }}
+              </UiLink>
+            </div>
+          </template>
+        </UiTrigger>
+        <UiTooltip
+          :content="isFullscreen
+            ? t('settings.navbar.screen.toExit')
+            : t('settings.navbar.screen.toFull')
+          "
+        >
+          <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleFullScreen">
+            <template #icon>
+              <i v-if="isFullscreen" class="i-carbon-minimize" />
+              <i v-else class="i-carbon-maximize" />
             </template>
           </UiButton>
         </UiTooltip>
-      </li>
-      <UiTrigger trigger="click" position="br" :popup-translate="[0, 8]">
-        <UiButton class="nav-btn" variant="outline" shape="circle">
-          <template #icon>
-            <i class="i-carbon-book" />
-          </template>
-        </UiButton>
-        <template #content>
-          <div bg-white border rounded-lg p2 shadow-lg>
-            <UiLink
-              href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer"
-              block p2
-            >
-              {{ t('online-docs') }}
-            </UiLink>
-            <UiLink :href="webGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
-              {{ t('web-guide') }}
-            </UiLink>
-            <UiLink :href="appGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
-              {{ t('app-guide') }}
-            </UiLink>
-          </div>
-        </template>
-      </UiTrigger>
-      <UiTooltip
-        :content="isFullscreen
-          ? t('settings.navbar.screen.toExit')
-          : t('settings.navbar.screen.toFull')
-        "
-      >
-        <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleFullScreen">
-          <template #icon>
-            <i v-if="isFullscreen" class="i-carbon-minimize" />
-            <i v-else class="i-carbon-maximize" />
-          </template>
-        </UiButton>
-      </UiTooltip>
+      </div>
 
       <UiDropdown trigger="click" :popup-max-height="false">
         <UiAvatar hover:op75 cursor-pointer :src="selfInfoStore.selfInfo?.avatar">
@@ -148,3 +169,40 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
   <BindingPhone v-model:open="bindingPhoneModalVisible" />
   <DeleteAccount v-model:open="deleteAccountModalVisible" />
 </template>
+
+<style scoped>
+.navbar {
+  padding: 14px 35px 14px 14px;
+}
+
+.navbar-menu {
+  display: none;
+}
+
+.navbar-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.navbar-desktop {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 767.98px) {
+  .navbar {
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  }
+
+  .navbar-menu {
+    display: block;
+  }
+
+  .navbar-meta,
+  .navbar-desktop {
+    display: none;
+  }
+}
+</style>
