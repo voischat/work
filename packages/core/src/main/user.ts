@@ -13,13 +13,13 @@ type UserResponseRoute = (
   userMessage: WL.User.IUserMessage | null | undefined,
 ) => void
 
-export default class WLUserModule {
-  private readonly responseRoutes = new Map<number, UserResponseRoute>([
+export function createUserModule(coreInterface: WL_CoreInterface) {
+  const responseRoutes = new Map<number, UserResponseRoute>([
     [
       WL.User.UserCommandId.USER_COMMAND_GET_USERINFO,
       (serviceHead, userMessage) => {
         log.info('搜索用户信息结果')
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           userMessage ? userMessage.rspGetUserInfo : null,
@@ -29,7 +29,7 @@ export default class WLUserModule {
     [
       WL.User.UserCommandId.USER_COMMAND_SET_CONFIG,
       (serviceHead, userMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           userMessage ? userMessage.rspSetConfig : null,
@@ -38,14 +38,9 @@ export default class WLUserModule {
     ],
   ])
 
-  constructor(private coreInterface: WL_CoreInterface) {
-    this.coreInterface.registerPbMsgHandler(
-      WL.Service.ServiceID.SERVICE_USER,
-      this.onPbMsgHandler.bind(this),
-    )
-  }
+  coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_USER, onPbMsgHandler)
 
-  private onPbMsgHandler(data: WL.Service.IServiceMessage): void {
+  function onPbMsgHandler(data: WL.Service.IServiceMessage): void {
     const serverMessage: WL.Service.IServiceMessage = data
     const serviceHead = serverMessage.serviceHead
 
@@ -55,18 +50,18 @@ export default class WLUserModule {
       const commandId = serviceHead.commandId
 
       if (commandId !== undefined && commandId !== null) {
-        const route = this.responseRoutes.get(commandId)
+        const route = responseRoutes.get(commandId)
 
         if (route) route(serviceHead, serverMessage.userMessage)
       }
     }
   }
 
-  public async searchUserByNumber(key: string): Promise<WL_IDbUserInfo[]> {
+  async function searchUserByNumber(key: string): Promise<WL_IDbUserInfo[]> {
     const buildRet = WeilaPbUserWrapper.buildGetUserInfoReq(key)
 
     if (buildRet.resultCode === 0) {
-      const rspGetUserInfo: WL.User.IRspGetUserInfo = await this.coreInterface.sendPbMsg(buildRet)
+      const rspGetUserInfo: WL.User.IRspGetUserInfo = await coreInterface.sendPbMsg(buildRet)
 
       const dbUserList: WL_IDbUserInfo[] = []
 
@@ -97,4 +92,11 @@ export default class WLUserModule {
 
     return Promise.reject('创造消息失败:' + buildRet.resultCode)
   }
+
+  return {
+    onPbMsgHandler,
+    searchUserByNumber,
+  }
 }
+
+export type UserModule = ReturnType<typeof createUserModule>

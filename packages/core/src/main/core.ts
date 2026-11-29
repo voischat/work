@@ -71,8 +71,10 @@ import { createFriendModule } from 'main/friend'
 import type { FriendModule } from 'main/friend'
 import { createGroupModule } from 'main/group'
 import type { GroupModule } from 'main/group'
-import WLLocationModule from 'main/location'
-import WLUserModule from 'main/user'
+import { createLocationModule } from 'main/location'
+import type { LocationModule } from 'main/location'
+import { createUserModule } from 'main/user'
+import type { UserModule } from 'main/user'
 import { WeilaDB } from 'db/db'
 import { TinyEmitter } from 'tiny-emitter'
 import {
@@ -159,8 +161,8 @@ class WeilaCore implements WL_CoreInterface {
   friendModule: FriendModule
   groupModule: GroupModule
   businessModule: BusinessModule
-  locationModule: WLLocationModule
-  userModule: WLUserModule
+  locationModule: LocationModule
+  userModule: UserModule
   isLoginReady: boolean
   emitter: TinyEmitter
   profileResolver?: WL_ProfileResolver
@@ -191,8 +193,8 @@ class WeilaCore implements WL_CoreInterface {
     this.groupModule = createGroupModule(this)
     this.businessModule = createBusinessModule(this)
     this.sessionModule = createSessionModule(this)
-    this.locationModule = new WLLocationModule(this)
-    this.userModule = new WLUserModule(this)
+    this.locationModule = createLocationModule(this)
+    this.userModule = createUserModule(this)
 
     this.mainFsm = createMainFsmMachine({
       loadResource: () => WLConfig.loadResource(),

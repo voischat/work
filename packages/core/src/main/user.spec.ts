@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLUserModule from 'main/user'
+import { createUserModule } from 'main/user'
 import { WeilaPbUserWrapper } from 'proto/pb-user-wrapper'
 
 function makeUserModule() {
@@ -19,8 +19,7 @@ function makeUserModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const userModule = new WLUserModule(coreInterface)
-  expect(userModule).toBeInstanceOf(WLUserModule)
+  createUserModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_USER)
 
@@ -46,7 +45,7 @@ function buildResponse(
   })
 }
 
-describe('WLUserModule response routing', () => {
+describe('createUserModule response routing', () => {
   it('routes GET_USERINFO responses so searchUserByNumber() can resolve', () => {
     const { rspPbMsg, handler } = makeUserModule()
 

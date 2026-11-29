@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLLocationModule from 'main/location'
+import { createLocationModule } from 'main/location'
 import { WeilaPbLocationWrapper } from 'proto/pb-location-wrapper'
 
 function makeLocationModule() {
@@ -19,8 +19,7 @@ function makeLocationModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const locationModule = new WLLocationModule(coreInterface)
-  expect(locationModule).toBeInstanceOf(WLLocationModule)
+  createLocationModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_LOCATION)
 
@@ -46,7 +45,7 @@ function buildResponse(
   })
 }
 
-describe('WLLocationModule response routing', () => {
+describe('createLocationModule response routing', () => {
   it('routes GET_LOCATION responses so getLocation() can resolve', () => {
     const { rspPbMsg, handler } = makeLocationModule()
 
