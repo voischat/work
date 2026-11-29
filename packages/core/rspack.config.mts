@@ -55,10 +55,10 @@ export default {
   context: SRC,
   stats: { children: true, errorDetails: true },
   entry: {
-    weilasdk: { import: './weilasdk.ts', library: { type: 'module' } },
-    weilasdk_data: { import: './weilasdk_data.ts', library: { type: 'module' } },
-    weilasdk_log: { import: './weilasdk_log.ts', library: { type: 'module' } },
-    weilasdk_compile_cfg: { import: './weila_compile_config.ts', library: { type: 'module' } },
+    sdk: { import: './sdk.ts', library: { type: 'module' } },
+    'sdk-data': { import: './sdk-data.ts', library: { type: 'module' } },
+    'sdk-log': { import: './sdk-log.ts', library: { type: 'module' } },
+    'compile-config': { import: './compile-config.ts', library: { type: 'module' } },
   },
   output: {
     path: path.resolve(ROOT, 'dist'),

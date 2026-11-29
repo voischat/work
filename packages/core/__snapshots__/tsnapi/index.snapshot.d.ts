@@ -6,14 +6,14 @@ export declare const WL_BUILD_ID: string;
 // #endregion
 
 // #region Re-exports
-export * from './weilasdk_data';
-export { calculateAudioDuration, getErrorMsg } from './main/weila_utils';
-export { createLogger, getLogLevel, setLogLevel } from './log/weila_log';
-export { createWeilaAudioInitController } from './main/weila_audio_init_controller';
-export type { Logger, LogLevel, LogLevelSetting } from './log/weila_log';
-export { setConfigData, WL_ConfigID } from './main/weila_config';
-export type { SetConfigDataParam } from './main/weila_config';
-export { WeilaCore } from './main/weila_core';
-export type { WL_AudioInitializable, WL_AudioInitController, WL_AudioInitControllerOptions, } from './main/weila_audio_init_controller';
-export type { WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/weila_core';
+export * from './sdk-data';
+export { calculateAudioDuration, getErrorMsg } from './main/utils';
+export { createLogger, getLogLevel, setLogLevel } from './log/logger';
+export { createWeilaAudioInitController } from './main/audio-init-controller';
+export type { Logger, LogLevel, LogLevelSetting } from './log/logger';
+export { setConfigData, WL_ConfigID } from './main/config';
+export type { SetConfigDataParam } from './main/config';
+export { WeilaCore } from './main/core';
+export type { WL_AudioInitializable, WL_AudioInitController, WL_AudioInitControllerOptions, } from './main/audio-init-controller';
+export type { WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core';
 // #endregion

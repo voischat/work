@@ -53,7 +53,7 @@
 #### 步骤 1: SDK 初始化 (`weila_init`)
 
 ```typescript
-// packages/core/src/main/weila_core.ts:575
+// packages/core/src/main/core.ts:575
 public async weila_init(): Promise<boolean> {
   return new Promise<boolean>((resolve, reject) => {
     const callback = {} as WL_PromiseCallback
@@ -69,7 +69,7 @@ public async weila_init(): Promise<boolean> {
 #### 步骤 2: 加载资源 (`WLConfig.loadResource`)
 
 ```typescript
-// packages/core/src/main/weila_config.ts:96
+// packages/core/src/main/config.ts:96
 public static async loadResource(): Promise<boolean> {
   const db = new WLConfigDB()
   for (let item of configItemInfo) {
@@ -84,7 +84,7 @@ public static async loadResource(): Promise<boolean> {
 }
 ```
 
-**关键配置项** (`weila_config.ts:51`):
+**关键配置项** (`config.ts:51`):
 
 ```typescript
 {
@@ -98,7 +98,7 @@ public static async loadResource(): Promise<boolean> {
 #### 步骤 3: 音频系统初始化 (`weila_audioInit`)
 
 ```typescript
-// packages/core/src/main/weila_core.ts:613
+// packages/core/src/main/core.ts:613
 public async weila_audioInit(): Promise<boolean> {
   return this.sessionModule.initAudioSystem()
 }
@@ -107,7 +107,7 @@ public async weila_audioInit(): Promise<boolean> {
 #### 步骤 4: WLAudio 初始化 (`WLAudio.init`)
 
 ```typescript
-// packages/core/src/audio/weila_audio.ts:90
+// packages/core/src/audio/audio-manager.ts:90
 public async init(): Promise<boolean> {
   if (!this.isInited) {
     // 1. 创建 AudioContext
@@ -129,11 +129,11 @@ public async init(): Promise<boolean> {
 **关键点**: `PlayerWorklet` 和 `RecorderWorklet` 是通过 webpack 的 `worklet-loader` 加载的：
 
 ```typescript
-// packages/core/src/audio/weila_audio.ts:1-4
+// packages/core/src/audio/audio-manager.ts:1-4
 // @ts-ignore
-import PlayerWorklet from './weila_player.worklet.js'
+import PlayerWorklet from './player.worklet.js'
 // @ts-ignore
-import RecorderWorklet from './weila_recorder.worklet.js'
+import RecorderWorklet from './recorder.worklet.js'
 ```
 
 ---
@@ -143,7 +143,7 @@ import RecorderWorklet from './weila_recorder.worklet.js'
 #### 步骤 5: 调用播放 (`weila_playSingle`)
 
 ```typescript
-// packages/core/src/main/weila_core.ts:621
+// packages/core/src/main/core.ts:621
 public async weila_playSingle(audioMsgData: WL_IDbMsgData): Promise<boolean> {
   // ... 处理音频数据类型
   return this.sessionModule.playSingleAudioItem(audioMsgData)
@@ -153,12 +153,12 @@ public async weila_playSingle(audioMsgData: WL_IDbMsgData): Promise<boolean> {
 #### 步骤 6: FSM 状态机处理
 
 ```typescript
-// packages/core/src/main/weila_session_module.ts:788
+// packages/core/src/main/session.ts:788
 public async playSingleAudioItem(msgData: WL_AudioMsgData): Promise<boolean> {
   return this.pttFsm.playSingle(msgData)
 }
 
-// packages/core/src/main/weila_ptt_fsm.ts:815
+// packages/core/src/main/ptt-fsm.ts:815
 async playSingle(msgData: WL_AudioMsgData): Promise<boolean> {
   const audioItem = {} as WL_PttAudioItem
   audioItem.msgData = msgData
@@ -172,7 +172,7 @@ async playSingle(msgData: WL_AudioMsgData): Promise<boolean> {
 #### 步骤 7: FSM Entry Action - 打开播放器
 
 ```typescript
-// packages/core/src/main/weila_ptt_fsm.ts:211
+// packages/core/src/main/ptt-fsm.ts:211
 onSinglePlayEntry(context: any, event: any, actionMeta: any) {
   // 打开播放器
   this.audioManager.openPlayer(WLPlayerType.WL_PTT_SINGLE_PLAYER, 16000)
@@ -196,7 +196,7 @@ onSinglePlayEntry(context: any, event: any, actionMeta: any) {
 ### 2.3 打开播放器核心流程 (`WLAudio.openPlayer`)
 
 ```typescript
-// packages/core/src/audio/weila_audio.ts:186
+// packages/core/src/audio/audio-manager.ts:186
 public async openPlayer(playerType: WLPlayerType, sampleRate: number): Promise<boolean> {
   // 1. 获取 WASM 配置数据
   const configData = await WLConfig.getConfigData(WL_ConfigID.WL_RES_DATA_OPUS_WASM_ID)
@@ -252,7 +252,7 @@ public async openPlayer(playerType: WLPlayerType, sampleRate: number): Promise<b
 #### Worklet 接收 OPEN_REQ
 
 ```javascript
-// packages/core/src/audio/weila_player.worklet.js:108
+// packages/core/src/audio/player.worklet.js:108
 case WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_REQ:
   {
     this.sampleRate = ev.data.sampleRate
@@ -322,7 +322,7 @@ case WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_REQ:
 
 ### 4.1 "请求超时 1" 错误
 
-**错误位置**: `weila_audio.ts:226-234`
+**错误位置**: `audio-manager.ts:226-234`
 
 **原因分析**:
 
@@ -371,8 +371,8 @@ case WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_REQ:
 
 AudioWorklet 只接受 URL，处理器代码必须在 worklet 自己的全局作用域里执行。SDK 的处理方式：
 
-1. `rspack.worklets.config.mts` 把 `weila_player.worklet.js` 和 `weila_recorder.worklet.js` 打成自包含 IIFE，输出到 `dist/worklets/`。
-2. `worklet-inline-loader.ts` 在主包构建时读取这两个文件，把源码嵌入 `weilasdk.mjs`，并在模块求值时创建 Blob URL。
+1. `rspack.worklets.config.mts` 把 `player.worklet.js` 和 `recorder.worklet.js` 打成自包含 IIFE，输出到 `dist/worklets/`。
+2. `worklet-inline-loader.ts` 在主包构建时读取这两个文件，把源码嵌入 `sdk.mjs`，并在模块求值时创建 Blob URL。
 3. `WLAudio.init()` 把这两个 Blob URL 传给 `audioContext.audioWorklet.addModule()`。
 
 worklet 依赖 Emscripten 的 Opus glue。IIFE 把依赖全部内联，所以 Blob URL 没有目录也能执行。宿主不需要再提供 worklet 文件。
@@ -383,15 +383,15 @@ worklet 依赖 Emscripten 的 Opus glue。IIFE 把依赖全部内联，所以 Bl
 
 ## 五、关键代码位置
 
-| 功能           | 文件位置                                             |
-| -------------- | ---------------------------------------------------- |
-| SDK 入口       | `packages/core/src/weilasdk.ts`                      |
-| 播放 API       | `packages/core/src/main/weila_core.ts:621`           |
-| 会话模块       | `packages/core/src/main/weila_session_module.ts:788` |
-| FSM 状态机     | `packages/core/src/main/weila_ptt_fsm.ts:815`        |
-| 音频管理器     | `packages/core/src/audio/weila_audio.ts`             |
-| Player Worklet | `packages/core/src/audio/weila_player.worklet.js`    |
-| 配置加载       | `packages/core/src/main/weila_config.ts:96`          |
+| 功能           | 文件位置                                    |
+| -------------- | ------------------------------------------- |
+| SDK 入口       | `packages/core/src/sdk.ts`                  |
+| 播放 API       | `packages/core/src/main/core.ts:621`        |
+| 会话模块       | `packages/core/src/main/session.ts:788`     |
+| FSM 状态机     | `packages/core/src/main/ptt-fsm.ts:815`     |
+| 音频管理器     | `packages/core/src/audio/audio-manager.ts`  |
+| Player Worklet | `packages/core/src/audio/player.worklet.js` |
+| 配置加载       | `packages/core/src/main/config.ts:96`       |
 
 ---
 
@@ -434,7 +434,7 @@ worklet 依赖 Emscripten 的 Opus glue。IIFE 把依赖全部内联，所以 Bl
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                  weila_player.worklet.js                        │
+│                  player.worklet.js                        │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  1. constructor(options)                                       │

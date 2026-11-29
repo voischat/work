@@ -2,7 +2,7 @@
 name: weilasdk-verification
 description: |
   微喇 SDK 的验证技能：四层验证体系（单元/契约测试、形式化模型检查、真实后端集成测试、
-  门禁预算）。重构 FSM（weila_fsmScript.ts / weila_pttFsm.ts）、proto 层或核心流程前后必须运行；
+  门禁预算）。重构 FSM（fsm/machines.ts / main/ptt-fsm.ts）、proto 层或核心流程前后必须运行；
   新增状态机状态、事件或转换时必须同步扩展形式化模型检查的属性；状态机运行时/actor 事件语义
   变更与大范围 codemod 合并必须独立 diff 审计。
 ---
@@ -25,15 +25,15 @@ description: |
 pnpm -C packages/core exec vitest run
 ```
 
-- `weila_fsm.spec.ts` — 状态机行为转移（14 条，stub 驱动）
-- `weila_fsm_model.spec.ts` — **形式化模型检查**（见第 2 层）
-- `weilapb_contract.spec.ts` — golden wire vectors，登录/建群/文本消息的**字节级**对比，proto 层任何改动的红线
-- `weilapb_builders.spec.ts` — 全部 90 个请求构造器的帧级回归（帧头 service/command/length + payload 解码回验 + 路由容器置位；覆盖守卫从 wrapper 对象运行时导出，新构造器无用例即失败）。**绿 = 仅构造级证明**，不等于功能端到端可用（反例：建群 builder 全绿但服务端 CONTENT_AUDIT_BLOCK 拦截）
-- `weila_*_module.spec.ts` — 各域模块（login/group/session/friend/business/user/location）响应路由守卫（含"缺 case 必须静默"契约，防 token 刷新类 bug 复发）
-- `weila_network.worker.spec.ts` — worker 发送队列（jsdom + 假 WebSocket）
+- `machines.spec.ts` — 状态机行为转移（14 条，stub 驱动）
+- `machine-model.spec.ts` — **形式化模型检查**（见第 2 层）
+- `pb-contract.spec.ts` — golden wire vectors，登录/建群/文本消息的**字节级**对比，proto 层任何改动的红线
+- `pb-builders.spec.ts` — 全部 90 个请求构造器的帧级回归（帧头 service/command/length + payload 解码回验 + 路由容器置位；覆盖守卫从 wrapper 对象运行时导出，新构造器无用例即失败）。**绿 = 仅构造级证明**，不等于功能端到端可用（反例：建群 builder 全绿但服务端 CONTENT_AUDIT_BLOCK 拦截）
+- `login.spec.ts` / `group.spec.ts` / `session.spec.ts` / `friend.spec.ts` / `business.spec.ts` / `user.spec.ts` / `location.spec.ts` — 各域模块响应路由守卫（含"缺 case 必须静默"契约，防 token 刷新类 bug 复发）
+- `network.worker.spec.ts` — worker 发送队列（jsdom + 假 WebSocket）
 - 其余：utils / db / ringbuffer
 
-### 第 2 层：形式化模型检查（`weila_fsm_model.spec.ts`）
+### 第 2 层：形式化模型检查（`machine-model.spec.ts`）
 
 对两台状态机做**穷举状态空间探索**，机器验证四条结构安全属性：
 
@@ -59,7 +59,7 @@ pnpm -C packages/core exec vitest run
 pnpm -C packages/core test:integration
 ```
 
-加载 `dist/weilasdk.mjs` 直连生产 WSS，无凭据自动 skip。覆盖登录/消息/收发/位置/会话设置/PTT。
+加载 `dist/sdk.mjs` 直连生产 WSS，无凭据自动 skip。覆盖登录/消息/收发/位置/会话设置/PTT。
 
 **凭据与账号**（`.env.integration` 是测试基础设施，不是 tmp）：
 

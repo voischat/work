@@ -1,6 +1,6 @@
 # Weila Web SDK 使用文档
 
-面向 `@vois/weila-sdk-core` 的接入方。API 签名以 `dist/weilasdk.d.ts` 为准，本文件只保留流程和约定。
+面向 `@vois/weila-sdk-core` 的接入方。API 签名以 `dist/sdk.d.ts` 为准，本文件只保留流程和约定。
 
 ## 安装
 
@@ -59,22 +59,22 @@ const userInfo = await weila.weila_login('account', 'password', '86')
 
 `weila_audioInit()` 必须在用户手势（click）中调用，否则浏览器会阻止 AudioContext。
 
-完整类型签名见 `dist/weilasdk.d.ts`。`WeilaCore` 的公开方法都在 `packages/core/src/main/weila_core.ts` 里逐个声明。
+完整类型签名见 `dist/sdk.d.ts`。`WeilaCore` 的公开方法都在 `packages/core/src/main/core.ts` 里逐个声明。
 
 ## 架构
 
 `WeilaCore` 是唯一门面，内部按模块拆分，每个模块一个文件：
 
-- `main/weila_login_module.ts`：认证、登录、登出。
-- `main/weila_session_module.ts`：会话列表、消息读写、已读同步。
-- `main/weila_group_module.ts`：群组、成员、权限。
-- `main/weila_friend_module.ts`：好友关系与邀请。
-- `main/weila_user_module.ts`：用户信息查询。
-- `main/weila_business_module.ts`：客服会话与业务流转。
-- `main/weila_location_module.ts`：位置上报与共享。
-- `main/weila_ptt_fsm.ts`、`main/weila_main_fsm_host.ts`：XState 5 状态机驱动的对讲与主流程。
-- `main/weila_network.worker.ts`、`main/weila_network_gateway.ts`：Web Worker 网络层。
-- `main/weila_audio_init_controller.ts`：音频初始化与用户手势重试。
+- `main/login.ts`：认证、登录、登出。
+- `main/session.ts`：会话列表、消息读写、已读同步。
+- `main/group.ts`：群组、成员、权限。
+- `main/friend.ts`：好友关系与邀请。
+- `main/user.ts`：用户信息查询。
+- `main/business.ts`：客服会话与业务流转。
+- `main/location.ts`：位置上报与共享。
+- `main/ptt-fsm.ts`、`main/main-fsm-host.ts`：XState 5 状态机驱动的对讲与主流程。
+- `main/network.worker.ts`、`main/network-gateway.ts`：Web Worker 网络层。
+- `main/audio-init-controller.ts`：音频初始化与用户手势重试。
 - `fsm/`、`database/`、`proto/`、`audio/`、`log/`：领域子目录。
 
 ## 资源配置
@@ -93,7 +93,7 @@ setConfigData([
 ])
 ```
 
-枚举值列表见 `packages/core/src/main/weila_config.ts` 的 `WL_ConfigID`。
+枚举值列表见 `packages/core/src/main/config.ts` 的 `WL_ConfigID`。
 
 ## 活跃会话未读语义
 

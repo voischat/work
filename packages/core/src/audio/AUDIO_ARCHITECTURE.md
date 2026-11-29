@@ -8,11 +8,11 @@
 
 ```
 packages/core/src/audio/
-├── weila_audio.ts          # 核心音频管理类
-├── weila_audio_data.ts     # 事件和类型定义
-├── weila_audio_manager.ts  # 音频管理器（上层封装）
-├── weila_player.worklet.js # 播放工作线程
-└── weila_recorder.worklet.js # 录音工作线程
+├── audio-manager.ts          # 核心音频管理类
+├── audio-data.ts     # 事件和类型定义
+├── audio-manager.ts  # 音频管理器（上层封装）
+├── player.worklet.js # 播放工作线程
+└── recorder.worklet.js # 录音工作线程
 ```
 
 ---

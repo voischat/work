@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 void test('the built bundle carries the current git short SHA', () => {
-  const source = readFileSync(join(PACKAGE, 'dist/weilasdk.mjs'), 'utf8')
+  const source = readFileSync(join(PACKAGE, 'dist/sdk.mjs'), 'utf8')
 
   const expected = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: PACKAGE })
     .toString()

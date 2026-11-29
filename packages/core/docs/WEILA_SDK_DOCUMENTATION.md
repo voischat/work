@@ -39,23 +39,23 @@
 ```
 weilasdk/
 ├── main/               # 核心模块
-│   ├── weila_core.ts          # 主入口类 WeilaCore
-│   ├── weila_session_module.ts # 会话与消息模块
-│   ├── weila_login_module.ts   # 登录认证模块
-│   ├── weila_group_module.ts   # 群组管理模块
-│   ├── weila_friend_module.ts  # 好友管理模块
-│   ├── weila_user_module.ts    # 用户信息模块
-│   ├── weila_location_module.ts # 位置服务模块
-│   ├── weila_business_module.ts # 客服服务模块
-│   ├── weila_config.ts         # 配置加载
-│   ├── weila_utils.ts          # 工具函数
-│   ├── weila_external_data.ts  # 外部数据类型
-│   └── weila_internal_data.ts  # 内部数据类型
+│   ├── core.ts          # 主入口类 WeilaCore
+│   ├── session.ts # 会话与消息模块
+│   ├── login.ts   # 登录认证模块
+│   ├── group.ts   # 群组管理模块
+│   ├── friend.ts  # 好友管理模块
+│   ├── user.ts    # 用户信息模块
+│   ├── location.ts # 位置服务模块
+│   ├── business.ts # 客服服务模块
+│   ├── config.ts         # 配置加载
+│   ├── utils.ts          # 工具函数
+│   ├── external-data.ts  # 外部数据类型
+│   └── internal-data.ts  # 内部数据类型
 ├── database/           # 数据库模块 (Dexie/IndexedDB)
-│   ├── weila_db.ts            # 数据库操作
-│   └── weila_db_data.ts       # 数据类型定义
+│   ├── db.ts            # 数据库操作
+│   └── db-data.ts       # 数据类型定义
 ├── fsm/                # 状态机模块 (XState)
-│   └── weila_fsm_script.ts     # 状态机定义
+│   └── machines.ts     # 状态机定义
 ├── audio/              # 音频处理模块
 ├── log/                # 日志模块
 └── proto/              # Protobuf 消息模块

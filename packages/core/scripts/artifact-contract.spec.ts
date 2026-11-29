@@ -11,12 +11,12 @@ import {
 } from './artifact-contract.ts'
 
 const baseline = {
-  entry: 'weilasdk.mjs',
+  entry: 'sdk.mjs',
   exports: ['WeilaCore', 'setConfigData'],
   dtsExports: ['WeilaCore'],
   assets: ['opuslibs.wasm'],
   files: {
-    'weilasdk.mjs': { bytes: 1, sha256: 'a' },
+    'sdk.mjs': { bytes: 1, sha256: 'a' },
     'assets/opuslibs.wasm': { bytes: 1, sha256: 'b' },
   },
 }
@@ -30,7 +30,7 @@ void test('parseEsmExports reads named and declared exports', () => {
 
 void test('parseDtsExports reads interfaces, types, and re-exports', () => {
   const source =
-    "export interface WL_Options {}\nexport type ID = string\nexport { WeilaCore } from './main/weila_core'\nexport type { WL_InitOptions } from './main/weila_core'"
+    "export interface WL_Options {}\nexport type ID = string\nexport { WeilaCore } from './main/core'\nexport type { WL_InitOptions } from './main/core'"
 
   assert.deepEqual(parseDtsExports(source), ['ID', 'WL_InitOptions', 'WL_Options', 'WeilaCore'])
 })
@@ -49,7 +49,7 @@ void test('compareContract ignores additions and reports removals', () => {
     exports: ['WeilaCore'],
     dtsExports: [],
     assets: [],
-    files: { 'weilasdk.mjs': baseline.files['weilasdk.mjs'] },
+    files: { 'sdk.mjs': baseline.files['sdk.mjs'] },
   }
 
   assert.deepEqual(compareContract(baseline, missing), [
@@ -64,7 +64,7 @@ void test('collectArtifacts refuses a dist without the entry', () => {
   const directory = mkdtempSync(join(tmpdir(), 'weila-contract-'))
 
   try {
-    assert.throws(() => collectArtifacts(directory), /Missing .*weilasdk\.mjs/)
+    assert.throws(() => collectArtifacts(directory), /Missing .*sdk\.mjs/)
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }

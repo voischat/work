@@ -9,8 +9,8 @@ export default {
   mode: 'production',
   context: path.resolve(SRC, 'audio'),
   entry: {
-    'weila_player.worklet.iife': './weila_player.worklet.js',
-    'weila_recorder.worklet.iife': './weila_recorder.worklet.js',
+    'player.worklet.iife': './player.worklet.js',
+    'recorder.worklet.iife': './recorder.worklet.js',
   },
   output: {
     path: path.resolve(ROOT, 'dist/worklets'),

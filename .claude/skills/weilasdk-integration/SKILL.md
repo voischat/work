@@ -157,10 +157,10 @@ npm run "build production"
 
 输出文件：
 
-- `dist/weilasdk.js` - 主 SDK
-- `dist/weilasdk_data.js` - 数据模块
-- `dist/weilasdk_log.js` - 日志模块
-- `dist/weilasdk.d.ts` - TypeScript 类型定义
+- `dist/sdk.mjs` - 主 SDK
+- `dist/sdk-data.mjs` - 数据模块
+- `dist/sdk-log.mjs` - 日志模块
+- `dist/sdk.d.ts` - TypeScript 类型定义
 
 ### 开发构建
 
