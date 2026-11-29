@@ -46,6 +46,8 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - 桌面端 `>= 768px` 保持原样；移动改造后 1440×900 截图与改造前 SSIM 0.998 以上。
 - 平板 768–1023 仍使用桌面壳与横向滚动表格，后续再扩到抽屉/卡片。
 - 新组件必须在 `< 768px` 下可用：不要在 scoped 样式里写死宽度；表单、弹窗、表格按上述行为适配。安全区使用 `env(safe-area-inset-*)`。
+- 手机列表卡片只展示可扫读字段；次要列用 `TableColumn.mobileHide` 隐藏，详情留在编辑弹窗。
+- UnoCSS 的 `md:` 变体与同属性基础类冲突时可能被基础类覆盖（`hidden md:flex`、`flex-col md:flex-row` 都遇到过）。关键布局用显式 `@media (min-width: 768px)`，不要依赖工具类产出顺序。
 - `router-guard` 不再按 UA 跳 `/mobile`；`/mobile` 仍是 App 下载页。
 - 移动验证：ego-browser 设 `390×844`、`mobile: true`，逐页检查 `document.documentElement.scrollWidth <= innerWidth`，并走登录、表格筛选/编辑、抽屉导航、消息会话、文件/位置面板。
 
