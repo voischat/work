@@ -163,18 +163,18 @@ function handleSelectGroup(group: GroupModel) {
               :loading="isGroupsPending"
               class="min-h-48"
             >
-              <a-list
+              <UiList
                 :bordered="false"
                 size="small"
                 class="max-h-80 overflow-y-auto"
               >
-                <a-list-item
+                <UiListItem
                   v-for="group in groups"
                   :key="group.id"
                   class="cursor-pointer hover:bg-neutral-50"
                   @click="handleSelectGroup(group)"
                 >
-                  <a-list-item-meta>
+                  <UiListItemMeta>
                     <template #avatar>
                       <UiAvatar
                         :src="group.avatar?.replace(/^https?:/, '')"
@@ -183,9 +183,9 @@ function handleSelectGroup(group: GroupModel) {
                     <template #title>
                       {{ group.name }}
                     </template>
-                  </a-list-item-meta>
-                </a-list-item>
-              </a-list>
+                  </UiListItemMeta>
+                </UiListItem>
+              </UiList>
 
               <div v-if="groups.length === 0" class="py-6 text-center text-sm text-neutral-400">
                 {{ $t('chat.empty-groups') }}

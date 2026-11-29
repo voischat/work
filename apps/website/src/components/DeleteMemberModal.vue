@@ -34,7 +34,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 
 <template>
   <a-modal v-model:visible="open" :title="t('注销成员')">
-    <a-descriptions
+    <UiDescriptions
       v-if="member"
       :column="1"
       :data="[

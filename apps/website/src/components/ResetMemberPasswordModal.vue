@@ -41,7 +41,7 @@ const submit = handleSubmit((values: any) => {
 
 <template>
   <a-modal v-model:visible="open" :title="t('reset-password.button')" :footer="false">
-    <a-descriptions
+    <UiDescriptions
       v-if="member"
       :column="1"
       :data="[

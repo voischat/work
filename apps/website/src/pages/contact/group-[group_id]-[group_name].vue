@@ -201,23 +201,23 @@ function openMember(member: Member) {
 </script>
 
 <template>
-  <a-page-header
+  <UiPageHeader
     show-back
     :title="$t('submenu.group-manage')"
     @back="$router.back"
   >
     <template #breadcrumb>
-      <a-breadcrumb>
-        <a-breadcrumb-item>{{ $t('group-list') }}</a-breadcrumb-item>
-        <a-breadcrumb-item>{{ route.params.group_name }}</a-breadcrumb-item>
-      </a-breadcrumb>
+      <UiBreadcrumb>
+        <UiBreadcrumbItem>{{ $t('group-list') }}</UiBreadcrumbItem>
+        <UiBreadcrumbItem>{{ route.params.group_name }}</UiBreadcrumbItem>
+      </UiBreadcrumb>
     </template>
     <template #extra>
       <UiButton v-if="canSendGroupMessage || selfInfoStore.isOwner || selfInfoStore.isAdmin" variant="primary" @click="openGroupChat">
         {{ t('button.send-message') }}
       </UiButton>
     </template>
-    <a-card>
+    <UiCard>
       <template #title>
         <UiSpace>
           <AddGroupMemberModal :group-id="groupId">
@@ -281,6 +281,6 @@ function openMember(member: Member) {
       </DataTable>
 
       <EditMemberModal v-model:open="isEditModalVisible" :member="selectedItem" />
-    </a-card>
-  </a-page-header>
+    </UiCard>
+  </UiPageHeader>
 </template>

@@ -8,7 +8,7 @@ const { toggle: toggleLocales } = useToggleLocales()
 </script>
 
 <template>
-  <a-layout-footer flex="~ col center" p4 gap2 text-center>
+  <footer flex="~ col center" p4 gap2 text-center>
     <p v-if="isDev">
       <a-tooltip :content="t('settings.language')">
         <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
@@ -27,7 +27,7 @@ const { toggle: toggleLocales } = useToggleLocales()
     <a href="https://szcert.ebs.org.cn/f304db7f-36b3-427e-88fe-9ae1ab58a192">
       <img size-8 src="https://szcert.ebs.org.cn/Images/govIcon.gif" title="深圳市市场监督管理局企业主体身份公示" alt="深圳市市场监督管理局企业主体身份公示">
     </a>
-  </a-layout-footer>
+  </footer>
 </template>
 
 <style scoped>

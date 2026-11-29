@@ -44,7 +44,7 @@ const { data: groups } = useQuery<GroupModel[]>({
 <template>
   <div h-full flex>
     <section relative h-full w80 p2 bg-base>
-      <a-empty v-if="!groups?.length" absolute position-center />
+      <UiEmpty v-if="!groups?.length" absolute position-center />
       <RouterLink
         v-for="group in groups" :key="group.id" :to="`/message/${group.id}-${group.name}`"
         class="flex items-center gap-2 list-btn" :class="route.params.group_id && group.id === Number(route.params.group_id)

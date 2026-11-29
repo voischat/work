@@ -105,7 +105,7 @@ function goTo(path: string) {
       <a-trigger v-if="corp" position="bl" auto-fit-position :unmount-on-close="true" :popup-translate="[5, 5]" trigger="hover">
         <div cursor-pointer text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between @click="goTo('/contact/org')">
           <div flex gap-2 items-center>
-            <a-image width="40" height="40" :src="corp.avatar" rounded-full size-10 />
+            <UiImage width="40" height="40" :src="corp.avatar" rounded-full size-10 />
             <div>
               <div font-bold truncate>
                 {{ corp.name }}
@@ -117,7 +117,7 @@ function goTo(path: string) {
         </div>
         <template #content>
           <div bg-white border p4 rounded-lg space-y-4>
-            <a-descriptions
+            <UiDescriptions
               :column="1"
               :data="[
                 { label: t('corp.number'), value: String(corp?.num ?? '') },
@@ -125,7 +125,7 @@ function goTo(path: string) {
               bordered
             />
 
-            <a-descriptions
+            <UiDescriptions
               v-if="vip?.level"
               :column="1"
               :data="[
@@ -135,7 +135,7 @@ function goTo(path: string) {
               ].filter(i => i && i.value)"
               bordered
             />
-            <a-descriptions
+            <UiDescriptions
               :column="1"
               :data="objectKeys(limitLabels).map((limit) => {
                 return {

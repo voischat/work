@@ -130,17 +130,17 @@ async function handleSendMessage(member: Member) {
 </script>
 
 <template>
-  <a-page-header
+  <UiPageHeader
     :title="$t('submenu.dept-manage')"
     @back="$router.back"
   >
     <template #breadcrumb>
-      <a-breadcrumb>
-        <a-breadcrumb-item>{{ $t('department-list') }}</a-breadcrumb-item>
-        <a-breadcrumb-item>{{ route.params.dept_name }}</a-breadcrumb-item>
-      </a-breadcrumb>
+      <UiBreadcrumb>
+        <UiBreadcrumbItem>{{ $t('department-list') }}</UiBreadcrumbItem>
+        <UiBreadcrumbItem>{{ route.params.dept_name }}</UiBreadcrumbItem>
+      </UiBreadcrumb>
     </template>
-    <a-card>
+    <UiCard>
       <template #title>
         <UiSpace>
           <CreateMemberModal :dept-id="Number(route.params.dept_id)" />
@@ -202,6 +202,6 @@ async function handleSendMessage(member: Member) {
       <EditMemberModal v-model:open="isEditMemberModalOpen" :member="selectedItem" :dept-id="Number(route.params.dept_id)" />
       <ResetMemberPasswordModal v-model:open="isResetPasswordModalOpen" :member="selectedItem" />
       <DeleteMemberModal v-model:open="isDeleteMemberModalOpen" :member="selectedItem" />
-    </a-card>
-  </a-page-header>
+    </UiCard>
+  </UiPageHeader>
 </template>

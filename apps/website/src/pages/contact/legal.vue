@@ -115,18 +115,18 @@ function createUploadHandler(assign: (url: string) => void) {
 </script>
 
 <template>
-  <a-page-header
+  <UiPageHeader
     :title="$t('adt-message')"
     @back="$router.back"
   >
-    <a-skeleton v-if="!isFetched" :animation="true">
+    <UiSkeleton v-if="!isFetched" :animation="true">
       <div p4 space-y-4>
-        <a-skeleton-line :rows="1" :widths="[120]" />
-        <a-skeleton-line :rows="1" :widths="['100%']" />
-        <a-skeleton-line :rows="1" :widths="['100%']" />
-        <a-skeleton-line :rows="1" :widths="[200]" />
+        <UiSkeletonLine :rows="1" :widths="[120]" />
+        <UiSkeletonLine :rows="1" :widths="['100%']" />
+        <UiSkeletonLine :rows="1" :widths="['100%']" />
+        <UiSkeletonLine :rows="1" :widths="[200]" />
       </div>
-    </a-skeleton>
+    </UiSkeleton>
     <div v-else>
       <div p8 border-b>
         <a-steps
@@ -150,7 +150,7 @@ function createUploadHandler(assign: (url: string) => void) {
       </div>
 
       <div v-if="data" p4 border-b>
-        <a-descriptions
+        <UiDescriptions
           :title="data.category === 0 ? t('legal.type.corp') : t('legal.type.personal')" size="large"
           bordered
           :data="[
@@ -301,5 +301,5 @@ function createUploadHandler(assign: (url: string) => void) {
         </a-form>
       </div>
     </div>
-  </a-page-header>
+  </UiPageHeader>
 </template>

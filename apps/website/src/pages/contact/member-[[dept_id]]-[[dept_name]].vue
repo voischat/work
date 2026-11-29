@@ -132,8 +132,8 @@ async function handleSendMessage(member: Member) {
 </script>
 
 <template>
-  <a-page-header :show-back="false" :title="$t($route.meta.name || '')">
-    <a-card>
+  <UiPageHeader :show-back="false" :title="$t($route.meta.name || '')">
+    <UiCard>
       <template #title>
         <UiSpace>
           <CreateMemberModal />
@@ -192,6 +192,6 @@ async function handleSendMessage(member: Member) {
       <EditMemberModal v-model:open="isEditMemberModalOpen" :member="selectedItem" />
       <ResetMemberPasswordModal v-model:open="isResetPasswordModalOpen" :member="selectedItem" />
       <DeleteMemberModal v-model:open="isDeleteMemberModalOpen" :member="selectedItem" />
-    </a-card>
-  </a-page-header>
+    </UiCard>
+  </UiPageHeader>
 </template>

@@ -15,20 +15,20 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <a-breadcrumb class="container-breadcrumb">
-    <a-breadcrumb-item>
+  <UiBreadcrumb class="container-breadcrumb">
+    <UiBreadcrumbItem>
       <i class="i-carbon-apps" />
-    </a-breadcrumb-item>
-    <a-breadcrumb-item v-for="item in items" :key="item">
+    </UiBreadcrumbItem>
+    <UiBreadcrumbItem v-for="item in items" :key="item">
       {{ t(item) }}
-    </a-breadcrumb-item>
-  </a-breadcrumb>
+    </UiBreadcrumbItem>
+  </UiBreadcrumb>
 </template>
 
 <style scoped lang="less">
   .container-breadcrumb {
   margin: 16px 0;
-  :deep(.arco-breadcrumb-item) {
+  :deep(.ui-breadcrumb-item) {
     color: var(--ui-color-text-3);
     &:last-child {
       color: var(--ui-color-text-2);

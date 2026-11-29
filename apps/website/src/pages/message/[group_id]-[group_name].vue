@@ -94,7 +94,7 @@ $inspect(data)
       <a-date-picker v-model="date" />
     </header>
     <div relative of-scroll>
-      <a-empty v-if="!data?.pages.length || !Object.keys(users).length" absolute position-center />
+      <UiEmpty v-if="!data?.pages.length || !Object.keys(users).length" absolute position-center />
       <ul
         v-else
         ref="messageContainerEl" relative flex grow-1 flex-col flex-col-reverse of-scroll overflow-y-auto
@@ -128,7 +128,7 @@ $inspect(data)
           </li>
         </template>
 
-        <a-back-top target-container="#message-list" absolute :visible-height="0" />
+        <UiBackTop target-container="#message-list" absolute :visible-height="0" />
       </ul>
     </div>
   </div>

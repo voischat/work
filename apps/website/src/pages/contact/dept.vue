@@ -51,11 +51,11 @@ function openDept(dept: DeptModel) {
 </script>
 
 <template>
-  <a-page-header
+  <UiPageHeader
     :show-back="false"
     :title="$t($route.meta.name || '')"
   >
-    <a-card :header-style="selfInfoStore.isOwner ? {} : { display: 'none' }">
+    <UiCard :header-style="selfInfoStore.isOwner ? {} : { display: 'none' }">
       <template #title>
         <UiSpace v-if="selfInfoStore.isOwner">
           <CreateDeptModal @success="refetch" />
@@ -81,6 +81,6 @@ function openDept(dept: DeptModel) {
           <div v-else op0 h9 />
         </template>
       </DataTable>
-    </a-card>
-  </a-page-header>
+    </UiCard>
+  </UiPageHeader>
 </template>
