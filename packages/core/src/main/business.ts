@@ -36,12 +36,12 @@ type BusinessResponseRoute = (
 
 type BusinessNotificationRoute = (businessMessage: WL.Business.IBusinessMessage) => void
 
-export default class WLBusinessModule {
-  private readonly responseRoutes = new Map<number, BusinessResponseRoute>([
+export function createBusinessModule(coreInterface: WL_CoreInterface) {
+  const responseRoutes = new Map<number, BusinessResponseRoute>([
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_GET_SESSION,
       (serviceHead, businessMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           serviceHead.resultCode === 0 && businessMessage
@@ -53,7 +53,7 @@ export default class WLBusinessModule {
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_GET_STAFF_INVITE,
       (serviceHead, businessMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           serviceHead.resultCode === 0 && businessMessage
@@ -65,7 +65,7 @@ export default class WLBusinessModule {
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_SEARCH_STAFFS,
       (serviceHead, businessMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           serviceHead.resultCode === 0 && businessMessage
@@ -77,82 +77,82 @@ export default class WLBusinessModule {
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_RESET_SESSION,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_REMOVE_SESSION_STAFFS,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_ANSWER_SESSION_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_SESSION_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_CLOSE_SESSION,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_EXIT_SESSION,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_ACCEPT_SESSION,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_STAFF_DELETE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_STAFF_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_ANSWER_STAFF_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
   ])
 
-  private readonly notificationRoutes = new Map<number, BusinessNotificationRoute>([
+  const notificationRoutes = new Map<number, BusinessNotificationRoute>([
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_SESSION_CHANGE,
-      (businessMessage) => this.onNtfCommonSessionChange(businessMessage),
+      (businessMessage) => onNtfCommonSessionChange(businessMessage),
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_STAFF_INVITE,
-      (businessMessage) => this.onNtfCommonStaffInvite(businessMessage),
+      (businessMessage) => onNtfCommonStaffInvite(businessMessage),
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_COMMON_ANSWER_STAFF_INVITE,
-      (businessMessage) => this.onNtfCommonAnswerStaffInvite(businessMessage),
+      (businessMessage) => onNtfCommonAnswerStaffInvite(businessMessage),
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_ACCEPT_SESSION,
       (businessMessage) =>
-        this.onNtfStaffSessionState(
+        onNtfStaffSessionState(
           businessMessage.ntfStaffAcceptSession,
           WL_ExtEventID.WL_EXT_STAFF_ACCEPT_SESSION_IND,
         ),
@@ -160,7 +160,7 @@ export default class WLBusinessModule {
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_EXIT_SESSION,
       (businessMessage) =>
-        this.onNtfStaffSessionState(
+        onNtfStaffSessionState(
           businessMessage.ntfStaffExitSession,
           WL_ExtEventID.WL_EXT_STAFF_EXIT_SESSION_IND,
         ),
@@ -168,33 +168,28 @@ export default class WLBusinessModule {
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_CLOSE_SESSION,
       (businessMessage) =>
-        this.onNtfStaffSessionState(
+        onNtfStaffSessionState(
           businessMessage.ntfStaffCloseSession,
           WL_ExtEventID.WL_EXT_STAFF_CLOSE_SESSION_IND,
         ),
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_SESSION_INVITE,
-      (businessMessage) => this.onNtfStaffSessionInvite(businessMessage),
+      (businessMessage) => onNtfStaffSessionInvite(businessMessage),
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_ANSWER_SESSION_INVITE,
-      (businessMessage) => this.onNtfStaffAnswerSessionInvite(businessMessage),
+      (businessMessage) => onNtfStaffAnswerSessionInvite(businessMessage),
     ],
     [
       WL.Business.BusinessCommandId.BUSINESS_COMMAND_STAFF_REMOVE_SESSION_STAFFS,
-      (businessMessage) => this.onNtfStaffRemoveSessionStaff(businessMessage),
+      (businessMessage) => onNtfStaffRemoveSessionStaff(businessMessage),
     ],
   ])
 
-  constructor(private coreInterface: WL_CoreInterface) {
-    this.coreInterface.registerPbMsgHandler(
-      WL.Service.ServiceID.SERVICE_BUSINESS,
-      this.onPbMsgHandler.bind(this),
-    )
-  }
+  coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_BUSINESS, onPbMsgHandler)
 
-  private onPbMsgHandler(data: WL.Service.IServiceMessage): void {
+  function onPbMsgHandler(data: WL.Service.IServiceMessage): void {
     const serviceHead = data.serviceHead
 
     if (!serviceHead) return
@@ -205,19 +200,19 @@ export default class WLBusinessModule {
     if (commandId === undefined || commandId === null) return
 
     if (serviceHead.commandType === WL.Service.CommandType.COMMAND_RESPONSE) {
-      const route = this.responseRoutes.get(commandId)
+      const route = responseRoutes.get(commandId)
 
       if (route) route(serviceHead, businessMessage)
     } else if (serviceHead.commandType === WL.Service.CommandType.COMMAND_NOTIFY) {
       if (!businessMessage) return
 
-      const route = this.notificationRoutes.get(commandId)
+      const route = notificationRoutes.get(commandId)
 
       if (route) route(businessMessage)
     }
   }
 
-  private onNtfCommonSessionChange(businessMessage: WL.Business.IBusinessMessage): void {
+  function onNtfCommonSessionChange(businessMessage: WL.Business.IBusinessMessage): void {
     const ntf = businessMessage.ntfCommonSessionChange
 
     if (!ntf) return
@@ -229,10 +224,7 @@ export default class WLBusinessModule {
     const db = WeilaDB.getInstance()
     const serviceSessionInfo = db.convertFromServiceSessionRaw(session)
 
-    this.coreInterface.sendExtEvent(
-      WL_ExtEventID.WL_EXT_COMMON_SESSION_CHANGE_IND,
-      serviceSessionInfo,
-    )
+    coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_COMMON_SESSION_CHANGE_IND, serviceSessionInfo)
 
     if (serviceSessionInfo.serviceSession.serviceStatus === WL_ServiceStatus.SERVICE_STATUS_INIT) {
       void (async () => {
@@ -253,7 +245,7 @@ export default class WLBusinessModule {
     }
   }
 
-  private onNtfCommonStaffInvite(businessMessage: WL.Business.IBusinessMessage): void {
+  function onNtfCommonStaffInvite(businessMessage: WL.Business.IBusinessMessage): void {
     const ntf = businessMessage.ntfCommonStaffInvite
 
     if (!ntf) return
@@ -285,27 +277,27 @@ export default class WLBusinessModule {
       service: db.convertFromServiceRaw(serviceAttribute),
     }
 
-    this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_COMMON_STAFF_INVITE_IND, staffInvite)
+    coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_COMMON_STAFF_INVITE_IND, staffInvite)
   }
 
-  private onNtfCommonAnswerStaffInvite(businessMessage: WL.Business.IBusinessMessage): void {
+  function onNtfCommonAnswerStaffInvite(businessMessage: WL.Business.IBusinessMessage): void {
     const ntf = businessMessage.ntfCommonAnswerStaffInvite
 
     if (!ntf) return
 
-    const commonAnswerStaffInvite: WL_CommonAnswerStaffInvite = {
+    const commonAnswerStaffInviteInfo: WL_CommonAnswerStaffInvite = {
       serviceId: ntf.serviceId ?? 0,
       userId: ntf.userId ?? 0,
       status: dbEnum<WL_AnswerStatus>(ntf.status),
     }
 
-    this.coreInterface.sendExtEvent(
+    coreInterface.sendExtEvent(
       WL_ExtEventID.WL_EXT_COMMON_ANSWER_INVITE_IND,
-      commonAnswerStaffInvite,
+      commonAnswerStaffInviteInfo,
     )
   }
 
-  private onNtfStaffSessionState(
+  function onNtfStaffSessionState(
     ntf:
       | WL.Business.INtfStaffAcceptSession
       | WL.Business.INtfStaffExitSession
@@ -321,10 +313,10 @@ export default class WLBusinessModule {
       staffId: ntf.staffId ?? 0,
     }
 
-    this.coreInterface.sendExtEvent(eventId, staffSessionInfo)
+    coreInterface.sendExtEvent(eventId, staffSessionInfo)
   }
 
-  private onNtfStaffSessionInvite(businessMessage: WL.Business.IBusinessMessage): void {
+  function onNtfStaffSessionInvite(businessMessage: WL.Business.IBusinessMessage): void {
     const ntf = businessMessage.ntfStaffSessionInvite
 
     if (!ntf) return
@@ -333,18 +325,18 @@ export default class WLBusinessModule {
 
     if (!session) return
 
-    const staffSessionInvite: WL_ServiceSessionInvite = {
+    const staffSessionInviteInfo: WL_ServiceSessionInvite = {
       session: WeilaDB.getInstance().convertFromServiceSessionRaw(session),
       content: ntf.content ?? undefined,
     }
 
-    this.coreInterface.sendExtEvent(
+    coreInterface.sendExtEvent(
       WL_ExtEventID.WL_EXT_STAFF_SESSION_INVITE_IND,
-      staffSessionInvite,
+      staffSessionInviteInfo,
     )
   }
 
-  private onNtfStaffAnswerSessionInvite(businessMessage: WL.Business.IBusinessMessage): void {
+  function onNtfStaffAnswerSessionInvite(businessMessage: WL.Business.IBusinessMessage): void {
     const ntf = businessMessage.ntfStaffAnswerSessionInvite
 
     if (!ntf) return
@@ -359,7 +351,7 @@ export default class WLBusinessModule {
 
     const db = WeilaDB.getInstance()
 
-    const staffAnswerSessionInvite: WL_StaffAnswerSessionInvite = {
+    const staffAnswerSessionInviteInfo: WL_StaffAnswerSessionInvite = {
       sessionId: Long.fromValue(ntf.sessionId ?? 0).toString(10),
       status: dbEnum<WL_AnswerStatus>(ntf.status),
       invitee: {
@@ -368,24 +360,24 @@ export default class WLBusinessModule {
       },
     }
 
-    this.coreInterface.sendExtEvent(
+    coreInterface.sendExtEvent(
       WL_ExtEventID.WL_EXT_STAFF_ANSWER_INVITE_IND,
-      staffAnswerSessionInvite,
+      staffAnswerSessionInviteInfo,
     )
   }
 
-  private onNtfStaffRemoveSessionStaff(businessMessage: WL.Business.IBusinessMessage): void {
+  function onNtfStaffRemoveSessionStaff(businessMessage: WL.Business.IBusinessMessage): void {
     const ntf = businessMessage.ntfStaffRemoveSessionStaff
 
     if (!ntf) return
 
-    this.coreInterface.sendExtEvent(
+    coreInterface.sendExtEvent(
       WL_ExtEventID.WL_EXT_STAFF_REMOVED_SESSION_IND,
       Long.fromValue(ntf.sessionId ?? 0).toString(10),
     )
   }
 
-  public async getSessionServiceFromServer(
+  async function getSessionServiceFromServer(
     sessionId: string,
   ): Promise<WL_IDbServiceSessionInfo | undefined> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildCommonGetSessionsReq([
@@ -395,7 +387,7 @@ export default class WLBusinessModule {
     if (buildMsgRet.resultCode === 0) {
       const dbUserInfos: WL_IDbUserInfo[] = []
 
-      const rsp: WL.Business.IRspCommonGetSessions = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Business.IRspCommonGetSessions = await coreInterface.sendPbMsg(buildMsgRet)
 
       const sessions = rsp.sessions ?? []
 
@@ -428,7 +420,7 @@ export default class WLBusinessModule {
     return Promise.reject(new Error('build msg error'))
   }
 
-  public async initService(dbSessionList: WL_IDbSession[]): Promise<boolean> {
+  async function initService(dbSessionList: WL_IDbSession[]): Promise<boolean> {
     if (dbSessionList.length === 0) {
       return true
     }
@@ -444,7 +436,7 @@ export default class WLBusinessModule {
     const buildMsgRet = WeilaPbBusinessWrapper.buildCommonGetSessionsReq(sessionIds_long)
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Business.IRspCommonGetSessions = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Business.IRspCommonGetSessions = await coreInterface.sendPbMsg(buildMsgRet)
 
       const services: WL_IDbService[] = []
       const serviceSessions: WL_IDbServiceSessionRecord[] = []
@@ -531,7 +523,7 @@ export default class WLBusinessModule {
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async commonStaffInvite(
+  async function commonStaffInvite(
     serviceId: number,
     userIds: number[],
     content?: string,
@@ -543,13 +535,13 @@ export default class WLBusinessModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async commonAnswerStaffInvite(
+  async function commonAnswerStaffInvite(
     serviceId: number,
     invitorId: number,
     status: WL_AnswerStatus,
@@ -561,20 +553,19 @@ export default class WLBusinessModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async commonGetStaffInvite(latestUpdate: number): Promise<WL_StaffInvite[]> {
+  async function commonGetStaffInvite(latestUpdate: number): Promise<WL_StaffInvite[]> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildCommonGetStaffInviteReq(latestUpdate)
 
     if (buildMsgRet.resultCode === 0) {
       const staffInvites: WL_StaffInvite[] = []
 
-      const rsp: WL.Business.IRspCommonGetStaffInvite =
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Business.IRspCommonGetStaffInvite = await coreInterface.sendPbMsg(buildMsgRet)
 
       if (rsp.invites) {
         for (let invite of rsp.invites) {
@@ -609,47 +600,47 @@ export default class WLBusinessModule {
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async commonStaffDelete(serviceId: number, userId: number): Promise<boolean> {
+  async function commonStaffDelete(serviceId: number, userId: number): Promise<boolean> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildCommonStaffDeleteReq(serviceId, userId)
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffAcceptSession(sessionId: string): Promise<boolean> {
+  async function staffAcceptSession(sessionId: string): Promise<boolean> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildStaffAcceptSessionReq(Long.fromValue(sessionId))
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffExitSession(sessionId: string): Promise<boolean> {
+  async function staffExitSession(sessionId: string): Promise<boolean> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildStaffExitSessionReq(Long.fromValue(sessionId))
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffCloseSession(sessionId: string): Promise<boolean> {
+  async function staffCloseSession(sessionId: string): Promise<boolean> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildStaffCloseSessionReq(Long.fromValue(sessionId))
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffSessionInvite(
+  async function staffSessionInvite(
     sessionId: string,
     userIds: number[],
     content?: string,
@@ -661,13 +652,13 @@ export default class WLBusinessModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffAnswerSessionInvite(
+  async function staffAnswerSessionInvite(
     sessionId: string,
     status: WL_AnswerStatus,
   ): Promise<boolean> {
@@ -677,26 +668,26 @@ export default class WLBusinessModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffRemoveSessionStaff(sessionId: string, staffIds: number[]): Promise<boolean> {
+  async function staffRemoveSessionStaff(sessionId: string, staffIds: number[]): Promise<boolean> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildStaffRemoveSessionStaffReq(
       Long.fromValue(sessionId),
       staffIds,
     )
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffSearchStaffs(
+  async function staffSearchStaffs(
     serviceId: number,
     pageIndex: number,
     pageSize: number,
@@ -710,7 +701,7 @@ export default class WLBusinessModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Business.IRspStaffSearchStaffs = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Business.IRspStaffSearchStaffs = await coreInterface.sendPbMsg(buildMsgRet)
 
       if (rsp.staffs) {
         const staffRaws = rsp.staffs.filter(
@@ -748,13 +739,40 @@ export default class WLBusinessModule {
     return Promise.reject(new Error('创建消息出错'))
   }
 
-  public async staffResetSession(sessionId: string): Promise<boolean> {
+  async function staffResetSession(sessionId: string): Promise<boolean> {
     const buildMsgRet = WeilaPbBusinessWrapper.buildStaffResetSessionReq(Long.fromValue(sessionId))
 
     if (buildMsgRet.resultCode === 0) {
-      return this.coreInterface.sendPbMsg(buildMsgRet)
+      return coreInterface.sendPbMsg(buildMsgRet)
     }
 
     return Promise.reject(new Error('创建消息出错'))
   }
+
+  return {
+    onPbMsgHandler,
+    onNtfCommonSessionChange,
+    onNtfCommonStaffInvite,
+    onNtfCommonAnswerStaffInvite,
+    onNtfStaffSessionState,
+    onNtfStaffSessionInvite,
+    onNtfStaffAnswerSessionInvite,
+    onNtfStaffRemoveSessionStaff,
+    getSessionServiceFromServer,
+    initService,
+    commonStaffInvite,
+    commonAnswerStaffInvite,
+    commonGetStaffInvite,
+    commonStaffDelete,
+    staffAcceptSession,
+    staffExitSession,
+    staffCloseSession,
+    staffSessionInvite,
+    staffAnswerSessionInvite,
+    staffRemoveSessionStaff,
+    staffSearchStaffs,
+    staffResetSession,
+  }
 }
+
+export type BusinessModule = ReturnType<typeof createBusinessModule>
