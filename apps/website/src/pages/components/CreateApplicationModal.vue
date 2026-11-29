@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Message from '@arco-design/web-vue/es/message'
 import * as v from 'valibot'
-
 import { shallowRef, watch } from 'vue'
+
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const emit = defineEmits<{
@@ -22,7 +22,7 @@ const { form, rules, handleSubmit, reset } = useForm(v.object({
 const { mutate: createApp, isPending } = useWeilaMutation<unknown, { name: string }>('corp/api/manage/create-app', {
   onSuccess() {
     reset()
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     emit('success')
     open.value = false
   },

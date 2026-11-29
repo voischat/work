@@ -3,7 +3,6 @@ import type { WL_IDbLocationShared, WL_IDbMsgData, WL_IDbSession } from '@vois/w
 import type { BatchSessionProfileResolver } from '@vois/weila-sdk-ui'
 import type { SessionSelectPayload } from './components/ChatSessionPickerModal.vue'
 import type { Member } from '~/types/api'
-import Message from '@arco-design/web-vue/es/message'
 import { useQuery } from '@tanstack/vue-query'
 import { isGroupSessionType, isIndividualSessionType, WL_IDbMsgDataType } from '@vois/weila-sdk-core'
 import { WlChatPanel } from '@vois/weila-sdk-ui'
@@ -11,6 +10,7 @@ import { storeToRefs } from 'pinia'
 import { computed, h, onMounted, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { toast } from '~/components/ui/toast'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
@@ -247,10 +247,10 @@ async function beforeSend(session: WL_IDbSession): Promise<boolean> {
 
 function handleSendBlocked() {
   if (isSelectedSessionUnavailable.value) {
-    Message.warning(t('chat.session-unavailable'))
+    toast.warning(t('chat.session-unavailable'))
     return
   }
-  Message.warning(t('chat.not-in-group'))
+  toast.warning(t('chat.not-in-group'))
 }
 
 interface MapPickerValue {
@@ -360,7 +360,7 @@ async function handleConfirmDeleteSession() {
     if (!success)
       return
 
-    Message.success(t('chat.delete-session.success'))
+    toast.success(t('chat.delete-session.success'))
     isDeleteSessionModalOpen.value = false
     pendingDeleteSession.value = undefined
   }
@@ -469,7 +469,7 @@ async function handleLocationPicked(value: MapPickerValue) {
   const sessionId = selectedSessionId.value
   const sessionType = selectedSessionType.value
   if (!core || !sessionId || sessionType === undefined) {
-    Message.error('请先选择频道')
+    toast.error('请先选择频道')
     return
   }
 
@@ -499,12 +499,12 @@ async function handleLocationPicked(value: MapPickerValue) {
     if (!success)
       return
 
-    Message.success('位置已发送')
+    toast.success('位置已发送')
     isLocationPickerOpen.value = false
   }
   catch (err) {
     console.error('[WorkbenchChat] Failed to upload location image:', err)
-    Message.error('位置图片上传失败')
+    toast.error('位置图片上传失败')
   }
   finally {
     isSendingLocation.value = false
@@ -522,7 +522,7 @@ function handleGroupSettingsSuccess() {
 
 function handlePttError(payload: { session: WL_IDbSession, error?: unknown }) {
   console.warn('[WorkbenchChat] Failed to start PTT:', payload)
-  Message.error('无法开始语音对讲，请稍后重试')
+  toast.error('无法开始语音对讲，请稍后重试')
 }
 
 async function urlToFile(url: string, fileName?: string): Promise<File> {
@@ -594,11 +594,11 @@ async function handleWithdraw(msg: WL_IDbMsgData) {
 
   try {
     await core.weila_withdrawMsg(msg.sessionId, msg.sessionType, msg.msgId)
-    Message.success('撤回成功')
+    toast.success('撤回成功')
   }
   catch (err) {
     console.error('[WorkbenchChat] Withdraw failed:', err)
-    Message.error('撤回失败')
+    toast.error('撤回失败')
   }
 }
 
@@ -642,7 +642,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     isForwardPickerOpen.value = false
     forwardingMsg.value = undefined
 
-    Message.success({
+    toast.success({
       content: () => h('div', { class: 'flex items-center gap-1' }, [
         h('span', '转发成功，'),
         h('a', {
@@ -666,7 +666,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
   }
   catch (err) {
     console.error('[WorkbenchChat] Forward failed:', err)
-    Message.error('转发失败')
+    toast.error('转发失败')
   }
   finally {
     isForwarding.value = false

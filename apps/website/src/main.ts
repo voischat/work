@@ -1,11 +1,11 @@
 import type { UserModule } from './types'
-import { Notification } from '@arco-design/web-vue'
 import { createWeilaUi } from '@vois/weila-sdk-ui/i18n'
 import * as v from 'valibot'
 import { setupLayouts } from 'virtual:generated-layouts'
 import { createWebHashHistory } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
+import { toast } from './components/ui/toast'
 import { vDisabled } from './directives/v-disabled'
 import { vTips } from './directives/v-tips'
 
@@ -37,10 +37,8 @@ setup(
     Object.values(import.meta.glob<{ install: UserModule }>('./modules/*.ts', { eager: true }))
       .forEach(i => i.install?.(ctx))
 
-    Notification._context = app._context
-
     app.config.errorHandler = (error: any, instance, info) => {
-      Notification.error({
+      toast.error({
         title: '页面发生错误，请刷新重试',
         content: '请刷新页面后重新操作',
       })

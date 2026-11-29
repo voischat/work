@@ -2,9 +2,9 @@
 import type { OrgTreeSelectedItem } from './orgTreeSelection'
 import type { DeptModel } from '~/api/contact'
 import type { Member } from '~/types/api'
-import Message from '@arco-design/web-vue/es/message'
 import { computed, nextTick, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import {
@@ -136,7 +136,7 @@ async function loadDeptMembers(item: DeptState) {
   }
   catch (error) {
     console.error('[OrgTree] Failed to load dept members:', error)
-    Message.error(t('org-tree.load-error'))
+    toast.error(t('org-tree.load-error'))
     return false
   }
   finally {

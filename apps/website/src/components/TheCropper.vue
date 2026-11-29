@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import Message from '@arco-design/web-vue/es/message'
 import { computedAsync } from '@vueuse/core'
 import imageCompression from 'browser-image-compression'
 import Cropper from 'cropperjs'
 import { ToolbarButton, ToolbarLink, ToolbarRoot, ToolbarSeparator } from 'radix-vue'
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { readImageFile } from '~/utils/file'
 
 const props = defineProps<{
@@ -43,7 +43,7 @@ function onImageLoad() {
 
 function save() {
   if (!cropper.value) {
-    Message.error('cropper not ready')
+    toast.error('cropper not ready')
     return
   }
 
@@ -54,7 +54,7 @@ function save() {
     maxHeight: 320,
   }).toBlob(async (blob) => {
     if (!blob) {
-      Message.error('no data')
+      toast.error('no data')
       return
     }
 
@@ -72,7 +72,7 @@ function save() {
         state.value = 'error'
         console.error(error)
 
-        Message.error(error)
+        toast.error(error)
       })
   })
 }

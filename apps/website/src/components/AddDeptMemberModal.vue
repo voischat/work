@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { OrgTreeSelectedItem } from '~/components/orgTreeSelection'
 import type { Member } from '~/types/api'
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, shallowRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
@@ -38,7 +38,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
   user_ids: number[]
 }>('corp/address/add-dept-members', {
   onSuccess() {
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     open.value = false
     qc.invalidateQueries({
       queryKey: ['corp/address/get-dept-member-list'],

@@ -2,7 +2,6 @@
 import type { SendVerifySmsBody } from '~/api/verify-sms'
 import type { AuthModel } from '~/stores/auth'
 import type { Corp } from '~/types'
-import { Message } from '@arco-design/web-vue'
 import { useToggle } from '@vueuse/core'
 import md5 from 'md5'
 import * as v from 'valibot'
@@ -10,6 +9,7 @@ import { nextTick, shallowRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useLocalCrypto } from '~/composables/useLocalCrypto'
 import { useSmsCountdown } from '~/composables/useSmsCountdown'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
@@ -120,22 +120,22 @@ function onSuccess({ access_token, expires_in, refresh_token, org, account }: Au
 
 function handleSendSmsCode() {
   if (!data.value?.id) {
-    Message.error(t('message.verify-code-error'))
+    toast.error(t('message.verify-code-error'))
     return
   }
 
   if (!imageCode.value.trim()) {
-    Message.warning(t('binding-phone-form.placeholder.image-verifycode'))
+    toast.warning(t('binding-phone-form.placeholder.image-verifycode'))
     return
   }
 
   if (!smsLoginForm.value.phone) {
-    Message.error(t('message.get-phone-error'))
+    toast.error(t('message.get-phone-error'))
     return
   }
 
   if (!smsLoginForm.value.phone) {
-    Message.warning(t('message.please-enter-phone-number'))
+    toast.warning(t('message.please-enter-phone-number'))
     return
   }
 
@@ -147,7 +147,7 @@ function handleSendSmsCode() {
     smstype: 'work-login',
   }, {
     onSuccess: () => {
-      Message.success(t('message.success'))
+      toast.success(t('message.success'))
       updateSendTime()
     },
   })
@@ -155,7 +155,7 @@ function handleSendSmsCode() {
 
 const login = handleLogin((values: any) => {
   if (!privacyAgreed.value) {
-    Message.error(t('form.error.privacy-agreement-required'))
+    toast.error(t('form.error.privacy-agreement-required'))
     return
   }
   passwordLogin({
@@ -166,7 +166,7 @@ const login = handleLogin((values: any) => {
 
 const loginBySms = handleSmsLogin((values: any) => {
   if (!privacyAgreed.value) {
-    Message.error(t('form.error.privacy-agreement-required'))
+    toast.error(t('form.error.privacy-agreement-required'))
     return
   }
   smsLogin(values)

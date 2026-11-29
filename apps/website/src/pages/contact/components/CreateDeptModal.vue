@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const { t } = useI18n()
@@ -22,7 +22,7 @@ watchEffect(() => open.value && reset())
 const { mutate, isPending } = useWeilaMutation('corp/address/create-dept', {
   onSuccess() {
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     qc.invalidateQueries({
       queryKey: ['corp/address/get-my-manage-all-dept'],
     })

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { CorpLegal, Legal, UserLegal } from '~/types/api'
-import { Message } from '@arco-design/web-vue'
 import { storeToRefs } from 'pinia'
 import * as v from 'valibot'
 import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useSelfInfoStore } from '~/stores/selfInfo'
@@ -66,7 +66,7 @@ const submitUser = handleUserSubmit(async (value) => {
     body: value,
   })
 
-  Message.success(t('message.success'))
+  toast.success(t('message.success'))
   refetch()
 })
 
@@ -76,7 +76,7 @@ const submitCorp = handleCorpSubmit(async (value) => {
     body: value,
   })
 
-  Message.success(t('message.success'))
+  toast.success(t('message.success'))
   refetch()
 })
 

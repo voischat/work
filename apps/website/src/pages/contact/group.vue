@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { GroupModel } from '~/api/contact'
 import type { TableColumn } from '~/utils/tableModel'
-import Message from '@arco-design/web-vue/es/message'
-
 import { computed, ref as deepRef, shallowRef } from 'vue'
+
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { toast } from '~/components/ui/toast'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
@@ -133,7 +133,7 @@ const { mutate: deleteGroup, isPending: isDeleteGroupPending } = useWeilaMutatio
 }>('corp/group/delete-group', {
   onSuccess: () => {
     isDeleteGroupModalOpen.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     refetch()
   },
 })

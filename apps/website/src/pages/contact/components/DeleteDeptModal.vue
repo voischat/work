@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { DeptModel } from '~/api/contact'
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 defineProps<{
@@ -20,7 +20,7 @@ const qc = useQueryClient()
 const { mutate, isPending } = useWeilaMutation('corp/address/delete-dept', {
   onSuccess() {
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     qc.invalidateQueries({
       queryKey: ['corp/address/get-my-manage-dept-list'],
     })

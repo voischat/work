@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Message from '@arco-design/web-vue/es/message'
 import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { shallowRef, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useAuthStore } from '~/stores/auth'
@@ -30,7 +30,7 @@ const authStore = useAuthStore()
 const { mutate, isPending } = useWeilaMutation('corp/user/unregist', {
   async onSuccess() {
     open.value = false
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     reset()
     qc.invalidateQueries({
       queryKey: ['corp/user/get-selfinfo'],

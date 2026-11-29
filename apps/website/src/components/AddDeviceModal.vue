@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { AvatarUploaderExpose } from '~/types'
-import { Message } from '@arco-design/web-vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { computed, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'zod-arco-rules/valibot'
 import { TrackType } from '~/api/contact'
+import { toast } from '~/components/ui/toast'
 import { useLocShareGate } from '~/composables/useLocShareGate'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
@@ -60,7 +60,7 @@ const qc = useQueryClient()
 
 const { mutate, isPending } = useWeilaMutation('corp/address/add-device', {
   onSuccess() {
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     qc.invalidateQueries({
       queryKey: ['corp/address/get-member-list'],
     })

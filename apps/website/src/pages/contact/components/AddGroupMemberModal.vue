@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { OrgTreeSelectedItem } from '~/components/orgTreeSelection'
 import type { Member } from '~/types/api'
-import { Message } from '@arco-design/web-vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, shallowRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
@@ -39,7 +39,7 @@ watchEffect(() => {
 
 const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
   onSuccess() {
-    Message.success(t('message.success'))
+    toast.success(t('message.success'))
     open.value = false
     qc.invalidateQueries({
       queryKey: ['corp/group/get-group-member-list'],

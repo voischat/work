@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Message } from '@arco-design/web-vue'
 import { ElAmap, ElAmapLayerSatellite } from '@vuemap/vue-amap'
 import { computed, onMounted, shallowRef, toRef, watch } from 'vue'
-
 import { useI18n } from 'vue-i18n'
+
 import MapStatusCapsule from '~/components/MapStatusCapsule.vue'
+import { toast } from '~/components/ui/toast'
 import { useRealtimeLocation } from '~/composables/useRealtimeLocation'
 import { useRealtimeMapInteraction } from '~/composables/useRealtimeMapInteraction'
 import { useUserInfoStore } from '~/composables/useUserInfoStore'
@@ -156,7 +156,7 @@ watch(map, (m) => {
       :fields="locationFields"
       :can-fetch="canFetch"
       @focus="handleFocus"
-      @refresh="() => refetch().then(() => Message.success(t('message.refresh-success')))"
+      @refresh="() => refetch().then(() => toast.success(t('message.refresh-success')))"
       @item-click="handleLocationClick"
     />
 
