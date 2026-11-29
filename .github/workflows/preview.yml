@@ -60,18 +60,26 @@ jobs:
         run: |
           set -o pipefail
           pnpm exec wrangler versions upload --preview-alias "pr-${{ github.event.pull_request.number }}" | tee web-preview.log
-          url="$(sed -n 's/^Version Preview Alias URL: //p' web-preview.log)"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          [ -n "$url" ]
+          alias_url="$(sed -n 's/^Version Preview Alias URL: //p' web-preview.log)"
+          version_url="$(sed -n 's/^Version Preview URL: //p' web-preview.log)"
+          echo "url=$alias_url" >> "$GITHUB_OUTPUT"
+          echo "version_url=$version_url" >> "$GITHUB_OUTPUT"
+          [ -n "$alias_url" ]
       - if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           WEB_PREVIEW_URL: ${{ steps.web_preview.outputs.url }}
+          WEB_PREVIEW_VERSION_URL: ${{ steps.web_preview.outputs.version_url }}
         run: |
-          body="$(printf '%s\n\n%s\n\n%s\n\n%s\n' \
+          version_line=""
+          if [ -n "${WEB_PREVIEW_VERSION_URL:-}" ]; then
+            version_line="本次 commit 专属地址（避免缓存）：$WEB_PREVIEW_VERSION_URL"
+          fi
+          body="$(printf '%s\n\n%s\n\n%s\n\n%s\n\n%s\n' \
             '<!-- weila-website-preview -->' \
             '## 预览站点' \
             "${WEB_PREVIEW_URL:-网站预览未生成，见 Preview Release 日志。}" \
+            "$version_line" \
             "_commit: ${{ github.event.pull_request.head.sha }}_")"
           comment_id="$(gh api "repos/$GITHUB_REPOSITORY/issues/${{ github.event.pull_request.number }}/comments" --paginate --jq '.[] | select(.body | contains("<!-- weila-website-preview -->")) | .id' | head -n 1)"
           if [ -n "$comment_id" ]; then
