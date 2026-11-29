@@ -87,7 +87,8 @@ import {
 } from 'main/external-data'
 import { AliOssHelper } from 'main/ali-oss'
 import { TextMsgDataParser } from 'proto/pb-textmsg-parser'
-import WLBusinessModule from 'main/business'
+import { createBusinessModule } from 'main/business'
+import type { BusinessModule } from 'main/business'
 
 const log = createLogger('CORE')
 
@@ -155,7 +156,7 @@ class WeilaCore implements WL_CoreInterface {
   sessionModule: SessionModule
   friendModule: WLFriendModule
   groupModule: GroupModule
-  businessModule: WLBusinessModule
+  businessModule: BusinessModule
   locationModule: WLLocationModule
   userModule: WLUserModule
   isLoginReady: boolean
@@ -186,7 +187,7 @@ class WeilaCore implements WL_CoreInterface {
     this.loginModule = new WLLoginModule(this)
     this.friendModule = new WLFriendModule(this)
     this.groupModule = createGroupModule(this)
-    this.businessModule = new WLBusinessModule(this)
+    this.businessModule = createBusinessModule(this)
     this.sessionModule = createSessionModule(this)
     this.locationModule = new WLLocationModule(this)
     this.userModule = new WLUserModule(this)

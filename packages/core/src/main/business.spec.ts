@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Long from 'long'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLBusinessModule from 'main/business'
+import { createBusinessModule } from 'main/business'
 import { WeilaPbBusinessWrapper } from 'proto/pb-business-wrapper'
 import { WeilaDB } from 'db/db'
 import { WL_ServiceStatus } from 'db/db-data'
@@ -26,8 +26,7 @@ function makeBusinessModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const businessModule = new WLBusinessModule(coreInterface)
-  expect(businessModule).toBeInstanceOf(WLBusinessModule)
+  createBusinessModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_BUSINESS)
 
@@ -53,7 +52,7 @@ function buildResponse(
   })
 }
 
-describe('WLBusinessModule response routing', () => {
+describe('createBusinessModule response routing', () => {
   it('routes COMMON_GET_SESSION responses so getSessionServiceFromServer() can resolve', () => {
     const { rspPbMsg, handler } = makeBusinessModule()
 
@@ -243,7 +242,7 @@ function buildNotify(
   })
 }
 
-describe('WLBusinessModule notify handling', () => {
+describe('createBusinessModule notify handling', () => {
   it('emits a session change and persists an init session', async () => {
     const { handler, sendExtEvent } = makeBusinessModule()
     const db = await openDb()
