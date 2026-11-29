@@ -157,8 +157,8 @@
       "sha256": "182b83e0b841bac5adfcd857e418a2878eb4cfe1e2a1abf9f767964176005e56"
     },
     "main/core.d.ts": {
-      "bytes": 11398,
-      "sha256": "c4ad7a486e01c2c95a87fc7f55dfac2e3ddbc0e25db06be4c6ac5f6c64ef7c47"
+      "bytes": 11403,
+      "sha256": "e69a403bf9feaad28d31d9bff4d6d143a9e11d4cb5963407801cfeca1015b72f"
     },
     "main/external-data.d.ts": {
       "bytes": 6405,
@@ -209,8 +209,8 @@
       "sha256": "7359bc450ff7e1ac83dab9198f1f3fa72e7c6fd2711c5574a358ed219c70dc64"
     },
     "main/session.d.ts": {
-      "bytes": 3217,
-      "sha256": "c429b5249715cbb1e43ca80c4025c5779d30622b243cd1b9bb51d43944dce9c4"
+      "bytes": 4347,
+      "sha256": "c0c2d7219399e9f78e2de370f984bb407e901e95115db8f09e14ad31470076c9"
     },
     "main/type-guards.d.ts": {
       "bytes": 447,
@@ -297,8 +297,8 @@
       "sha256": "bdf109753ddabb7e3721ef4d55afe041d2d992df7655bd9191e37085b9d0d10f"
     },
     "sdk.mjs": {
-      "bytes": 4969704,
-      "sha256": "e4b690b7858637fa1cd68abd1ea9c6b71346a4dc07d19386cbce64a6f588d10c"
+      "bytes": 4967720,
+      "sha256": "764d993bc5b4aeb81904912b17579e3fc10791baa2a51bd4324cdd9ec94b54be"
     },
     "worklets/player.worklet.iife.js": {
       "bytes": 80072,

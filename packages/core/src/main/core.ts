@@ -64,7 +64,8 @@ import { createLogger } from 'log/logger'
 import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from 'main/utils'
 import { isCallable, isNumber, isRecord, isString } from 'main/type-guards'
 import WLLoginModule from 'main/login'
-import WLSessionModule from 'main/session'
+import { createSessionModule } from 'main/session'
+import type { SessionModule } from 'main/session'
 import WLFriendModule from 'main/friend'
 import WLGroupModule from 'main/group'
 import WLLocationModule from 'main/location'
@@ -150,7 +151,7 @@ class WeilaCore implements WL_CoreInterface {
   pbMsgHandlerList: Map<number, WL_PbMsgHandler>
   loginUserInfo?: WL_IDbUserInfo
   loginModule: WLLoginModule
-  sessionModule: WLSessionModule
+  sessionModule: SessionModule
   friendModule: WLFriendModule
   groupModule: WLGroupModule
   businessModule: WLBusinessModule
@@ -185,7 +186,7 @@ class WeilaCore implements WL_CoreInterface {
     this.friendModule = new WLFriendModule(this)
     this.groupModule = new WLGroupModule(this)
     this.businessModule = new WLBusinessModule(this)
-    this.sessionModule = new WLSessionModule(this)
+    this.sessionModule = createSessionModule(this)
     this.locationModule = new WLLocationModule(this)
     this.userModule = new WLUserModule(this)
 
