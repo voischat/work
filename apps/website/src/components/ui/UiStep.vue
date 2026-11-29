@@ -60,6 +60,11 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
+.ui-step-last {
+  flex: 0 0 auto;
+  padding-right: 12px;
+}
+
 .ui-step:not(.ui-step-last)::after {
   position: absolute;
   top: 10px;
@@ -112,7 +117,7 @@ onUnmounted(() => {
   padding-right: 12px;
   color: var(--ui-color-text-2);
   font-size: 16px;
-  line-height: 20px;
+  line-height: 28px;
 }
 
 .ui-step-process .ui-step-title,
@@ -125,7 +130,7 @@ onUnmounted(() => {
   margin-top: 2px;
   color: var(--ui-color-text-3);
   font-size: 12px;
-  line-height: 20px;
+  line-height: 21px;
   white-space: normal;
 }
 </style>
