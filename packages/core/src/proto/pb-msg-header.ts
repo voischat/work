@@ -3,6 +3,7 @@ import { WLMsgHeader } from './pb-wrapper-data'
 export default class WeilaMsgHeader {
   public value: WLMsgHeader
   static readonly msgHeaderLen = 16
+  static readonly maxSeqNum = 32767
   static globalSeqNum = 0
 
   constructor() {
@@ -24,7 +25,7 @@ export default class WeilaMsgHeader {
   static parseFromBuffer(buffer: Uint8Array): WeilaMsgHeader | undefined {
     if (buffer && buffer.length >= WeilaMsgHeader.msgHeaderLen) {
       const weilaMsgHeader: WeilaMsgHeader = new WeilaMsgHeader()
-      const data = new DataView(buffer.buffer)
+      const data = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength)
 
       weilaMsgHeader.value.length = data.getInt32(0)
       weilaMsgHeader.value.version = data.getInt16(4)
@@ -46,16 +47,17 @@ export default class WeilaMsgHeader {
     dataLength: number,
   ): WeilaMsgHeader {
     const weilaMsgHeader: WeilaMsgHeader = new WeilaMsgHeader()
+
+    if (WeilaMsgHeader.globalSeqNum > WeilaMsgHeader.maxSeqNum) {
+      WeilaMsgHeader.globalSeqNum = 0
+    }
+
     weilaMsgHeader.value.commandID = (serviceId << 8) | commandId
     weilaMsgHeader.value.serviceID = 15
     weilaMsgHeader.value.length = dataLength + WeilaMsgHeader.msgHeaderLen
     weilaMsgHeader.value.seqNum = WeilaMsgHeader.globalSeqNum
-
-    if (WeilaMsgHeader.globalSeqNum > 999999999) {
-      WeilaMsgHeader.globalSeqNum = 0
-    } else {
-      WeilaMsgHeader.globalSeqNum += 1
-    }
+    WeilaMsgHeader.globalSeqNum =
+      WeilaMsgHeader.globalSeqNum >= WeilaMsgHeader.maxSeqNum ? 0 : WeilaMsgHeader.globalSeqNum + 1
 
     return weilaMsgHeader
   }

@@ -13,6 +13,10 @@ class CompoUint8Array {
   }
 
   public putArrays(arrayList: Uint8Array[]): void {
+    if (arrayList.length === 0) {
+      return
+    }
+
     let totalSize = 0
     arrayList.forEach((value) => {
       totalSize += value.length
@@ -53,7 +57,7 @@ class CompoUint8Array {
   }
 
   public getCompoArray(): Uint8Array | null {
-    return this.compoArrays!
+    return this.compoArrays ?? null
   }
 
   public getCompoLengthList(): number[] {

@@ -1,4 +1,10 @@
-import { enc, lib, AES, mode, pad } from 'crypto-js'
+import AES from 'crypto-js/aes.js'
+import encBase64 from 'crypto-js/enc-base64.js'
+import encHex from 'crypto-js/enc-hex.js'
+import encUtf8 from 'crypto-js/enc-utf8.js'
+import modeEcb from 'crypto-js/mode-ecb.js'
+import padZeroPadding from 'crypto-js/pad-zeropadding.js'
+import type { lib } from 'crypto-js'
 import {
   getStringFromBase64,
   hexStr2Uint8Array,
@@ -38,14 +44,6 @@ type EncodeTextMsgPayload =
       dataType: WL_IDbMsgDataType.WL_DB_MSG_DATA_COMMAND_TYPE
       data?: undefined
     }
-
-function ensureLocation(dbMsgData: ParsedTextMsgData): WL_IDbLocationShared {
-  if (!dbMsgData.location) {
-    dbMsgData.location = { locationType: '', latitude: 0, longitude: 0 }
-  }
-
-  return dbMsgData.location
-}
 
 function ensureFileInfo(dbMsgData: ParsedTextMsgData): WL_IDbFileData {
   if (!dbMsgData.fileInfo) {
@@ -150,7 +148,7 @@ const TextMsgDataParser = {
     k.push(1)
     k.push(2)
 
-    return enc.Utf8.parse(k.join(''))
+    return encUtf8.parse(k.join(''))
   },
 
   getFileExt(filePath: string): string | undefined {
@@ -181,9 +179,9 @@ const TextMsgDataParser = {
     let filename = '未知文件'
 
     if (filePath !== '') {
-      filename = enc.Base64.stringify(enc.Utf8.parse(filePath))
+      filename = encBase64.stringify(encUtf8.parse(filePath))
     } else {
-      filename = enc.Base64.stringify(enc.Utf8.parse(filename))
+      filename = encBase64.stringify(encUtf8.parse(filename))
     }
 
     let extendString = this.EXTEND_START_FLAG
@@ -255,12 +253,12 @@ const TextMsgDataParser = {
             '&' +
             this.LOCATION_NAME_KEY +
             '=' +
-            enc.Base64.stringify(enc.Utf8.parse(locationInfo.name ?? ''))
+            encBase64.stringify(encUtf8.parse(locationInfo.name ?? ''))
           extendText +=
             '&' +
             this.LOCATION_ADDRESS_KEY +
             '=' +
-            enc.Base64.stringify(enc.Utf8.parse(locationInfo.address ?? ''))
+            encBase64.stringify(encUtf8.parse(locationInfo.address ?? ''))
           extendText += this.EXTEND_END_FLAG
         }
 
@@ -274,7 +272,7 @@ const TextMsgDataParser = {
     }
 
     if (extendText) {
-      const textWordArray = enc.Utf8.parse(extendText)
+      const textWordArray = encUtf8.parse(extendText)
       const bufferLen = textWordArray.sigBytes + 4
       let left = 0
 
@@ -286,12 +284,12 @@ const TextMsgDataParser = {
       const lenDataView = new DataView(lenDataBuffer)
       lenDataView.setInt32(lenDataBuffer.byteLength - 4, textWordArray.sigBytes)
       const lenDataHexStr = uint8Array2HexStr(new Uint8Array(lenDataBuffer))
-      const lenDataWordArray = enc.Hex.parse(lenDataHexStr)
+      const lenDataWordArray = encHex.parse(lenDataHexStr)
 
       try {
         const encrypted = AES.encrypt(textWordArray.concat(lenDataWordArray), this.getCK(), {
-          mode: mode.ECB,
-          padding: pad.ZeroPadding,
+          mode: modeEcb,
+          padding: padZeroPadding,
         })
 
         return encrypted.toString()
@@ -312,21 +310,30 @@ const TextMsgDataParser = {
 
     try {
       decryptedHexText = AES.decrypt(data, this.getCK(), {
-        mode: mode.ECB,
-        padding: pad.ZeroPadding,
+        mode: modeEcb,
+        padding: padZeroPadding,
       })
     } catch {
       return undefined
     }
 
-    const textUnit8Data = hexStr2Uint8Array(enc.Hex.stringify(decryptedHexText))
+    const textUnit8Data = hexStr2Uint8Array(encHex.stringify(decryptedHexText))
 
-    if (textUnit8Data && textUnit8Data.length > 0) {
-      const textDataLen = new DataView(textUnit8Data.buffer).getInt32(textUnit8Data.length - 4)
-      extendText = uint8Array2Utf8Str(textUnit8Data.subarray(0, textDataLen))
-    } else {
+    if (textUnit8Data === undefined || textUnit8Data.length < 4) {
       return undefined
     }
+
+    const textDataLen = new DataView(
+      textUnit8Data.buffer,
+      textUnit8Data.byteOffset,
+      textUnit8Data.byteLength,
+    ).getInt32(textUnit8Data.length - 4)
+
+    if (textDataLen < 0 || textDataLen > textUnit8Data.length - 4) {
+      return undefined
+    }
+
+    extendText = uint8Array2Utf8Str(textUnit8Data.subarray(0, textDataLen))
 
     if (extendText === '') {
       return undefined
@@ -342,100 +349,54 @@ const TextMsgDataParser = {
 
         if (paramStart !== -1) {
           const fileUrl = content.slice(0, paramStart)
-          const params = content.slice(paramStart + 1).split('&')
+          const params = new Map<string, string>()
 
-          for (const param of params) {
+          for (const param of content.slice(paramStart + 1).split('&')) {
             const separator = param.indexOf('=')
 
-            if (separator <= 0) {
-              continue
+            if (separator > 0) {
+              params.set(param.slice(0, separator), param.slice(separator + 1))
+            }
+          }
+
+          const serviceType = params.get(this.SERVICE_TYPE_KEY)
+
+          if (serviceType === this.SERVICE_TYPE_LOCATION) {
+            const location: WL_IDbLocationShared = {
+              locationType: params.get(this.LOCATION_TYPE_KEY) ?? '',
+              latitude: Number.parseFloat(params.get(this.LATITUDE_KEY) ?? '') || 0,
+              longitude: Number.parseFloat(params.get(this.LONGITUDE_KEY) ?? '') || 0,
+              mapUrl: fileUrl,
             }
 
-            const key = param.slice(0, separator)
-            const value = param.slice(separator + 1)
+            const name = params.get(this.LOCATION_NAME_KEY)
+            const address = params.get(this.LOCATION_ADDRESS_KEY)
 
-            switch (key) {
-              case this.SERVICE_TYPE_KEY:
-                {
-                  if (value === this.SERVICE_TYPE_LOCATION) {
-                    dbMsgData.msgType = WL_IDbMsgDataType.WL_DB_MSG_DATA_LOCATION_TYPE
-                    dbMsgData.location = {
-                      locationType: '',
-                      latitude: 0,
-                      longitude: 0,
-                      mapUrl: fileUrl,
-                    }
-                  } else if (value === this.SERVICE_TYPE_VIDEO) {
-                    dbMsgData.msgType = WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE
-                    const fileInfo = ensureFileInfo(dbMsgData)
-                    fileInfo.fileUrl ||= fileUrl
-                  } else if (value === this.SERVICE_TYPE_FILE) {
-                    dbMsgData.msgType = WL_IDbMsgDataType.WL_DB_MSG_DATA_FILE_TYPE
-                    const fileInfo = ensureFileInfo(dbMsgData)
-                    fileInfo.fileUrl ||= fileUrl
-                  }
-                }
+            if (name !== undefined) location.name = getStringFromBase64(name)
 
-                break
+            if (address !== undefined) location.address = getStringFromBase64(address)
 
-              case this.LOCATION_TYPE_KEY:
-                {
-                  ensureLocation(dbMsgData).locationType = value
-                }
+            dbMsgData.msgType = WL_IDbMsgDataType.WL_DB_MSG_DATA_LOCATION_TYPE
+            dbMsgData.location = location
+          } else if (
+            serviceType === this.SERVICE_TYPE_VIDEO ||
+            serviceType === this.SERVICE_TYPE_FILE
+          ) {
+            const fileInfo = ensureFileInfo(dbMsgData)
+            const fileUrlParam = params.get(this.FILE_URL_KEY)
+            const fileName = params.get(this.FILE_NAME_KEY)
+            const fileSize = Number.parseInt(params.get(this.FILE_SIZE_KEY) ?? '', 10)
 
-                break
+            dbMsgData.msgType =
+              serviceType === this.SERVICE_TYPE_VIDEO
+                ? WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE
+                : WL_IDbMsgDataType.WL_DB_MSG_DATA_FILE_TYPE
+            fileInfo.fileUrl = fileUrlParam === undefined ? fileUrl : decodeParam(fileUrlParam)
+            fileInfo.fileSize = Number.isFinite(fileSize) ? fileSize : 0
 
-              case this.LATITUDE_KEY:
-                {
-                  ensureLocation(dbMsgData).latitude = Number.parseFloat(value) || 0
-                }
-
-                break
-
-              case this.LONGITUDE_KEY:
-                {
-                  ensureLocation(dbMsgData).longitude = Number.parseFloat(value) || 0
-                }
-
-                break
-
-              case this.LOCATION_NAME_KEY:
-                {
-                  ensureLocation(dbMsgData).name = getStringFromBase64(value)
-                }
-
-                break
-
-              case this.LOCATION_ADDRESS_KEY:
-                {
-                  ensureLocation(dbMsgData).address = getStringFromBase64(value)
-                }
-
-                break
-
-              case this.FILE_URL_KEY:
-                {
-                  ensureFileInfo(dbMsgData).fileUrl = decodeParam(value)
-                }
-
-                break
-
-              case this.FILE_NAME_KEY:
-                {
-                  const fileInfo = ensureFileInfo(dbMsgData)
-                  fileInfo.fileName = enc.Base64.parse(decodeParam(value)).toString(enc.Utf8)
-                  fileInfo.fileThumbnail = this.getExtendFileFormatUrl(fileInfo.fileName)
-                }
-
-                break
-
-              case this.FILE_SIZE_KEY:
-                {
-                  const size = Number.parseInt(value, 10)
-                  ensureFileInfo(dbMsgData).fileSize = Number.isFinite(size) ? size : 0
-                }
-
-                break
+            if (fileName !== undefined) {
+              fileInfo.fileName = encBase64.parse(decodeParam(fileName)).toString(encUtf8)
+              fileInfo.fileThumbnail = this.getExtendFileFormatUrl(fileInfo.fileName)
             }
           }
         } else {

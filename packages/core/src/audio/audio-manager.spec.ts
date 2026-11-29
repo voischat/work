@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { WLConfig } from 'main/config'
+import { dbEnum } from 'db/db-enum'
 import { WLAudio } from './audio-manager'
 import { WLAudioPlayerEvent, WLAudioRecorderEvent, WLPlayerType } from './audio-data'
 
@@ -23,8 +24,9 @@ class FakeMessagePort {
   private listeners: Array<(event: { data: WorkletReply }) => void> = []
   private pending: WorkletReply[] = []
   private started = false
-  public playerType = 0
+  public playerType = WLPlayerType.WL_PTT_SINGLE_PLAYER
   public isRecorder = false
+  public mute = false
 
   public addEventListener(type: string, listener: (event: { data: WorkletReply }) => void): void {
     if (type === 'message') this.listeners.push(listener)
@@ -37,6 +39,8 @@ class FakeMessagePort {
   }
 
   public postMessage(message: WorkletRequest): void {
+    if (this.mute) return
+
     if (this.isRecorder) {
       if (message.event === WLAudioRecorderEvent.WL_WORKLET_NODE_OPEN_REQ) {
         this.enqueue({
@@ -59,6 +63,12 @@ class FakeMessagePort {
         event: WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_RSP,
         data: { playerType: this.playerType, result: true },
       })
+    } else if (message.event === WLAudioPlayerEvent.WL_WORKLET_NODE_START_REQ) {
+      this.enqueue({
+        playerType: this.playerType,
+        event: WLAudioPlayerEvent.WL_WORKLET_NODE_START_RSP,
+        data: { playerType: this.playerType, result: true },
+      })
     }
   }
 
@@ -75,12 +85,16 @@ class FakeMessagePort {
 }
 
 class FakeAudioWorkletNode {
+  static instances: FakeAudioWorkletNode[] = []
+
   public port = new FakeMessagePort()
   public disconnect = vi.fn()
+  public connect = vi.fn()
 
   constructor(_context: BaseAudioContext, name: string, options?: WorkletNodeOptions) {
-    this.port.playerType = options?.processorOptions?.playerType ?? 0
+    this.port.playerType = dbEnum<WLPlayerType>(options?.processorOptions?.playerType ?? 0)
     this.port.isRecorder = name === 'weila_recorder_processor'
+    FakeAudioWorkletNode.instances.push(this)
   }
 }
 
@@ -99,6 +113,15 @@ class FakeAudioContext {
     connect: vi.fn(),
     disconnect: vi.fn(),
   }))
+  public createBuffer = vi.fn(() => ({}))
+  public createBufferSource = vi.fn(() => ({
+    buffer: null,
+    loop: false,
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
+  }))
 
   constructor() {
     FakeAudioContext.instances.push(this)
@@ -115,6 +138,7 @@ describe('wlaudio worklet message port', () => {
   beforeEach(() => {
     vi.stubGlobal('AudioContext', FakeAudioContext)
     vi.stubGlobal('AudioWorkletNode', FakeAudioWorkletNode)
+    FakeAudioWorkletNode.instances.length = 0
     vi.spyOn(WLConfig, 'getConfigData').mockResolvedValue({
       resource_data: new Uint8Array([0x00, 0x61, 0x73, 0x6d]),
       version: 1,
@@ -163,6 +187,35 @@ describe('wlaudio worklet message port', () => {
     await expect(audio.init()).resolves.toBe(true)
     expect(context.resume).toHaveBeenCalled()
   }, 7000)
+
+  it('restores the settled player state after a start request times out', async () => {
+    const audio = new WLAudio()
+
+    await audio.init()
+
+    const playerType = WLPlayerType.WL_PTT_SINGLE_PLAYER
+
+    await expect(audio.openPlayer(playerType, 16000)).resolves.toBe(true)
+
+    const node = FakeAudioWorkletNode.instances.find(
+      (candidate) => candidate.port.playerType === playerType && !candidate.port.isRecorder,
+    )
+
+    if (!node) throw new Error('player node was not created')
+
+    vi.useFakeTimers()
+    node.port.mute = true
+
+    const firstStart = audio.startPlay(playerType)
+    const firstOutcome = expect(firstStart).rejects.toThrow('请求超时')
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await firstOutcome
+
+    node.port.mute = false
+
+    await expect(audio.startPlay(playerType)).resolves.toBe(true)
+  }, 10_000)
 
   it('stops microphone tracks when the recorder closes', async () => {
     const stop = vi.fn()

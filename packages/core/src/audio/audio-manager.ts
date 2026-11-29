@@ -579,12 +579,17 @@ class WLAudio {
       compoArray.putArrays(opusData)
 
       const compoBuffer = compoArray.getCompoArray()
+
+      if (!compoBuffer) {
+        return
+      }
+
       this.requirePlayerWorkNode(playerType).port.postMessage(
         {
           event: WLAudioPlayerEvent.WL_WORKLET_NODE_PUT_DATA,
           data: { buffer: compoBuffer, lengthList: compoArray.getCompoLengthList() },
         },
-        [compoBuffer!.buffer],
+        [compoBuffer.buffer],
       )
     } else {
       log.info('播放器:%d 播放最后一帧', playerType)
