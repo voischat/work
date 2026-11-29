@@ -206,14 +206,14 @@ The repository's `no-comments` lint rule allows only tool directives, legal head
 
 ### For VUE 2/3 Projects
 
-- Use `markRaw()` to wrap WeilaCore instance (avoid Proxy wrapping)
+- Use `markRaw()` to wrap the createWeilaCore() instance (avoid Proxy wrapping)
 - Import dynamically: `const weilaModule = await import('weilasdk');`
 - Initialize logger: `setLogLevel('debug');`
 
 ### For UniApp Projects
 
 1. Copy `public/assets/` resources to `static/weilasdk/`
-2. Call `setConfigData()` before WeilaCore initialization to remap asset paths
+2. Call `setConfigData()` before createWeilaCore() to remap asset paths
 3. Add a bundler rule for `.wasm` files using asset modules
 
 ### Proxy Configuration

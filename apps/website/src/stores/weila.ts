@@ -25,7 +25,7 @@ export const useWeilaStore = defineStore('weila', () => {
       createWeilaAudioInitController,
       setConfigData,
       setLogLevel,
-      WeilaCore,
+      createWeilaCore,
       WL_ConfigID,
     } = await import('@vois/weila-sdk-core')
 
@@ -74,7 +74,7 @@ export const useWeilaStore = defineStore('weila', () => {
     })
     audioInitController = controller
 
-    const instance = new WeilaCore()
+    const instance = createWeilaCore()
     const bridgeProtocol = location.protocol === 'https:'
       ? 'wss'
       : 'ws'

@@ -96,5 +96,3 @@ export function createLocationModule(coreInterface: WL_CoreInterface) {
     getLocation,
   }
 }
-
-export type LocationModule = ReturnType<typeof createLocationModule>

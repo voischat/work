@@ -98,5 +98,3 @@ export function createUserModule(coreInterface: WL_CoreInterface) {
     searchUserByNumber,
   }
 }
-
-export type UserModule = ReturnType<typeof createUserModule>

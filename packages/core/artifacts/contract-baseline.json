@@ -24,11 +24,11 @@
     "WL_PttAudioPlayState",
     "WL_PttRecordState",
     "WL_ServiceStatus",
-    "WeilaCore",
     "applySessionExtraProfile",
     "calculateAudioDuration",
     "createLogger",
     "createWeilaAudioInitController",
+    "createWeilaCore",
     "getErrorMsg",
     "getLogLevel",
     "inheritSessionProfile",
@@ -59,6 +59,7 @@
     "calculateAudioDuration",
     "createLogger",
     "createWeilaAudioInitController",
+    "createWeilaCore",
     "getErrorMsg",
     "getLogLevel",
     "setConfigData",
@@ -133,8 +134,8 @@
       "sha256": "dccb0e7dc6bdc42d290e71b380247ed21a5bc4f2226af42e50b4dfd49a9f2b3e"
     },
     "fsm/machines.d.ts": {
-      "bytes": 8004,
-      "sha256": "0c732fba02f40cd35fe9d7bc2156df4b7653a4e4b2fece9520748cb832b5c662"
+      "bytes": 7932,
+      "sha256": "6abec712c8e63b3cc1b28ed1feaade878ae40532a4ad656d191b7c8d8db4ed11"
     },
     "log/logger.d.ts": {
       "bytes": 538,
@@ -149,40 +150,40 @@
       "sha256": "75daf09fc2cdac24c8fec59dc193a7899d2a1c4d3840a2802331af6b4c9e2943"
     },
     "main/business.d.ts": {
-      "bytes": 1893,
-      "sha256": "4a5bb547e561fd2d358884bc5b819fe2bef574c33601a4c05bf3e379d3647742"
+      "bytes": 2374,
+      "sha256": "0c4b1980a9f9ce94bd9f5cc63c419dd16b150f0a55c745a85f6dea2acb59c07f"
     },
     "main/config.d.ts": {
       "bytes": 833,
       "sha256": "182b83e0b841bac5adfcd857e418a2878eb4cfe1e2a1abf9f767964176005e56"
     },
     "main/core.d.ts": {
-      "bytes": 11403,
-      "sha256": "e69a403bf9feaad28d31d9bff4d6d143a9e11d4cb5963407801cfeca1015b72f"
+      "bytes": 12291,
+      "sha256": "0439614a0a25e83fdeee0981c640e1b2554b1d5b1f28730f71bade70c2f10470"
     },
     "main/external-data.d.ts": {
       "bytes": 6405,
       "sha256": "24578ba0b7035caf0fa4d6e2fef16e608e18694d930c2c90e3633715a72ece1a"
     },
     "main/friend.d.ts": {
-      "bytes": 863,
-      "sha256": "dcb4ae83ea89c0f1a946e8cbe268633938d5c90293d058e17d6474a09f1c3806"
+      "bytes": 895,
+      "sha256": "23adb051758196c84a570d25df707409876dd4f187eaa8595595a3f4e9116709"
     },
     "main/group.d.ts": {
-      "bytes": 1964,
-      "sha256": "e3730a707770aa6ff80b72d55136403cafd14dadbdbf06739102f01235a274d7"
+      "bytes": 2522,
+      "sha256": "cad016971fc79025cb627b13df9e22953079cc40cbbf84f1bfbeba743c373dbd"
     },
     "main/internal-data.d.ts": {
       "bytes": 4431,
       "sha256": "649ba178c3abc077d61a2f73e7b750a75d019a5b2fac0dd38e3b06302807c4dd"
     },
     "main/location.d.ts": {
-      "bytes": 376,
-      "sha256": "e6bde389966f70efa908e15e193ff87163c57968cb04c6be5fe741f545866465"
+      "bytes": 380,
+      "sha256": "21e0a6fa2a7c442ee9ab35bfc372484f9770900a96fe163d1afe41f7fc3c87ed"
     },
     "main/login.d.ts": {
-      "bytes": 846,
-      "sha256": "20ab36c51fabea385bf1c7914b28cbb6646feb82be9358ade834c2eb66e36386"
+      "bytes": 1033,
+      "sha256": "df044ecc18653c823478d9a0830e14ce8d8724351f7419773c39e0576dc4d97b"
     },
     "main/main-fsm-host.d.ts": {
       "bytes": 1772,
@@ -209,16 +210,16 @@
       "sha256": "7359bc450ff7e1ac83dab9198f1f3fa72e7c6fd2711c5574a358ed219c70dc64"
     },
     "main/session.d.ts": {
-      "bytes": 4347,
-      "sha256": "c0c2d7219399e9f78e2de370f984bb407e901e95115db8f09e14ad31470076c9"
+      "bytes": 4279,
+      "sha256": "89e047f8bf22a2395ff2367e39a56c73da76b79c6bf0b62619da74ca68c4ce35"
     },
     "main/type-guards.d.ts": {
       "bytes": 447,
       "sha256": "811d68b5ad70c5345588e2ff2b67105a61b34fbbca7690cfe7932e2a5134e2e0"
     },
     "main/user.d.ts": {
-      "bytes": 344,
-      "sha256": "586405731970fac583b8450af0d35dc64f6ee88f2a059a9c74dd265a469cadce"
+      "bytes": 348,
+      "sha256": "9c5e0dbda3e098dfe3305db2d9fb95b27823e0f23cb408de7e5cbc5405a689b7"
     },
     "main/utils.d.ts": {
       "bytes": 2242,
@@ -293,12 +294,12 @@
       "sha256": "8f9f5333da1170185f473b34bf12886cf2950145be4a9509ded697668a79d57f"
     },
     "sdk.d.ts": {
-      "bytes": 733,
-      "sha256": "bdf109753ddabb7e3721ef4d55afe041d2d992df7655bd9191e37085b9d0d10f"
+      "bytes": 750,
+      "sha256": "b606b1c037bd2302124f88874ae4f8b8e1d663acbd95acfc619960cbe4d9bd7a"
     },
     "sdk.mjs": {
-      "bytes": 4967720,
-      "sha256": "764d993bc5b4aeb81904912b17579e3fc10791baa2a51bd4324cdd9ec94b54be"
+      "bytes": 4962333,
+      "sha256": "4a344ceae406c98094fa50b8c7a0ee880117f78c3777926ea022e154df5d7b0c"
     },
     "worklets/player.worklet.iife.js": {
       "bytes": 80072,

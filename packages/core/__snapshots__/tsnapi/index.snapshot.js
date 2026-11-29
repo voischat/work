@@ -6,6 +6,7 @@ export var applySessionExtraProfile
 export var calculateAudioDuration
 export var createLogger
 export var createWeilaAudioInitController
+export var createWeilaCore
 export var getErrorMsg
 export var getLogLevel
 export var inheritSessionProfile
@@ -18,7 +19,6 @@ export var isPttData
 export var isServiceSessionType
 export var setConfigData
 export var setLogLevel
-export var WeilaCore
 export var WL_AnswerStatus
 export var WL_BUILD_ID
 export var WL_ConfigID

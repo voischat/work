@@ -162,7 +162,7 @@ function stubbedMainActor(rejectActors: boolean, fired: string[]): ModelActor {
         burstPacketFull: () => false,
       },
     }),
-    { input: { loginParam: null, core: null } },
+    { input: { loginParam: null } },
   )
 }
 

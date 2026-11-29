@@ -4,7 +4,7 @@ import Network from 'main/network.worker'
 import WeilaPbDispatcher from 'main/pb-dispatcher'
 import WeilaNetworkGateway from 'main/network-gateway'
 import { createMainFsmMachine } from 'main/main-fsm-host'
-import { fsmEvents, mainFsm } from 'fsm/machines'
+import { fsmEvents } from 'fsm/machines'
 import type { MainActor } from 'fsm/machines'
 import { createActor } from 'xstate'
 import Long from 'long'
@@ -64,17 +64,11 @@ import { createLogger } from 'log/logger'
 import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from 'main/utils'
 import { isCallable, isNumber, isRecord, isString } from 'main/type-guards'
 import { createLoginModule } from 'main/login'
-import type { LoginModule } from 'main/login'
 import { createSessionModule } from 'main/session'
-import type { SessionModule } from 'main/session'
 import { createFriendModule } from 'main/friend'
-import type { FriendModule } from 'main/friend'
 import { createGroupModule } from 'main/group'
-import type { GroupModule } from 'main/group'
 import { createLocationModule } from 'main/location'
-import type { LocationModule } from 'main/location'
 import { createUserModule } from 'main/user'
-import type { UserModule } from 'main/user'
 import { WeilaDB } from 'db/db'
 import { TinyEmitter } from 'tiny-emitter'
 import {
@@ -92,7 +86,6 @@ import {
 import { AliOssHelper } from 'main/ali-oss'
 import { TextMsgDataParser } from 'proto/pb-textmsg-parser'
 import { createBusinessModule } from 'main/business'
-import type { BusinessModule } from 'main/business'
 
 const log = createLogger('CORE')
 
@@ -147,148 +140,232 @@ export interface WL_LoginOptions {
 
 export type WL_FileUploader = (file: File, fileName: string) => Promise<string>
 
-class WeilaCore implements WL_CoreInterface {
-  readonly maxRetryLoginTimes = 2
-  mainFsm?: typeof mainFsm
-  mainFsmService!: MainActor
-  network?: Worker
-  pbDispatcher: WeilaPbDispatcher
-  networkGateway: WeilaNetworkGateway
-  pbMsgHandlerList: Map<number, WL_PbMsgHandler>
-  loginUserInfo?: WL_IDbUserInfo
-  loginModule: LoginModule
-  sessionModule: SessionModule
-  friendModule: FriendModule
-  groupModule: GroupModule
-  businessModule: BusinessModule
-  locationModule: LocationModule
-  userModule: UserModule
-  isLoginReady: boolean
-  emitter: TinyEmitter
-  profileResolver?: WL_ProfileResolver
-  groupProfileResolver?: WL_GroupProfileResolver
-  sessionProfileResolver?: WL_SessionProfileResolver
-  fileUploader?: WL_FileUploader
-  resolvingSessionProfileKeys: Set<string>
+async function weila_getMsgData(comboId: string): Promise<WL_IDbMsgData | undefined> {
+  return WeilaDB.getInstance().getMsgData(comboId)
+}
 
-  constructor() {
-    this.emitter = new TinyEmitter()
-    this.isLoginReady = false
-    this.resolvingSessionProfileKeys = new Set()
-    this.pbDispatcher = new WeilaPbDispatcher((reqData) => {
-      this.sendNetworkEvent(WL_NetworkEventID.NET_SEND_DATA_EVT, reqData)
-    })
-    this.pbMsgHandlerList = new Map<number, WL_PbMsgHandler>()
-    this.networkGateway = new WeilaNetworkGateway({
-      sendToFsm: (event) => this.mainFsmService.send(event),
-      dispatcher: this.pbDispatcher,
-      pbMsgHandlers: this.pbMsgHandlerList,
-    })
+async function weila_getGroupMembers(groupId: string): Promise<WL_IDbGroupMember[]> {
+  return WeilaDB.getInstance().getGroupMembers(groupId)
+}
 
-    this.network = new Network()
-    this.network.addEventListener('message', this.onNetworkMessage.bind(this))
+async function weila_getAllGroups(): Promise<WL_IDbGroup[]> {
+  return WeilaDB.getInstance().getGroups()
+}
 
-    this.loginModule = createLoginModule(this)
-    this.friendModule = createFriendModule(this)
-    this.groupModule = createGroupModule(this)
-    this.businessModule = createBusinessModule(this)
-    this.sessionModule = createSessionModule(this)
-    this.locationModule = createLocationModule(this)
-    this.userModule = createUserModule(this)
+async function weila_getGroupAdminMembers(groupId: string): Promise<WL_IDbGroupMember[]> {
+  return WeilaDB.getInstance().getGroupAdminMembers(groupId)
+}
 
-    this.mainFsm = createMainFsmMachine({
-      loadResource: () => WLConfig.loadResource(),
-      sendNetworkEvent: (event, data) => this.sendNetworkEvent(event, data),
-      sendExtEvent: (event, data) => this.sendExtEvent(event, data),
-      sendToFsm: (event) => this.mainFsmService.send(event),
-      setLoginUserInfo: (userInfo) => {
-        this.loginUserInfo = userInfo
-      },
-      setLoginReady: (ready) => {
-        this.isLoginReady = ready
-      },
-      requestLogout: () => this.weila_logout(),
-      checkWaitingTimeouts: () => this.pbDispatcher.checkTimeouts(),
-      rejectAll: (reason) => this.pbDispatcher.rejectAll(reason),
-      maxRetryLoginTimes: this.maxRetryLoginTimes,
-      loginModule: this.loginModule,
-      friendModule: this.friendModule,
-      groupModule: this.groupModule,
-      businessModule: this.businessModule,
-      sessionModule: this.sessionModule,
-    })
+async function weila_getUserInfos(userIdList: number[]): Promise<WL_IDbUserInfo[]> {
+  return WeilaDB.getInstance().getUserInfos(userIdList)
+}
 
-    this.mainFsmService = createActor(this.mainFsm, { input: { loginParam: null, core: this } })
+async function weila_getFriends(userIds?: number[]): Promise<WL_IDbFriend[]> {
+  return WeilaDB.getInstance().getFriends(userIds)
+}
 
-    const previousState = { current: this.mainFsmService.getSnapshot() }
-    this.mainFsmService.subscribe((state) => {
-      log.info(
-        '从状态:%s ===> 状态:%s',
-        JSON.stringify(previousState.current.value),
-        JSON.stringify(state.value),
-      )
-      previousState.current = state
-    })
-    this.mainFsmService.start()
+async function weila_getSessionFromDb(
+  sessionId: string,
+  sessionType: number,
+): Promise<WL_IDbSession | undefined> {
+  return WeilaDB.getInstance().getSession(sessionId, sessionType)
+}
+
+async function weila_clearSession(sessionId: string, sessionType: number): Promise<boolean> {
+  await WeilaDB.getInstance().delMsgDatas(sessionId, sessionType)
+
+  return true
+}
+
+async function weila_getSessionSetting(
+  sessionId: string,
+  sessionType: number,
+): Promise<WL_IDbSessionSetting | undefined> {
+  return WeilaDB.getInstance().getSessionSetting(sessionId, sessionType)
+}
+
+async function weila_getSessionSettings(): Promise<WL_IDbSessionSetting[]> {
+  return WeilaDB.getInstance().getSessionSettings()
+}
+
+async function weila_updateSessionSetting(
+  sessionId: string,
+  sessionType: number,
+  settingParam: WL_IDbSessionSettingParams,
+): Promise<boolean> {
+  return WeilaDB.getInstance().updateSessionSetting(sessionId, sessionType, settingParam)
+}
+
+async function weila_getAllTypeNotifications(): Promise<WL_IDbNotification[]> {
+  return WeilaDB.getInstance().getAllNotifications()
+}
+
+async function weila_updateNotification(notification: WL_IDbNotification): Promise<number> {
+  return WeilaDB.getInstance().putNotification(notification)
+}
+
+async function weila_updateMsgData(msgData: WL_IDbMsgData): Promise<string> {
+  return WeilaDB.getInstance().putMsgData(msgData)
+}
+
+async function weila_putExtension(extensionInfo: WL_IDbExtensionInfo): Promise<number> {
+  return WeilaDB.getInstance().putExtension(extensionInfo)
+}
+
+async function weila_getStaffInfos(userIds: number[]): Promise<WL_IDbServiceStaffInfo[]> {
+  return WeilaDB.getInstance().getServiceStaffs(userIds)
+}
+
+function weila_getServiceSessionId(serviceId: number, customerId: number): string {
+  return new Long(customerId, serviceId).toString(10)
+}
+
+async function weila_fetchAudioData(url: string): Promise<WL_IDbAudioData | undefined> {
+  return fetchAudioDataFromUrl(url)
+}
+
+async function weila_get_token(): Promise<string> {
+  const tokenItem = await WeilaDB.getInstance().getSettingItem(WL_IDbSettingID.SETTING_LOGIN_TOKEN)
+
+  return isString(tokenItem?.data) ? tokenItem.data : ''
+}
+
+export function createWeilaCore() {
+  const maxRetryLoginTimes = 2
+  const emitter = new TinyEmitter()
+  let isLoginReady = false
+  const resolvingSessionProfileKeys = new Set<string>()
+  let loginUserInfo: WL_IDbUserInfo | undefined
+  let profileResolver: WL_ProfileResolver | undefined
+  let groupProfileResolver: WL_GroupProfileResolver | undefined
+  let sessionProfileResolver: WL_SessionProfileResolver | undefined
+  let fileUploader: WL_FileUploader | undefined
+  const pbMsgHandlerList = new Map<number, WL_PbMsgHandler>()
+  const network = new Network()
+
+  let mainFsmService: MainActor
+
+  const pbDispatcher = new WeilaPbDispatcher((reqData) => {
+    sendNetworkEvent(WL_NetworkEventID.NET_SEND_DATA_EVT, reqData)
+  })
+
+  const networkGateway = new WeilaNetworkGateway({
+    sendToFsm: (event) => mainFsmService.send(event),
+    dispatcher: pbDispatcher,
+    pbMsgHandlers: pbMsgHandlerList,
+  })
+
+  network.addEventListener('message', onNetworkMessage)
+
+  const coreInterface: WL_CoreInterface = {
+    sendExtEvent,
+    sendPbMsg,
+    rspPbMsg,
+    registerPbMsgHandler,
+    executeCoreFunc,
+    getLoginUserInfo,
   }
 
-  sendExtEvent(event: WL_ExtEventID, data: WL_ExtEventPayload): void {
-    this.emitter.emit('ext_event', event, data)
+  const loginModule = createLoginModule(coreInterface)
+  const friendModule = createFriendModule(coreInterface)
+  const groupModule = createGroupModule(coreInterface)
+  const businessModule = createBusinessModule(coreInterface)
+  const sessionModule = createSessionModule(coreInterface)
+  const locationModule = createLocationModule(coreInterface)
+  const userModule = createUserModule(coreInterface)
+
+  const mainFsmMachine = createMainFsmMachine({
+    loadResource: () => WLConfig.loadResource(),
+    sendNetworkEvent: (event, data) => sendNetworkEvent(event, data),
+    sendExtEvent: (event, data) => sendExtEvent(event, data),
+    sendToFsm: (event) => mainFsmService.send(event),
+    setLoginUserInfo: (userInfo) => {
+      loginUserInfo = userInfo
+    },
+    setLoginReady: (ready) => {
+      isLoginReady = ready
+    },
+    requestLogout: () => weila_logout(),
+    checkWaitingTimeouts: () => pbDispatcher.checkTimeouts(),
+    rejectAll: (reason) => pbDispatcher.rejectAll(reason),
+    maxRetryLoginTimes,
+    loginModule,
+    friendModule,
+    groupModule,
+    businessModule,
+    sessionModule,
+  })
+
+  mainFsmService = createActor(mainFsmMachine, { input: { loginParam: null } })
+
+  const previousState = { current: mainFsmService.getSnapshot() }
+  mainFsmService.subscribe((state) => {
+    log.info(
+      '从状态:%s ===> 状态:%s',
+      JSON.stringify(previousState.current.value),
+      JSON.stringify(state.value),
+    )
+    previousState.current = state
+  })
+  mainFsmService.start()
+
+  function sendExtEvent(event: WL_ExtEventID, data: WL_ExtEventPayload): void {
+    emitter.emit('ext_event', event, data)
   }
 
-  getLoginUserInfo(): WL_IDbUserInfo {
-    if (!this.loginUserInfo) {
+  function getLoginUserInfo(): WL_IDbUserInfo {
+    if (!loginUserInfo) {
       throw new Error('尚未登录，无法获取用户信息')
     }
 
-    return this.loginUserInfo
+    return loginUserInfo
   }
 
-  registerPbMsgHandler(serviceId: number, handler: WL_PbMsgHandler): void {
-    this.pbMsgHandlerList.set(serviceId, handler)
+  function registerPbMsgHandler(serviceId: number, handler: WL_PbMsgHandler): void {
+    pbMsgHandlerList.set(serviceId, handler)
   }
 
-  rspPbMsg(seq: number, resultCode: number, data: WL_PbMsgResponse): void {
-    this.pbDispatcher.rspPbMsg(seq, resultCode, data)
+  function rspPbMsg(seq: number, resultCode: number, data: WL_PbMsgResponse): void {
+    pbDispatcher.rspPbMsg(seq, resultCode, data)
   }
 
-  async executeCoreFunc<T = unknown>(funcName: string, ...argvs: unknown[]): Promise<T> {
-    const method = isRecord(this) ? this[funcName] : undefined
+  async function executeCoreFunc<T = unknown>(funcName: string, ...argvs: unknown[]): Promise<T> {
+    const method = isRecord(api) ? api[funcName] : undefined
 
     if (isCallable(method)) {
       // SAFETY: the caller names the function and every weila_* method keeps its promise contract for that name.
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a dynamic dispatch cannot restate T
-      return method.call(this, ...argvs) as Promise<T>
+      return method.call(api, ...argvs) as Promise<T>
     }
 
     return Promise.reject(new Error('Not Support Function:' + funcName))
   }
 
-  sendPbMsg<T extends WL_PbMsgResponse = WL_PbMsgResponse>(
+  function sendPbMsg<T extends WL_PbMsgResponse = WL_PbMsgResponse>(
     buildPbMsg: WLBuildMsgRet,
     timeout?: number,
   ): Promise<T> {
-    return this.pbDispatcher.sendPbMsg<T>(buildPbMsg, timeout)
+    return pbDispatcher.sendPbMsg<T>(buildPbMsg, timeout)
   }
 
-  private sendNetworkEvent(eventId: WL_NetworkEventID, eventData: WL_NetworkEventPayload) {
+  function sendNetworkEvent(eventId: WL_NetworkEventID, eventData: WL_NetworkEventPayload) {
     const netEvent: WL_NetworkEvent = { eventId, eventData }
-    this.network?.postMessage(netEvent, [])
+    network?.postMessage(netEvent, [])
   }
 
-  private onNetworkMessage(event: MessageEvent<WL_NetworkEvent>) {
-    this.networkGateway.onNetworkMessage(event)
+  function onNetworkMessage(event: MessageEvent<WL_NetworkEvent>) {
+    networkGateway.onNetworkMessage(event)
   }
 
-  public weila_onEvent(callback: WL_ExtEventCallback): void {
-    this.emitter.on('ext_event', callback)
+  function weila_onEvent(callback: WL_ExtEventCallback): void {
+    emitter.on('ext_event', callback)
   }
 
-  public async weila_init(options?: WL_InitOptions): Promise<boolean> {
+  async function weila_init(options?: WL_InitOptions): Promise<boolean> {
     const { appId, appKey, webSock } = options ?? {}
 
     if (webSock) {
-      this.weila_setWebSock(webSock)
+      weila_setWebSock(webSock)
     }
 
     if (options && ('appId' in options || 'appKey' in options)) {
@@ -296,10 +373,10 @@ class WeilaCore implements WL_CoreInterface {
         return Promise.reject(new Error('appId and appKey must be provided together'))
       }
 
-      this.weila_setAuthInfo(appId, appKey)
+      WeilaDB.setAppAuthInfo(appId, appKey)
     }
 
-    const snapshot = this.mainFsmService.getSnapshot()
+    const snapshot = mainFsmService.getSnapshot()
 
     if (snapshot.matches('exception')) {
       return Promise.reject(new Error('初始化失败，请刷新页面重试'))
@@ -311,17 +388,17 @@ class WeilaCore implements WL_CoreInterface {
 
     return new Promise<boolean>((resolve, reject) => {
       const callback: WL_PromiseCallback<boolean> = { resolve, reject }
-      this.mainFsmService.send({ type: fsmEvents.FSM_LOAD_RESOURCE_EVT, data: callback })
+      mainFsmService.send({ type: fsmEvents.FSM_LOAD_RESOURCE_EVT, data: callback })
     })
   }
 
-  public async weila_login(
+  async function weila_login(
     account: string,
     password: string,
     countryCode: string,
     options: WL_LoginOptions = {},
   ): Promise<WL_IDbUserInfo> {
-    const snapshot = this.mainFsmService.getSnapshot()
+    const snapshot = mainFsmService.getSnapshot()
 
     if (!snapshot.matches('inited')) {
       return Promise.reject(new Error('当前状态无法登录:' + JSON.stringify(snapshot.value)))
@@ -348,28 +425,28 @@ class WeilaCore implements WL_CoreInterface {
         md5: options.md5 ?? true,
       }
 
-      this.mainFsmService.send({ type: fsmEvents.FSM_LOGIN_SERVER_EVT, data: params })
+      mainFsmService.send({ type: fsmEvents.FSM_LOGIN_SERVER_EVT, data: params })
     })
   }
 
-  public async weila_audioInit(): Promise<boolean> {
-    return this.sessionModule.initAudioSystem()
+  async function weila_audioInit(): Promise<boolean> {
+    return sessionModule.initAudioSystem()
   }
 
-  public async weila_playSingle(audioMsgData: WL_IDbMsgData): Promise<boolean> {
-    const playable = await this.sessionModule.prepareSinglePlayback(audioMsgData)
+  async function weila_playSingle(audioMsgData: WL_IDbMsgData): Promise<boolean> {
+    const playable = await sessionModule.prepareSinglePlayback(audioMsgData)
 
     if (!playable) {
-      this.notifySinglePlayFailed(audioMsgData)
+      notifySinglePlayFailed(audioMsgData)
 
       return false
     }
 
-    return this.sessionModule.playSingleAudioItem(playable)
+    return sessionModule.playSingleAudioItem(playable)
   }
 
-  private notifySinglePlayFailed(msgData: WL_IDbMsgData): void {
-    this.sendExtEvent(WL_ExtEventID.WL_EXT_PTT_PLAY_IND, {
+  function notifySinglePlayFailed(msgData: WL_IDbMsgData): void {
+    sendExtEvent(WL_ExtEventID.WL_EXT_PTT_PLAY_IND, {
       msgData,
       indData: {
         source: WL_PttAudioPlaySource.PTT_AUDIO_SRC_SINGLE,
@@ -378,23 +455,23 @@ class WeilaCore implements WL_CoreInterface {
     })
   }
 
-  public weila_stopSingle(): Promise<void> {
-    return this.sessionModule.stopPlayAudio()
+  function weila_stopSingle(): Promise<void> {
+    return sessionModule.stopPlayAudio()
   }
 
-  public weila_pauseSingle(): void {
-    this.sessionModule.pausePlayAudio()
+  function weila_pauseSingle(): void {
+    sessionModule.pausePlayAudio()
   }
 
-  public weila_resumeSingle(): void {
-    this.sessionModule.resumePlayAudio()
+  function weila_resumeSingle(): void {
+    sessionModule.resumePlayAudio()
   }
 
-  public weila_getSinglePlayProgress(): Promise<number> {
-    return this.sessionModule.getSinglePlayProgressMs()
+  function weila_getSinglePlayProgress(): Promise<number> {
+    return sessionModule.getSinglePlayProgressMs()
   }
 
-  public async weila_playHistoryList(audioMsgDatas: WL_IDbMsgData[]): Promise<boolean> {
+  async function weila_playHistoryList(audioMsgDatas: WL_IDbMsgData[]): Promise<boolean> {
     const audioMessages = audioMsgDatas.filter(
       (value): value is WL_AudioMsgData =>
         value.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE &&
@@ -406,7 +483,7 @@ class WeilaCore implements WL_CoreInterface {
 
       if (!audioData.data && audioData.audioUrl) {
         const audioUrl = audioData.audioUrl.replace(/^http(?!s)/, 'https')
-        const fetched = await this.weila_fetchAudioData(audioUrl)
+        const fetched = await weila_fetchAudioData(audioUrl)
 
         if (fetched) {
           msgData.audioData = fetched
@@ -422,52 +499,44 @@ class WeilaCore implements WL_CoreInterface {
       (value) => value.status !== WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR,
     )
 
-    return this.sessionModule.playHistoryAudioItems(playable)
+    return sessionModule.playHistoryAudioItems(playable)
   }
 
-  public async weila_getMsgData(comboId: string): Promise<WL_IDbMsgData | undefined> {
-    return WeilaDB.getInstance().getMsgData(comboId)
-  }
-
-  public async weila_getMsgDatas(
+  async function weila_getMsgDatas(
     sessionId: string,
     sessionType: number,
     fromMsgId: number,
     count: number,
   ): Promise<WL_IDbMsgData[]> {
-    const result = await this.sessionModule.getMsgDatas(sessionId, sessionType, fromMsgId, count)
+    const result = await sessionModule.getMsgDatas(sessionId, sessionType, fromMsgId, count)
 
     return (result ?? []).toReversed()
   }
 
-  public async weila_requestTalk(sessionId: string, sessionType: number): Promise<boolean> {
-    return this.sessionModule.requestTalk(sessionId, sessionType)
+  async function weila_requestTalk(sessionId: string, sessionType: number): Promise<boolean> {
+    return sessionModule.requestTalk(sessionId, sessionType)
   }
 
-  public async weila_releaseTalk(): Promise<boolean> {
-    return this.sessionModule.releaseTalk()
+  async function weila_releaseTalk(): Promise<boolean> {
+    return sessionModule.releaseTalk()
   }
 
-  public async weila_logout(): Promise<boolean> {
-    this.sessionModule.clearActiveSessionState()
+  async function weila_logout(): Promise<boolean> {
+    sessionModule.clearActiveSessionState()
 
-    this.mainFsmService.send({ type: 'FSM_LOGOUT_EVT' })
+    mainFsmService.send({ type: 'FSM_LOGOUT_EVT' })
 
     return true
   }
 
-  public async weila_getGroupMembers(groupId: string): Promise<WL_IDbGroupMember[]> {
-    return WeilaDB.getInstance().getGroupMembers(groupId)
-  }
-
-  public async weila_getGroup(groupId: string): Promise<WL_IDbGroup | undefined> {
+  async function weila_getGroup(groupId: string): Promise<WL_IDbGroup | undefined> {
     let group = await WeilaDB.getInstance().getGroup(groupId)
 
-    if ((group?.name && group.avatar) || !this.groupProfileResolver) {
+    if ((group?.name && group.avatar) || !groupProfileResolver) {
       return group
     }
 
-    const profile = await this.resolveGroupProfile(groupId)
+    const profile = await resolveGroupProfile(groupId)
 
     if (!profile?.name && !profile?.avatar) {
       return group
@@ -499,55 +568,50 @@ class WeilaCore implements WL_CoreInterface {
     return group
   }
 
-  public async weila_getGroupFromServer(groupId: string): Promise<WL_IDbGroup | undefined> {
-    return await this.groupModule.getGroupFromServer(groupId)
+  async function weila_getGroupFromServer(groupId: string): Promise<WL_IDbGroup | undefined> {
+    return await groupModule.getGroupFromServer(groupId)
   }
 
-  public async weila_getAllGroups(): Promise<WL_IDbGroup[]> {
-    return WeilaDB.getInstance().getGroups()
+  async function weila_changeGroupOwner(groupId: string, ownerUserId: number): Promise<boolean> {
+    return groupModule.changeGroupOwner(groupId, ownerUserId)
   }
 
-  public async weila_changeGroupOwner(groupId: string, ownerUserId: number): Promise<boolean> {
-    return this.groupModule.changeGroupOwner(groupId, ownerUserId)
+  async function weila_quitGroup(groupId: string): Promise<boolean> {
+    return groupModule.quitGroup(groupId)
   }
 
-  public async weila_quitGroup(groupId: string): Promise<boolean> {
-    return this.groupModule.quitGroup(groupId)
-  }
-
-  public async weila_quitGroupsForDevice(groupIds: string[], subUserId: number): Promise<boolean> {
+  async function weila_quitGroupsForDevice(
+    groupIds: string[],
+    subUserId: number,
+  ): Promise<boolean> {
     for (const groupId of groupIds) {
-      await this.groupModule.quitGroup(groupId, subUserId)
+      await groupModule.quitGroup(groupId, subUserId)
     }
 
     return true
   }
 
-  public async weila_deleteMembers(groupId: string, memberUserIds: number[]): Promise<boolean> {
-    return this.groupModule.deleteGroupMembers(groupId, memberUserIds)
+  async function weila_deleteMembers(groupId: string, memberUserIds: number[]): Promise<boolean> {
+    return groupModule.deleteGroupMembers(groupId, memberUserIds)
   }
 
-  public async weila_getGroupAdminMembers(groupId: string): Promise<WL_IDbGroupMember[]> {
-    return WeilaDB.getInstance().getGroupAdminMembers(groupId)
-  }
-
-  public async weila_changeMemberType(
+  async function weila_changeMemberType(
     groupId: string,
     memberUserId: number,
     memberType: number,
   ): Promise<boolean> {
-    return this.groupModule.changeMemberType(groupId, memberUserId, memberType)
+    return groupModule.changeMemberType(groupId, memberUserId, memberType)
   }
 
-  public async weila_inviteUserJoinGroup(groupId: string, userIds: number[]): Promise<boolean> {
-    return this.groupModule.inviteUser(groupId, userIds)
+  async function weila_inviteUserJoinGroup(groupId: string, userIds: number[]): Promise<boolean> {
+    return groupModule.inviteUser(groupId, userIds)
   }
 
-  public async weila_addDeviceMembers(groupId: string, userIds: number[]): Promise<number[]> {
-    return this.groupModule.addSubDeviceMember(groupId, userIds)
+  async function weila_addDeviceMembers(groupId: string, userIds: number[]): Promise<number[]> {
+    return groupModule.addSubDeviceMember(groupId, userIds)
   }
 
-  public async weila_getUserInfo(userId: number): Promise<WL_IDbUserInfo | undefined> {
+  async function weila_getUserInfo(userId: number): Promise<WL_IDbUserInfo | undefined> {
     let userInfo = await WeilaDB.getInstance().getUser(userId)
 
     const hasResolvedProfile = Boolean(
@@ -557,11 +621,11 @@ class WeilaCore implements WL_CoreInterface {
       userInfo.weilaNum !== String(userId),
     )
 
-    if (hasResolvedProfile || !this.profileResolver) {
+    if (hasResolvedProfile || !profileResolver) {
       return userInfo
     }
 
-    const profile = await this.resolveProfile(userId)
+    const profile = await resolveProfile(userId)
 
     if (!profile?.name && !profile?.avatar && !profile?.weilaNum) {
       return userInfo
@@ -588,16 +652,8 @@ class WeilaCore implements WL_CoreInterface {
     return userInfo
   }
 
-  public async weila_getUserInfos(userIdList: number[]): Promise<WL_IDbUserInfo[]> {
-    return WeilaDB.getInstance().getUserInfos(userIdList)
-  }
-
-  public async weila_getFriends(userIds?: number[]): Promise<WL_IDbFriend[]> {
-    return WeilaDB.getInstance().getFriends(userIds)
-  }
-
-  public weila_getSession(sessionId: string, sessionType: number): WL_IDbSession | undefined {
-    const sessionList = this.sessionModule.getSessionList()
+  function weila_getSession(sessionId: string, sessionType: number): WL_IDbSession | undefined {
+    const sessionList = sessionModule.getSessionList()
 
     const index = sessionList.findIndex((value) => {
       return (
@@ -609,18 +665,11 @@ class WeilaCore implements WL_CoreInterface {
     return index !== -1 ? sessionList[index] : undefined
   }
 
-  public weila_getSessions(): WL_IDbSession[] {
-    return this.sessionModule.getSessionList()?.slice()
+  function weila_getSessions(): WL_IDbSession[] {
+    return sessionModule.getSessionList()?.slice()
   }
 
-  public async weila_getSessionFromDb(
-    sessionId: string,
-    sessionType: number,
-  ): Promise<WL_IDbSession | undefined> {
-    return WeilaDB.getInstance().getSession(sessionId, sessionType)
-  }
-
-  public async weila_getSessionsFromDb(): Promise<WL_IDbSession[]> {
+  async function weila_getSessionsFromDb(): Promise<WL_IDbSession[]> {
     const sessions = await WeilaDB.getInstance().getSessions()
 
     for (const session of sessions) {
@@ -637,28 +686,28 @@ class WeilaCore implements WL_CoreInterface {
     }
 
     sessions.forEach((session) => {
-      void this.resolveSessionProfile(session)
+      void resolveSessionProfile(session)
     })
 
     return sessions
   }
 
-  public weila_refreshSessionList(): void {
-    this.sendExtEvent(WL_ExtEventID.WL_EXT_SESSION_UPDATED_IND, undefined)
+  function weila_refreshSessionList(): void {
+    sendExtEvent(WL_ExtEventID.WL_EXT_SESSION_UPDATED_IND, undefined)
   }
 
-  private async resolveSessionProfile(session: WL_IDbSession): Promise<void> {
+  async function resolveSessionProfile(session: WL_IDbSession): Promise<void> {
     const key = `${session.sessionId}_${session.sessionType}`
 
-    if (this.resolvingSessionProfileKeys.has(key)) return
+    if (resolvingSessionProfileKeys.has(key)) return
 
-    this.resolvingSessionProfileKeys.add(key)
+    resolvingSessionProfileKeys.add(key)
 
     try {
       let profile: WL_SessionProfileUpdate | null | undefined
 
       if (isIndividualSessionType(session.sessionType)) {
-        const userProfile = await this.resolveProfile(Number(session.sessionId))
+        const userProfile = await resolveProfile(Number(session.sessionId))
         profile = userProfile
           ? {
               sessionName: userProfile.name,
@@ -666,7 +715,7 @@ class WeilaCore implements WL_CoreInterface {
             }
           : null
       } else if (isGroupSessionType(session.sessionType)) {
-        const groupProfile = await this.resolveGroupProfile(session.sessionId)
+        const groupProfile = await resolveGroupProfile(session.sessionId)
         profile = groupProfile
           ? {
               sessionName: groupProfile.name,
@@ -675,30 +724,30 @@ class WeilaCore implements WL_CoreInterface {
               extra: groupProfile.extra,
             }
           : null
-      } else if (this.sessionProfileResolver) {
-        profile = await this.sessionProfileResolver(session)
+      } else if (sessionProfileResolver) {
+        profile = await sessionProfileResolver(session)
       }
 
       const sessionName = profile?.sessionName?.trim()
 
       if (!sessionName) return
 
-      await this.weila_updateSessionProfile(session.sessionId, session.sessionType, {
+      await weila_updateSessionProfile(session.sessionId, session.sessionType, {
         ...profile,
         sessionName,
       })
     } catch (err) {
       log.error('补全会话资料失败:', err)
     } finally {
-      this.resolvingSessionProfileKeys.delete(key)
+      resolvingSessionProfileKeys.delete(key)
     }
   }
 
-  private async resolveProfile(userId: number): Promise<WL_Profile | null | undefined> {
-    if (!this.profileResolver || !Number.isFinite(userId)) return null
+  async function resolveProfile(userId: number): Promise<WL_Profile | null | undefined> {
+    if (!profileResolver || !Number.isFinite(userId)) return null
 
     try {
-      return await this.profileResolver(userId)
+      return await profileResolver(userId)
     } catch (err) {
       log.error('补全用户资料失败:', err)
 
@@ -706,11 +755,11 @@ class WeilaCore implements WL_CoreInterface {
     }
   }
 
-  private async resolveGroupProfile(groupId: string): Promise<WL_Profile | null | undefined> {
-    if (!this.groupProfileResolver) return null
+  async function resolveGroupProfile(groupId: string): Promise<WL_Profile | null | undefined> {
+    if (!groupProfileResolver) return null
 
     try {
-      return await this.groupProfileResolver(groupId)
+      return await groupProfileResolver(groupId)
     } catch (err) {
       log.error('补全群资料失败:', err)
 
@@ -718,30 +767,30 @@ class WeilaCore implements WL_CoreInterface {
     }
   }
 
-  public weila_setProfileResolver(resolver?: WL_ProfileResolver): void {
-    this.profileResolver = resolver
+  function weila_setProfileResolver(resolver?: WL_ProfileResolver): void {
+    profileResolver = resolver
   }
 
-  public weila_setGroupProfileResolver(resolver?: WL_GroupProfileResolver): void {
-    this.groupProfileResolver = resolver
+  function weila_setGroupProfileResolver(resolver?: WL_GroupProfileResolver): void {
+    groupProfileResolver = resolver
   }
 
-  public weila_setSessionProfileResolver(resolver?: WL_SessionProfileResolver): void {
-    this.sessionProfileResolver = resolver
+  function weila_setSessionProfileResolver(resolver?: WL_SessionProfileResolver): void {
+    sessionProfileResolver = resolver
   }
 
-  public weila_setFileUploader(uploader?: WL_FileUploader): void {
-    this.fileUploader = uploader
+  function weila_setFileUploader(uploader?: WL_FileUploader): void {
+    fileUploader = uploader
   }
 
-  private async uploadFileToCache(
+  async function uploadFileToCache(
     sessionId: string,
     sessionType: number,
     fileName: string,
     data: File,
   ): Promise<string> {
-    if (this.fileUploader) {
-      const url = await this.fileUploader(data, fileName)
+    if (fileUploader) {
+      const url = await fileUploader(data, fileName)
 
       if (!url) {
         throw new Error('上传失败: 上传接口未返回文件地址')
@@ -751,7 +800,7 @@ class WeilaCore implements WL_CoreInterface {
     }
 
     const result = await AliOssHelper.getInstance().uploadToCache(
-      this.loginUserInfo!.userId,
+      loginUserInfo!.userId,
       sessionId,
       sessionType,
       fileName,
@@ -765,97 +814,64 @@ class WeilaCore implements WL_CoreInterface {
     return result.remoteUrl
   }
 
-  public async weila_updateSessionProfile(
+  async function weila_updateSessionProfile(
     sessionId: string,
     sessionType: number,
     profile: WL_SessionProfileUpdate,
   ): Promise<WL_IDbSession | undefined> {
-    return this.sessionModule.updateSessionProfile(sessionId, sessionType, profile)
+    return sessionModule.updateSessionProfile(sessionId, sessionType, profile)
   }
 
-  public async weila_clearSession(sessionId: string, sessionType: number): Promise<boolean> {
-    await WeilaDB.getInstance().delMsgDatas(sessionId, sessionType)
-
-    return true
+  async function weila_deleteSession(sessionId: string, sessionType: number): Promise<boolean> {
+    return sessionModule.deleteSession(sessionId, sessionType)
   }
 
-  public async weila_deleteSession(sessionId: string, sessionType: number): Promise<boolean> {
-    return this.sessionModule.deleteSession(sessionId, sessionType)
-  }
-
-  public async weila_setSessionMsgRead(
+  async function weila_setSessionMsgRead(
     sessionId: string,
     sessionType: number,
     msgId: number,
   ): Promise<boolean> {
-    return this.sessionModule.setSessionMsgRead(sessionId, sessionType, msgId)
+    return sessionModule.setSessionMsgRead(sessionId, sessionType, msgId)
   }
 
-  public async weila_setActiveSession(sessionId: string, sessionType: number): Promise<boolean> {
-    return this.sessionModule.setActiveSession(sessionId, sessionType)
+  async function weila_setActiveSession(sessionId: string, sessionType: number): Promise<boolean> {
+    return sessionModule.setActiveSession(sessionId, sessionType)
   }
 
-  public weila_clearActiveSession(): void {
-    this.sessionModule.clearActiveSessionState()
+  function weila_clearActiveSession(): void {
+    sessionModule.clearActiveSessionState()
   }
 
-  public async weila_getSessionSetting(
-    sessionId: string,
-    sessionType: number,
-  ): Promise<WL_IDbSessionSetting | undefined> {
-    return WeilaDB.getInstance().getSessionSetting(sessionId, sessionType)
-  }
-
-  public async weila_getSessionSettings(): Promise<WL_IDbSessionSetting[]> {
-    return WeilaDB.getInstance().getSessionSettings()
-  }
-
-  public async weila_updateSessionSetting(
-    sessionId: string,
-    sessionType: number,
-    settingParam: WL_IDbSessionSettingParams,
-  ): Promise<boolean> {
-    return WeilaDB.getInstance().updateSessionSetting(sessionId, sessionType, settingParam)
-  }
-
-  public async weila_startNewSession(
+  async function weila_startNewSession(
     sessionId: string,
     sessionType: number,
     extra?: WL_IDbSessionExtra,
   ): Promise<WL_IDbSession> {
-    return this.sessionModule.startSession(sessionId, sessionType, extra)
+    return sessionModule.startSession(sessionId, sessionType, extra)
   }
 
-  public async weila_getAllTypeNotifications(): Promise<WL_IDbNotification[]> {
-    return WeilaDB.getInstance().getAllNotifications()
-  }
-
-  public async weila_updateNotification(notification: WL_IDbNotification): Promise<number> {
-    return WeilaDB.getInstance().putNotification(notification)
-  }
-
-  public async weila_sendPttAudioData(
+  async function weila_sendPttAudioData(
     sessionId: string,
     sessionType: number,
     audioData: Uint8Array,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
-    return this.sessionModule.sendPttMsgByData(sessionId, sessionType, audioData)
+    return sessionModule.sendPttMsgByData(sessionId, sessionType, audioData)
   }
 
-  public async weila_withdrawMsg(
+  async function weila_withdrawMsg(
     sessionId: string,
     sessionType: number,
     msgId: number,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
-    return this.sessionModule.sendMsgData(
+    return sessionModule.sendMsgData(
       sessionId,
       sessionType,
       msgId,
@@ -863,25 +879,25 @@ class WeilaCore implements WL_CoreInterface {
     )
   }
 
-  public async weila_sendAudioMsg(
+  async function weila_sendAudioMsg(
     sessionId: string,
     sessionType: number,
     audioUrl: string,
     frameCount?: number,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
-    return this.sessionModule.sendAudioMsg(sessionId, sessionType, audioUrl, frameCount)
+    return sessionModule.sendAudioMsg(sessionId, sessionType, audioUrl, frameCount)
   }
 
-  public async weila_sendAudioMsgByData(
+  async function weila_sendAudioMsgByData(
     sessionId: string,
     sessionType: number,
     audioData: WL_IDbAudioData,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
@@ -889,7 +905,7 @@ class WeilaCore implements WL_CoreInterface {
       return Promise.reject('音频数据不能为空')
     }
 
-    return this.sessionModule.sendMsgData(
+    return sessionModule.sendMsgData(
       sessionId,
       sessionType,
       audioData,
@@ -897,28 +913,28 @@ class WeilaCore implements WL_CoreInterface {
     )
   }
 
-  public async weila_sendPTTByAudioData(
+  async function weila_sendPTTByAudioData(
     sessionId: string,
     sessionType: number,
     audioData: Uint8Array,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
-    return this.sessionModule.sendPttPacketsByAudioData(sessionId, sessionType, audioData)
+    return sessionModule.sendPttPacketsByAudioData(sessionId, sessionType, audioData)
   }
 
-  public async weila_sendTextMsg(
+  async function weila_sendTextMsg(
     sessionId: string,
     sessionType: number,
     text: string,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
-    const result = await this.sessionModule.sendMsgData(
+    const result = await sessionModule.sendMsgData(
       sessionId,
       sessionType,
       text,
@@ -928,16 +944,16 @@ class WeilaCore implements WL_CoreInterface {
     return result
   }
 
-  public async weila_sendPosition(
+  async function weila_sendPosition(
     sessionId: string,
     sessionType: number,
     position: WL_IDbLocationShared,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
-    return this.sessionModule.sendMsgData(
+    return sessionModule.sendMsgData(
       sessionId,
       sessionType,
       position,
@@ -945,14 +961,14 @@ class WeilaCore implements WL_CoreInterface {
     )
   }
 
-  private async weila_sendFileInfo(
+  async function weila_sendFileInfo(
     sessionId: string,
     sessionType: number,
     filename: string,
     data: File,
     msgType: WL_MediaMsgType,
   ): Promise<boolean> {
-    if (!this.isLoginReady) {
+    if (!isLoginReady) {
       return Promise.reject('微喇状态不正确')
     }
 
@@ -983,7 +999,7 @@ class WeilaCore implements WL_CoreInterface {
       sessionType,
       sessionId,
       status: WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_SENDING,
-      senderId: this.getLoginUserInfo().userId,
+      senderId: getLoginUserInfo().userId,
       created: new Date().getTime() / 1000,
       autoReply: 0,
     }
@@ -1001,10 +1017,10 @@ class WeilaCore implements WL_CoreInterface {
     }
 
     await WeilaDB.getInstance().putMsgData(msgData)
-    this.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, msgData)
+    sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, msgData)
 
     try {
-      fileInfo.fileUrl = await this.uploadFileToCache(
+      fileInfo.fileUrl = await uploadFileToCache(
         sessionId,
         sessionType,
         fileInfo.fileName || filename,
@@ -1014,21 +1030,21 @@ class WeilaCore implements WL_CoreInterface {
       log.error('上传文件失败:', error)
       msgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_UNSENT
       await WeilaDB.getInstance().putMsgData(msgData)
-      this.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, msgData)
+      sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, msgData)
 
       return Promise.reject(error)
     }
 
-    return this.sessionModule.sendMsgData(sessionId, sessionType, fileInfo, msgType, msgData)
+    return sessionModule.sendMsgData(sessionId, sessionType, fileInfo, msgType, msgData)
   }
 
-  public async weila_sendImage(
+  async function weila_sendImage(
     sessionId: string,
     sessionType: number,
     imageName: string,
     image: File,
   ): Promise<boolean> {
-    return this.weila_sendFileInfo(
+    return weila_sendFileInfo(
       sessionId,
       sessionType,
       imageName,
@@ -1037,13 +1053,13 @@ class WeilaCore implements WL_CoreInterface {
     )
   }
 
-  public async weila_sendFile(
+  async function weila_sendFile(
     sessionId: string,
     sessionType: number,
     filename: string,
     fileData: File,
   ): Promise<boolean> {
-    return this.weila_sendFileInfo(
+    return weila_sendFileInfo(
       sessionId,
       sessionType,
       filename,
@@ -1052,13 +1068,13 @@ class WeilaCore implements WL_CoreInterface {
     )
   }
 
-  public async weila_sendVideo(
+  async function weila_sendVideo(
     sessionId: string,
     sessionType: number,
     videoName: string,
     video: File,
   ): Promise<boolean> {
-    return this.weila_sendFileInfo(
+    return weila_sendFileInfo(
       sessionId,
       sessionType,
       videoName,
@@ -1067,69 +1083,69 @@ class WeilaCore implements WL_CoreInterface {
     )
   }
 
-  public async weila_getLocation(
+  async function weila_getLocation(
     sessionId: string,
     sessionType: number,
   ): Promise<WL_IDbLocationInfo[]> {
-    return this.locationModule.getLocation(sessionId, sessionType)
+    return locationModule.getLocation(sessionId, sessionType)
   }
 
-  public async weila_answerGroupJoin(
+  async function weila_answerGroupJoin(
     groupId: string,
     joinId: number,
     answerStatus: number,
   ): Promise<boolean> {
-    return this.groupModule.answerGroupJoin(groupId, joinId, answerStatus)
+    return groupModule.answerGroupJoin(groupId, joinId, answerStatus)
   }
 
-  public async weila_inviteFriend(
+  async function weila_inviteFriend(
     inviteeId: number,
     detail: string,
     remark: string,
   ): Promise<boolean> {
-    return this.friendModule.inviteFriend(inviteeId, detail, remark)
+    return friendModule.inviteFriend(inviteeId, detail, remark)
   }
 
-  public async weila_getOnlineFriends(): Promise<WL_IDbFriend[]> {
-    return this.friendModule.getOnlineFriends()
+  async function weila_getOnlineFriends(): Promise<WL_IDbFriend[]> {
+    return friendModule.getOnlineFriends()
   }
 
-  public async weila_inviteFriendsForDevice(
+  async function weila_inviteFriendsForDevice(
     inviteeIds: number[],
     subUserId: number,
     detail: string,
   ): Promise<boolean> {
-    return this.friendModule.inviteFriendsForDevice(inviteeIds, subUserId, detail)
+    return friendModule.inviteFriendsForDevice(inviteeIds, subUserId, detail)
   }
 
-  public async weila_deleteFriendsForDevice(
+  async function weila_deleteFriendsForDevice(
     userIds: number[],
     subUserId: number,
   ): Promise<boolean> {
-    return this.friendModule.deleteFriends(userIds, subUserId)
+    return friendModule.deleteFriends(userIds, subUserId)
   }
 
-  public async weila_deleteFriends(userIds: number[]): Promise<boolean> {
-    return this.friendModule.deleteFriends(userIds)
+  async function weila_deleteFriends(userIds: number[]): Promise<boolean> {
+    return friendModule.deleteFriends(userIds)
   }
 
-  public async weila_answerFriendInvite(
+  async function weila_answerFriendInvite(
     inviterUserId: number,
     answerStatus: number,
     info: string,
   ): Promise<boolean> {
-    return this.friendModule.answerFriendInvite(inviterUserId, answerStatus, info)
+    return friendModule.answerFriendInvite(inviterUserId, answerStatus, info)
   }
 
-  public async weila_answerGroupInvitation(
+  async function weila_answerGroupInvitation(
     groupId: string,
     invitorId: number,
     status: number,
   ): Promise<boolean> {
-    return this.groupModule.answerGroupInvitation(groupId, invitorId, status)
+    return groupModule.answerGroupInvitation(groupId, invitorId, status)
   }
 
-  public async weila_createGroup(
+  async function weila_createGroup(
     name: string,
     groupType: number,
     groupIcon: Blob | null,
@@ -1141,7 +1157,7 @@ class WeilaCore implements WL_CoreInterface {
     if (groupIcon) {
       try {
         const uploadResult = await AliOssHelper.getInstance().uploadToAvatar(
-          this.getLoginUserInfo().userId,
+          getLoginUserInfo().userId,
           true,
           groupIcon,
           100,
@@ -1159,7 +1175,7 @@ class WeilaCore implements WL_CoreInterface {
       }
     }
 
-    const groupInfo = await this.groupModule.createGroup(
+    const groupInfo = await groupModule.createGroup(
       name,
       groupType,
       avatar,
@@ -1172,85 +1188,77 @@ class WeilaCore implements WL_CoreInterface {
     }
 
     if (dbEnum<WL_IDbGroupType>(groupType) === WL_IDbGroupType.GROUP_TEMP) {
-      await this.weila_startNewSession(groupInfo.groupId, WL_IDbSessionType.SESSION_GROUP_TYPE)
+      await weila_startNewSession(groupInfo.groupId, WL_IDbSessionType.SESSION_GROUP_TYPE)
     }
 
     return groupInfo
   }
 
-  public async weila_joinGroup(
+  async function weila_joinGroup(
     groupId: string,
     detail?: string,
     password?: string,
   ): Promise<boolean> {
-    return this.groupModule.joinGroup(groupId, detail, password)
+    return groupModule.joinGroup(groupId, detail, password)
   }
 
-  public async weila_searchUserInfos(key: string): Promise<WL_IDbUserInfo[]> {
-    return this.userModule.searchUserByNumber(key)
+  async function weila_searchUserInfos(key: string): Promise<WL_IDbUserInfo[]> {
+    return userModule.searchUserByNumber(key)
   }
 
-  public async weila_dismissGroup(groupId: string): Promise<boolean> {
-    return this.groupModule.dismissGroup(groupId)
+  async function weila_dismissGroup(groupId: string): Promise<boolean> {
+    return groupModule.dismissGroup(groupId)
   }
 
-  public async weila_getOnlineMemberIds(groupId: string): Promise<number[]> {
-    return this.groupModule.getGroupOnlineMembers(groupId)
+  async function weila_getOnlineMemberIds(groupId: string): Promise<number[]> {
+    return groupModule.getGroupOnlineMembers(groupId)
   }
 
-  public async weila_updateMsgData(msgData: WL_IDbMsgData): Promise<string> {
-    return WeilaDB.getInstance().putMsgData(msgData)
-  }
-
-  public async weila_uploadImageCache(
+  async function weila_uploadImageCache(
     sessionId: string,
     sessionType: number,
     imageFile: File,
   ): Promise<string> {
     const name = new Date().toTimeString() + '_map.png'
-    const url = await this.uploadFileToCache(sessionId, sessionType, name, imageFile)
+    const url = await uploadFileToCache(sessionId, sessionType, name, imageFile)
     log.info('weila_uploadImageCache', url)
 
     return url
   }
 
-  public async weila_getExtensions(): Promise<WL_IDbExtension[]> {
-    return this.loginModule.getExtensionList()
+  async function weila_getExtensions(): Promise<WL_IDbExtension[]> {
+    return loginModule.getExtensionList()
   }
 
-  public async weila_putExtension(extensionInfo: WL_IDbExtensionInfo): Promise<number> {
-    return WeilaDB.getInstance().putExtension(extensionInfo)
+  async function weila_getDeviceSubGroups(subUserId: number): Promise<WL_IDbGroup[]> {
+    return groupModule.getDeviceSubGroups(subUserId)
   }
 
-  public async weila_getDeviceSubGroups(subUserId: number): Promise<WL_IDbGroup[]> {
-    return this.groupModule.getDeviceSubGroups(subUserId)
+  async function weila_getDeviceSubFriends(subUserId: number): Promise<WL_IDbFriend[]> {
+    return friendModule.getDeviceSubFriends(subUserId)
   }
 
-  public async weila_getDeviceSubFriends(subUserId: number): Promise<WL_IDbFriend[]> {
-    return this.friendModule.getDeviceSubFriends(subUserId)
-  }
-
-  public async weila_setDeviceConfig(
+  async function weila_setDeviceConfig(
     cfgKey: string,
     cfgValue: string,
     subUserId: number,
   ): Promise<string> {
-    return this.loginModule.setDeviceConfig(cfgKey, cfgValue, subUserId)
+    return loginModule.setDeviceConfig(cfgKey, cfgValue, subUserId)
   }
 
-  public async weila_bindDevice(verifyCode: string): Promise<number> {
-    return this.loginModule.bindDevice(verifyCode)
+  async function weila_bindDevice(verifyCode: string): Promise<number> {
+    return loginModule.bindDevice(verifyCode)
   }
 
-  public async weila_unbindDevice(deviceUserId: number): Promise<number> {
-    return this.loginModule.unbindDevice(deviceUserId)
+  async function weila_unbindDevice(deviceUserId: number): Promise<number> {
+    return loginModule.unbindDevice(deviceUserId)
   }
 
-  public weila_playNext() {
-    return this.sessionModule.playNext()
+  function weila_playNext() {
+    return sessionModule.playNext()
   }
 
-  public async weila_getServiceSession(
+  async function weila_getServiceSession(
     sessionId: string,
   ): Promise<WL_IDbServiceSessionInfo | undefined> {
     const db = WeilaDB.getInstance()
@@ -1269,89 +1277,65 @@ class WeilaCore implements WL_CoreInterface {
       }
     }
 
-    return this.businessModule.getSessionServiceFromServer(sessionId)
+    return businessModule.getSessionServiceFromServer(sessionId)
   }
 
-  public async weila_staffAcceptSession(sessionId: string): Promise<boolean> {
-    return this.businessModule.staffAcceptSession(sessionId)
+  async function weila_staffAcceptSession(sessionId: string): Promise<boolean> {
+    return businessModule.staffAcceptSession(sessionId)
   }
 
-  public async weila_staffExitSession(sessionId: string): Promise<boolean> {
-    return this.businessModule.staffExitSession(sessionId)
+  async function weila_staffExitSession(sessionId: string): Promise<boolean> {
+    return businessModule.staffExitSession(sessionId)
   }
 
-  public async weila_staffCloseSession(sessionId: string): Promise<boolean> {
-    return this.businessModule.staffCloseSession(sessionId)
+  async function weila_staffCloseSession(sessionId: string): Promise<boolean> {
+    return businessModule.staffCloseSession(sessionId)
   }
 
-  public async weila_staffSessionInvite(
+  async function weila_staffSessionInvite(
     sessionId: string,
     userIds: number[],
     content?: string,
   ): Promise<boolean> {
-    return this.businessModule.staffSessionInvite(sessionId, userIds, content)
+    return businessModule.staffSessionInvite(sessionId, userIds, content)
   }
 
-  public async weila_staffAnswerSessionInvite(
+  async function weila_staffAnswerSessionInvite(
     sessionId: string,
     status: WL_AnswerStatus,
   ): Promise<boolean> {
-    return this.businessModule.staffAnswerSessionInvite(sessionId, status)
+    return businessModule.staffAnswerSessionInvite(sessionId, status)
   }
 
-  public async weila_staffRemoveSessionStaff(
+  async function weila_staffRemoveSessionStaff(
     sessionId: string,
     staffIds: number[],
   ): Promise<boolean> {
-    return this.businessModule.staffRemoveSessionStaff(sessionId, staffIds)
+    return businessModule.staffRemoveSessionStaff(sessionId, staffIds)
   }
 
-  public async weila_staffSearchStaffs(
+  async function weila_staffSearchStaffs(
     serviceId: number,
     pageIndex: number,
     pageSize: number,
     staffClass?: number,
   ): Promise<WL_IDbServiceStaffInfo[]> {
-    return this.businessModule.staffSearchStaffs(serviceId, pageIndex, pageSize, staffClass)
+    return businessModule.staffSearchStaffs(serviceId, pageIndex, pageSize, staffClass)
   }
 
-  public async weila_staffResetSession(sessionId: string): Promise<boolean> {
-    return this.businessModule.staffResetSession(sessionId)
+  async function weila_staffResetSession(sessionId: string): Promise<boolean> {
+    return businessModule.staffResetSession(sessionId)
   }
 
-  public async weila_getStaffInfos(userIds: number[]): Promise<WL_IDbServiceStaffInfo[]> {
-    return WeilaDB.getInstance().getServiceStaffs(userIds)
+  function weila_setWebSock(webSock: string) {
+    sendNetworkEvent(WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT, webSock)
   }
 
-  public weila_getServiceSessionId(serviceId: number, customerId: number): string {
-    return new Long(customerId, serviceId).toString(10)
+  function weila_offEvent(callback: WL_ExtEventCallback): void {
+    emitter.off('ext_event', callback)
   }
 
-  public async weila_fetchAudioData(url: string): Promise<WL_IDbAudioData | undefined> {
-    return fetchAudioDataFromUrl(url)
-  }
-
-  public weila_setWebSock(webSock: string) {
-    this.sendNetworkEvent(WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT, webSock)
-  }
-
-  public weila_setAuthInfo(appId: string, appKey: string) {
-    WeilaDB.setAppAuthInfo(appId, appKey)
-  }
-
-  public async weila_get_token(): Promise<string> {
-    const tokenItem = await WeilaDB.getInstance().getSettingItem(
-      WL_IDbSettingID.SETTING_LOGIN_TOKEN,
-    )
-
-    return isString(tokenItem?.data) ? tokenItem.data : ''
-  }
-
-  public weila_offEvent(callback: WL_ExtEventCallback): void {
-    this.emitter.off('ext_event', callback)
-  }
-
-  public weila_subscribe<T extends WL_SubscribeTopic>(
+  function weila_subscribe<T extends WL_SubscribeTopic>(
     topic: T,
     callback: WL_SubscribeMap[T]['callback'],
     options?: WL_SubscribeMap[T]['options'],
@@ -1373,18 +1357,18 @@ class WeilaCore implements WL_CoreInterface {
           eventId === WL_ExtEventID.WL_EXT_NEW_SESSION_OPEN_IND ||
           eventId === WL_ExtEventID.WL_EXT_SESSION_UPDATED_IND
         ) {
-          cb(this.weila_getSessions())
+          cb(weila_getSessions())
         }
       }
 
-      this.emitter.on('ext_event', handler)
+      emitter.on('ext_event', handler)
 
       if (opts?.immediately) {
-        cb(this.weila_getSessions())
+        cb(weila_getSessions())
       }
 
       return () => {
-        this.emitter.off('ext_event', handler)
+        emitter.off('ext_event', handler)
       }
     } else if (isMessagesRequest(request)) {
       const opts = request.options
@@ -1409,10 +1393,10 @@ class WeilaCore implements WL_CoreInterface {
         }
       }
 
-      this.emitter.on('ext_event', handler)
+      emitter.on('ext_event', handler)
 
       if (opts?.immediately && filter) {
-        void this.weila_getMsgDatas(filter.sessionId, filter.sessionType, 0, 20).then((msgs) => {
+        void weila_getMsgDatas(filter.sessionId, filter.sessionType, 0, 20).then((msgs) => {
           for (const msg of msgs) {
             cb(msg)
           }
@@ -1420,7 +1404,7 @@ class WeilaCore implements WL_CoreInterface {
       }
 
       return () => {
-        this.emitter.off('ext_event', handler)
+        emitter.off('ext_event', handler)
       }
     }
 
@@ -1428,6 +1412,129 @@ class WeilaCore implements WL_CoreInterface {
 
     return () => {}
   }
+
+  const api = {
+    sendExtEvent,
+    executeCoreFunc,
+    sendPbMsg,
+    getLoginUserInfo,
+    registerPbMsgHandler,
+    rspPbMsg,
+    sendNetworkEvent,
+    onNetworkMessage,
+    weila_onEvent,
+    weila_init,
+    weila_login,
+    weila_audioInit,
+    weila_playSingle,
+    notifySinglePlayFailed,
+    weila_stopSingle,
+    weila_pauseSingle,
+    weila_resumeSingle,
+    weila_getSinglePlayProgress,
+    weila_playHistoryList,
+    weila_getMsgData,
+    weila_getMsgDatas,
+    weila_requestTalk,
+    weila_releaseTalk,
+    weila_logout,
+    weila_getGroupMembers,
+    weila_getGroup,
+    weila_getGroupFromServer,
+    weila_getAllGroups,
+    weila_changeGroupOwner,
+    weila_quitGroup,
+    weila_quitGroupsForDevice,
+    weila_deleteMembers,
+    weila_getGroupAdminMembers,
+    weila_changeMemberType,
+    weila_inviteUserJoinGroup,
+    weila_addDeviceMembers,
+    weila_getUserInfo,
+    weila_getUserInfos,
+    weila_getFriends,
+    weila_getSession,
+    weila_getSessions,
+    weila_getSessionFromDb,
+    weila_getSessionsFromDb,
+    weila_refreshSessionList,
+    resolveSessionProfile,
+    resolveProfile,
+    resolveGroupProfile,
+    weila_setProfileResolver,
+    weila_setGroupProfileResolver,
+    weila_setSessionProfileResolver,
+    weila_setFileUploader,
+    uploadFileToCache,
+    weila_updateSessionProfile,
+    weila_clearSession,
+    weila_deleteSession,
+    weila_setSessionMsgRead,
+    weila_setActiveSession,
+    weila_clearActiveSession,
+    weila_getSessionSetting,
+    weila_getSessionSettings,
+    weila_updateSessionSetting,
+    weila_startNewSession,
+    weila_getAllTypeNotifications,
+    weila_updateNotification,
+    weila_sendPttAudioData,
+    weila_withdrawMsg,
+    weila_sendAudioMsg,
+    weila_sendAudioMsgByData,
+    weila_sendPTTByAudioData,
+    weila_sendTextMsg,
+    weila_sendPosition,
+    weila_sendFileInfo,
+    weila_sendImage,
+    weila_sendFile,
+    weila_sendVideo,
+    weila_getLocation,
+    weila_answerGroupJoin,
+    weila_inviteFriend,
+    weila_getOnlineFriends,
+    weila_inviteFriendsForDevice,
+    weila_deleteFriendsForDevice,
+    weila_deleteFriends,
+    weila_answerFriendInvite,
+    weila_answerGroupInvitation,
+    weila_createGroup,
+    weila_joinGroup,
+    weila_searchUserInfos,
+    weila_dismissGroup,
+    weila_getOnlineMemberIds,
+    weila_updateMsgData,
+    weila_uploadImageCache,
+    weila_getExtensions,
+    weila_putExtension,
+    weila_getDeviceSubGroups,
+    weila_getDeviceSubFriends,
+    weila_setDeviceConfig,
+    weila_bindDevice,
+    weila_unbindDevice,
+    weila_playNext,
+    weila_getServiceSession,
+    weila_staffAcceptSession,
+    weila_staffExitSession,
+    weila_staffCloseSession,
+    weila_staffSessionInvite,
+    weila_staffAnswerSessionInvite,
+    weila_staffRemoveSessionStaff,
+    weila_staffSearchStaffs,
+    weila_staffResetSession,
+    weila_getStaffInfos,
+    weila_getServiceSessionId,
+    weila_fetchAudioData,
+    weila_setWebSock,
+    weila_setAuthInfo: (appId: string, appKey: string) => {
+      WeilaDB.setAppAuthInfo(appId, appKey)
+    },
+    weila_get_token,
+    weila_offEvent,
+    weila_subscribe,
+  }
+
+  return api
 }
 
-export { WeilaCore }
+export type WeilaCore = ReturnType<typeof createWeilaCore>

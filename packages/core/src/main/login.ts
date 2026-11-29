@@ -454,5 +454,3 @@ export function createLoginModule(coreInterface: WL_CoreInterface) {
     setDeviceConfig,
   }
 }
-
-export type LoginModule = ReturnType<typeof createLoginModule>

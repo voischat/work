@@ -1747,5 +1747,3 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
     updateSessionReadLocally,
   }
 }
-
-export type SessionModule = ReturnType<typeof createSessionModule>

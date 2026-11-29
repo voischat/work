@@ -506,5 +506,3 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
     getDeviceSubFriends,
   }
 }
-
-export type FriendModule = ReturnType<typeof createFriendModule>

@@ -10,10 +10,10 @@ export * from './sdk-data';
 export { calculateAudioDuration, getErrorMsg } from './main/utils';
 export { createLogger, getLogLevel, setLogLevel } from './log/logger';
 export { createWeilaAudioInitController } from './main/audio-init-controller';
+export { createWeilaCore } from './main/core';
 export type { Logger, LogLevel, LogLevelSetting } from './log/logger';
 export { setConfigData, WL_ConfigID } from './main/config';
 export type { SetConfigDataParam } from './main/config';
-export { WeilaCore } from './main/core';
+export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core';
 export type { WL_AudioInitializable, WL_AudioInitController, WL_AudioInitControllerOptions, } from './main/audio-init-controller';
-export type { WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core';
 // #endregion
