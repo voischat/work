@@ -54,7 +54,7 @@ import {
   getMsgDataIdByCombo,
   getOpusDataFrameCount,
 } from 'main/utils'
-import { MD5 } from 'crypto-js'
+import md5 from 'crypto-js/md5.js'
 import {
   WL_ExtEventID,
   WL_PttPlayIndData,
@@ -561,14 +561,23 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
     countUnread = true,
   ): void {
     const isIncoming = msgData.senderId !== coreInterface.getLoginUserInfo().userId
+    const previousLastMsgId = session.lastMsgId || 0
     session.lastMsgId = msgData.msgId
     session.lastMsgData = msgData
     session.latestUpdate = new Date().getTime() / 1000
 
     if (markRead && msgData.msgId > 0) {
       session.readMsgId = Math.max(session.readMsgId || 0, msgData.msgId)
-      session.unreadCount = 0
-    } else if (countUnread && isIncoming && msgData.msgId > 0) {
+
+      if (msgData.msgId >= previousLastMsgId) {
+        session.unreadCount = 0
+      }
+    } else if (
+      countUnread &&
+      isIncoming &&
+      msgData.msgId > (session.readMsgId || 0) &&
+      msgData.msgId > previousLastMsgId
+    ) {
       session.unreadCount = (session.unreadCount || 0) + 1
     }
   }
@@ -611,7 +620,12 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
     }
 
     session.readMsgId = nextReadMsgId
-    session.unreadCount = 0
+    session.unreadCount = await WeilaDB.getInstance().countUnreadMsgDatas(
+      session.sessionId,
+      session.sessionType,
+      nextReadMsgId,
+      coreInterface.getLoginUserInfo().userId,
+    )
     await persistSessionUpdate(session)
 
     return true
@@ -738,7 +752,7 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
         vol: 6,
         et,
         app_id: appId,
-        sign: MD5(et + appKey).toString(),
+        sign: md5(et + appKey).toString(),
       }
 
       log.info('文字转语音，文字：%s', data.text)

@@ -398,7 +398,10 @@ class WeilaDB extends Dexie {
         lastMsgId: 0,
       }
 
-      inheritSessionProfile(session, await this.getSession(session.sessionId, session.sessionType))
+      const existingSession = await this.getSession(session.sessionId, session.sessionType)
+
+      inheritSessionProfile(session, existingSession)
+      session.readMsgId = Math.max(readMsgId, existingSession?.readMsgId ?? 0)
       log.info('sessionId:%s lastMsgDataRaw:', session.sessionId, raw.latestMsgData)
       const latestMsgData = raw.latestMsgData
 
@@ -417,7 +420,18 @@ class WeilaDB extends Dexie {
         }
       }
 
-      session.unreadCount = session.lastMsgId > session.readMsgId ? 1 : 0
+      if (session.lastMsgId > session.readMsgId) {
+        const storedUnread = await this.countUnreadMsgDatas(
+          session.sessionId,
+          session.sessionType,
+          session.readMsgId,
+          this.loginUserId,
+        )
+
+        session.unreadCount = Math.max(1, storedUnread)
+      } else {
+        session.unreadCount = 0
+      }
 
       session = await this.fillSessionInfo(session)
       sessions.push(session)
@@ -1408,6 +1422,31 @@ class WeilaDB extends Dexie {
       .toArray()
 
     return result
+  }
+
+  @AsyncTime()
+  public async countUnreadMsgDatas(
+    sessionId: string,
+    sessionType: number,
+    afterMsgId: number,
+    loginUserId: number,
+  ): Promise<number> {
+    await this.applyWithdrawControlMessages(sessionId, sessionType)
+
+    return this.msgDatas
+      .where('[sessionId+sessionType+msgId]')
+      .between(
+        [sessionId, sessionType, afterMsgId],
+        [sessionId, sessionType, Dexie.maxKey],
+        false,
+        true,
+      )
+      .and(
+        (row) =>
+          row.senderId !== loginUserId &&
+          row.msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_WITHDRAW_TYPE,
+      )
+      .count()
   }
 
   @AsyncTime()

@@ -110,20 +110,32 @@ function inheritSessionProfile(session: WL_IDbSession, existingSession?: WL_IDbS
     return
   }
 
-  const extra = isRecord(existingSession.extra) ? { ...existingSession.extra } : {}
+  const inheritedExtra = isRecord(existingSession.extra) ? existingSession.extra : {}
+  const incomingExtra = isRecord(session.extra) ? session.extra : {}
+  const mergedExtra = { ...inheritedExtra, ...incomingExtra }
+  const incomingProfile = getSessionExtraProfile(session.extra)
+  const existingProfile = getSessionExtraProfile(existingSession.extra)
 
-  const { sessionName, sessionAvatar } = getSessionExtraProfile(extra)
-
-  if (!sessionName && existingSession.sessionName) {
-    extra.sessionName = existingSession.sessionName
+  if (
+    !incomingProfile.sessionName &&
+    !session.sessionName &&
+    !existingProfile.sessionName &&
+    existingSession.sessionName
+  ) {
+    mergedExtra.sessionName = existingSession.sessionName
   }
 
-  if (!sessionAvatar && existingSession.sessionAvatar) {
-    extra.sessionAvatar = existingSession.sessionAvatar
+  if (
+    !incomingProfile.sessionAvatar &&
+    !session.sessionAvatar &&
+    !existingProfile.sessionAvatar &&
+    existingSession.sessionAvatar
+  ) {
+    mergedExtra.sessionAvatar = existingSession.sessionAvatar
   }
 
-  if (Object.keys(extra).length) {
-    session.extra = extra
+  if (Object.keys(mergedExtra).length) {
+    session.extra = mergedExtra
   }
 }
 
