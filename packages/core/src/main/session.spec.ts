@@ -203,11 +203,13 @@ describe('createSessionModule.updateSessionProfile member count', () => {
 
     const session = await WeilaDB.getInstance().getSession('80001922', 18)
 
-    expect(session?.extra).toEqual({
-      pinned: true,
-      memberCount: 3,
-      sessionAvatar: 'https://cdn.voiswork.cn/a.png',
-    })
+    expect(session?.extra).toMatchInlineSnapshot(`
+      {
+        "memberCount": 3,
+        "pinned": true,
+        "sessionAvatar": "https://cdn.voiswork.cn/a.png",
+      }
+    `)
   })
 
   it('lets profile.extra override the stored memberCount', async () => {

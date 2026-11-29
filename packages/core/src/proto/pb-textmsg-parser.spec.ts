@@ -26,24 +26,23 @@ function wrapExtendText(content: string): string {
 const MOBILE_VIDEO_CONTENT =
   'https://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001331/20261128/1532249_132215_4.mp4?x-oss-process=video/snapshot,t_0,f_jpg,m_fast,w_320,ar_auto?fileName=MTc5NTg0MzMzMTM2MC5tcDQ%3D&fileSize=1719596&fileUrl=https%3A%2F%2Fweilacache.oss-cn-shenzhen.aliyuncs.com%2Fmedia%2Fcg%2F80001331%2F20261128%2F1532249_132215_4.mp4&serviceType=video'
 
-const MOBILE_VIDEO_URL =
-  'https://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001331/20261128/1532249_132215_4.mp4'
-
 describe('TextMsgDataParser.decodeSessionTextMsg', () => {
   it('decodes a video whose serviceType follows the file fields', () => {
     const decoded = TextMsgDataParser.decodeSessionTextMsg(
       encryptExtendText(wrapExtendText(MOBILE_VIDEO_CONTENT)),
     )
 
-    expect(decoded).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE,
-      fileInfo: {
-        fileSize: 1719596,
-        fileName: '1795843331360.mp4',
-        fileUrl: MOBILE_VIDEO_URL,
-        fileThumbnail: `${TextMsgDataParser.BASE_FILE_TYPE_URL}${TextMsgDataParser.FILE_TYPE_UNKOWN}`,
-      },
-    })
+    expect(decoded).toMatchInlineSnapshot(`
+      {
+        "fileInfo": {
+          "fileName": "1795843331360.mp4",
+          "fileSize": 1719596,
+          "fileThumbnail": "https://weilaavatar.oss-cn-shenzhen.aliyuncs.com/file/UNKOWN.png",
+          "fileUrl": "https://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001331/20261128/1532249_132215_4.mp4",
+        },
+        "msgType": 3,
+      }
+    `)
   })
 
   it('decodes a video whose serviceType comes first', () => {
@@ -55,14 +54,17 @@ describe('TextMsgDataParser.decodeSessionTextMsg', () => {
     expect(encrypted).toBeDefined()
 
     const decoded = TextMsgDataParser.decodeSessionTextMsg(encrypted!)
-    expect(decoded).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE,
-      fileInfo: {
-        fileSize: 2048,
-        fileName: 'clip.mp4',
-        fileUrl: 'https://cdn.example.com/clip.mp4',
-      },
-    })
+    expect(decoded).toMatchInlineSnapshot(`
+      {
+        "fileInfo": {
+          "fileName": "clip.mp4",
+          "fileSize": 2048,
+          "fileThumbnail": "https://weilaavatar.oss-cn-shenzhen.aliyuncs.com/file/UNKOWN.png",
+          "fileUrl": "https://cdn.example.com/clip.mp4",
+        },
+        "msgType": 3,
+      }
+    `)
   })
 
   it('does not throw when a file field arrives without serviceType', () => {

@@ -247,10 +247,36 @@ describe('WeilaDB messages', () => {
       7,
     )
 
-    expect(messages).toMatchObject([
-      { msgId: 31, msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_TEXT_TYPE, textData: 'first' },
-      { msgId: 33, msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_TEXT_TYPE, textData: 'third' },
-    ])
+    expect(messages).toMatchInlineSnapshot(`
+      [
+        {
+          "autoReply": 0,
+          "combo_id": "",
+          "created": 2031,
+          "msgId": 31,
+          "msgType": 0,
+          "senderId": 7,
+          "sessionId": "4300",
+          "sessionType": 1,
+          "status": 3,
+          "tag": undefined,
+          "textData": "first",
+        },
+        {
+          "autoReply": 0,
+          "combo_id": "",
+          "created": 2033,
+          "msgId": 33,
+          "msgType": 0,
+          "senderId": 7,
+          "sessionId": "4300",
+          "sessionType": 1,
+          "status": 3,
+          "tag": undefined,
+          "textData": "third",
+        },
+      ]
+    `)
   })
 })
 
@@ -264,10 +290,25 @@ describe('WeilaDB service messages', () => {
     )
 
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE,
-      fileInfo: { fileUrl: CAPTURED_IMAGE_URL },
-    })
+    expect(messages[0]).toMatchInlineSnapshot(`
+      {
+        "autoReply": 0,
+        "combo_id": "",
+        "created": 2021,
+        "fileInfo": {
+          "fileName": "",
+          "fileSize": 0,
+          "fileUrl": "http://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001922/20261125/1875437_142130_1.jpg",
+        },
+        "msgId": 21,
+        "msgType": 2,
+        "senderId": 7,
+        "sessionId": "4700",
+        "sessionType": 1,
+        "status": 3,
+        "tag": undefined,
+      }
+    `)
     expect(messages[0]).not.toHaveProperty('serviceData')
   })
 
@@ -277,15 +318,26 @@ describe('WeilaDB service messages', () => {
     const messages = db.convertFromMsgDataRaws([makeServiceRaw('4750', 25, VIDEO_SERVICE_DATA)], 7)
 
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE,
-      fileInfo: {
-        fileUrl: 'https://cdn.example.com/clip.mp4',
-        fileThumbnail: 'https://cdn.example.com/clip.jpg',
-        fileName: 'clip.mp4',
-        fileSize: 2048,
-      },
-    })
+    expect(messages[0]).toMatchInlineSnapshot(`
+      {
+        "autoReply": 0,
+        "combo_id": "",
+        "created": 2025,
+        "fileInfo": {
+          "fileName": "clip.mp4",
+          "fileSize": 2048,
+          "fileThumbnail": "https://cdn.example.com/clip.jpg",
+          "fileUrl": "https://cdn.example.com/clip.mp4",
+        },
+        "msgId": 25,
+        "msgType": 3,
+        "senderId": 7,
+        "sessionId": "4750",
+        "sessionType": 1,
+        "status": 3,
+        "tag": undefined,
+      }
+    `)
     expect(messages[0]).not.toHaveProperty('serviceData')
   })
 
@@ -308,15 +360,20 @@ describe('WeilaDB service messages', () => {
 
     await expect(db.migrateServiceSessionsToTable()).resolves.toBe(1)
 
-    await expect(db.getServiceSession(session.sessionId)).resolves.toEqual({
-      sessionId: '5001',
-      serviceId: 9,
-      customerId: 7,
-      staffIds: [7, 8],
-      serviceStatus: WL_ServiceStatus.SERVICE_STATUS_FINISH,
-      createdTime: 100,
-      updatedTime: 200,
-    })
+    await expect(db.getServiceSession(session.sessionId)).resolves.toMatchInlineSnapshot(`
+      {
+        "createdTime": 100,
+        "customerId": 7,
+        "serviceId": 9,
+        "serviceStatus": 3,
+        "sessionId": "5001",
+        "staffIds": [
+          7,
+          8,
+        ],
+        "updatedTime": 200,
+      }
+    `)
 
     const migrated = await db.getSession(session.sessionId, session.sessionType)
     expect(migrated?.extra).toBeUndefined()
@@ -345,11 +402,19 @@ describe('WeilaDB service messages', () => {
     await db.sessions.put(session)
 
     await expect(db.migrateServiceSessionsToTable()).resolves.toBe(1)
-    await expect(db.getServiceSession(session.sessionId)).resolves.toMatchObject({
-      sessionId: '5003',
-      serviceId: 9,
-      staffIds: [7],
-    })
+    await expect(db.getServiceSession(session.sessionId)).resolves.toMatchInlineSnapshot(`
+      {
+        "createdTime": 100,
+        "customerId": 7,
+        "serviceId": 9,
+        "serviceStatus": 3,
+        "sessionId": "5003",
+        "staffIds": [
+          7,
+        ],
+        "updatedTime": 200,
+      }
+    `)
 
     const migrated = await db.getSession(session.sessionId, session.sessionType)
     expect(migrated?.extra).toEqual({ sessionName: 'Support' })
@@ -409,17 +474,47 @@ describe('WeilaDB service messages', () => {
     await expect(db.repairLegacyServiceMsgDatas()).resolves.toBe(1)
 
     const repairedMessage = await db.getMsgData(legacyMessage.combo_id)
-    expect(repairedMessage).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE,
-      fileInfo: { fileUrl: CAPTURED_IMAGE_URL },
-    })
+    expect(repairedMessage).toMatchInlineSnapshot(`
+      {
+        "autoReply": 0,
+        "combo_id": "4800_1_22",
+        "created": 2022,
+        "fileInfo": {
+          "fileName": "",
+          "fileSize": 0,
+          "fileUrl": "http://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001922/20261125/1875437_142130_1.jpg",
+        },
+        "msgId": 22,
+        "msgType": 2,
+        "senderId": 7,
+        "sessionId": "4800",
+        "sessionType": 1,
+        "status": 3,
+        "tag": undefined,
+      }
+    `)
     expect(repairedMessage).not.toHaveProperty('serviceData')
 
     const repairedSession = await db.getSession(session.sessionId, session.sessionType)
-    expect(repairedSession?.lastMsgData).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE,
-      fileInfo: { fileUrl: CAPTURED_IMAGE_URL },
-    })
+    expect(repairedSession?.lastMsgData).toMatchInlineSnapshot(`
+      {
+        "autoReply": 0,
+        "combo_id": "4800_1_22",
+        "created": 2022,
+        "fileInfo": {
+          "fileName": "",
+          "fileSize": 0,
+          "fileUrl": "http://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001922/20261125/1875437_142130_1.jpg",
+        },
+        "msgId": 22,
+        "msgType": 2,
+        "senderId": 7,
+        "sessionId": "4800",
+        "sessionType": 1,
+        "status": 3,
+        "tag": undefined,
+      }
+    `)
     expect(repairedSession?.lastMsgData).not.toHaveProperty('serviceData')
 
     await expect(db.repairLegacyServiceMsgDatas()).resolves.toBe(0)
@@ -436,29 +531,51 @@ describe('WeilaDB service messages', () => {
     await expect(db.repairLegacyServiceMsgDatas()).resolves.toBe(2)
 
     const repairedVideo = await db.getMsgData(legacyVideo.combo_id)
-    expect(repairedVideo).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE,
-      fileInfo: {
-        fileUrl: 'https://cdn.example.com/clip.mp4',
-        fileThumbnail: 'https://cdn.example.com/clip.jpg',
-        fileName: 'clip.mp4',
-        fileSize: 2048,
-      },
-    })
+    expect(repairedVideo).toMatchInlineSnapshot(`
+      {
+        "autoReply": 0,
+        "combo_id": "4810_1_31",
+        "created": 2031,
+        "fileInfo": {
+          "fileName": "clip.mp4",
+          "fileSize": 2048,
+          "fileThumbnail": "https://cdn.example.com/clip.jpg",
+          "fileUrl": "https://cdn.example.com/clip.mp4",
+        },
+        "msgId": 31,
+        "msgType": 3,
+        "senderId": 7,
+        "sessionId": "4810",
+        "sessionType": 1,
+        "status": 3,
+        "tag": undefined,
+      }
+    `)
     expect(repairedVideo).not.toHaveProperty('serviceData')
 
     const repairedQrcode = await db.getMsgData(legacyQrcode.combo_id)
-    expect(repairedQrcode).toMatchObject({
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_SERVICE_TYPE,
-      servicePayload: {
-        type: 'qrcode',
-        url: 'https://cdn.example.com/qr.png',
-        name: 'My Card',
-        desc: 'Scan me',
-        sessionId: '80001922',
-        sessionType: 1,
-      },
-    })
+    expect(repairedQrcode).toMatchInlineSnapshot(`
+      {
+        "autoReply": 0,
+        "combo_id": "4810_1_32",
+        "created": 2032,
+        "msgId": 32,
+        "msgType": 8,
+        "senderId": 7,
+        "servicePayload": {
+          "desc": "Scan me",
+          "name": "My Card",
+          "sessionId": "80001922",
+          "sessionType": 1,
+          "type": "qrcode",
+          "url": "https://cdn.example.com/qr.png",
+        },
+        "sessionId": "4810",
+        "sessionType": 1,
+        "status": 3,
+        "tag": undefined,
+      }
+    `)
     expect(repairedQrcode).not.toHaveProperty('serviceData')
 
     await expect(db.repairLegacyServiceMsgDatas()).resolves.toBe(0)
@@ -517,9 +634,9 @@ describe('WeilaDB migration guard', () => {
     const newerNativeVersion = newer.backendDB().version
     newer.close()
 
-    await expect(WeilaDB.init(userId, CURRENT_DB_VERSION)).rejects.toMatchObject({
-      name: 'VersionError',
-    })
+    await expect(WeilaDB.init(userId, CURRENT_DB_VERSION)).rejects.toMatchInlineSnapshot(
+      `[VersionError: Refusing to downgrade WL_900014_DB: installed schema 6, SDK schema 5 (Dexie VersionError)]`,
+    )
     expect(() => WeilaDB.getInstance()).toThrow(/Refusing to downgrade/)
 
     const check = new Dexie(dbName)
