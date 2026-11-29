@@ -156,9 +156,9 @@ const submit = handleSubmit((values: any) => {
 
       <UiSpace :size="16" direction="vertical">
         <div flex="~ justify-between">
-          <a-checkbox v-model="privacyAgreed">
+          <UiCheckbox v-model="privacyAgreed">
             {{ $t('i-have-read-and-agree') }}
-          </a-checkbox>
+          </UiCheckbox>
 
           <UiLink href="https://www.voiswork.cn/common/corp-web/privacy">
             {{ t('privacy-agreement') }}

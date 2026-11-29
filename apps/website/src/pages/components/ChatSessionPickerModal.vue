@@ -127,8 +127,8 @@ function handleSelectGroup(group: GroupModel) {
 </script>
 
 <template>
-  <a-modal
-    v-model:visible="localVisible"
+  <UiModal
+    v-model="localVisible"
     :title="title"
     :footer="false"
     width="480px"
@@ -142,16 +142,16 @@ function handleSelectGroup(group: GroupModel) {
         <span class="text-sm text-neutral-500">{{ loadingText }}</span>
       </div>
 
-      <a-tabs v-model:active-key="currentActiveType">
-        <a-tab-pane key="individual" title="个人对话">
+      <UiTabs v-model:active-key="currentActiveType">
+        <UiTabPane key="individual" title="个人对话">
           <OrgTree
             class="max-h-[52vh] overflow-y-auto rounded border border-neutral-200"
             :disabled-member-ids="disabledUserIds"
             @select-member="handleSelectMember"
           />
-        </a-tab-pane>
+        </UiTabPane>
 
-        <a-tab-pane key="group" title="群组对话">
+        <UiTabPane key="group" title="群组对话">
           <div class="flex flex-col gap-3">
             <UiInput
               v-model="groupSearch"
@@ -220,8 +220,8 @@ function handleSelectGroup(group: GroupModel) {
               </UiButton>
             </div>
           </div>
-        </a-tab-pane>
-      </a-tabs>
+        </UiTabPane>
+      </UiTabs>
     </div>
-  </a-modal>
+  </UiModal>
 </template>

@@ -181,13 +181,13 @@ const loginBySms = handleSmsLogin((values: any) => {
     <div class="login-form-title" mb-4 color-neutral-500>
       {{ t('login.form.title') }}
     </div>
-    <a-tabs v-model:active-key="activeTab">
-      <a-tab-pane key="password" :title="t('login-by-password')">
+    <UiTabs v-model:active-key="activeTab">
+      <UiTabPane key="password" :title="t('login-by-password')">
         <a-form :model="loginForm" :rules="loginRules" class="login-form" layout="vertical" @submit="login">
           <a-form-item field="account" hide-label>
-            <a-auto-complete
+            <UiAutoComplete
               v-model="loginForm.account" :data="Array.from(accountHistoryRecord.keys())"
-              :placeholder="t('login.form.userName.placeholder')" allow-clear relative
+              :placeholder="t('login.form.userName.placeholder')" clearable relative
               @select="(account: string) => loginForm.password = accountHistoryRecord.get(account) || loginForm.password"
             >
               <template #option="{ data: { label } }">
@@ -197,7 +197,7 @@ const loginBySms = handleSmsLogin((values: any) => {
                   </span>
                 </div>
               </template>
-            </a-auto-complete>
+            </UiAutoComplete>
           </a-form-item>
           <a-form-item field="password" hide-label>
             <UiInputPassword
@@ -212,20 +212,20 @@ const loginBySms = handleSmsLogin((values: any) => {
           </a-form-item>
           <UiSpace :size="16" direction="vertical">
             <div class="login-form-password-actions">
-              <a-checkbox
+              <UiCheckbox
                 checked="rememberPassword" :model-value="isRememberPassword"
                 @change="() => toggleRememberPassword()"
               >
                 {{ t('login.form.rememberPassword') }}
-              </a-checkbox>
+              </UiCheckbox>
               <RouterLink to="/reset-password">
                 <UiLink>{{ t('login.form.forgetPassword') }}</UiLink>
               </RouterLink>
             </div>
             <div flex="~ justify-between">
-              <a-checkbox v-model="privacyAgreed">
+              <UiCheckbox v-model="privacyAgreed">
                 {{ $t('i-have-read-and-agree') }}
-              </a-checkbox>
+              </UiCheckbox>
 
               <UiLink href="https://www.voiswork.cn/common/corp-web/privacy">
                 {{ t('privacy-agreement') }}
@@ -236,14 +236,14 @@ const loginBySms = handleSmsLogin((values: any) => {
             </UiButton>
           </UiSpace>
         </a-form>
-      </a-tab-pane>
-      <a-tab-pane key="sms" :title="t('login-by-phone')">
+      </UiTabPane>
+      <UiTabPane key="sms" :title="t('login-by-phone')">
         <a-form :model="smsLoginForm" :rules="smsLoginRules" class="login-form" layout="vertical" @submit="loginBySms">
           <a-form-item field="phone" hide-label>
             <UiInputGroup flex w-full>
-              <a-select v-model="smsLoginForm.country_code" w-fit>
-                <a-option value="86" label="+86" />
-              </a-select>
+              <UiSelect v-model="smsLoginForm.country_code" w-fit inline>
+                <UiOption value="86" label="+86" />
+              </UiSelect>
               <UiInput
                 v-model="smsLoginForm.phone"
                 flex-1
@@ -279,9 +279,9 @@ const loginBySms = handleSmsLogin((values: any) => {
           </a-form-item>
           <UiSpace :size="16" direction="vertical">
             <div flex="~ justify-between">
-              <a-checkbox v-model="privacyAgreed">
+              <UiCheckbox v-model="privacyAgreed">
                 {{ $t('i-have-read-and-agree') }}
-              </a-checkbox>
+              </UiCheckbox>
 
               <UiLink href="https://www.voiswork.cn/common/corp-web/privacy">
                 {{ t('privacy-agreement') }}
@@ -292,8 +292,8 @@ const loginBySms = handleSmsLogin((values: any) => {
             </UiButton>
           </UiSpace>
         </a-form>
-      </a-tab-pane>
-    </a-tabs>
+      </UiTabPane>
+    </UiTabs>
     <UiSpace :size="16" w-full direction="vertical" style="margin-top: 16px;">
       <router-link to="/register">
         <UiButton variant="text" long class="login-form-register-btn">

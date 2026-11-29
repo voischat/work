@@ -139,7 +139,7 @@ defineExpose({ flashMessage })
           <span>{{ t('button.checkout') }}</span>
         </button>
 
-        <a-trigger
+        <UiTrigger
           v-if="state === 'success' && items?.length"
           v-model:popup-visible="popupVisible"
           trigger="click"
@@ -175,7 +175,7 @@ defineExpose({ flashMessage })
               </div>
             </div>
           </template>
-        </a-trigger>
+        </UiTrigger>
 
         <button
           type="button"

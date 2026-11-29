@@ -9,10 +9,10 @@ const open = defineModel('open', { default: false })
 <template>
   <slot />
 
-  <a-modal v-model:visible="open" :title>
+  <UiModal v-model="open" :title>
     <slot name="content" />
     <template v-if="$slots.footer" #footer>
       <slot name="footer" />
     </template>
-  </a-modal>
+  </UiModal>
 </template>

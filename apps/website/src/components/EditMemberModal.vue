@@ -126,7 +126,7 @@ const getLocShareTooltip = computed(() => () =>
 </script>
 
 <template>
-  <a-modal v-model:visible="open" :title="t('edit')" :footer="false">
+  <UiModal v-model="open" :title="t('edit')" :footer="false">
     <a-form :rules :model="form" @submit="submit">
       <a-form-item field="name" :label="t('member.form.name.label')">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
@@ -138,14 +138,14 @@ const getLocShareTooltip = computed(() => () =>
         <UiInput disabled :model-value="member.imei" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item field="dept_id" :label="t('member.form.dept.label')">
-        <a-select
+        <UiSelect
           v-if="!props.deptId && selfInfoStore.isOwner"
           v-model:model-value="form.dept_id"
           allow-search
           :empty="t('no-data')"
         >
-          <a-option v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
-        </a-select>
+          <UiOption v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
+        </UiSelect>
         <UiInput
           v-else
           :model-value="depts?.find(d => d.id === (props.deptId || form.dept_id))?.name || ''"
@@ -162,14 +162,14 @@ const getLocShareTooltip = computed(() => () =>
         <UiInput v-model="form.phone" :maxlength="11" show-word-limit />
       </a-form-item>
       <a-form-item field="sex" :label="t('member.form.gender.label')">
-        <a-radio-group v-model="form.sex">
-          <a-radio :value="0">
+        <UiRadioGroup v-model="form.sex">
+          <UiRadio :value="0">
             {{ t('male') }}
-          </a-radio>
-          <a-radio :value="1">
+          </UiRadio>
+          <UiRadio :value="1">
             {{ t('female') }}
-          </a-radio>
-        </a-radio-group>
+          </UiRadio>
+        </UiRadioGroup>
       </a-form-item>
       <a-form-item field="avatar" :label="t('member.form.avatar.label')">
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
@@ -177,44 +177,44 @@ const getLocShareTooltip = computed(() => () =>
       <a-form-item
         field="loc_share" :label="t('member.form.loc_share.label')"
       >
-        <a-switch
+        <UiSwitch
           v-model="form.loc_share" v-tips="getLocShareTooltip"
           :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
           :disabled="isLocShareLocked" unchecked-color="#ddd"
         />
       </a-form-item>
       <a-form-item v-if="member?.type !== 1" field="is_dept_admin" :label="t('dept-manager')">
-        <a-switch
+        <UiSwitch
           v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
           unchecked-color="#ddd"
           :disabled="!selfInfoStore.isOwner"
         />
       </a-form-item>
       <a-form-item v-if="authStore?.vip?.supports?.track" field="track" :label="t('change-member.form.track.label')">
-        <a-radio-group v-model="form.track" type="button">
-          <a-radio :value="TrackType.Close">
+        <UiRadioGroup v-model="form.track" type="button">
+          <UiRadio :value="TrackType.Close">
             {{ t('track-type.close') }}
-          </a-radio>
-          <a-radio :value="TrackType.Low">
+          </UiRadio>
+          <UiRadio :value="TrackType.Low">
             {{ t('track-type.low') }}
-          </a-radio>
-          <a-radio :value="TrackType.Medium">
+          </UiRadio>
+          <UiRadio :value="TrackType.Medium">
             {{ t('track-type.medium') }}
-          </a-radio>
-          <a-radio
+          </UiRadio>
+          <UiRadio
             v-tips="getPowerWarningTooltip"
             :value="TrackType.High"
           >
             {{ t('track-type.high') }}
-          </a-radio>
-          <a-radio
+          </UiRadio>
+          <UiRadio
             v-disabled="isFastTrackDisabled"
             v-tips="getFastTrackTooltip"
             :value="TrackType.Fast"
           >
             {{ t('track-type.fast') }}
-          </a-radio>
-        </a-radio-group>
+          </UiRadio>
+        </UiRadioGroup>
       </a-form-item>
       <a-form-item>
         <UiButton mla variant="primary" html-type="submit" :loading="isPending">
@@ -222,5 +222,5 @@ const getLocShareTooltip = computed(() => () =>
         </UiButton>
       </a-form-item>
     </a-form>
-  </a-modal>
+  </UiModal>
 </template>

@@ -86,7 +86,7 @@ export async function setInputValue(
 // one, so read the consent input from its visible label instead of by tag.
 export async function consentChecked(page: EgoPage): Promise<boolean> {
   return await page.evaluate(() => {
-    const labels = [...document.querySelectorAll('.arco-checkbox')]
+    const labels = [...document.querySelectorAll('.ui-checkbox, .arco-checkbox')]
     const label = labels.find(
       (l) => l.getClientRects().length > 0 && l.textContent.includes('我已阅读并同意'),
     )
@@ -185,7 +185,7 @@ export async function loginHere(
 const pageState = (page: EgoPage): Promise<{ form: boolean; loggedIn: boolean }> =>
   page.evaluate(() => ({
     form: Boolean(document.querySelector('input[placeholder="用户名/手机号"]')),
-    loggedIn: Boolean(document.querySelector('.arco-menu')),
+    loggedIn: Boolean(document.querySelector('.ui-menu, .arco-menu')),
   }))
 
 // Open BASE and end up logged in as `account` on a freshly booted app. A kept

@@ -33,7 +33,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 </script>
 
 <template>
-  <a-modal v-model:visible="open" :title="t('注销成员')">
+  <UiModal v-model="open" :title="t('注销成员')">
     <UiDescriptions
       v-if="member"
       :column="1"
@@ -50,7 +50,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
       {{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}
     </p>
     <template #footer>
-      <a-popconfirm
+      <UiPopconfirm
         :content="t('delete-member-modal.confirm-content')"
         type="warning"
         @ok="mutate({ user_id: member!.user_id })"
@@ -58,7 +58,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
         <UiButton variant="primary" :loading="isPending">
           {{ t('button.submit') }}
         </UiButton>
-      </a-popconfirm>
+      </UiPopconfirm>
     </template>
-  </a-modal>
+  </UiModal>
 </template>

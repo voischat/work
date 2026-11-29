@@ -117,13 +117,13 @@ const getLocShareTooltip = computed(() => () =>
           <UiInput v-model="form.name" :maxlength="20" show-word-limit />
         </a-form-item>
         <a-form-item field="dept_id" :label="t('member.form.dept.label')">
-          <a-select
+          <UiSelect
             v-if="props.deptId === undefined"
             allow-search :empty="t('no-data')"
             @change="value => form.dept_id = Number(value)"
           >
-            <a-option v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
-          </a-select>
+            <UiOption v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
+          </UiSelect>
           <UiInput
             v-else
             :model-value="depts?.find((d: any) => d?.id === props.deptId)?.name || ''"
@@ -146,14 +146,14 @@ const getLocShareTooltip = computed(() => () =>
         </a-form-item>
 
         <a-form-item field="sex" :label="t('gender')">
-          <a-radio-group v-model="form.sex">
-            <a-radio :value="0">
+          <UiRadioGroup v-model="form.sex">
+            <UiRadio :value="0">
               {{ t('male') }}
-            </a-radio>
-            <a-radio :value="1">
+            </UiRadio>
+            <UiRadio :value="1">
               {{ t('female') }}
-            </a-radio>
-          </a-radio-group>
+            </UiRadio>
+          </UiRadioGroup>
         </a-form-item>
         <a-form-item field="avatar" :label="t('member.form.avatar.label')">
           <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
@@ -161,37 +161,37 @@ const getLocShareTooltip = computed(() => () =>
         <a-form-item
           field="loc_share" :label="t('member.form.loc_share.label')"
         >
-          <a-switch
+          <UiSwitch
             v-model="form.loc_share" v-tips="getLocShareTooltip"
             :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
             :disabled="isLocShareLocked" unchecked-color="#ddd"
           />
         </a-form-item>
         <a-form-item v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">
-          <a-radio-group v-model="form.track" type="button">
-            <a-radio :value="TrackType.Close">
+          <UiRadioGroup v-model="form.track" type="button">
+            <UiRadio :value="TrackType.Close">
               {{ t('track-type.close') }}
-            </a-radio>
-            <a-radio :value="TrackType.Low">
+            </UiRadio>
+            <UiRadio :value="TrackType.Low">
               {{ t('track-type.low') }}
-            </a-radio>
-            <a-radio :value="TrackType.Medium">
+            </UiRadio>
+            <UiRadio :value="TrackType.Medium">
               {{ t('track-type.medium') }}
-            </a-radio>
-            <a-radio
+            </UiRadio>
+            <UiRadio
               v-tips="getPowerWarningTooltip"
               :value="TrackType.High"
             >
               {{ t('track-type.high') }}
-            </a-radio>
-            <a-radio
+            </UiRadio>
+            <UiRadio
               v-disabled="isFastTrackDisabled"
               v-tips="getFastTrackTooltip"
               :value="TrackType.Fast"
             >
               {{ t('track-type.fast') }}
-            </a-radio>
-          </a-radio-group>
+            </UiRadio>
+          </UiRadioGroup>
         </a-form-item>
 
         <a-form-item>

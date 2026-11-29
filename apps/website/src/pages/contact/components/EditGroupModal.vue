@@ -59,7 +59,7 @@ const submit = handleSubmit(async (values) => {
   <div inline-block @click="open = true">
     <slot />
   </div>
-  <a-modal v-model:visible="open" :title=" t('button.edit-group') " :footer="false">
+  <UiModal v-model="open" :title=" t('button.edit-group') " :footer="false">
     <a-form :rules :model="form" auto-label-width @submit="submit">
       <a-form-item field="name" :label="t('org-form.name.label')">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
@@ -68,14 +68,14 @@ const submit = handleSubmit(async (values) => {
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
       </a-form-item>
       <a-form-item field="burst_mode" :label="t('burst-mode')">
-        <a-radio-group v-model="form.burst_mode" direction="vertical">
-          <a-radio :value="0">
+        <UiRadioGroup v-model="form.burst_mode" direction="vertical">
+          <UiRadio :value="0">
             {{ t('burst-mode-0') }}
-          </a-radio>
-          <a-radio :value="1">
+          </UiRadio>
+          <UiRadio :value="1">
             {{ t('burst-mode-1') }}
-          </a-radio>
-        </a-radio-group>
+          </UiRadio>
+        </UiRadioGroup>
       </a-form-item>
       <a-form-item>
         <UiButton mla variant="primary" :loading="isPending" html-type="submit">
@@ -83,5 +83,5 @@ const submit = handleSubmit(async (values) => {
         </UiButton>
       </a-form-item>
     </a-form>
-  </a-modal>
+  </UiModal>
 </template>

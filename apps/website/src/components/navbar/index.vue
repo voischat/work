@@ -59,15 +59,15 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
     </UiSpace>
     <UiSpace size="large">
       <li v-if="isDev">
-        <a-tooltip :content="t('settings.language')">
+        <UiTooltip :content="t('settings.language')">
           <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
             <template #icon>
               <i class="i-carbon-translate" />
             </template>
           </UiButton>
-        </a-tooltip>
+        </UiTooltip>
       </li>
-      <a-trigger trigger="click" position="br" :popup-translate="[0, 8]">
+      <UiTrigger trigger="click" position="br" :popup-translate="[0, 8]">
         <UiButton class="nav-btn" variant="outline" shape="circle">
           <template #icon>
             <i class="i-carbon-book" />
@@ -89,8 +89,8 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
             </UiLink>
           </div>
         </template>
-      </a-trigger>
-      <a-tooltip
+      </UiTrigger>
+      <UiTooltip
         :content="isFullscreen
           ? t('settings.navbar.screen.toExit')
           : t('settings.navbar.screen.toFull')
@@ -102,9 +102,9 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
             <i v-else class="i-carbon-maximize" />
           </template>
         </UiButton>
-      </a-tooltip>
+      </UiTooltip>
 
-      <a-dropdown trigger="click" :popup-max-height="false">
+      <UiDropdown trigger="click" :popup-max-height="false">
         <UiAvatar hover:op75 cursor-pointer :src="selfInfoStore.selfInfo?.avatar">
           <i class="i-carbon-user" />
         </UiAvatar>
@@ -140,7 +140,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
             </div>
           </div>
         </template>
-      </a-dropdown>
+      </UiDropdown>
     </UiSpace>
   </div>
 

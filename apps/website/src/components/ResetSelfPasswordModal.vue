@@ -33,7 +33,7 @@ const submit = handleSubmit((values) => {
 </script>
 
 <template>
-  <a-modal v-model:visible="open" :title=" t('button.reset-password')" :footer="false">
+  <UiModal v-model="open" :title=" t('button.reset-password')" :footer="false">
     <a-form :model="form" :rules @submit="submit">
       <a-form-item field="old_password" :label="t('old-password')">
         <UiInput v-model="form.old_password" :maxlength="20" show-word-limit type="password" />
@@ -47,5 +47,5 @@ const submit = handleSubmit((values) => {
         </UiButton>
       </a-form-item>
     </a-form>
-  </a-modal>
+  </UiModal>
 </template>

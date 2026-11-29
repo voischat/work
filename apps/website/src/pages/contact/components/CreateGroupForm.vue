@@ -71,14 +71,14 @@ const submit = handleSubmit(async (values) => {
       <UiInput v-model="form.name" :maxlength="20" show-word-limit />
     </a-form-item>
     <a-form-item field="dept_id" :label="t('member.form.dept.label')">
-      <a-select
+      <UiSelect
         v-if="props.deptId === undefined"
         allow-search :empty="t('no-data')"
         :model-value="form.dept_id"
         @change="value => form.dept_id = Number(value)"
       >
-        <a-option v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
-      </a-select>
+        <UiOption v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
+      </UiSelect>
       <UiInput
         v-else
         :model-value="depts?.find(d => d.id === props.deptId)?.name || ''"
@@ -89,14 +89,14 @@ const submit = handleSubmit(async (values) => {
       <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
     </a-form-item>
     <a-form-item field="burst_mode" :label="t('burst-mode')">
-      <a-radio-group v-model="form.burst_mode" direction="vertical">
-        <a-radio :value="0">
+      <UiRadioGroup v-model="form.burst_mode" direction="vertical">
+        <UiRadio :value="0">
           {{ t('burst-mode-0') }}
-        </a-radio>
-        <a-radio :value="1">
+        </UiRadio>
+        <UiRadio :value="1">
           {{ t('burst-mode-1') }}
-        </a-radio>
-      </a-radio-group>
+        </UiRadio>
+      </UiRadioGroup>
     </a-form-item>
 
     <a-form-item>

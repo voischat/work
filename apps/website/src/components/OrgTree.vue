@@ -217,7 +217,7 @@ function selectMember(member: Member, dept: DeptModel) {
     <div v-if="deptStates.length" class="org-tree__list">
       <div v-for="item in deptStates" :key="item.dept.id" class="org-tree__dept">
         <div class="org-tree__dept-row">
-          <a-checkbox
+          <UiCheckbox
             v-if="selectMode === 'multi'"
             :model-value="deptCheckboxView(item).checked"
             :indeterminate="deptCheckboxView(item).indeterminate"
@@ -225,7 +225,7 @@ function selectMember(member: Member, dept: DeptModel) {
             @change="() => selectDept(item)"
           >
             <span class="sr-only">{{ t('org-tree.select-dept-members', { name: item.dept.name }) }}</span>
-          </a-checkbox>
+          </UiCheckbox>
           <button
             type="button"
             class="org-tree__dept-button"
