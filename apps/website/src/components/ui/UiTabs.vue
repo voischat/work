@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TabPaneRecord } from './tabs'
+import { Tabs, TabsList, TabsTab } from '@ui-sdk/vue/tabs'
 import { computed, provide, shallowRef } from 'vue'
 import { tabsKey } from './tabs'
 
@@ -37,30 +38,28 @@ function select(key: string) {
   emit('change', key)
 }
 
+function onValueChange(value: string | null) {
+  if (value !== null)
+    select(value)
+}
+
 provide(tabsKey, {
-  activeKey,
   register,
   unregister,
-  select,
 })
 </script>
 
 <template>
-  <div class="ui-tabs">
-    <div class="ui-tabs-header">
-      <button
-        v-for="pane in panes" :key="pane.key"
-        type="button"
-        class="ui-tabs-tab" :class="[pane.key === activeKey && 'ui-tabs-tab-active']"
-        @click="select(pane.key)"
-      >
+  <Tabs :value="activeKey || null" class="ui-tabs" @value-change="onValueChange">
+    <TabsList class="ui-tabs-header" aria-label="Tabs">
+      <TabsTab v-for="pane in panes" :key="pane.key" :value="pane.key" class="ui-tabs-tab">
         {{ pane.title }}
-      </button>
-    </div>
+      </TabsTab>
+    </TabsList>
     <div class="ui-tabs-body">
       <slot />
     </div>
-  </div>
+  </Tabs>
 </template>
 
 <style scoped>
@@ -91,12 +90,12 @@ provide(tabsKey, {
   color: var(--ui-color-text-1);
 }
 
-.ui-tabs-tab-active {
+.ui-tabs-tab[data-selected] {
   color: var(--ui-color-primary);
   font-weight: 500;
 }
 
-.ui-tabs-tab-active::after {
+.ui-tabs-tab[data-selected]::after {
   position: absolute;
   right: 0;
   bottom: -1px;

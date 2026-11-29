@@ -213,7 +213,7 @@ const loginBySms = handleSmsLogin((values: any) => {
           <UiSpace :size="16" direction="vertical">
             <div class="login-form-password-actions">
               <UiCheckbox
-                checked="rememberPassword" :model-value="isRememberPassword"
+                :model-value="isRememberPassword"
                 @change="() => toggleRememberPassword()"
               >
                 {{ t('login.form.rememberPassword') }}

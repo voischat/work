@@ -22,8 +22,9 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`），不要把 Arco 的 props 原样搬回新组件。
 - Scoped 样式会覆盖 UnoCSS 工具类（属性选择器提高特异性）。组件基础样式不要设置调用方需要覆盖的 `position`、`width`、`flex` 或 padding 工具类；需要时让工具类生效或在迁移时改成内联样式。
 - Vue scoped CSS 的 `:slotted()` 里不要用兄弟组合器（如 `:slotted(* + *)`），它会编译成非法选择器并在 lightningcss 压缩时失败；用 `:slotted(*:first-child)` 反向覆盖。
-- 行为层使用 Vercel UI SDK（`@ui-sdk/vue` + `@ui-sdk/core`，beta）：Button、Modal、Select、Toast、Popconfirm 已由 SDK parts/behaviors 驱动，外观仍由 `Ui*` + tokens 控制。改这些组件前读 `apps/website/node_modules/@ui-sdk/vue/docs/llms.txt` 和对应组件文档。
+- 行为层使用 Vercel UI SDK（`@ui-sdk/vue` + `@ui-sdk/core`，beta）：Button、Modal、Select、Toast、Popconfirm、Tabs、Switch、Checkbox、Radio 已由 SDK parts/behaviors 驱动，外观仍由 `Ui*` + tokens 控制。改这些组件前读 `apps/website/node_modules/@ui-sdk/vue/docs/llms.txt` 和对应组件文档。
 - SDK 的弹层在浏览器 top layer：任何可能出现在 Modal 之上的新 popup 必须用 SDK parts；旧的 `UiTrigger` 弹层会被 Dialog 盖住。纯展示组件继续自研。
+- SDK 组件根为 fragment（Switch/Checkbox/Radio）时，父组件 scoped 的 `data-v` 不会落到根节点；这些 `Ui*` 的根样式保持 unscoped（类名唯一）。single-root 的 Tabs/Select 等仍可 scoped。
 - `tokens.css` 顶部声明 `@layer ui-sdk`，并提供 `[data-slot][hidden]` 规则；不要 import `@ui-sdk/core/web.css` 的默认视觉。
 - `UiPopconfirm` 的默认 slot 是触发器按钮文字；触发器按钮属性用 `trigger-*` props，不要再在里面嵌套一个 `UiButton`。
 - `pnpm arco:usage --gate` 必须保持 0；新增 UI 只在 `src/components/ui` 下写 `Ui*` 组件。

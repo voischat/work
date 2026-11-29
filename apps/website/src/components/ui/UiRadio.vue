@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { Radio, RadioIndicator } from '@ui-sdk/vue/radio'
+import { computed, inject, onUnmounted } from 'vue'
 import { radioKey } from './radio'
 
 const props = withDefaults(defineProps<{
@@ -13,30 +14,32 @@ const radio = inject(radioKey, undefined)
 const checked = computed(() => radio?.value.value === props.value)
 const isButton = computed(() => radio?.type.value === 'button')
 
-function select() {
-  if (props.disabled || !radio)
-    return
-  radio.select(props.value)
-}
+radio?.registerValue(props.value)
+onUnmounted(() => radio?.unregisterValue(props.value))
 </script>
 
 <template>
-  <label
+  <Radio
+    :value="String(value)"
+    :disabled="disabled"
     class="ui-radio" :class="[
       isButton && 'ui-radio-button',
       checked && 'ui-radio-checked',
       disabled && 'ui-radio-disabled',
     ]"
   >
-    <input type="radio" :checked="checked" :disabled="disabled" @change="select">
-    <span v-if="!isButton" class="ui-radio-icon" :class="[checked && 'ui-radio-icon-checked']" />
+    <RadioIndicator
+      v-if="!isButton"
+      keep-mounted
+      class="ui-radio-icon" :class="[checked && 'ui-radio-icon-checked']"
+    />
     <span :class="isButton ? 'ui-radio-button-content' : 'ui-radio-label'">
       <slot />
     </span>
-  </label>
+  </Radio>
 </template>
 
-<style scoped>
+<style>
 .ui-radio {
   position: relative;
   display: inline-flex;
