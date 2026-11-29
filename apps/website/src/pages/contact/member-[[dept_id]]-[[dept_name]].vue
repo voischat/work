@@ -135,17 +135,17 @@ async function handleSendMessage(member: Member) {
   <a-page-header :show-back="false" :title="$t($route.meta.name || '')">
     <a-card>
       <template #title>
-        <a-space>
+        <UiSpace>
           <CreateMemberModal />
 
           <AddDeviceModal />
 
-          <a-input
-            v-model="filterInput" :max-length="20" show-word-limit
-            :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" allow-clear
+          <UiInput
+            v-model="filterInput" :maxlength="20" show-word-limit
+            :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
             w-100
           />
-        </a-space>
+        </UiSpace>
       </template>
 
       <MemberTable
@@ -153,20 +153,20 @@ async function handleSendMessage(member: Member) {
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">
-          <a-button-group>
-            <a-button @click="selectedItem = record; isEditMemberModalOpen = true">
+          <UiButtonGroup>
+            <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
               {{ t('edit') }}
-            </a-button>
+            </UiButton>
 
             <a-dropdown
               v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
               :hide-on-select="false"
             >
-              <a-button>
+              <UiButton>
                 <template #icon>
                   <i class="i-carbon-chevron-down" />
                 </template>
-              </a-button>
+              </UiButton>
               <template #content>
                 <div flex="~ col" p0>
                   <a-doption
@@ -185,7 +185,7 @@ async function handleSendMessage(member: Member) {
                 </div>
               </template>
             </a-dropdown>
-          </a-button-group>
+          </UiButtonGroup>
         </template>
       </MemberTable>
 

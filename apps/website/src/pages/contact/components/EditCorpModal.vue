@@ -60,7 +60,7 @@ const submit = handleSubmit(async (values: any) => {
     <template #content>
       <a-form ref="formRef" :rules :model="form" @submit="submit">
         <a-form-item field="name" :label="t('org-form.name.label')">
-          <a-input v-model="form.name" :max-length="20" show-word-limit />
+          <UiInput v-model="form.name" :maxlength="20" show-word-limit />
         </a-form-item>
         <a-form-item field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
           <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
@@ -68,9 +68,9 @@ const submit = handleSubmit(async (values: any) => {
       </a-form>
     </template>
     <template #footer>
-      <a-button type="primary" :loading="isPending" @click="(e) => formRef?.handleSubmit(e)">
+      <UiButton variant="primary" :loading="isPending" @click="(e) => formRef?.handleSubmit(e)">
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </template>
   </ModalTrigger>
 </template>

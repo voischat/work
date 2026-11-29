@@ -21,19 +21,19 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
 
 <template>
   <div class="container" relative>
-    <a-space fixed right-4 top-4 z-10>
-      <a-link href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer">
+    <UiSpace fixed right-4 top-4 z-10>
+      <UiLink href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer">
         {{ t('online-docs') }}
-      </a-link>
+      </UiLink>
       <span v-mid text-neutral-300>|</span>
-      <a-link :href="webGuideUrl">
+      <UiLink :href="webGuideUrl">
         {{ t('web-guide') }}
-      </a-link>
+      </UiLink>
       <span v-mid text-neutral-300>|</span>
-      <a-link :href="appGuideUrl">
+      <UiLink :href="appGuideUrl">
         {{ t('app-guide') }}
-      </a-link>
-    </a-space>
+      </UiLink>
+    </UiSpace>
     <div class="logo">
       <img
         alt="logo"

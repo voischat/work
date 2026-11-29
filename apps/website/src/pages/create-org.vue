@@ -73,15 +73,15 @@ const submit = handleSubmit(async (values: any) => {
         {{ $t('org.create-org') }}
       </h1>
       <a-form-item field="name" label="企业名">
-        <a-input v-model="form.name" :max-length="20" show-word-limit />
+        <UiInput v-model="form.name" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
       </a-form-item>
       <a-form-item>
-        <a-button mla type="primary" :loading="isPending" html-type="submit">
+        <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form-item>
     </a-form>
   </div>

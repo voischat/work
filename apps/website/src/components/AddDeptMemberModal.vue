@@ -54,7 +54,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 </script>
 
 <template>
-  <ModalTrigger v-model:open="open" :title="t('add-member')" :trigger="{ type: 'primary' }">
+  <ModalTrigger v-model:open="open" :title="t('add-member')" :trigger="{ variant: 'primary' }">
     <template #content>
       <div class="min-w-100 min-h-80 max-h-[60vh] overflow-y-auto p-4">
         <OrgTree
@@ -67,14 +67,14 @@ const { mutate, isPending } = useWeilaMutation<never, {
       </div>
     </template>
     <template #footer>
-      <a-button
-        type="primary" :disabled="!selectedUserIds.length" :loading="isPending" @click="() => mutate({
+      <UiButton
+        variant="primary" :disabled="!selectedUserIds.length" :loading="isPending" @click="() => mutate({
           dept_id: Number(props.deptId),
           user_ids: selectedUserIds,
         })"
       >
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </template>
   </ModalTrigger>
 </template>

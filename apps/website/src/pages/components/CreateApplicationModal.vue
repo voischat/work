@@ -39,18 +39,18 @@ const submit = handleSubmit(() => {
 </script>
 
 <template>
-  <a-button type="primary" @click="open = true">
+  <UiButton variant="primary" @click="open = true">
     {{ t('application.create') }}
-  </a-button>
+  </UiButton>
   <a-modal v-model:visible="open" :title="t('application.create')" :footer="false">
     <a-form :rules :model="form" auto-label-width @submit="submit">
       <a-form-item field="name" :label="t('application.name-label')">
-        <a-input v-model="form.name" :max-length="20" show-word-limit />
+        <UiInput v-model="form.name" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item>
-        <a-button mla html-type="submit" type="primary" :loading="isPending">
+        <UiButton mla html-type="submit" variant="primary" :loading="isPending">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form-item>
     </a-form>
   </a-modal>

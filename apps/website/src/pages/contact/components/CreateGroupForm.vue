@@ -68,7 +68,7 @@ const submit = handleSubmit(async (values) => {
 <template>
   <a-form :rules :model="form" auto-label-width @submit="submit">
     <a-form-item field="name" :label="t('org-form.name.label')">
-      <a-input v-model="form.name" :max-length="20" show-word-limit />
+      <UiInput v-model="form.name" :maxlength="20" show-word-limit />
     </a-form-item>
     <a-form-item field="dept_id" :label="t('member.form.dept.label')">
       <a-select
@@ -79,7 +79,7 @@ const submit = handleSubmit(async (values) => {
       >
         <a-option v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
       </a-select>
-      <a-input
+      <UiInput
         v-else
         :model-value="depts?.find(d => d.id === props.deptId)?.name || ''"
         readonly
@@ -100,9 +100,9 @@ const submit = handleSubmit(async (values) => {
     </a-form-item>
 
     <a-form-item>
-      <a-button mla html-type="submit" type="primary" :loading="isPending">
+      <UiButton mla html-type="submit" variant="primary" :loading="isPending">
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </a-form-item>
   </a-form>
 </template>

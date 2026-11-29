@@ -142,17 +142,17 @@ async function handleSendMessage(member: Member) {
     </template>
     <a-card>
       <template #title>
-        <a-space>
+        <UiSpace>
           <CreateMemberModal :dept-id="Number(route.params.dept_id)" />
 
           <AddDeviceModal :dept-id="Number(route.params.dept_id)" />
 
-          <a-input
-            v-model="filterInput" :max-length="20" show-word-limit
-            :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" allow-clear
+          <UiInput
+            v-model="filterInput" :maxlength="20" show-word-limit
+            :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
             w-100
           />
-        </a-space>
+        </UiSpace>
       </template>
       <template #extra>
         <AddDeptMemberModal v-if="selfInfoStore.isOwner" :dept-id="Number(route.params.dept_id)" @success="refetch" />
@@ -163,20 +163,20 @@ async function handleSendMessage(member: Member) {
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">
-          <a-button-group>
-            <a-button @click="selectedItem = record; isEditMemberModalOpen = true">
+          <UiButtonGroup>
+            <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
               {{ t('edit') }}
-            </a-button>
+            </UiButton>
 
             <a-dropdown
               v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
               :hide-on-select="false"
             >
-              <a-button>
+              <UiButton>
                 <template #icon>
                   <i class="i-carbon-chevron-down" />
                 </template>
-              </a-button>
+              </UiButton>
               <template #content>
                 <div flex="~ col" p0>
                   <a-doption
@@ -195,7 +195,7 @@ async function handleSendMessage(member: Member) {
                 </div>
               </template>
             </a-dropdown>
-          </a-button-group>
+          </UiButtonGroup>
         </template>
       </MemberTable>
 

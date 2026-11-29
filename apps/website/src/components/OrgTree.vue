@@ -213,7 +213,7 @@ function selectMember(member: Member, dept: DeptModel) {
 </script>
 
 <template>
-  <a-spin :loading="isDeptPending" class="org-tree">
+  <UiSpin :loading="isDeptPending" class="org-tree">
     <div v-if="deptStates.length" class="org-tree__list">
       <div v-for="item in deptStates" :key="item.dept.id" class="org-tree__dept">
         <div class="org-tree__dept-row">
@@ -245,7 +245,7 @@ function selectMember(member: Member, dept: DeptModel) {
 
         <div v-if="item.expanded" class="org-tree__members">
           <div v-if="item.loading" class="org-tree__state">
-            <a-spin />
+            <UiSpin />
           </div>
           <OrgTreeMemberItem
             v-for="member in item.members"
@@ -267,7 +267,7 @@ function selectMember(member: Member, dept: DeptModel) {
     <div v-else-if="!isDeptPending" class="org-tree__state py-10">
       {{ t('org-tree.empty.dept') }}
     </div>
-  </a-spin>
+  </UiSpin>
 </template>
 
 <style scoped>

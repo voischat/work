@@ -62,7 +62,7 @@ const submit = handleSubmit(async (values) => {
   <a-modal v-model:visible="open" :title=" t('button.edit-group') " :footer="false">
     <a-form :rules :model="form" auto-label-width @submit="submit">
       <a-form-item field="name" :label="t('org-form.name.label')">
-        <a-input v-model="form.name" :max-length="20" show-word-limit />
+        <UiInput v-model="form.name" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item field="avatar" :label="t('avatar')">
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
@@ -78,9 +78,9 @@ const submit = handleSubmit(async (values) => {
         </a-radio-group>
       </a-form-item>
       <a-form-item>
-        <a-button mla type="primary" :loading="isPending" html-type="submit">
+        <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form-item>
     </a-form>
   </a-modal>

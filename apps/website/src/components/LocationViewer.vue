@@ -49,8 +49,8 @@ function openInAmap() {
         {{ address }}
       </div>
     </div>
-    <a-button absolute bottom-4 right-4 type="primary" @click="openInAmap">
+    <UiButton absolute bottom-4 right-4 variant="primary" @click="openInAmap">
       {{ t('chat.location.open-in-amap') }}
-    </a-button>
+    </UiButton>
   </div>
 </template>

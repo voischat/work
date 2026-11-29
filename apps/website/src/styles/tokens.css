@@ -7,12 +7,24 @@
   --ui-color-primary-rgb: 22, 93, 255;
   --ui-color-primary-hover: #4080ff;
   --ui-color-primary-active: #0e42d2;
+  --ui-color-primary-light-2: #bedaff;
+  --ui-color-primary-light-3: #94bfff;
   --ui-color-danger: #f53f3f;
   --ui-color-danger-rgb: 245, 63, 63;
+  --ui-color-danger-hover: #f76560;
+  --ui-color-danger-active: #cb272d;
+  --ui-color-danger-light-1: #ffece8;
+  --ui-color-danger-light-2: #fdcdc5;
+  --ui-color-danger-light-3: #fbaca3;
   --ui-color-success: #00b42a;
   --ui-color-success-rgb: 0, 180, 42;
+  --ui-color-success-light-1: #e8ffea;
+  --ui-color-success-light-2: #aff0b5;
   --ui-color-warning: #ff7d00;
   --ui-color-warning-rgb: 255, 125, 0;
+  --ui-color-warning-light-1: #fff7e8;
+  --ui-color-warning-light-2: #ffe4ba;
+  --ui-color-link-light-1: #e8f3ff;
 
   --ui-color-text-1: #1d2129;
   --ui-color-text-2: #4e5969;
@@ -34,6 +46,7 @@
 
   --ui-radius-sm: 2px;
   --ui-radius-md: 4px;
+  --ui-radius-circle: 50%;
   --ui-control-height: 32px;
   --ui-shadow-popup: 0 4px 10px rgb(0 0 0 / 10%);
 

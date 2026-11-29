@@ -173,9 +173,9 @@ function openGroupChat(group: GroupModel) {
   >
     <a-card>
       <template #title>
-        <a-space>
+        <UiSpace>
           <CreateGroupModal />
-        </a-space>
+        </UiSpace>
       </template>
 
       <DataTable
@@ -187,12 +187,12 @@ function openGroupChat(group: GroupModel) {
         @row-click="openGroup"
       >
         <template #cell-avatar="{ record }">
-          <a-avatar :image-url="record.avatar?.replace(/^https?:/, '')">
+          <UiAvatar :src="record.avatar?.replace(/^https?:/, '')">
             <i class="i-carbon-user" />
-          </a-avatar>
+          </UiAvatar>
         </template>
         <template #cell-burst_mode="{ record }">
-          <a-tag>{{ burstLabel(record.burst_mode) }}</a-tag>
+          <UiTag>{{ burstLabel(record.burst_mode) }}</UiTag>
         </template>
         <template #cell-dept_ids="{ record }">
           {{ deptName(record.dept_id) }}
@@ -203,16 +203,16 @@ function openGroupChat(group: GroupModel) {
         <template #cell-actions="{ record }">
           <div flex gap2>
             <EditGroupModal :group="selectedGroup" @success="refetch">
-              <a-button @click="() => selectedGroup = record">
+              <UiButton @click="() => selectedGroup = record">
                 {{ t('button.edit') }}
-              </a-button>
+              </UiButton>
             </EditGroupModal>
             <a-dropdown :hide-on-select="false">
-              <a-button @click="ensureGroupMembership(record.id)">
+              <UiButton @click="ensureGroupMembership(record.id)">
                 <template #icon>
                   <i class="i-carbon-chevron-down" />
                 </template>
-              </a-button>
+              </UiButton>
               <template #content>
                 <div flex="~ col" p0>
                   <a-doption v-if="canSendGroupMessage(record)" @click="openGroupChat(record)">
@@ -230,9 +230,9 @@ function openGroupChat(group: GroupModel) {
       <a-modal v-model:visible="isDeleteGroupModalOpen" :title="t('delete.modal.title')">
         <p>{{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}</p>
         <template #footer>
-          <a-button type="primary" :loading="isDeleteGroupPending" @click="deleteGroup({ group_id: selectedGroup?.id })">
+          <UiButton variant="primary" :loading="isDeleteGroupPending" @click="deleteGroup({ group_id: selectedGroup?.id })">
             {{ t('button.submit') }}
-          </a-button>
+          </UiButton>
         </template>
       </a-modal>
     </a-card>

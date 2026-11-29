@@ -105,14 +105,14 @@ function confirmDelete() {
         <CreateApplicationModal v-if="selfInfoStore.isOwner" @success="refetch" />
       </template>
       <template #extra>
-        <a-link
+        <UiLink
           v-if="selfInfoStore.isOwner"
           href="https://api.voischat.cn/common/work-exported-docs"
           target="_blank"
           rel="noopener noreferrer"
         >
           {{ t('application.api-docs') }}
-        </a-link>
+        </UiLink>
       </template>
 
       <a-result
@@ -133,32 +133,32 @@ function confirmDelete() {
             <span font-mono block w-56 break-all>
               {{ revealedAppId === record.app_id ? record.app_key : maskedKey(record.app_key) }}
             </span>
-            <a-button size="mini" @click="toggleKey(record)">
+            <UiButton size="mini" @click="toggleKey(record)">
               <template #icon>
                 <i :class="revealedAppId === record.app_id ? 'i-carbon-view-off' : 'i-carbon-view'" />
               </template>
-            </a-button>
-            <a-button size="mini" :disabled="!record.app_key" @click="copyKey(record.app_key)">
+            </UiButton>
+            <UiButton size="mini" :disabled="!record.app_key" @click="copyKey(record.app_key)">
               {{ t('button.copy') }}
-            </a-button>
+            </UiButton>
           </div>
         </template>
         <template #cell-created="{ record }">
           {{ new Date(record.created * 1000).toLocaleDateString() }}
         </template>
         <template #cell-actions="{ record }">
-          <a-button @click="selectedForDelete = record; isDeleteModalOpen = true">
+          <UiButton @click="selectedForDelete = record; isDeleteModalOpen = true">
             {{ t('button.delete') }}
-          </a-button>
+          </UiButton>
         </template>
       </DataTable>
 
       <a-modal v-model:visible="isDeleteModalOpen" :title="t('button.delete')">
         <p>{{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}</p>
         <template #footer>
-          <a-button type="primary" :loading="isDeletePending" @click="confirmDelete">
+          <UiButton variant="primary" :loading="isDeletePending" @click="confirmDelete">
             {{ t('button.submit') }}
-          </a-button>
+          </UiButton>
         </template>
       </a-modal>
     </a-card>

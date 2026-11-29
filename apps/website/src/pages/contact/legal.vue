@@ -204,20 +204,20 @@ function createUploadHandler(assign: (url: string) => void) {
           @submit="submitUser"
         >
           <a-form-item :label="$t('person-name')" field="name">
-            <a-input
+            <UiInput
               v-model="userForm.name"
-              allow-clear
+              clearable
               style="width: 450px"
             />
           </a-form-item>
 
           <a-form-item :label="$t('legal.identify-number')" field="identify">
-            <a-input
+            <UiInput
               v-model="userForm.identify"
-              :max-length="18"
+              :maxlength="18"
               show-word-limit
               :placeholder="$t('legal-form.placeholder.identify')"
-              allow-clear
+              clearable
               style="width: 450px"
             />
           </a-form-item>
@@ -247,9 +247,9 @@ function createUploadHandler(assign: (url: string) => void) {
           </a-form-item>
 
           <a-form-item>
-            <a-button type="primary" size="large" html-type="submit">
+            <UiButton variant="primary" size="large" html-type="submit">
               {{ $t('legal.update-info') }}
-            </a-button>
+            </UiButton>
           </a-form-item>
         </a-form>
 
@@ -262,21 +262,21 @@ function createUploadHandler(assign: (url: string) => void) {
           @submit="submitCorp"
         >
           <a-form-item :label="$t('legal.label.corp-name')" field="name">
-            <a-input
+            <UiInput
               v-model="corpForm.name"
               :placeholder="$t('legal.placeholder.corp-name')"
-              allow-clear
+              clearable
               style="width: 450px"
             />
           </a-form-item>
 
           <a-form-item :label="$t('legal.label.cert-number')" field="identify">
-            <a-input
+            <UiInput
               v-model="corpForm.identify"
-              :max-length="18"
+              :maxlength="18"
               show-word-limit
               :placeholder="$t('legal.placeholder.corp-identify')"
-              allow-clear
+              clearable
               style="width: 450px"
             />
           </a-form-item>
@@ -294,9 +294,9 @@ function createUploadHandler(assign: (url: string) => void) {
           </a-form-item>
 
           <a-form-item>
-            <a-button type="primary" size="large" html-type="submit">
+            <UiButton variant="primary" size="large" html-type="submit">
               {{ $t('legal.update-info') }}
-            </a-button>
+            </UiButton>
           </a-form-item>
         </a-form>
       </div>

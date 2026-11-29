@@ -71,18 +71,18 @@ function getMemberTypeLabel(member: Member) {
     >
       <i v-if="selected" class="i-carbon-checkmark" />
     </span>
-    <a-avatar :image-url="member.avatar?.replace(/^https?:/, '')" :size="32">
+    <UiAvatar :src="member.avatar?.replace(/^https?:/, '')" :size="32">
       <i class="i-carbon-user" />
-    </a-avatar>
+    </UiAvatar>
     <span class="min-w-0 flex-1">
       <span class="org-tree-member-item__title">
         <span truncate>{{ props.memberTitle(member) }}</span>
-        <a-tag :color="isMemberOnline(member) ? 'green' : 'gray'" size="small">
+        <UiTag :color="isMemberOnline(member) ? 'green' : 'gray'" size="small">
           {{ isMemberOnline(member) ? t('online') : t('offline') }}
-        </a-tag>
-        <a-tag v-if="getMemberTypeLabel(member)" color="blue" size="small">
+        </UiTag>
+        <UiTag v-if="getMemberTypeLabel(member)" color="blue" size="small">
           {{ getMemberTypeLabel(member) }}
-        </a-tag>
+        </UiTag>
       </span>
       <span class="org-tree-member-item__meta">
         {{ t('weila-number-with-value', { num: formatMemberMeta(member) }) }}

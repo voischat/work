@@ -76,8 +76,8 @@ async function handleSelect(payload: {
 
 <template>
   <div class="w-full">
-    <a-button
-      type="primary"
+    <UiButton
+      variant="primary"
       long
       size="large"
       class="justify-center flex items-center gap-2 text-base"
@@ -87,7 +87,7 @@ async function handleSelect(payload: {
         <i class="i-carbon-chat" />
       </template>
       <span>{{ $t('chat.start-conversation') }}</span>
-    </a-button>
+    </UiButton>
   </div>
 
   <ChatSessionPickerModal

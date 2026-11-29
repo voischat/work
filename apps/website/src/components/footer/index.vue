@@ -11,11 +11,11 @@ const { toggle: toggleLocales } = useToggleLocales()
   <a-layout-footer flex="~ col center" p4 gap2 text-center>
     <p v-if="isDev">
       <a-tooltip :content="t('settings.language')">
-        <a-button class="nav-btn" type="outline" shape="circle" @click="toggleLocales">
+        <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
           <template #icon>
             <i class="i-carbon-translate" />
           </template>
-        </a-button>
+        </UiButton>
       </a-tooltip>
     </p>
     <p>

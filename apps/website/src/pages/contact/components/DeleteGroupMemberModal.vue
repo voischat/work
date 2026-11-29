@@ -42,7 +42,7 @@ const { mutateAsync, isPending } = useWeilaMutation<{
 </script>
 
 <template>
-  <ModalTrigger v-if="hasTrigger" v-model:open="open" :trigger="{ status: 'danger' }" :title=" t('delete.modal.title') ">
+  <ModalTrigger v-if="hasTrigger" v-model:open="open" :trigger="{ intent: 'danger' }" :title=" t('delete.modal.title') ">
     <slot />
     <template #content>
       <a-list my-4>
@@ -52,14 +52,14 @@ const { mutateAsync, isPending } = useWeilaMutation<{
       </a-list>
     </template>
     <template #footer>
-      <a-button
-        type="primary" :loading="isPending" :disabled="!member" @click="() => mutateAsync({
+      <UiButton
+        variant="primary" :loading="isPending" :disabled="!member" @click="() => mutateAsync({
           group_id: groupId,
           user_id: member?.user_id,
         })"
       >
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </template>
   </ModalTrigger>
   <a-modal
@@ -75,17 +75,17 @@ const { mutateAsync, isPending } = useWeilaMutation<{
       </a-list-item>
     </a-list>
     <template #footer>
-      <a-button :disabled="isPending" @click="open = false">
+      <UiButton :disabled="isPending" @click="open = false">
         {{ t('button.cancel') }}
-      </a-button>
-      <a-button
-        type="primary" :loading="isPending" :disabled="!member" @click="() => mutateAsync({
+      </UiButton>
+      <UiButton
+        variant="primary" :loading="isPending" :disabled="!member" @click="() => mutateAsync({
           group_id: groupId,
           user_id: member?.user_id,
         })"
       >
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </template>
   </a-modal>
 </template>

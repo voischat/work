@@ -41,16 +41,16 @@ const submit = handleSubmit((values: any) => {
 </script>
 
 <template>
-  <ModalTrigger v-model:open="open" :trigger="{ type: 'primary' }" :title=" t('button.create-dept') ">
+  <ModalTrigger v-model:open="open" :trigger="{ variant: 'primary' }" :title=" t('button.create-dept') ">
     <template #content>
       <a-form :rules :model="form" @submit="submit">
         <a-form-item field="name" :label="t('org-form.name.label')">
-          <a-input v-model="form.name" :max-length="20" show-word-limit />
+          <UiInput v-model="form.name" :maxlength="20" show-word-limit />
         </a-form-item>
 
-        <a-button type="primary" mla w-fit :loading="isPending" html-type="submit">
+        <UiButton variant="primary" mla w-fit :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form>
     </template>
   </ModalTrigger>

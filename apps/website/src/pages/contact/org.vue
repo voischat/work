@@ -49,19 +49,19 @@ const selfInfoStore = useSelfInfoStore()
               </h1>
               <div space-x-2>
                 <CertificationTag v-if="selfInfoStore.isOwner" show-full-status />
-                <a-tag>
+                <UiTag>
                   {{ vip?.name }} <span v-if="vip?.level">({{ new Date(corp.vip_expired * 1000).toLocaleDateString() }})</span>
-                </a-tag>
+                </UiTag>
               </div>
             </div>
           </div>
 
-          <a-space v-if="selfInfoStore.isOwner">
+          <UiSpace v-if="selfInfoStore.isOwner">
             <EditCorpModal />
-            <a-button type="primary" @click="$router.push('/contact/legal')">
+            <UiButton variant="primary" @click="$router.push('/contact/legal')">
               {{ $t('org.auth') }}
-            </a-button>
-          </a-space>
+            </UiButton>
+          </UiSpace>
         </header>
       </div>
       <div grid="~ cols-4 gap-2" my4>

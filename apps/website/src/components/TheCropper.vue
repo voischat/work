@@ -95,9 +95,9 @@ function save() {
       <ToolbarSeparator class="mx-[10px] w-[1px] bg-gray dark:bg-black/50" />
 
       <ToolbarButton style="margin-left: auto">
-        <a-button type="primary" rounded :loading="isLoading" @click="() => save()">
+        <UiButton variant="primary" rounded :loading="isLoading" @click="() => save()">
           {{ t('button.save') }}
-        </a-button>
+        </UiButton>
       </ToolbarButton>
     </ToolbarRoot>
   </div>

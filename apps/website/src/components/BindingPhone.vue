@@ -63,28 +63,28 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
 
     <a-form style="margin: 0 auto; width: fit-content;" :model="form" :rules layout="vertical" @submit="submit">
       <a-form-item field="phone" hide-label>
-        <a-input-group>
+        <UiInputGroup>
           <a-select v-model="form.country_code" style="width: 100px" :placeholder="t('binding-phone-form.placeholder.country-code')">
             <a-option value="86" label="+86" />
             <a-option value="852" label="+852" />
             <a-option value="853" label="+853" />
             <a-option value="886" label="+886" />
           </a-select>
-          <a-input
+          <UiInput
             v-model="form.phone"
             :placeholder="t('binding-phone-form.placeholder.phone')"
-            allow-clear
+            clearable
           />
-        </a-input-group>
+        </UiInputGroup>
       </a-form-item>
 
       <a-form-item field="country_code">
         <div flex gap2>
-          <a-input
+          <UiInput
             v-model="verifyImageAnswer"
             :placeholder="t('binding-phone-form.placeholder.image-verifycode')"
-            allow-clear
-            :max-length="6"
+            clearable
+            :maxlength="6"
           />
           <img v-if="verifyImageData?.image" :src="verifyImageData.image" w-30 @click="() => refreshImageCode()">
         </div>
@@ -92,10 +92,10 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
 
       <a-form-item field="verifycode">
         <div flex gap2>
-          <a-input
+          <UiInput
             v-model="form.verifycode"
             :placeholder="t('binding-phone-form.placeholder.sms-verifycode')"
-            allow-clear
+            clearable
           />
           <SendSmsButton
             :opts="{
@@ -110,9 +110,9 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
       </a-form-item>
 
       <a-form-item>
-        <a-button mla type="primary" html-type="submit" :loading="isPending">
+        <UiButton mla variant="primary" html-type="submit" :loading="isPending">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form-item>
     </a-form>
   </a-modal>
