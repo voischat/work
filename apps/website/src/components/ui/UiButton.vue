@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UiButtonProps } from './button'
+import { Button as UiSdkButton } from '@ui-sdk/vue/button'
 import { computed, useSlots } from 'vue'
 
 const props = withDefaults(defineProps<UiButtonProps>(), {
@@ -30,14 +31,18 @@ const classes = computed(() => [
   props.loading && 'ui-btn-loading',
   iconOnly.value && 'ui-btn-only-icon',
 ])
+
+function onClick(event: MouseEvent) {
+  emit('click', event)
+}
 </script>
 
 <template>
-  <button
+  <UiSdkButton
     :type="htmlType"
     :class="classes"
     :disabled="disabled || loading"
-    @click="emit('click', $event)"
+    @click="onClick"
   >
     <span v-if="loading" class="ui-btn-icon ui-btn-spinner" aria-hidden="true" />
     <span v-else-if="$slots.icon" class="ui-btn-icon">
@@ -46,7 +51,7 @@ const classes = computed(() => [
     <span v-if="$slots.default" class="ui-btn-label">
       <slot />
     </span>
-  </button>
+  </UiSdkButton>
 </template>
 
 <style scoped>

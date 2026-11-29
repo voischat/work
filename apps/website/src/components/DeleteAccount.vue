@@ -114,11 +114,11 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
         <UiPopconfirm
           :content="t('delete-account-form.confirm-content')"
           type="warning"
+          trigger-class="mla"
+          :trigger-loading="isPending"
           @ok="confirmSubmit"
         >
-          <UiButton mla variant="primary" :loading="isPending">
-            {{ t('button.submit') }}
-          </UiButton>
+          {{ t('button.submit') }}
         </UiPopconfirm>
       </UiFormItem>
     </UiForm>
