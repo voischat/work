@@ -29,7 +29,6 @@ import {
   WL_GroupJoinInfo,
   WL_GroupMemberDeleteInfo,
 } from 'main/external-data'
-import { AsyncTime } from 'main/utils'
 import { WLGroupAttributeInfo } from 'proto/pb-wrapper-data'
 import type { WLBuildMsgRet } from 'proto/pb-wrapper-data'
 
@@ -42,12 +41,12 @@ type GroupResponseRoute = (
 
 type GroupNotificationRoute = (groupMessage: WL.Group.IGroupMessage | null | undefined) => void
 
-export default class WLGroupModule {
-  private readonly responseRoutes = new Map<number, GroupResponseRoute>([
+export function createGroupModule(coreInterface: WL_CoreInterface) {
+  const responseRoutes = new Map<number, GroupResponseRoute>([
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GET_GROUPVERSION,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGetGroupVersion : null,
@@ -57,7 +56,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GET_GROUPATTRIBUTE,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGetGroupAttribute : null,
@@ -67,7 +66,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GET_GROUPINFO,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGetGroupInfo : null,
@@ -77,7 +76,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GET_MEMBER_USERINFO,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGetMemberUserInfo : null,
@@ -87,7 +86,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_BROADCAST,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGroupBroadcast : null,
@@ -97,25 +96,25 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_DELETE_GROUP,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_ANSWER_GROUP_INVITE,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_DELETE_MEMBER,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GET_ONLINE_MEMBER,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGetGroupOnlineMember : null,
@@ -125,7 +124,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_CREATE_GROUP,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspCreateGroup : null,
@@ -135,13 +134,13 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_ANSWER_GROUP_JOIN,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_CHANGE_GROUPATTRIBUTE,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspChangeGroupAttribute : null,
@@ -151,7 +150,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GET_SUB_GROUPATTRIBUTE,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGetSubGroupAttribute : null,
@@ -161,7 +160,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GROUP_INVITE,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGroupInvite : null,
@@ -171,7 +170,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_ADD_SUB_MEMBER,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspAddSubMember : null,
@@ -181,7 +180,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GROUP_JOIN,
       (serviceHead, groupMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           groupMessage ? groupMessage.rspGroupJoin : null,
@@ -191,7 +190,7 @@ export default class WLGroupModule {
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_CHANGE_MEMBERINFO,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           serviceHead.resultCode === 0,
@@ -200,53 +199,48 @@ export default class WLGroupModule {
     ],
   ])
 
-  private readonly notificationRoutes = new Map<number, GroupNotificationRoute>([
+  const notificationRoutes = new Map<number, GroupNotificationRoute>([
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GROUP_INVITE,
-      (groupMessage) => this.onNtfGroupInvite(groupMessage),
+      (groupMessage) => onNtfGroupInvite(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_GROUP_JOIN,
-      (groupMessage) => this.onNtfGroupJoin(groupMessage),
+      (groupMessage) => onNtfGroupJoin(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_CHANGE_GROUPATTRIBUTE,
-      (groupMessage) => this.onNtfChangeGroupAttribute(groupMessage),
+      (groupMessage) => onNtfChangeGroupAttribute(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_CHANGE_MEMBERINFO,
-      (groupMessage) => this.onNtfChangeMemberInfo(groupMessage),
+      (groupMessage) => onNtfChangeMemberInfo(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_DELETE_GROUP,
-      (groupMessage) => this.onNtfDeleteGroup(groupMessage),
+      (groupMessage) => onNtfDeleteGroup(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_DELETE_MEMBER,
-      (groupMessage) => this.onNtfDeleteMember(groupMessage),
+      (groupMessage) => onNtfDeleteMember(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_NEW_MEMBER,
-      (groupMessage) => this.onNtfNewMember(groupMessage),
+      (groupMessage) => onNtfNewMember(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_ANSWER_GROUP_JOIN,
-      (groupMessage) => this.onNtfAnswerGroupJoin(groupMessage),
+      (groupMessage) => onNtfAnswerGroupJoin(groupMessage),
     ],
     [
       WL.Group.GroupCommandId.GROUP_COMMAND_ANSWER_GROUP_INVITE,
-      (groupMessage) => this.onNtfAnswerGroupInvite(groupMessage),
+      (groupMessage) => onNtfAnswerGroupInvite(groupMessage),
     ],
   ])
 
-  constructor(private coreInterface: WL_CoreInterface) {
-    this.coreInterface.registerPbMsgHandler(
-      WL.Service.ServiceID.SERVICE_GROUP,
-      this.onPbMsgHandler.bind(this),
-    )
-  }
+  coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_GROUP, onPbMsgHandler)
 
-  private onPbMsgHandler(data: WL.Service.IServiceMessage): void {
+  function onPbMsgHandler(data: WL.Service.IServiceMessage): void {
     const serviceHead = data.serviceHead
 
     if (!serviceHead) return
@@ -256,26 +250,26 @@ export default class WLGroupModule {
     if (commandId === undefined || commandId === null) return
 
     if (serviceHead.commandType === WL.Service.CommandType.COMMAND_RESPONSE) {
-      const route = this.responseRoutes.get(commandId)
+      const route = responseRoutes.get(commandId)
 
       if (route) route(serviceHead, data.groupMessage)
     } else if (serviceHead.commandType === WL.Service.CommandType.COMMAND_NOTIFY) {
-      log.info('WLGroupModule', data)
+      log.info('createGroupModule', data)
 
-      const route = this.notificationRoutes.get(commandId)
+      const route = notificationRoutes.get(commandId)
 
       if (route) route(data.groupMessage)
     }
   }
 
-  private onNtfGroupInvite(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfGroupInvite(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfGroupInvite = groupMessage?.ntfGroupInvite
 
     if (!ntfGroupInvite) return
 
     void (async () => {
       const groupId = Long.fromValue(ntfGroupInvite.groupId ?? 0).toString(10)
-      const groupInfo = await this.getGroupAttribute(groupId)
+      const groupInfo = await getGroupAttribute(groupId)
       const invitorUserInfo = ntfGroupInvite.userInfo
 
       if (!invitorUserInfo) return
@@ -304,13 +298,13 @@ export default class WLGroupModule {
         id: notificationId,
       }
 
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
     })().catch((reason) => {
       log.error('保存群邀请通知失败', reason)
     })
   }
 
-  private onNtfGroupJoin(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfGroupJoin(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfGroupJoin = groupMessage?.ntfGroupJoin
 
     if (!ntfGroupJoin) return
@@ -347,13 +341,15 @@ export default class WLGroupModule {
         id: notificationId,
       }
 
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
     })().catch((reason) => {
       log.error('保存群加入通知失败', reason)
     })
   }
 
-  private onNtfChangeGroupAttribute(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfChangeGroupAttribute(
+    groupMessage: WL.Group.IGroupMessage | null | undefined,
+  ): void {
     const ntfChangeGroupAttribute = groupMessage?.ntfChangeGroupAttribute
 
     if (!ntfChangeGroupAttribute) return
@@ -443,14 +439,14 @@ export default class WLGroupModule {
 
         await db.putGroup(groupInfo)
         log.info('群属性变更了:', groupId)
-        this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_MODIFIED_IND, groupInfo)
+        coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_MODIFIED_IND, groupInfo)
       })
       .catch((reason) => {
         log.error('保存群属性异常:' + reason)
       })
   }
 
-  private onNtfChangeMemberInfo(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfChangeMemberInfo(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfChangeMemberInfo = groupMessage?.ntfChangeMemberInfo
 
     if (!ntfChangeMemberInfo) return
@@ -507,10 +503,7 @@ export default class WLGroupModule {
 
           await db.putMemberInfo(memberInfo)
           log.info('群成员变更了')
-          this.coreInterface.sendExtEvent(
-            WL_ExtEventID.WL_EXT_GROUP_MEMBERS_MODIFIED_IND,
-            memberInfo,
-          )
+          coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_MEMBERS_MODIFIED_IND, memberInfo)
         }
       })
       .catch((reason) => {
@@ -518,7 +511,7 @@ export default class WLGroupModule {
       })
   }
 
-  private onNtfDeleteGroup(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfDeleteGroup(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfDeleteGroup = groupMessage?.ntfDeleteGroup
 
     if (!ntfDeleteGroup) return
@@ -530,14 +523,14 @@ export default class WLGroupModule {
     WeilaDB.getInstance()
       .delGroups([groupId])
       .then(() => {
-        this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_DELETED_IND, groupId)
+        coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_DELETED_IND, groupId)
       })
       .catch((reason) => {
         log.error('删除群失败', reason)
       })
   }
 
-  private onNtfDeleteMember(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfDeleteMember(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfDeleteMember = groupMessage?.ntfDeleteMember
 
     if (!ntfDeleteMember) return
@@ -556,14 +549,14 @@ export default class WLGroupModule {
           userIdList,
         }
 
-        this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_MEMBER_DELETED_IND, info)
+        coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_GROUP_MEMBER_DELETED_IND, info)
       })
       .catch((reason) => {
         log.error('删除群成员异常:' + reason)
       })
   }
 
-  private onNtfNewMember(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfNewMember(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfNewMember = groupMessage?.ntfNewMember
 
     if (!ntfNewMember) return
@@ -593,7 +586,7 @@ export default class WLGroupModule {
 
       log.info('保存群成员信息')
 
-      this.coreInterface.sendExtEvent(
+      coreInterface.sendExtEvent(
         WL_ExtEventID.WL_EXT_GROUP_NEW_MEMBER_JOINED_IND,
         ntfNewMember.memberInfoList,
       )
@@ -602,7 +595,7 @@ export default class WLGroupModule {
     })
   }
 
-  private onNtfAnswerGroupJoin(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfAnswerGroupJoin(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfAnswerJoin = groupMessage?.ntfAnswerGroupJoin
 
     if (!ntfAnswerJoin) return
@@ -610,7 +603,7 @@ export default class WLGroupModule {
     void (async () => {
       const db = WeilaDB.getInstance()
 
-      const answerGroupJoin: WL_GroupAnswerJoinInfo = {
+      const answerJoinInfo: WL_GroupAnswerJoinInfo = {
         status: dbEnum<WL_AnswerStatus>(ntfAnswerJoin.status),
         groupInfo: await db.getGroup(Long.fromValue(ntfAnswerJoin.groupId ?? 0).toString(10)),
         joinUserInfo: await db.getUser(ntfAnswerJoin.joinId ?? 0),
@@ -620,7 +613,7 @@ export default class WLGroupModule {
 
       const notification = {
         notificationType: WL_IDbNotificationType.GROUP_ANSWER_JOIN_NOTIFICATION,
-        data: answerGroupJoin,
+        data: answerJoinInfo,
         createTime: new Date().getTime() / 1000,
       }
 
@@ -631,13 +624,13 @@ export default class WLGroupModule {
         id: notificationId,
       }
 
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
     })().catch((reason) => {
       log.error('保存群同意加入通知失败', reason)
     })
   }
 
-  private onNtfAnswerGroupInvite(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
+  function onNtfAnswerGroupInvite(groupMessage: WL.Group.IGroupMessage | null | undefined): void {
     const ntfAnswerInvite = groupMessage?.ntfAnswerGroupInvite
 
     if (!ntfAnswerInvite) return
@@ -666,17 +659,17 @@ export default class WLGroupModule {
         id: notificationId,
       }
 
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_NOTIFICATION_IND, savedNotification)
     })().catch((reason) => {
       log.error('保存群同意邀请通知失败', reason)
     })
   }
 
-  public async getGroupFromServer(groupId: string): Promise<WL_IDbGroup | undefined> {
+  async function getGroupFromServer(groupId: string): Promise<WL_IDbGroup | undefined> {
     const buildMsgRet = WeilaPBGroupWrapper.buildGetGroupInfoReq(Long.fromValue(groupId), 0)
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Group.IRspGetGroupInfo = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Group.IRspGetGroupInfo = await coreInterface.sendPbMsg(buildMsgRet)
 
       if (!rsp?.groupAttribute) {
         log.error('获取群信息失败，服务端未返回群属性:', { groupId, rsp })
@@ -700,8 +693,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  @AsyncTime()
-  public async initGroups(): Promise<boolean> {
+  async function initGroups(): Promise<boolean> {
     const getGroupVersionBuild = WeilaPBGroupWrapper.buildGetGroupVersionReq()
     const dbInstance: WeilaDB = WeilaDB.getInstance()
 
@@ -711,7 +703,7 @@ export default class WLGroupModule {
       const allUserIds: number[] = []
       const allUserInfos: WL_IDbUserInfo[] = []
 
-      const groupVerMsgData: WL.Group.IRspGetGroupVersion = await this.coreInterface.sendPbMsg(
+      const groupVerMsgData: WL.Group.IRspGetGroupVersion = await coreInterface.sendPbMsg(
         getGroupVersionBuild,
         30000,
       )
@@ -760,7 +752,7 @@ export default class WLGroupModule {
           )
 
           if (buildGroupInfo.resultCode === 0) {
-            const rspGroupInfo: WL.Group.IRspGetGroupInfo = await this.coreInterface.sendPbMsg(
+            const rspGroupInfo: WL.Group.IRspGetGroupInfo = await coreInterface.sendPbMsg(
               buildGroupInfo,
               30000,
             )
@@ -802,7 +794,7 @@ export default class WLGroupModule {
 
                 if (buildGetUser.resultCode === 0) {
                   const userRawInfos: WL.Group.IRspGetMemberUserInfo =
-                    await this.coreInterface.sendPbMsg(buildGetUser, 30000)
+                    await coreInterface.sendPbMsg(buildGetUser, 30000)
 
                   const userInfos = dbInstance.convertFromUserRaw(userRawInfos.userInfoList ?? [])
                   allUserInfos.push(...userInfos)
@@ -825,10 +817,10 @@ export default class WLGroupModule {
         msg: 'SDK.SavingMembers',
       }
 
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_DATA_PREPARE_IND, ind)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_DATA_PREPARE_IND, ind)
       await dbInstance.putMemberInfos(allMemberInfos)
       ind.msg = 'SDK.SavingUsers'
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_DATA_PREPARE_IND, ind)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_DATA_PREPARE_IND, ind)
       await dbInstance.putUserInfos(allUserInfos)
 
       return true
@@ -837,7 +829,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + getGroupVersionBuild.resultCode)
   }
 
-  public async getGroupUserInfosFromServer(groupId: string, userIds: number[]): Promise<boolean> {
+  async function getGroupUserInfosFromServer(groupId: string, userIds: number[]): Promise<boolean> {
     const buildResult = WeilaPBGroupWrapper.buildGetGroupMemberInfoReq(
       Long.fromValue(groupId),
       userIds,
@@ -845,7 +837,7 @@ export default class WLGroupModule {
 
     if (buildResult.resultCode === 0) {
       const rspMemberInfo: WL.Group.IRspGetMemberUserInfo =
-        await this.coreInterface.sendPbMsg(buildResult)
+        await coreInterface.sendPbMsg(buildResult)
 
       const userInfos = WeilaDB.getInstance().convertFromUserRaw(rspMemberInfo.userInfoList ?? [])
       await WeilaDB.getInstance().putUserInfos(userInfos)
@@ -856,7 +848,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildResult.resultCode)
   }
 
-  public async createGroup(
+  async function createGroup(
     name: string,
     groupType: number,
     avatar: string,
@@ -879,8 +871,7 @@ export default class WLGroupModule {
     )
 
     if (buildResult.resultCode === 0) {
-      const rspCreateGroup: WL.Group.IRspCreateGroup =
-        await this.coreInterface.sendPbMsg(buildResult)
+      const rspCreateGroup: WL.Group.IRspCreateGroup = await coreInterface.sendPbMsg(buildResult)
 
       const groupAttribute = rspCreateGroup.groupAttribute
 
@@ -907,11 +898,11 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildResult.resultCode)
   }
 
-  public async inviteUser(groupId: string, userIdList: number[]): Promise<boolean> {
+  async function inviteUser(groupId: string, userIdList: number[]): Promise<boolean> {
     const buildResult = WeilaPBGroupWrapper.buildGroupInviteReq(Long.fromValue(groupId), userIdList)
 
     if (buildResult.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildResult)
+      await coreInterface.sendPbMsg(buildResult)
 
       return true
     }
@@ -919,12 +910,12 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildResult.resultCode)
   }
 
-  public async getGroupOnlineMembers(groupId: string): Promise<number[]> {
+  async function getGroupOnlineMembers(groupId: string): Promise<number[]> {
     const buildResult = WeilaPBGroupWrapper.buildGetGroupOnlineMemberReq(Long.fromValue(groupId))
 
     if (buildResult.resultCode === 0) {
       const rspOnlineMember: WL.Group.IRspGetGroupOnlineMember =
-        await this.coreInterface.sendPbMsg(buildResult)
+        await coreInterface.sendPbMsg(buildResult)
 
       return rspOnlineMember.userIdList ?? []
     }
@@ -932,7 +923,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildResult.resultCode)
   }
 
-  public async answerGroupInvitation(
+  async function answerGroupInvitation(
     groupId: string,
     inviterId: number,
     status: number,
@@ -944,7 +935,7 @@ export default class WLGroupModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildMsgRet)
+      await coreInterface.sendPbMsg(buildMsgRet)
 
       return true
     }
@@ -952,7 +943,11 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async answerGroupJoin(groupId: string, joinId: number, status: number): Promise<boolean> {
+  async function answerGroupJoin(
+    groupId: string,
+    joinId: number,
+    status: number,
+  ): Promise<boolean> {
     const buildMsgRet = WeilaPBGroupWrapper.buildGroupAnswerJoinReq(
       Long.fromValue(groupId),
       joinId,
@@ -960,7 +955,7 @@ export default class WLGroupModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildMsgRet)
+      await coreInterface.sendPbMsg(buildMsgRet)
 
       return true
     }
@@ -968,11 +963,11 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async getGroupAttribute(groupId: string): Promise<WL_IDbGroup> {
+  async function getGroupAttribute(groupId: string): Promise<WL_IDbGroup> {
     const buildMsgRet = WeilaPBGroupWrapper.buildGetGroupAttributeReq(Long.fromValue(groupId))
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Group.IRspGetGroupAttribute = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Group.IRspGetGroupAttribute = await coreInterface.sendPbMsg(buildMsgRet)
 
       const groupInfos = WeilaDB.getInstance().convertFromGroupRaw(rsp.groupAttrList ?? [])
 
@@ -982,12 +977,12 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async deleteGroupMembers(groupId: string, userIds: number[]): Promise<boolean> {
+  async function deleteGroupMembers(groupId: string, userIds: number[]): Promise<boolean> {
     const buildMsgRet = WeilaPBGroupWrapper.buildDelGroupMemebrReq(Long.fromValue(groupId), userIds)
 
     if (buildMsgRet.resultCode === 0) {
-      const loginUserInfo = this.coreInterface.getLoginUserInfo()
-      await this.coreInterface.sendPbMsg(buildMsgRet)
+      const loginUserInfo = coreInterface.getLoginUserInfo()
+      await coreInterface.sendPbMsg(buildMsgRet)
       const index = userIds.indexOf(loginUserInfo.userId)
 
       if (index !== -1) {
@@ -1002,13 +997,13 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async dismissGroup(groupId: string): Promise<boolean> {
+  async function dismissGroup(groupId: string): Promise<boolean> {
     log.info('删除群ID:', groupId)
     const buildMsgRet = WeilaPBGroupWrapper.buildDelGroupReq(Long.fromValue(groupId))
 
     if (buildMsgRet.resultCode === 0) {
       try {
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+        await coreInterface.sendPbMsg(buildMsgRet)
       } finally {
         await WeilaDB.getInstance().delGroups([groupId])
       }
@@ -1019,7 +1014,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async changeGroupOwner(groupId: string, ownerUserId: number): Promise<boolean> {
+  async function changeGroupOwner(groupId: string, ownerUserId: number): Promise<boolean> {
     log.info('更换群主', groupId, ownerUserId)
 
     const attributes: WLGroupAttributeInfo = {
@@ -1030,7 +1025,7 @@ export default class WLGroupModule {
     const buildMsgRet = WeilaPBGroupWrapper.buildChangeGroupAttributeReq(attributes)
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Group.IRspChangeGroupAttribute = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Group.IRspChangeGroupAttribute = await coreInterface.sendPbMsg(buildMsgRet)
 
       const groupAttribute = rsp.groupAttribute
 
@@ -1053,7 +1048,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async joinGroup(
+  async function joinGroup(
     groupId: string,
     detail?: string,
     password?: string,
@@ -1075,7 +1070,7 @@ export default class WLGroupModule {
     )
 
     if (buildMsgRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildMsgRet)
+      await coreInterface.sendPbMsg(buildMsgRet)
 
       return true
     }
@@ -1083,7 +1078,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async quitGroup(groupId: string, subUserId?: number): Promise<boolean> {
+  async function quitGroup(groupId: string, subUserId?: number): Promise<boolean> {
     log.info('退出群ID', groupId)
 
     const groupInfo = await WeilaDB.getInstance().getGroup(groupId)
@@ -1093,7 +1088,7 @@ export default class WLGroupModule {
     }
 
     if (
-      groupInfo.ownerId === this.coreInterface.getLoginUserInfo().userId &&
+      groupInfo.ownerId === coreInterface.getLoginUserInfo().userId &&
       groupInfo.memberCount > 1
     ) {
       return Promise.reject(new Error('Not Allow'))
@@ -1109,12 +1104,12 @@ export default class WLGroupModule {
       )
     } else {
       buildMsgRet = WeilaPBGroupWrapper.buildDelGroupMemebrReq(Long.fromValue(groupId), [
-        this.coreInterface.getLoginUserInfo().userId,
+        coreInterface.getLoginUserInfo().userId,
       ])
     }
 
     if (buildMsgRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildMsgRet)
+      await coreInterface.sendPbMsg(buildMsgRet)
       await WeilaDB.getInstance().delGroups([groupId])
 
       return true
@@ -1123,7 +1118,7 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async changeMemberType(
+  async function changeMemberType(
     groupId: string,
     memberUserId: number,
     memberType: number,
@@ -1150,7 +1145,7 @@ export default class WLGroupModule {
     if (buildMsgRet.resultCode !== 0)
       return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
 
-    await this.coreInterface.sendPbMsg(buildMsgRet)
+    await coreInterface.sendPbMsg(buildMsgRet)
 
     memberInfo.memberType = nextMemberType
     await WeilaDB.getInstance().putMemberInfo(memberInfo)
@@ -1158,12 +1153,12 @@ export default class WLGroupModule {
     return true
   }
 
-  public async getDeviceSubGroups(subUserId: number): Promise<WL_IDbGroup[]> {
+  async function getDeviceSubGroups(subUserId: number): Promise<WL_IDbGroup[]> {
     const buildMsgRet = WeilaPBGroupWrapper.buildGetSubDeviceGroupAttributes(subUserId)
 
     if (buildMsgRet.resultCode === 0) {
       const rspGetSubGroupAttribute: WL.Group.IRspGetSubGroupAttribute =
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+        await coreInterface.sendPbMsg(buildMsgRet)
 
       let groupList: WL_IDbGroup[] = []
 
@@ -1177,15 +1172,47 @@ export default class WLGroupModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async addSubDeviceMember(groupId: string, userIds: number[]): Promise<number[]> {
+  async function addSubDeviceMember(groupId: string, userIds: number[]): Promise<number[]> {
     const buildMsgRet = WeilaPBGroupWrapper.buildAddSubMemberReq(Long.fromValue(groupId), userIds)
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Group.IRspAddSubMember = await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rsp: WL.Group.IRspAddSubMember = await coreInterface.sendPbMsg(buildMsgRet)
 
       return rsp.failUserIdList ?? []
     }
 
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
+
+  return {
+    onPbMsgHandler,
+    onNtfGroupInvite,
+    onNtfGroupJoin,
+    onNtfChangeGroupAttribute,
+    onNtfChangeMemberInfo,
+    onNtfDeleteGroup,
+    onNtfDeleteMember,
+    onNtfNewMember,
+    onNtfAnswerGroupJoin,
+    onNtfAnswerGroupInvite,
+    getGroupFromServer,
+    initGroups,
+    getGroupUserInfosFromServer,
+    createGroup,
+    inviteUser,
+    getGroupOnlineMembers,
+    answerGroupInvitation,
+    answerGroupJoin,
+    getGroupAttribute,
+    deleteGroupMembers,
+    dismissGroup,
+    changeGroupOwner,
+    joinGroup,
+    quitGroup,
+    changeMemberType,
+    getDeviceSubGroups,
+    addSubDeviceMember,
+  }
 }
+
+export type GroupModule = ReturnType<typeof createGroupModule>

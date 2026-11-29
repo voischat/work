@@ -67,7 +67,8 @@ import WLLoginModule from 'main/login'
 import { createSessionModule } from 'main/session'
 import type { SessionModule } from 'main/session'
 import WLFriendModule from 'main/friend'
-import WLGroupModule from 'main/group'
+import { createGroupModule } from 'main/group'
+import type { GroupModule } from 'main/group'
 import WLLocationModule from 'main/location'
 import WLUserModule from 'main/user'
 import { WeilaDB } from 'db/db'
@@ -153,7 +154,7 @@ class WeilaCore implements WL_CoreInterface {
   loginModule: WLLoginModule
   sessionModule: SessionModule
   friendModule: WLFriendModule
-  groupModule: WLGroupModule
+  groupModule: GroupModule
   businessModule: WLBusinessModule
   locationModule: WLLocationModule
   userModule: WLUserModule
@@ -184,7 +185,7 @@ class WeilaCore implements WL_CoreInterface {
 
     this.loginModule = new WLLoginModule(this)
     this.friendModule = new WLFriendModule(this)
-    this.groupModule = new WLGroupModule(this)
+    this.groupModule = createGroupModule(this)
     this.businessModule = new WLBusinessModule(this)
     this.sessionModule = createSessionModule(this)
     this.locationModule = new WLLocationModule(this)

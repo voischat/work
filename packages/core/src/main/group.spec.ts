@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Long from 'long'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLGroupModule from 'main/group'
+import { createGroupModule } from 'main/group'
 import { WeilaPBGroupWrapper } from 'proto/pb-group-wrapper'
 import { WeilaDB } from 'db/db'
 import { WL_IDbNotificationType } from 'db/db-data'
@@ -27,8 +27,7 @@ function makeGroupModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const groupModule = new WLGroupModule(coreInterface)
-  expect(groupModule).toBeInstanceOf(WLGroupModule)
+  const groupModule = createGroupModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_GROUP)
 
@@ -54,7 +53,7 @@ function buildResponse(
   })
 }
 
-describe('WLGroupModule response routing', () => {
+describe('createGroupModule response routing', () => {
   it('routes GROUP_JOIN responses so joinGroup() can resolve', () => {
     const { rspPbMsg, handler } = makeGroupModule()
 
@@ -266,7 +265,7 @@ async function seedUser(db: WeilaDB, userId: number, nick: string) {
   await db.putUserInfo(db.convertFromUserRaw([makeUserRaw(userId, nick)])[0])
 }
 
-describe('WLGroupModule notify handling', () => {
+describe('createGroupModule notify handling', () => {
   it('stores and emits a group invite notification', async () => {
     const { handler, sendPbMsg, sendExtEvent } = makeGroupModule()
     const db = await openDb()
@@ -616,7 +615,7 @@ function captureLoggedErrors() {
   return vi.spyOn(console, 'error').mockImplementation(() => {})
 }
 
-describe('WLGroupModule notify failures', () => {
+describe('createGroupModule notify failures', () => {
   afterEach(() => {
     setLogLevel('silent')
     vi.restoreAllMocks()
@@ -736,7 +735,7 @@ describe('WLGroupModule notify failures', () => {
   })
 })
 
-describe('WLGroupModule changeMemberType', () => {
+describe('createGroupModule changeMemberType', () => {
   it('sends the change and updates the stored member', async () => {
     const { sendPbMsg, groupModule } = makeGroupModule()
     const db = await openDb()
