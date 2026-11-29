@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef } from 'vue'
+import { FileInput, FileInputTrigger } from '@ui-sdk/vue/file-input'
+import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiImagePreview from './UiImagePreview.vue'
 
@@ -37,7 +38,7 @@ const emit = defineEmits<{
   remove: [file: UploadFile]
 }>()
 
-const inputRef = useTemplateRef<HTMLInputElement>('inputRef')
+const pending = shallowRef<File[]>([])
 const previewVisible = shallowRef(false)
 const previewSrc = shallowRef('')
 const { locale } = useI18n()
@@ -49,15 +50,7 @@ const uploadLabel = computed(() => locale.value.startsWith('zh')
 const files = computed(() => props.fileList ?? props.defaultFileList)
 const canAdd = computed(() => files.value.length < (props.limit ?? Number.POSITIVE_INFINITY))
 
-function openPicker() {
-  inputRef.value?.click()
-}
-
-function onChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  const selected = Array.from(input.files ?? [])
-  if (!selected.length)
-    return
+function onFiles(selected: File[]) {
   const capacity = props.limit == null
     ? selected.length
     : Math.max(0, props.limit - files.value.length)
@@ -69,7 +62,7 @@ function onChange(event: Event) {
       onProgress: () => {},
     })
   }
-  input.value = ''
+  pending.value = []
 }
 
 function preview(file: UploadFile) {
@@ -89,16 +82,25 @@ function preview(file: UploadFile) {
         <i class="i-carbon-close" />
       </button>
     </div>
-    <button v-if="canAdd" type="button" class="ui-upload-add" @click="openPicker">
-      <i class="i-carbon-add" />
-      <span v-if="listType !== 'picture-card'">{{ uploadLabel }}</span>
-    </button>
-    <input ref="inputRef" class="ui-upload-input" type="file" accept="image/*" :multiple="multiple" @change="onChange">
+    <FileInput
+      v-if="canAdd"
+      :value="pending"
+      :multiple="multiple"
+      :max-files="limit == null ? undefined : Math.max(1, limit - files.length)"
+      accept="image/*"
+      class="ui-upload-picker"
+      @value-change="onFiles"
+    >
+      <FileInputTrigger class="ui-upload-add">
+        <i class="i-carbon-add" />
+        <span v-if="listType !== 'picture-card'">{{ uploadLabel }}</span>
+      </FileInputTrigger>
+    </FileInput>
     <UiImagePreview v-model="previewVisible" :src="previewSrc" />
   </div>
 </template>
 
-<style scoped>
+<style>
 .ui-upload {
   display: flex;
   flex-wrap: wrap;
@@ -177,6 +179,10 @@ function preview(file: UploadFile) {
 .ui-upload-add:hover {
   color: var(--ui-color-primary);
   border-color: var(--ui-color-primary);
+}
+
+.ui-upload-picker {
+  display: contents;
 }
 
 .ui-upload-input {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Field, FieldError, FieldLabel } from '@ui-sdk/vue/field'
 import { computed, inject, onMounted, onUpdated, useTemplateRef } from 'vue'
 import { formKey } from './form'
 
@@ -20,7 +21,7 @@ const slots = defineSlots<{
 }>()
 
 const form = inject(formKey, undefined)
-const labelRef = useTemplateRef<HTMLElement>('labelRef')
+const labelRef = useTemplateRef<HTMLElement | { $el?: HTMLElement }>('labelRef')
 
 const error = computed(() => props.field ? form?.errors.value[props.field] : undefined)
 const isRequired = computed(() => form?.required(props.field) ?? false)
@@ -36,7 +37,11 @@ const labelStyle = computed(() => {
 function report() {
   if (!props.field || !labelRef.value)
     return
-  form?.reportLabelWidth(labelRef.value.scrollWidth)
+  const el = labelRef.value instanceof HTMLElement
+    ? labelRef.value
+    : labelRef.value.$el
+  if (el)
+    form?.reportLabelWidth(el.scrollWidth)
 }
 
 onMounted(() => {
@@ -52,7 +57,9 @@ onUpdated(report)
 </script>
 
 <template>
-  <div
+  <Field
+    :name="field"
+    :invalid="Boolean(error)"
     class="ui-form-item" :class="[
       vertical && 'ui-form-item-vertical',
       autoLabel && 'ui-form-item-auto',
@@ -61,19 +68,19 @@ onUpdated(report)
     ]"
     :data-field="field"
   >
-    <label v-if="showLabel" ref="labelRef" class="ui-form-item-label" :style="labelStyle">
+    <FieldLabel v-if="showLabel" ref="labelRef" class="ui-form-item-label" :style="labelStyle">
       <span v-if="isRequired && !slots.label" class="ui-form-item-required">*</span>
       <slot name="label">
         {{ label }}
       </slot>
-    </label>
+    </FieldLabel>
     <div class="ui-form-item-control">
       <slot />
-      <div v-if="error" class="ui-form-item-error">
+      <FieldError v-if="error" class="ui-form-item-error">
         {{ error }}
-      </div>
+      </FieldError>
     </div>
-  </div>
+  </Field>
 </template>
 
 <style scoped>

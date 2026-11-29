@@ -91,7 +91,6 @@ declare module 'vue' {
     UiPopover: typeof import('./components/ui/UiPopover.vue')['default']
     UiRadio: typeof import('./components/ui/UiRadio.vue')['default']
     UiRadioGroup: typeof import('./components/ui/UiRadioGroup.vue')['default']
-    UiResizeBox: typeof import('./components/ui/UiResizeBox.vue')['default']
     UiResult: typeof import('./components/ui/UiResult.vue')['default']
     UiSelect: typeof import('./components/ui/UiSelect.vue')['default']
     UiSkeleton: typeof import('./components/ui/UiSkeleton.vue')['default']

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef } from 'vue'
+import { Input, InputClear, InputGroup } from '@ui-sdk/vue/input'
+import { computed, shallowRef } from 'vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string | number
@@ -26,7 +27,6 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const inputRef = useTemplateRef<HTMLInputElement>('inputRef')
 const focused = shallowRef(false)
 
 const value = computed(() => props.modelValue == null
@@ -39,32 +39,30 @@ const classes = computed(() => [
   props.disabled && 'ui-input-disabled',
 ])
 
-function onInput(event: Event) {
-  const next = (event.target as HTMLInputElement).value
+function onValueChange(next: string, details: { reason: string }) {
   emit('update:modelValue', next)
   emit('input', next)
+  if (details.reason === 'clear-press') {
+    emit('change', '')
+    emit('clear')
+  }
 }
 
 function onChange(event: Event) {
   emit('change', (event.target as HTMLInputElement).value)
 }
-
-function clear() {
-  emit('update:modelValue', '')
-  emit('input', '')
-  emit('change', '')
-  emit('clear')
-  inputRef.value?.focus()
-}
 </script>
 
 <template>
-  <span :class="classes">
+  <InputGroup
+    :class="classes"
+    @focusin="focused = true"
+    @focusout="focused = false"
+  >
     <span v-if="$slots.prefix" class="ui-input-prefix">
       <slot name="prefix" />
     </span>
-    <input
-      ref="inputRef"
+    <Input
       class="ui-input-inner"
       :value="value"
       :type="type"
@@ -74,27 +72,22 @@ function clear() {
       :readonly="readonly"
       :maxlength="maxlength"
       :autocomplete="autocomplete"
-      @input="onInput"
+      @value-change="onValueChange"
       @change="onChange"
-      @focus="focused = true"
-      @blur="focused = false"
-    >
+    />
     <span v-if="showWordLimit && maxlength" class="ui-input-count">
       {{ value.length }}/{{ maxlength }}
     </span>
-    <span
-      v-if="clearable && value && !disabled"
-      class="ui-input-clear i-carbon-close-filled"
-      @mousedown.prevent
-      @click.stop="clear"
-    />
+    <InputClear v-if="clearable" class="ui-input-clear" aria-label="Clear">
+      <i class="i-carbon-close-filled" />
+    </InputClear>
     <span v-if="$slots.suffix" class="ui-input-suffix">
       <slot name="suffix" />
     </span>
-  </span>
+  </InputGroup>
 </template>
 
-<style scoped>
+<style>
 .ui-input {
   display: flex;
   align-items: center;
@@ -188,16 +181,22 @@ function clear() {
 }
 
 .ui-input-clear {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   margin-left: 8px;
   color: var(--ui-color-text-3);
   font-size: 12px;
+  background: none;
+  border: 0;
   cursor: pointer;
   visibility: hidden;
 }
 
 .ui-input:hover .ui-input-clear,
-.ui-input-focused .ui-input-clear {
+.ui-input:focus-within .ui-input-clear {
   visibility: visible;
 }
 
