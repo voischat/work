@@ -294,7 +294,7 @@ function selectMember(member: Member, dept: DeptModel) {
 }
 
 .org-tree__dept-row:hover {
-  background: var(--color-fill-2);
+  background: var(--ui-color-fill-2);
 }
 
 .org-tree__dept-button {
@@ -314,7 +314,7 @@ function selectMember(member: Member, dept: DeptModel) {
   width: 16px;
   height: 16px;
   flex: none;
-  color: var(--color-text-3);
+  color: var(--ui-color-text-3);
   transition: transform 0.2s ease;
 }
 
@@ -325,7 +325,7 @@ function selectMember(member: Member, dept: DeptModel) {
   min-width: 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text-1);
+  color: var(--ui-color-text-1);
 }
 
 .org-tree__dept-meta {
@@ -335,11 +335,11 @@ function selectMember(member: Member, dept: DeptModel) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: var(--color-text-3);
+  color: var(--ui-color-text-3);
 }
 
 .org-tree__members {
-  background: var(--color-fill-1);
+  background: var(--ui-color-fill-1);
 }
 
 .org-tree__state {
@@ -347,7 +347,7 @@ function selectMember(member: Member, dept: DeptModel) {
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  color: var(--color-text-3);
+  color: var(--ui-color-text-3);
   font-size: 13px;
 }
 </style>

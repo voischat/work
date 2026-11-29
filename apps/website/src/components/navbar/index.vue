@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
-import { computed, inject, shallowRef } from 'vue'
+import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToggleLocales } from '~/composables/useToggleLocales'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { isDev } from '~/shared'
-import { useAppStore } from '~/stores/app'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { version } from '../../../package.json'
@@ -14,12 +13,8 @@ import DeleteAccount from '../DeleteAccount.vue'
 
 const { t } = useI18n()
 
-const appStore = useAppStore()
 const { logout } = useAuthStore()
 const { isFullscreen, toggle: toggleFullScreen } = useFullscreen()
-const topMenu = computed(() => appStore.topMenu && appStore.menu)
-
-const toggleDrawerMenu = inject('toggleDrawerMenu') as () => void
 
 const { toggle: toggleLocales } = useToggleLocales()
 
@@ -55,11 +50,6 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
       <a-typography-title :style="{ margin: 0, fontSize: '18px' }" :heading="5" max-lg:hidden>
         {{ t('project.name') }}
       </a-typography-title>
-      <i
-        v-if="!topMenu && appStore.device === 'mobile'" style="font-size: 22px; cursor: pointer"
-        class="i-carbon-menu"
-        @click="toggleDrawerMenu"
-      />
       <a-tag color="green" shape="round">
         {{ $t('v-version') }} {{ version }}
       </a-tag>

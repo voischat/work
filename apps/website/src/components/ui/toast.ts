@@ -2,7 +2,7 @@ import type { VNodeChild } from 'vue'
 import { shallowRef } from 'vue'
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info'
-export type ToastContent = string | (() => VNodeChild)
+type ToastContent = string | (() => VNodeChild)
 
 export interface ToastOptions {
   content: ToastContent
@@ -28,7 +28,7 @@ let nextId = 0
 function normalize(input: string | ToastOptions): ToastOptions {
   return typeof input === 'string' ? { content: input } : input
 }
-export function dismissToast(id: number) {
+function dismissToast(id: number) {
   const timer = timers.get(id)
   if (timer) {
     clearTimeout(timer)

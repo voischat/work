@@ -29,9 +29,9 @@ const { t } = useI18n()
   .container-breadcrumb {
   margin: 16px 0;
   :deep(.arco-breadcrumb-item) {
-    color: rgb(var(--gray-6));
+    color: var(--ui-color-text-3);
     &:last-child {
-      color: rgb(var(--gray-8));
+      color: var(--ui-color-text-2);
     }
   }
 }

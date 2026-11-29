@@ -118,28 +118,28 @@ function getMemberTypeLabel(member: Member) {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1px solid var(--color-border-2);
+  border: 1px solid var(--ui-color-border-2);
   border-radius: 2px;
   color: #fff;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .org-tree-member-item__check.is-on {
-  border-color: rgb(var(--primary-6));
-  background: rgb(var(--primary-6));
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-primary);
 }
 
 .org-tree-member-item:hover {
-  background: var(--color-fill-2);
+  background: var(--ui-color-fill-2);
 }
 
 .org-tree-member-item--selected {
-  background: rgba(var(--primary-6), 0.12);
-  color: rgb(var(--primary-6));
+  background: rgba(var(--ui-color-primary-rgb), 0.12);
+  color: var(--ui-color-primary);
 }
 
 .org-tree-member-item--selected:hover {
-  background: rgba(var(--primary-6), 0.12);
+  background: rgba(var(--ui-color-primary-rgb), 0.12);
 }
 
 .org-tree-member-item--disabled {
@@ -158,7 +158,7 @@ function getMemberTypeLabel(member: Member) {
   min-width: 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text-1);
+  color: var(--ui-color-text-1);
 }
 
 .org-tree-member-item__meta {
@@ -168,7 +168,7 @@ function getMemberTypeLabel(member: Member) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: var(--color-text-3);
+  color: var(--ui-color-text-3);
 }
 
 .org-tree-member-item__actions {

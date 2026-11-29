@@ -69,9 +69,6 @@
     "enumMembers": "off",
   },
   "ignore": [
-    // Injected into the Arco theme through a less `hack` string in
-    // vite.config.ts (line ~84); invisible to static import analysis
-    "apps/website/src/assets/style/breakpoint.less",
     // tsnapi commits public-API snapshots under __snapshots__/tsnapi/
     "**/__snapshots__/**",
     // Generated build output, gitignored but present on disk after builds

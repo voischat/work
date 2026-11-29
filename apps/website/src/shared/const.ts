@@ -1,11 +1,4 @@
-import { computed, reactive, shallowRef } from 'vue'
-
-export const defaultArcoSettings = reactive({
-  menu: true,
-  topMenu: false,
-  themeColor: '#165DFF',
-  device: 'desktop',
-})
+import { computed, shallowRef } from 'vue'
 
 export const AMapKeys = {
   js: '590d2eef2313b156f80a2936df9babad',
