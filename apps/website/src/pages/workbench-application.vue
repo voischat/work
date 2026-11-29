@@ -46,6 +46,7 @@ const columns: TableColumn<AppItem>[] = [
   {
     key: 'created',
     title: t('created'),
+    mobileHide: true,
   },
   {
     key: 'actions',

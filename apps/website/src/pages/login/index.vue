@@ -175,7 +175,7 @@ const loginBySms = handleSmsLogin((values: any) => {
 
 <template>
   <div class="login-form-wrapper">
-    <div text-10 text-center leading-loose my8 font-semibold>
+    <div class="login-brand" text-10 text-center leading-loose my8 font-semibold>
       {{ $t('project-name') }}
     </div>
     <div class="login-form-title" mb-4 color-neutral-500>
@@ -340,6 +340,20 @@ const loginBySms = handleSmsLogin((values: any) => {
 
   &-register-btn {
     color: var(--ui-color-text-3) !important;
+  }
+}
+</style>
+
+<style scoped>
+@media (max-width: 767.98px) {
+  .login-brand {
+    display: none;
+  }
+
+  .login-form-title {
+    margin-top: 0;
+    color: var(--ui-color-text-1);
+    font-size: 20px;
   }
 }
 </style>

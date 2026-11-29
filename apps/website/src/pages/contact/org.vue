@@ -64,7 +64,7 @@ const selfInfoStore = useSelfInfoStore()
           </UiSpace>
         </header>
       </div>
-      <div grid="~ cols-2 gap-2 md:cols-4" my4>
+      <div class="org-stats" my4 gap-2>
         <RouterLink to="/contact/member" border rounded-lg p4>
           <UiStatistic :title="$t('member-count') " :value="corp.member_cnt" show-group-separator />
         </RouterLink>
@@ -81,3 +81,16 @@ const selfInfoStore = useSelfInfoStore()
     </div>
   </div>
 </template>
+
+<style scoped>
+.org-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .org-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+</style>

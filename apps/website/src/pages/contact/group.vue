@@ -78,6 +78,7 @@ const columns = computed<TableColumn<GroupModel>[]>(() => [
   {
     key: 'created',
     title: t('created'),
+    mobileHide: true,
   },
   {
     key: 'actions',
