@@ -29,7 +29,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div :class="['ui-descriptions', `ui-descriptions-${size}`, bordered && 'ui-descriptions-bordered']">
+  <div class="ui-descriptions" :class="[`ui-descriptions-${size}`, bordered && 'ui-descriptions-bordered']">
     <div v-if="title" class="ui-descriptions-title">
       {{ title }}
     </div>

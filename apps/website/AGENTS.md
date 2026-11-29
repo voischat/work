@@ -4,7 +4,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 ## Tech
 
-- **UI**: 自研 `src/components/ui/Ui*` + `src/styles/tokens.css`；Arco Design Vue 2.57 迁移中，UnoCSS 66.1、Less、Iconify (Carbon/Ph)
+- **UI**: 自研 `src/components/ui/Ui*` + `src/styles/tokens.css`；UnoCSS 66.1、Less、Iconify (Carbon/Ph)
 - **HTTP**: Axios + ofetch
 - **Router**: Vue Router + auto-routing (unplugin-vue-router)
 - **State**: Pinia
@@ -13,18 +13,16 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - **Query**: TanStack Vue Query
 - **i18n**: Vue i18n
 
-## UI migration (Arco to Ui)
+## UI components
 
-Arco Design Vue 正在被自研组件替换。新代码只使用 `src/components/ui` 下的 `Ui*` 组件和 `src/styles/tokens.css` 的 `--ui-*` 令牌，不要新增 Arco 用法。
+控制台 UI 全部使用 `src/components/ui` 下的 `Ui*` 组件和 `src/styles/tokens.css` 的 `--ui-*` 令牌。Arco Design Vue 已于 2026-11-29 完全移除，不要重新引入 Arco，也不要新增 `.arco-*` 选择器。
 
-- 已完成：toast、Iconify 图标、设计令牌、Button、Input 家族、Tag、Space、Link、Avatar、Spin、Card、PageHeader、Breadcrumb、Descriptions、Statistic、List、Empty、Skeleton、Result、Image、BackTop、Trigger/Tooltip/Dropdown/Popconfirm/Select/Option/AutoComplete/DatePicker、Modal、Checkbox/Radio/Switch、Menu、Tabs/Steps/Carousel。
-- 待迁移：Upload/ResizeBox、Form/FormItem 与 `zod-arco-rules`、App.vue 的 locale/config-provider、Arco 依赖与 Vite 插件。
-- 视觉规格以 Arco 运行时计算样式为准（32px 控件、2px 圆角、`#165DFF` 主色等已固化在 tokens）。桌面端按 1440×900 逐页和逐弹窗截图比对；SSIM 差异集中在文字抗锯齿和 1px 边框是可接受的，布局位移不可接受。
-- 组件约定的 API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`）。不要再把 Arco 的 props 原样搬进新组件。
+- 规格来源：Arco 运行时计算样式已固化进 tokens 和组件 scoped CSS（32px 控件、2px 圆角、`#165DFF` 主色、Modal 垂直居中、水平表单标签列 100px）。
+- 桌面端按 1440×900 逐页和逐弹窗截图比对；SSIM 差异集中在文字抗锯齿、1px 边框和动态数据是可接受的，布局位移不可接受。
+- API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`），不要把 Arco 的 props 原样搬回新组件。
 - Scoped 样式会覆盖 UnoCSS 工具类（属性选择器提高特异性）。组件基础样式不要设置调用方需要覆盖的 `position`、`width`、`flex` 或 padding 工具类；需要时让工具类生效或在迁移时改成内联样式。
 - Vue scoped CSS 的 `:slotted()` 里不要用兄弟组合器（如 `:slotted(* + *)`），它会编译成非法选择器并在 lightningcss 压缩时失败；用 `:slotted(*:first-child)` 反向覆盖。
-
-
+- `pnpm arco:usage --gate` 必须保持 0；新增 UI 只在 `src/components/ui` 下写 `Ui*` 组件。
 
 
 从仓库根运行：
@@ -46,7 +44,7 @@ Arco Design Vue 正在被自研组件替换。新代码只使用 `src/components
 - ESLint: `@antfu/eslint-config` with Vue i18n plugin + TanStack Query rules。本目录由 ESLint 与 `eslint --fix` 管理，SDK 侧由 Oxlint/Oxfmt 管理。
 - **No `ref()`**，使用 `shallowRef()` 或 `deepRef()`。
 - Explicit imports only: Vue/VueUse/Pinia/Router APIs and project composables/stores/utils are imported where used
-- Components auto-imported from `src/components/`, Arco/Radix/AMap resolved automatically
+- Components auto-imported from `src/components/`, Ui/Radix/AMap resolved automatically
 - Naming: components PascalCase, composables `use*` camelCase, utils camelCase
 - **密码持久化是有意保留的**：`temp-account` 和 `account-history-record` 继续把密码加密后存进 localStorage，密钥在包内可见；刷新后的自动登录依赖它。负责人在 2026-11-28 明确选择了这个取舍，不要把它当漏洞再改掉，要改先找产品决策。对应的缓解是堵住 XSS 入口：不可信文本进 HTML 前用 `~/utils/escapeHtml` 的 `escapeHtml`，头像一类的 URL 用 `safeImageUrl`。
 

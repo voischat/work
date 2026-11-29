@@ -5,9 +5,9 @@ import * as v from 'valibot'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
 import { useSmsCountdown } from '~/composables/useSmsCountdown'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
@@ -20,7 +20,7 @@ definePage({
 
 const { t } = useI18n()
 
-const { form, rules, handleSubmit } = useForm(v.object({
+const { form, rules, handleSubmit } = useValibotForm(v.object({
   phone: v.pipe(
     v.string(() => t('form.error.phone-nonempty')),
     v.minLength(11, () => t('form.error.phone-minLength')),
@@ -105,8 +105,8 @@ const submit = handleSubmit((values: any) => {
     <div class="login-form-title" mb4 color-neutral-500>
       {{ t('register.form.title') }}
     </div>
-    <a-form :model="form" :rules class="login-form" layout="vertical" @submit="submit">
-      <a-form-item field="phone" hide-label>
+    <UiForm :model="form" :rules class="login-form" layout="vertical" @submit="submit">
+      <UiFormItem field="phone" hide-label>
         <UiInput
           v-model="form.phone" :maxlength="20" :placeholder="t('register.form.phone.placeholder')" clearable
           show-word-limit
@@ -117,9 +117,9 @@ const submit = handleSubmit((values: any) => {
             </UiTag>
           </template>
         </UiInput>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item>
+      <UiFormItem>
         <UiSpace>
           <UiInput
             v-model="imageCode"
@@ -129,9 +129,9 @@ const submit = handleSubmit((values: any) => {
           />
           <img v-if="data?.image" :src="data.image" min-w-30 @click="() => refreshImageCode()">
         </UiSpace>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item field="verifycode" hide-label>
+      <UiFormItem field="verifycode" hide-label>
         <UiInput v-model="form.verifycode" :placeholder="t('register.form.verifyCode.placeholder')" clearable style="padding-right: 0">
           <template #suffix>
             <UiButton
@@ -144,15 +144,15 @@ const submit = handleSubmit((values: any) => {
             </UiButton>
           </template>
         </UiInput>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item field="password" hide-label>
+      <UiFormItem field="password" hide-label>
         <UiInputPassword v-model="form.password" :placeholder="t('login.form.password.placeholder')" clearable>
           <template #prefix>
             <i class="i-carbon-locked" />
           </template>
         </UiInputPassword>
-      </a-form-item>
+      </UiFormItem>
 
       <UiSpace :size="16" direction="vertical">
         <div flex="~ justify-between">
@@ -174,7 +174,7 @@ const submit = handleSubmit((values: any) => {
           </UiButton>
         </router-link>
       </UiSpace>
-    </a-form>
+    </UiForm>
   </div>
 </template>
 

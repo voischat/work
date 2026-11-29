@@ -49,7 +49,7 @@ A workbench page is three auto-discovered pieces. No central route or menu regis
 - Auto-imported: `definePage`, `useI18n`, `useWeilaFetch`, `useWeilaMutation`, `useClipboard`, plus Vue/VueUse/Pinia/Router. Do not add bare `ref()`; use `shallowRef` and `deepRef` (AGENTS.md).
 - `useWeilaFetch<T>(urlGetter, opts, tanstackOpts)` POSTs a relative `/v2` path and refetches on the url getter's deps. `useWeilaMutation<TData, TVar>(url, { onSuccess })` POSTs the body. The network layer unwraps a single-key `data` object and leaves a multi-key one wrapped, so a `{apps, count}` payload arrives as `{apps, count}`; do not pass `pick` for it.
 - Errors: `errcode !== 0` throws and `App.vue`'s global hook toasts it. Do not add per-mutation `onError` toasts; that double-toasts.
-- Pagination: the wire `page` is 0-based, the Arco pager is 1-based. Cross-ref [verify-weila-work-web](../verify-weila-work-web/SKILL.md) for the full pattern.
+- Pagination: the wire `page` is 0-based, the console pager is 1-based. Cross-ref [verify-weila-work-web](../verify-weila-work-web/SKILL.md) for the full pattern.
 - Edition-gated endpoints: if step 3 showed `45112`, the page is edition-gated. `meta.roles` only gates by user role, and substring VIP graying cannot gate a path without the flag name, so the menu will show and toast for editions the backend rejects. Flag this as a product decision (step 6) and cross-ref [verify-vip-edition-flags](../verify-vip-edition-flags/SKILL.md).
 
 ## 5. Verify
@@ -59,7 +59,7 @@ Use [verify-weila-work-web](../verify-weila-work-web/SKILL.md) for the mechanics
 - If the backend is absent, mock each endpoint with a CDP Fetch interception that fulfills `*<path>*` from the fixture, armed before the navigation that fires the request (cross-ref [verify-weila-work-web](../verify-weila-work-web/SKILL.md), Helpers, and the working script at `../verify-vip-edition-flags/verify-edition.ts`). The body must be the raw envelope `{errcode:0, errmsg, data:...}`. Mock secrets must be plain literal dummies such as `sk-test-0000`, never placeholder-shaped strings.
 - Exercise every flow you shipped: list, create, delete, reveal and copy, pagination.
 - Then do one zero-mock load of every flow before handover. Mock-verified is a proxy, not proof.
-- When a control changes cell content in an Arco auto-fit table (for example a mask/reveal toggle), measure the column box with `page.evaluate` getBoundingClientRect before and after and assert the width is unchanged.
+- When a control changes cell content in an auto-fit table (for example a mask/reveal toggle), measure the column box with `page.evaluate` getBoundingClientRect before and after and assert the width is unchanged.
 - If a blocker deferred a verification, re-open the deferred list the moment it clears; the list is empty before merge.
 
 ## 6. Hand over

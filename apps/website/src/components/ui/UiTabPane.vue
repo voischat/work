@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, onUnmounted, watch } from 'vue'
 import type { TabPaneRecord } from './tabs'
+import { computed, getCurrentInstance, inject, onUnmounted, watch } from 'vue'
 import { tabsKey } from './tabs'
 
 const props = withDefaults(defineProps<{

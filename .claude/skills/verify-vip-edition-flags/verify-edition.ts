@@ -157,7 +157,7 @@ try {
         .filter((x) => x.offsetParent !== null)
         .pop()
       if (!m) return { error: 'no visible modal' }
-      const labelEls = [...m.querySelectorAll('.arco-form-item-label')]
+      const labelEls = [...m.querySelectorAll('.ui-form-item-label')]
       const labels = labelEls.map((l) => l.textContent.trim())
       const track = labels.some((l) => l.includes('轨迹'))
       const fast = [...m.querySelectorAll('label')].find((x) => x.textContent.includes('1 分钟'))
@@ -173,7 +173,7 @@ try {
         fast.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }))
       }
       const locEl = labelEls.find((l) => l.textContent.includes('位置共享'))
-      const locRow = locEl ? locEl.closest('.arco-form-item') || locEl.parentElement : null
+      const locRow = locEl ? locEl.closest('.ui-form-item') || locEl.parentElement : null
       const locSwitch = locRow ? locRow.querySelector('.ui-switch') : null
       let locTitle = ''
       if (locSwitch) {
@@ -239,7 +239,7 @@ try {
     '#/contact/member',
     '编辑',
     'edit-member-modal',
-    'xpath=(//tr[.//span[contains(@class,"arco-tag-green")]]//*[text()="编辑"])[1]',
+    'xpath=(//tr[.//span[contains(@class,"ui-tag-green")]]//*[text()="编辑"])[1]',
   )
   await checkModal('create-member', '#/contact/member', '创建成员', 'create-member-modal')
   await checkModal('add-device', '#/contact/member', '新增设备', 'add-device-modal')

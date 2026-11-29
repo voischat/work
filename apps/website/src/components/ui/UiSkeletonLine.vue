@@ -13,7 +13,9 @@ const items = computed(() => {
   const widths = props.widths
   return Array.from({ length: props.rows }, (_, index) => {
     const width = widths[index] ?? widths[widths.length - 1] ?? '100%'
-    return typeof width === 'number' ? `${width}px` : width
+    return typeof width === 'number'
+      ? `${width}px`
+      : width
   })
 })
 </script>

@@ -72,12 +72,12 @@ Do not reconstruct the request by hand. Auth is query-string (`appid/et/sign/uui
 
 ## Gotchas
 
-- Arco marks a disabled menu item by CLASS (`ui-menu-item-disabled`), not `aria-disabled` or the `disabled` attribute. Assert the class.
+- UiMenu marks a disabled menu item by CLASS (`ui-menu-item-disabled`), not `aria-disabled` or the `disabled` attribute. Assert the class.
 - Hover hints use the `v-tips` directive: it sets the native `title` attribute on `mouseenter` and clears it on `mouseleave`. Assert by dispatching those events in `eval` and reading `.title`; the a11y snapshot will not show it.
 - Wait for the membership response to settle (~3s after login) before asserting menu state. SideBar, the auth store and org.vue share one TanStack query key, and `staleTime: 0` makes them refetch, so expect several requests per session rather than one per page load.
 - If the login token is past half-life, the app calls `corp/auth/refresh` before get-vip-membership; that request is NOT mocked and must succeed — a stale session bounces to /login. A token refresh also rewrites `login_time`, so `ensureLogin` replaces such a session with a fresh login instead of reusing it; the bounce can only come from a session created within the same run.
 - `pages/workbench/realtime-location.vue` fabricates demo pins in DEV when the API list is empty — the page can look alive even when gated; assert the route-guard bounce by URL, not by page content.
-- The route guard's redirect warning (Arco Message) auto-dismisses in ~3s; the script asserts the URL bounce only.
+- The route guard's redirect warning (toast) auto-dismisses in ~3s; the script asserts the URL bounce only.
 - The mock only edits the membership response. Anything asserting limits (member_limit etc. in the corp hover card) must extend the fixture, not the script.
 - The two contracts disagree on limits for the same corp. On 2026-11-25 `api.voischat.cn` reported `member_limit` 400 and `device_limit` 100000 on the old endpoint, and 200 and 10000 on the new one. `192.168.1.29` showed the same `member_limit` gap. Do not copy limit values across the two endpoints.
 - A token minted by `192.168.1.29` is accepted by `api.voischat.cn` as a session (measured 2026-11-25: `get-selfinfo` answers `45018`, not token invalid). After you switch the API origin, clear the dev origin's local storage with `Storage.clearDataForOrigin` for that origin only, or the console keeps a session that is not a member on the other backend. Every membership query then fails and the route guard stalls 8s per navigation.

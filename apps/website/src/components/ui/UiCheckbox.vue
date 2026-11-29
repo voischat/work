@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
-  change: [value: boolean]
+  'change': [value: boolean]
 }>()
 
 const checked = computed(() => Boolean(props.modelValue))
@@ -26,9 +26,9 @@ function onChange(event: Event) {
 </script>
 
 <template>
-  <label :class="['ui-checkbox', disabled && 'ui-checkbox-disabled']">
+  <label class="ui-checkbox" :class="[disabled && 'ui-checkbox-disabled']">
     <input type="checkbox" :checked="checked" :disabled="disabled" @change="onChange">
-    <span :class="['ui-checkbox-icon', checked && 'ui-checkbox-icon-checked', indeterminate && 'ui-checkbox-icon-indeterminate']">
+    <span class="ui-checkbox-icon" :class="[checked && 'ui-checkbox-icon-checked', indeterminate && 'ui-checkbox-icon-indeterminate']">
       <i v-if="checked" class="ui-checkbox-check i-carbon-checkmark" />
       <span v-else-if="indeterminate" class="ui-checkbox-dash" />
     </span>

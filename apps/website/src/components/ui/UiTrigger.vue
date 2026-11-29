@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, useTemplateRef } from 'vue'
+import { computed, onUnmounted, useTemplateRef, watch } from 'vue'
 import { usePopup } from './popup'
 
 type TriggerEvent = 'hover' | 'click' | 'focus'
@@ -20,7 +20,6 @@ const props = withDefaults(defineProps<{
 })
 
 const open = defineModel<boolean>('popupVisible', { default: false })
-
 const anchorRef = useTemplateRef<HTMLElement>('anchorRef')
 const panelRef = useTemplateRef<HTMLElement>('panelRef')
 
@@ -86,6 +85,22 @@ function hideHover() {
   }, 80)
 }
 
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !open.value)
+    return
+  open.value = false
+  event.preventDefault()
+}
+
+watch(open, (value) => {
+  if (value)
+    document.addEventListener('keydown', onKeydown, true)
+  else
+    document.removeEventListener('keydown', onKeydown, true)
+}, { immediate: true })
+
+onUnmounted(() => document.removeEventListener('keydown', onKeydown, true))
+
 function onAnchorClick() {
   if (props.trigger === 'click')
     open.value = !open.value
@@ -132,7 +147,7 @@ defineExpose({ update })
 <template>
   <span
     ref="anchorRef"
-    :class="['ui-trigger', block && 'ui-trigger-block']"
+    class="ui-trigger" :class="[block && 'ui-trigger-block']"
     @mouseenter="trigger === 'hover' && showHover()"
     @mouseleave="trigger === 'hover' && hideHover()"
     @click="onAnchorClick"

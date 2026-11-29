@@ -23,7 +23,7 @@ function onClick() {
 
 <template>
   <div
-    :class="['ui-menu-item', selected && 'ui-menu-item-selected', disabled && 'ui-menu-item-disabled']"
+    class="ui-menu-item" :class="[selected && 'ui-menu-item-selected', disabled && 'ui-menu-item-disabled']"
     @click="onClick"
   >
     <slot />

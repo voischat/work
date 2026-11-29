@@ -8,10 +8,10 @@ import * as v from 'valibot'
 import { nextTick, shallowRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
 import { useLocalCrypto } from '~/composables/useLocalCrypto'
 import { useSmsCountdown } from '~/composables/useSmsCountdown'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { autoLogin, tempAccount } from '~/shared/states'
@@ -32,12 +32,12 @@ const accountHistoryRecord = useLocalCrypto('account-history-record')
 const { t } = useI18n()
 const activeTab = shallowRef<'password' | 'sms'>('password')
 
-const { form: loginForm, rules: loginRules, handleSubmit: handleLogin } = useForm(v.object({
+const { form: loginForm, rules: loginRules, handleSubmit: handleLogin } = useValibotForm(v.object({
   account: v.string(() => t('form.error.account-nonempty')),
   password: v.string(() => t('form.error.password-nonempty')),
 }))
 
-const { form: smsLoginForm, rules: smsLoginRules, handleSubmit: handleSmsLogin } = useForm(v.object({
+const { form: smsLoginForm, rules: smsLoginRules, handleSubmit: handleSmsLogin } = useValibotForm(v.object({
   phone: v.string(() => t('form.error.phone-nonempty')),
   country_code: v.optional(v.string(), '86'),
   verifycode: v.string(() => t('form.error.verify-code-nonempty')),
@@ -183,8 +183,8 @@ const loginBySms = handleSmsLogin((values: any) => {
     </div>
     <UiTabs v-model:active-key="activeTab">
       <UiTabPane key="password" :title="t('login-by-password')">
-        <a-form :model="loginForm" :rules="loginRules" class="login-form" layout="vertical" @submit="login">
-          <a-form-item field="account" hide-label>
+        <UiForm :model="loginForm" :rules="loginRules" class="login-form" layout="vertical" @submit="login">
+          <UiFormItem field="account" hide-label>
             <UiAutoComplete
               v-model="loginForm.account" :data="Array.from(accountHistoryRecord.keys())"
               :placeholder="t('login.form.userName.placeholder')" clearable relative
@@ -198,8 +198,8 @@ const loginBySms = handleSmsLogin((values: any) => {
                 </div>
               </template>
             </UiAutoComplete>
-          </a-form-item>
-          <a-form-item field="password" hide-label>
+          </UiFormItem>
+          <UiFormItem field="password" hide-label>
             <UiInputPassword
               v-model="loginForm.password"
 
@@ -209,7 +209,7 @@ const loginBySms = handleSmsLogin((values: any) => {
                 <i class="i-carbon-locked" />
               </template>
             </UiInputPassword>
-          </a-form-item>
+          </UiFormItem>
           <UiSpace :size="16" direction="vertical">
             <div class="login-form-password-actions">
               <UiCheckbox
@@ -235,11 +235,11 @@ const loginBySms = handleSmsLogin((values: any) => {
               {{ t('login.form.login') }}
             </UiButton>
           </UiSpace>
-        </a-form>
+        </UiForm>
       </UiTabPane>
       <UiTabPane key="sms" :title="t('login-by-phone')">
-        <a-form :model="smsLoginForm" :rules="smsLoginRules" class="login-form" layout="vertical" @submit="loginBySms">
-          <a-form-item field="phone" hide-label>
+        <UiForm :model="smsLoginForm" :rules="smsLoginRules" class="login-form" layout="vertical" @submit="loginBySms">
+          <UiFormItem field="phone" hide-label>
             <UiInputGroup flex w-full>
               <UiSelect v-model="smsLoginForm.country_code" w-fit inline>
                 <UiOption value="86" label="+86" />
@@ -251,8 +251,8 @@ const loginBySms = handleSmsLogin((values: any) => {
                 clearable
               />
             </UiInputGroup>
-          </a-form-item>
-          <a-form-item>
+          </UiFormItem>
+          <UiFormItem>
             <UiSpace>
               <UiInput
                 v-model="imageCode"
@@ -262,8 +262,8 @@ const loginBySms = handleSmsLogin((values: any) => {
               />
               <img v-if="data?.image" :src="data.image" min-w-30 @click="() => refreshImageCode()">
             </UiSpace>
-          </a-form-item>
-          <a-form-item field="verifycode" hide-label>
+          </UiFormItem>
+          <UiFormItem field="verifycode" hide-label>
             <UiInput v-model="smsLoginForm.verifycode" clearable style="padding-right: 0">
               <template #suffix>
                 <UiButton
@@ -276,7 +276,7 @@ const loginBySms = handleSmsLogin((values: any) => {
                 </UiButton>
               </template>
             </UiInput>
-          </a-form-item>
+          </UiFormItem>
           <UiSpace :size="16" direction="vertical">
             <div flex="~ justify-between">
               <UiCheckbox v-model="privacyAgreed">
@@ -291,7 +291,7 @@ const loginBySms = handleSmsLogin((values: any) => {
               {{ t('login.form.login') }}
             </UiButton>
           </UiSpace>
-        </a-form>
+        </UiForm>
       </UiTabPane>
     </UiTabs>
     <UiSpace :size="16" w-full direction="vertical" style="margin-top: 16px;">

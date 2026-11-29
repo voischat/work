@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, provide, shallowRef } from 'vue'
 import type { TabPaneRecord } from './tabs'
+import { computed, provide, shallowRef } from 'vue'
 import { tabsKey } from './tabs'
 
 const props = withDefaults(defineProps<{
@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:activeKey': [key: string]
-  change: [key: string]
+  'change': [key: string]
 }>()
 
 const panes = shallowRef<TabPaneRecord[]>([])
@@ -51,7 +51,7 @@ provide(tabsKey, {
       <button
         v-for="pane in panes" :key="pane.key"
         type="button"
-        :class="['ui-tabs-tab', pane.key === activeKey && 'ui-tabs-tab-active']"
+        class="ui-tabs-tab" :class="[pane.key === activeKey && 'ui-tabs-tab-active']"
         @click="select(pane.key)"
       >
         {{ pane.title }}

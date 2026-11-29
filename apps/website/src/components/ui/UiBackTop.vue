@@ -27,7 +27,9 @@ function findScroller(el: HTMLElement | null): HTMLElement | Window {
 }
 
 function scrollTopOf(target: HTMLElement | Window) {
-  return target instanceof Window ? window.scrollY : target.scrollTop
+  return target instanceof Window
+    ? window.scrollY
+    : target.scrollTop
 }
 
 function bind() {
@@ -54,7 +56,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <button v-if="visible" :class="['ui-back-top', absolute && 'ui-back-top-absolute']" @click="toTop">
+  <button v-if="visible" class="ui-back-top" :class="[absolute && 'ui-back-top-absolute']" @click="toTop">
     <i class="i-carbon-arrow-up" />
   </button>
 </template>

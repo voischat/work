@@ -7,7 +7,9 @@ const props = defineProps<{
 }>()
 
 const { locale } = useI18n()
-const text = computed(() => props.description ?? (locale.value.startsWith('zh') ? '暂无数据' : 'No data'))
+const text = computed(() => props.description ?? (locale.value.startsWith('zh')
+  ? '暂无数据'
+  : 'No data'))
 </script>
 
 <template>

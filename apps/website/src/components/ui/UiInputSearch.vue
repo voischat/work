@@ -12,8 +12,8 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
-  input: [value: string]
-  change: [value: string]
+  'input': [value: string]
+  'change': [value: string]
 }>()
 </script>
 

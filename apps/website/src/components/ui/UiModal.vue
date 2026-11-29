@@ -15,13 +15,15 @@ const props = withDefaults(defineProps<UiModalProps>(), {
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
-  cancel: []
+  'cancel': []
 }>()
 
 const widthStyle = computed(() => {
   if (typeof props.width === 'number')
     return `${props.width}px`
-  return /^\d+$/.test(props.width) ? `${props.width}px` : props.width
+  return /^\d+$/.test(props.width)
+    ? `${props.width}px`
+    : props.width
 })
 
 let lockCount = 0
@@ -45,6 +47,8 @@ function close() {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented)
+    return
   if (event.key === 'Escape' && props.escToClose)
     close()
 }
@@ -112,15 +116,19 @@ onUnmounted(() => {
 .ui-modal-wrapper {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
   overflow: auto;
-  text-align: center;
 }
 
 .ui-modal {
   position: relative;
-  display: inline-block;
+  display: block;
+  flex: none;
   max-width: calc(100vw - 32px);
-  margin: 100px auto 40px;
+  margin: auto;
   overflow: hidden;
   color: var(--ui-color-text-1);
   line-height: 1.5715;

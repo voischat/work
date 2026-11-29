@@ -5,8 +5,8 @@ import * as v from 'valibot'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
@@ -20,7 +20,7 @@ definePage({
 const { t } = useI18n()
 const router = useRouter()
 
-const { form, rules, handleSubmit } = useForm(v.object({
+const { form, rules, handleSubmit } = useValibotForm(v.object({
   phone: v.pipe(
     v.string(() => t('form-error.phone-required')),
     v.minLength(11, () => t('form-error.phone-min-length')),
@@ -116,8 +116,8 @@ function handleImageCodeCancel() {
       {{ t('reset-password-form.title') }}
     </div>
 
-    <a-form :model="form" :rules layout="vertical" @submit="submit">
-      <a-form-item field="phone" hide-label>
+    <UiForm :model="form" :rules layout="vertical" @submit="submit">
+      <UiFormItem field="phone" hide-label>
         <UiInputGroup>
           <UiSelect v-model="form.country_code" style="width: 90px" :placeholder="t('binding-phone-form.placeholder.country-code')">
             <UiOption value="86" label="+86" />
@@ -131,9 +131,9 @@ function handleImageCodeCancel() {
             clearable
           />
         </UiInputGroup>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item field="verifycode" hide-label>
+      <UiFormItem field="verifycode" hide-label>
         <UiInput
           v-model="form.verifycode"
           :placeholder="$t('verify-code')"
@@ -150,15 +150,15 @@ function handleImageCodeCancel() {
             </UiButton>
           </template>
         </UiInput>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item field="password" hide-label>
+      <UiFormItem field="password" hide-label>
         <UiInputPassword
           v-model="form.password"
           :placeholder="t('form-placeholder.please-enter-new-password')"
           clearable
         />
-      </a-form-item>
+      </UiFormItem>
 
       <UiButton variant="primary" html-type="submit" :loading="isSubmiting" long>
         {{ t('button.submit') }}
@@ -166,7 +166,7 @@ function handleImageCodeCancel() {
       <UiButton variant="text" long mt-4 @click="() => router.go(-1)">
         {{ t('button.login') }}
       </UiButton>
-    </a-form>
+    </UiForm>
 
     <UiModal
       v-model="imageCodeModalVisible"

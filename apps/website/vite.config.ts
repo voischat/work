@@ -1,14 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path, { resolve } from 'node:path'
 import process from 'node:process'
-import { vitePluginForArco as Arco } from '@arco-plugins/vite-vue'
 import ViteYaml from '@modyfi/vite-plugin-yaml'
 import Vue from '@vitejs/plugin-vue'
 import { VueAmapResolver } from '@vuemap/unplugin-resolver'
 import RadixVueResolver from 'radix-vue/resolver'
 import UnoCSS from 'unocss/vite'
 import Unused from 'unplugin-unused/vite'
-import { ArcoResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/vite'
 import VueRouter from 'unplugin-vue-router/vite'
 import { defineConfig } from 'vite'
@@ -110,7 +108,6 @@ export default defineConfig(() => {
         resolvers: [
           RadixVueResolver(),
           VueAmapResolver(),
-          ArcoResolver(),
         ],
       }),
 
@@ -120,9 +117,6 @@ export default defineConfig(() => {
       }),
 
       Vue(),
-
-      // https://github.com/arco-design/arco-plugins/blob/main/packages/plugin-vite-vue/README.md
-      Arco({}),
 
       mkcert(),
 

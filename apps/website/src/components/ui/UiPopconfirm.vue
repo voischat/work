@@ -19,8 +19,12 @@ const emit = defineEmits<{
 const { locale } = useI18n()
 const open = shallowRef(false)
 
-const okText = computed(() => locale.value.startsWith('zh') ? '确定' : 'OK')
-const cancelText = computed(() => locale.value.startsWith('zh') ? '取消' : 'Cancel')
+const okText = computed(() => locale.value.startsWith('zh')
+  ? '确定'
+  : 'OK')
+const cancelText = computed(() => locale.value.startsWith('zh')
+  ? '取消'
+  : 'Cancel')
 
 function cancel() {
   open.value = false
@@ -36,7 +40,7 @@ function confirm() {
   <UiTrigger v-model:popup-visible="open" trigger="click" position="top" :popup-translate="[0, -8]">
     <slot />
     <template #content>
-      <div :class="['ui-popconfirm', `ui-popconfirm-${type}`]">
+      <div class="ui-popconfirm" :class="[`ui-popconfirm-${type}`]">
         <div class="ui-popconfirm-content">
           <i v-if="type !== 'normal'" class="ui-popconfirm-icon i-carbon-warning-alt" />
           <span>{{ content }}</span>

@@ -1,12 +1,8 @@
 <script lang="ts" setup>
-import en from '@arco-design/web-vue/es/locale/lang/en-us'
-import zhCN from '@arco-design/web-vue/es/locale/lang/zh-cn'
 import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
 import { isWeilaRes, v2Query } from '@wl/network'
 import { storeToRefs } from 'pinia'
 import { stringifyQuery } from 'ufo'
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { onBeforeRouteUpdate } from 'vue-router'
 import { toast } from '~/components/ui/toast'
 import ToastHost from '~/components/ui/ToastHost.vue'
@@ -17,13 +13,6 @@ import { isDefinitiveRefreshFailure, refreshAuth } from '~/utils/authRefresh'
 import { toastError } from '~/utils/errorToast'
 import { getApiBaseUrl } from './composables/useWeilaApi'
 import { appid, appkey } from './shared/const'
-
-const { locale } = useI18n()
-
-const arcoLang = computed(() => ({
-  'zh-CN': zhCN,
-  en,
-}[locale.value]))
 
 const { update } = useBundleInfo()
 
@@ -157,9 +146,7 @@ function onError(error: any) {
 </script>
 
 <template>
-  <a-config-provider :locale="arcoLang">
-    <router-view />
-    <ToastHost />
-    <VueQueryDevtools />
-  </a-config-provider>
+  <router-view />
+  <ToastHost />
+  <VueQueryDevtools />
 </template>

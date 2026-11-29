@@ -12,7 +12,9 @@ withDefaults(defineProps<{
 
 const steps = inject(stepsKey, undefined)
 const id = steps?.register()
-const index = computed(() => steps ? steps.items.value.indexOf(id ?? -1) : 0)
+const index = computed(() => steps
+  ? steps.items.value.indexOf(id ?? -1)
+  : 0)
 const status = computed(() => {
   if (!steps)
     return 'wait'
@@ -23,7 +25,9 @@ const status = computed(() => {
     return 'process'
   return 'wait'
 })
-const isLast = computed(() => steps ? index.value === steps.items.value.length - 1 : true)
+const isLast = computed(() => steps
+  ? index.value === steps.items.value.length - 1
+  : true)
 
 onUnmounted(() => {
   if (steps && id !== undefined)
@@ -32,7 +36,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div :class="['ui-step', `ui-step-${status}`, isLast && 'ui-step-last']">
+  <div class="ui-step" :class="[`ui-step-${status}`, isLast && 'ui-step-last']">
     <span class="ui-step-icon">
       <i v-if="status === 'finish'" class="i-carbon-checkmark" />
       <span v-else>{{ index + 1 }}</span>

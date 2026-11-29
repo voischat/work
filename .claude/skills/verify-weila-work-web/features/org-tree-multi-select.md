@@ -41,15 +41,15 @@ console.log(
     '.org-tree__dept:nth-of-type(1) .org-tree-member-item:not(.org-tree-member-item--disabled)',
   ),
 )
-await page.click('.org-tree__dept:nth-of-type(1) .arco-checkbox')
+await page.click('.org-tree__dept:nth-of-type(1) .ui-checkbox')
 await page.waitForTimeout(1000)
 console.log(
   await page.evaluate(
     (sel) => document.querySelector(sel)?.className,
-    '.org-tree__dept:nth-of-type(1) .arco-checkbox',
+    '.org-tree__dept:nth-of-type(1) .ui-checkbox',
   ),
 )
-// arco-checkbox-checked
+// ui-checkbox-icon-checked
 console.log(
   await page.evaluate(
     (sel) => document.querySelectorAll(sel).length,
@@ -66,12 +66,12 @@ await page.click('.org-tree__dept:nth-of-type(1) .org-tree-member-item:nth-of-ty
 console.log(
   await page.evaluate(
     (sel) => document.querySelector(sel)?.className,
-    '.org-tree__dept:nth-of-type(1) .arco-checkbox',
+    '.org-tree__dept:nth-of-type(1) .ui-checkbox',
   ),
 )
-// arco-checkbox-indeterminate
-await page.click('.org-tree__dept:nth-of-type(1) .arco-checkbox')
-await page.click('.org-tree__dept:nth-of-type(1) .arco-checkbox')
+// ui-checkbox-icon-indeterminate
+await page.click('.org-tree__dept:nth-of-type(1) .ui-checkbox')
+await page.click('.org-tree__dept:nth-of-type(1) .ui-checkbox')
 ```
 
 Load a collapsed department on check. Read the current department shape first.
@@ -79,9 +79,9 @@ Load a collapsed department on check. Read the current department shape first.
 ```js
 await page.evaluate(
   (sel) => document.querySelector(sel).scrollIntoView(),
-  '.org-tree__dept:nth-of-type(2) .arco-checkbox',
+  '.org-tree__dept:nth-of-type(2) .ui-checkbox',
 )
-await page.click('.org-tree__dept:nth-of-type(2) .arco-checkbox')
+await page.click('.org-tree__dept:nth-of-type(2) .ui-checkbox')
 await page.waitForTimeout(2000)
 console.log(
   await page.evaluate(
@@ -93,11 +93,11 @@ console.log(
 console.log(
   await page.evaluate(
     (sel) => document.querySelector(sel)?.className,
-    '.org-tree__dept:nth-of-type(2) .arco-checkbox',
+    '.org-tree__dept:nth-of-type(2) .ui-checkbox',
   ),
 )
-// arco-checkbox-checked when the department has selectable members
-// arco-checkbox-disabled when the department is empty
+// ui-checkbox-icon-checked when the department has selectable members
+// ui-checkbox-disabled when the department is empty
 console.log(
   await page.evaluate(
     (sel) => document.querySelectorAll(sel).length,
@@ -107,7 +107,7 @@ console.log(
 // M, the number of selectable members the department actually returned
 ```
 
-The current seed data has cw empty, so the expected branch is `arco-checkbox-disabled` with 0 rows. To run the non-empty branch, use a department that still has selectable members and check it while collapsed.
+The current seed data has cw empty, so the expected branch is `ui-checkbox-disabled` with 0 rows. To run the non-empty branch, use a department that still has selectable members and check it while collapsed.
 
 Submit and capture the payload. Check the first department, then uncheck members until 2 remain, so the payload is small and still proves the department materialization.
 
@@ -173,7 +173,7 @@ console.log(
 // at least 2, including the submitted ids
 ```
 
-If every member of that department is now in the group, its checkbox must be `arco-checkbox-disabled`. Otherwise it stays enabled and unchecked.
+If every member of that department is now in the group, its checkbox must be `ui-checkbox-disabled`. Otherwise it stays enabled and unchecked.
 
 Cleanup: close the modal, select each added row, close the edit modal, click 删除, then 提交. Confirm the group shows 暂无数据.
 
@@ -185,7 +185,7 @@ await page.waitForTimeout(10000)
 console.log(
   await page.evaluate(
     (sel) => document.querySelectorAll(sel).length,
-    '.org-tree__dept-row .arco-checkbox',
+    '.org-tree__dept-row .ui-checkbox',
   ),
 )
 // 0
@@ -207,12 +207,12 @@ console.log(
 
 For `GroupSettings`, open a group chat, click 群组设置, then `await page.evaluate(sel => document.querySelectorAll(sel).length, 'button.org-tree-member-item')` equals the member rows and `await page.evaluate(sel => document.querySelectorAll(sel).length, '.org-tree-member-item__check')` is 0.
 
-Keyboard: focus `.org-tree__dept:nth-of-type(1) .arco-checkbox input` and press Space, and expect the department to become checked. Focus a member row button and press Space to toggle that row.
+Keyboard: focus `.org-tree__dept:nth-of-type(1) .ui-checkbox input` and press Space, and expect the department to become checked. Focus a member row button and press Space to toggle that row.
 
 ```js
 await page.evaluate(
   (sel) => document.querySelector(sel).focus(),
-  '.org-tree__dept:nth-of-type(1) .arco-checkbox input',
+  '.org-tree__dept:nth-of-type(1) .ui-checkbox input',
 )
 await page.keyboard.press('Space')
 await page.evaluate(

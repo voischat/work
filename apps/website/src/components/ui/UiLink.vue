@@ -11,7 +11,7 @@ withDefaults(defineProps<{
 
 <template>
   <a
-    :class="['ui-link', block && 'ui-link-block']"
+    class="ui-link" :class="[block && 'ui-link-block']"
     :href="href || undefined"
     :target="target"
     :rel="rel"

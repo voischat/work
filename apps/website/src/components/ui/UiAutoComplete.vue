@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
-  select: [value: string]
+  'select': [value: string]
 }>()
 
 const open = shallowRef(false)

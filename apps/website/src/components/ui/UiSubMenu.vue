@@ -12,7 +12,7 @@ const open = shallowRef(menu?.autoOpen ?? false)
       <span class="ui-sub-menu-label">
         <slot name="title" />
       </span>
-      <i :class="['ui-sub-menu-arrow i-carbon-chevron-down', open && 'ui-sub-menu-arrow-open']" />
+      <i class="ui-sub-menu-arrow i-carbon-chevron-down" :class="[open && 'ui-sub-menu-arrow-open']" />
     </div>
     <div v-show="open" class="ui-sub-menu-content">
       <slot />

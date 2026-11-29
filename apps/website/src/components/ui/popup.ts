@@ -41,7 +41,9 @@ export function usePopup(
     let left = 0
 
     if (side === 'bottom' || side === 'top') {
-      top = side === 'bottom' ? ar.bottom + offset : ar.top - pr.height - offset
+      top = side === 'bottom'
+        ? ar.bottom + offset
+        : ar.top - pr.height - offset
       if (align === 'start')
         left = ar.left
       else if (align === 'end')
@@ -53,7 +55,9 @@ export function usePopup(
     }
     else {
       top = ar.top + (ar.height - pr.height) / 2
-      left = side === 'right' ? ar.right + offset : ar.left - pr.width - offset
+      left = side === 'right'
+        ? ar.right + offset
+        : ar.left - pr.width - offset
     }
 
     left = Math.min(Math.max(margin, left), window.innerWidth - pr.width - margin)

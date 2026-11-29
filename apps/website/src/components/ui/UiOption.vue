@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { inject, onUnmounted, watch } from 'vue'
 import type { SelectOptionRecord } from './select'
+import { inject, onUnmounted, watch } from 'vue'
 import { selectKey } from './select'
 
 const props = withDefaults(defineProps<{

@@ -21,15 +21,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
-  input: [value: string]
-  change: [value: string]
-  clear: []
+  'input': [value: string]
+  'change': [value: string]
+  'clear': []
 }>()
 
 const inputRef = useTemplateRef<HTMLInputElement>('inputRef')
 const focused = shallowRef(false)
 
-const value = computed(() => props.modelValue == null ? '' : String(props.modelValue))
+const value = computed(() => props.modelValue == null
+  ? ''
+  : String(props.modelValue))
 const classes = computed(() => [
   'ui-input',
   `ui-input-${props.size}`,

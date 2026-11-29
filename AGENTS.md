@@ -15,7 +15,7 @@ You own this codebase and will keep working in it over time. Leave each area bet
 │   ├── ui/              # @vois/weila-sdk-ui, Vue 3 components (tsdown)
 │   └── shared/          # @weila/shared, internal source modules, never built or published
 ├── apps/
-│   ├── website/         # Enterprise console, Vue 3 + Arco (was packages/web)
+│   ├── website/         # Enterprise console, Vue 3 + Ui (was packages/web)
 │   ├── playground-vue3/ # SDK playground, Vue 3 + Vite
 │   └── mock/            # Void app serving website API fixtures in development
 ├── docs/                # VitePress user manual (and the audio flow docs)
@@ -76,7 +76,7 @@ Run from the repo root.
 | `pnpm test`                    | turbo test for every workspace project (website runs non-watch) |
 | `pnpm test:run`                | turbo test:run for `packages/*`                                 |
 | `pnpm knip`                    | unused files, exports, dependencies (must report zero findings) |
-| `pnpm arco:usage`              | Arco tag/import burn-down report; `--gate` fails on any use      |
+| `pnpm arco:usage`              | Arco tag/import burn-down report; `--gate` fails on any use     |
 | `pnpm fmt` / `pnpm fmt:check`  | Oxfmt over everything except `apps/website`                     |
 | `pnpm env:setup`               | render the ignored env files from 1Password                     |
 | `pnpm release`                 | bump `apps/website`, commit and tag `vX.Y.Z`                    |

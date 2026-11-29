@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { isRemoteImage } from '~/utils/is'
@@ -20,7 +20,7 @@ const { data: corp } = useWeilaFetch<Corp>('corp/org/get-my-org', {}, {
 
 const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRef')
 
-const { rules, form, reset, handleSubmit } = useForm(v.object({
+const { rules, form, reset, handleSubmit } = useValibotForm(v.object({
   name: v.optional(v.string(), () => corp.value?.name),
   avatar: v.optional(v.string(), () => corp.value?.avatar),
 }), {
@@ -58,14 +58,14 @@ const submit = handleSubmit(async (values: any) => {
 <template>
   <ModalTrigger v-model:open="open" :title=" t('edit') ">
     <template #content>
-      <a-form ref="formRef" :rules :model="form" @submit="submit">
-        <a-form-item field="name" :label="t('org-form.name.label')">
+      <UiForm ref="formRef" :rules :model="form" @submit="submit">
+        <UiFormItem field="name" :label="t('org-form.name.label')">
           <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-        </a-form-item>
-        <a-form-item field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
+        </UiFormItem>
+        <UiFormItem field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
           <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
-        </a-form-item>
-      </a-form>
+        </UiFormItem>
+      </UiForm>
     </template>
     <template #footer>
       <UiButton variant="primary" :loading="isPending" @click="(e) => formRef?.handleSubmit(e)">
