@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { inject, shallowRef } from 'vue'
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/vue/collapsible'
+import { inject } from 'vue'
 import { menuKey } from './menu'
 
 const menu = inject(menuKey, undefined)
-const open = shallowRef(menu?.autoOpen ?? false)
 </script>
 
 <template>
-  <div class="ui-sub-menu">
-    <div class="ui-sub-menu-title" @click="open = !open">
+  <Collapsible class="ui-sub-menu" :default-open="menu?.autoOpen ?? false">
+    <CollapsibleTrigger class="ui-sub-menu-title">
       <span class="ui-sub-menu-label">
         <slot name="title" />
       </span>
-      <i class="ui-sub-menu-arrow i-carbon-chevron-down" :class="[open && 'ui-sub-menu-arrow-open']" />
-    </div>
-    <div v-show="open" class="ui-sub-menu-content">
+      <i class="ui-sub-menu-arrow i-carbon-chevron-down" />
+    </CollapsibleTrigger>
+    <CollapsiblePanel class="ui-sub-menu-content">
       <slot />
-    </div>
-  </div>
+    </CollapsiblePanel>
+  </Collapsible>
 </template>
 
 <style scoped>
@@ -29,9 +29,16 @@ const open = shallowRef(menu?.autoOpen ?? false)
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
   height: 40px;
   padding: 0 16px;
   color: var(--ui-color-text-2);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  background: none;
+  border: 0;
   border-radius: var(--ui-radius-sm);
   cursor: pointer;
 }
@@ -56,7 +63,8 @@ const open = shallowRef(menu?.autoOpen ?? false)
   transition: transform 0.2s ease;
 }
 
-.ui-sub-menu-arrow-open {
+.ui-sub-menu-title[data-open] .ui-sub-menu-arrow,
+.ui-sub-menu-title[data-state='open'] .ui-sub-menu-arrow {
   transform: rotate(180deg);
 }
 

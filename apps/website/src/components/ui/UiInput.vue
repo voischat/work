@@ -105,7 +105,8 @@ function onChange(event: Event) {
   background: var(--ui-color-fill-3);
 }
 
-.ui-input-focused {
+.ui-input-focused,
+.ui-input:focus-within {
   background: var(--ui-color-bg-2);
   border-color: var(--ui-color-primary);
 }

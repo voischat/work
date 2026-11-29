@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/vue/avatar'
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{
   src?: string
+  alt?: string
   size?: number | 'mini' | 'small' | 'medium' | 'large'
 }>(), {
+  src: '',
+  alt: '',
   size: 'medium',
 })
 
@@ -26,13 +30,15 @@ const style = computed(() => ({
 </script>
 
 <template>
-  <span class="ui-avatar" :style="style">
-    <img v-if="src" class="ui-avatar-image" :src="src" alt="">
-    <slot v-else />
-  </span>
+  <Avatar class="ui-avatar" :style="style">
+    <AvatarImage v-if="src" class="ui-avatar-image" :src="src" :alt="alt" />
+    <AvatarFallback class="ui-avatar-fallback">
+      <slot />
+    </AvatarFallback>
+  </Avatar>
 </template>
 
-<style scoped>
+<style>
 .ui-avatar {
   display: inline-flex;
   flex: none;
@@ -49,5 +55,13 @@ const style = computed(() => ({
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.ui-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 </style>
