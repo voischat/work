@@ -41,7 +41,7 @@ import { markRaw } from 'vue'
 import { WeilaCore, setLogLevel } from '@vois/weila-sdk-core'
 
 setLogLevel('debug')
-const weila = markRaw(new WeilaCore())
+const weila = markRaw(createWeilaCore())
 
 weila.weila_onEvent((eventId, eventData) => {
   console.log(`[weila] event ${eventId}`, eventData)
@@ -63,7 +63,7 @@ const userInfo = await weila.weila_login('account', 'password', '86')
 
 ## 架构
 
-`WeilaCore` 是唯一门面，内部按模块拆分，每个模块一个文件：
+`createWeilaCore()` 返回唯一门面，内部按服务拆分，每个模块一个文件：
 
 - `main/login.ts`：认证、登录、登出。
 - `main/session.ts`：会话列表、消息读写、已读同步。
@@ -113,7 +113,7 @@ setLogLevel('debug')
 
 ### Vue 2/3
 
-- `WeilaCore` 实例用 `markRaw` 包裹，避免 Proxy 劫持内部状态与 Web Worker。
+- `createWeilaCore()` 返回的实例用 `markRaw` 包裹，避免 Proxy 劫持内部状态与 Web Worker。
 - 首屏体积敏感时用动态 `import()` 加载 SDK。
 
 ### UniApp (小程序/App)

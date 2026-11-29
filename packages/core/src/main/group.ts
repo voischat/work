@@ -1214,5 +1214,3 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
     addSubDeviceMember,
   }
 }
-
-export type GroupModule = ReturnType<typeof createGroupModule>

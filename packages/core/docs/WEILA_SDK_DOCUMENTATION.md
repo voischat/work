@@ -39,7 +39,7 @@
 ```
 weilasdk/
 ├── main/               # 核心模块
-│   ├── core.ts          # 主入口类 WeilaCore
+│   ├── core.ts          # 主入口 createWeilaCore
 │   ├── session.ts # 会话与消息模块
 │   ├── login.ts   # 登录认证模块
 │   ├── group.ts   # 群组管理模块
@@ -68,7 +68,7 @@ weilasdk/
 ### 2.1 导入 SDK
 
 ```typescript
-import { WeilaCore, setConfigData, WL_ConfigID } from 'weilasdk'
+import { createWeilaCore, setConfigData, WL_ConfigID } from 'weilasdk'
 ```
 
 ### 2.2 配置资源路径（可选）
@@ -112,7 +112,7 @@ setConfigData([
 
 ```typescript
 // 创建 SDK 实例
-const weila = new WeilaCore()
+const weila = createWeilaCore()
 
 // 注册事件回调
 weila.weila_onEvent((eventId, eventData) => {
@@ -1147,11 +1147,11 @@ interface WL_IDbServiceSessionInfo {
 ### Vue 2/3 项目
 
 ```typescript
-import { WeilaCore, setConfigData, WL_ConfigID } from 'weilasdk'
+import { createWeilaCore, setConfigData, WL_ConfigID } from 'weilasdk'
 import { markRaw } from 'vue'
 
 // 使用 markRaw 避免 Vue 代理
-const weila = markRaw(new WeilaCore())
+const weila = markRaw(createWeilaCore())
 
 // 初始化日志
 import { setLogLevel } from 'weilasdk'

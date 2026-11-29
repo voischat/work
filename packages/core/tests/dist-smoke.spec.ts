@@ -58,10 +58,10 @@ test('wasm and wav assets are served with a body', async () => {
   }
 })
 
-test('WeilaCore constructs in the browser', async () => {
+test('createWeilaCore builds a core in the browser', async () => {
   const result = await page.evaluate(() => {
     try {
-      const core = new window.__sdk.WeilaCore()
+      const core = window.__sdk.createWeilaCore()
 
       return core ? 'ok' : 'missing'
     } catch (error) {

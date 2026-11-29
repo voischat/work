@@ -774,5 +774,3 @@ export function createBusinessModule(coreInterface: WL_CoreInterface) {
     staffResetSession,
   }
 }
-
-export type BusinessModule = ReturnType<typeof createBusinessModule>

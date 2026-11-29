@@ -2,14 +2,14 @@ import { shallowRef, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import {
-  WeilaCore,
+  createWeilaCore,
   createWeilaAudioInitController,
   setConfigData,
   setLogLevel,
   WL_ConfigID,
   WL_ExtEventID,
 } from '@vois/weila-sdk-core'
-import type { WL_IDbUserInfo } from '@vois/weila-sdk-core'
+import type { WeilaCore, WL_IDbUserInfo } from '@vois/weila-sdk-core'
 import type { WL_ExtEventCallback } from '@vois/weila-sdk-core'
 
 const storedCredentials = useLocalStorage<{
@@ -93,7 +93,7 @@ export const useWeilaStore = defineStore('weila', () => {
       },
     ])
 
-    const instance = new WeilaCore()
+    const instance = createWeilaCore()
 
     await instance.weila_init({
       webSock: import.meta.env.VITE_WEILA_WSS,

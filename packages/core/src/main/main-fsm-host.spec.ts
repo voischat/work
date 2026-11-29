@@ -74,7 +74,7 @@ function loginParam(): WL_LoginParam {
 
 async function startActor(deps: ReturnType<typeof makeDeps>) {
   const machine = createMainFsmMachine(deps)
-  const actor = createActor(machine, { input: { loginParam: null, core: null } })
+  const actor = createActor(machine, { input: { loginParam: null } })
 
   deps.sendToFsm.mockImplementation((event: Parameters<typeof actor.send>[0]) => {
     actor.send(event)

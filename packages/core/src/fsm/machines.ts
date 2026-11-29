@@ -1,6 +1,5 @@
 import { assign, createMachine, fromCallback, raise } from 'xstate'
 import type { StateNodeConfig } from 'xstate'
-import type { WeilaCore } from 'main/core'
 import {
   WL_LoginParam,
   WL_PromiseCallback,
@@ -12,7 +11,6 @@ import { WLPlayerType } from 'audio/audio-data'
 
 interface MainFsmContext {
   loginParam: WL_LoginParam | null
-  core: WeilaCore | null
 }
 
 export type MainFsmUserEvent =
@@ -154,7 +152,6 @@ const loginProcedureFsm: LoginProcedureFsm = {
 
 const initialMainFsmContext: MainFsmContext = {
   loginParam: null,
-  core: null,
 }
 
 interface MainFsmTypes {

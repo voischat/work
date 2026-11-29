@@ -137,7 +137,7 @@ export class CoreSession {
       async (env) => {
         const sdk = window['__sdk']
         window.weilaEvents = []
-        const core = new sdk.WeilaCore()
+        const core = sdk.createWeilaCore()
         window.weilaCore = core
         core.weila_onEvent((eventId: number, eventData: any) => {
           let text = ''

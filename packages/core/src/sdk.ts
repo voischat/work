@@ -1,6 +1,6 @@
-export { WeilaCore } from './main/core'
+export { createWeilaCore } from './main/core'
 
-export type { WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core'
+export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core'
 
 export { createWeilaAudioInitController } from './main/audio-init-controller'
 

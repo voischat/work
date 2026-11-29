@@ -13,9 +13,9 @@ pnpm add ./vois-weila-sdk-core-2.0.1.tgz
 ## 初始化
 
 ```ts
-import { WeilaCore } from '@vois/weila-sdk-core'
+import { createWeilaCore } from '@vois/weila-sdk-core'
 
-const core = new WeilaCore()
+const core = createWeilaCore()
 await core.weila_init({ appId, appKey, webSock })
 ```
 

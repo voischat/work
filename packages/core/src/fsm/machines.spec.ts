@@ -120,7 +120,7 @@ function startMainMachine(
     },
   })
 
-  const actor = createActor(machine, { input: { loginParam: null, core: null } })
+  const actor = createActor(machine, { input: { loginParam: null } })
   let previous = actor.getSnapshot()
   actor.subscribe((state) => {
     if (JSON.stringify(state.value) !== JSON.stringify(previous.value)) {
