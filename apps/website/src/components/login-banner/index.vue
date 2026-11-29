@@ -68,3 +68,11 @@ const carouselItem = computed(() => [
   }
 }
 </style>
+
+<style lang="less" scoped>
+@media (max-width: 767.98px) {
+  .banner {
+    display: none;
+  }
+}
+</style>

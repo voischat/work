@@ -39,4 +39,12 @@ provide(stepsKey, {
 .ui-steps {
   display: flex;
 }
+
+@media (max-width: 767.98px) {
+  .ui-steps {
+    flex-direction: column;
+    gap: 16px;
+    width: 100% !important;
+  }
+}
 </style>

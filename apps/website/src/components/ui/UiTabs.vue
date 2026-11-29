@@ -109,4 +109,20 @@ provide(tabsKey, {
 .ui-tabs-body {
   padding-top: 16px;
 }
+
+@media (max-width: 767.98px) {
+  .ui-tabs-header {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ui-tabs-header::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ui-tabs-tab {
+    padding: 10px 0;
+    margin-right: 20px;
+  }
+}
 </style>

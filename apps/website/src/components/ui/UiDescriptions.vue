@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core'
 import { computed } from 'vue'
 
 interface DescriptionItem {
@@ -19,8 +20,12 @@ const props = withDefaults(defineProps<{
   size: 'medium',
 })
 
+const isMobile = useMediaQuery('(max-width: 767.98px)')
+
 const rows = computed(() => {
-  const chunkSize = Math.max(1, props.column)
+  const chunkSize = isMobile.value
+    ? 1
+    : Math.max(1, props.column)
   const result: DescriptionItem[][] = []
   for (let i = 0; i < props.data.length; i += chunkSize)
     result.push(props.data.slice(i, i + chunkSize))

@@ -96,6 +96,14 @@ const displayedLocation = shallowRef<{ latitude: number, longitude: number, name
 const showLocationPanel = shallowRef(false)
 const showGroupSettingsPanel = shallowRef(false)
 const groupSettingsPanelWidth = shallowRef(420)
+const hasSelectedSession = computed(() => Boolean(selectedSessionId.value) && selectedSessionType.value !== undefined)
+
+function backToList() {
+  selectedSessionId.value = ''
+  selectedSessionType.value = undefined
+  showLocationPanel.value = false
+  showGroupSettingsPanel.value = false
+}
 const isForwardPickerOpen = shallowRef(false)
 const forwardingMsg = shallowRef<WL_IDbMsgData>()
 const isForwarding = shallowRef(false)
@@ -696,12 +704,20 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
         </UiButton>
       </div>
     </div>
-    <div v-else-if="weilaCore && userInfo" class="flex h-full">
+    <div v-else-if="weilaCore && userInfo" class="relative flex h-full">
+      <div v-if="isSelectedSessionUnavailable" class="chat-mobile-invalid-bar md:hidden">
+        <UiButton variant="text" @click="backToList">
+          <template #icon>
+            <i class="i-carbon-arrow-left" />
+          </template>
+        </UiButton>
+        <span class="truncate">{{ t('chat.session-unavailable') }}</span>
+      </div>
       <WlChatPanel
         ref="chatPanelRef" v-model:selected-session-id="selectedSessionId"
         v-model:selected-session-type="selectedSessionType" :core="weilaCore" :current-user-id="currentUserId"
         :before-send="beforeSend" :batch-resolve-session-profiles="batchResolveSessionProfiles"
-        class="flex-1 min-w-0" message-list-height="calc(100vh - 220px)" show-forward show-withdraw
+        class="chat-panel flex-1 min-w-0" :class="[hasSelectedSession && 'chat-panel-selected', isSelectedSessionUnavailable && 'chat-panel-invalid']" message-list-height="calc(100vh - 220px)" show-forward show-withdraw
         :can-forward="canForward" :can-withdraw="canWithdraw"
         @delete-session="handleDeleteSessionRequest" @trigger-map-picker="openLocationPicker"
         @location-click="handleShowLocation" @ptt-error="handlePttError" @send-blocked="handleSendBlocked"
@@ -711,6 +727,13 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           <ChatLauncher :core="weilaCore" />
         </template>
         <template #session-actions>
+          <div class="md:hidden">
+            <UiButton variant="text" @click="backToList">
+              <template #icon>
+                <i class="i-carbon-arrow-left" />
+              </template>
+            </UiButton>
+          </div>
           <UiButton
             v-if="selectedSessionType !== undefined && (isGroupSessionType(selectedSessionType) || isIndividualSessionType(selectedSessionType))"
             variant="text"
@@ -811,3 +834,46 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     />
   </div>
 </template>
+
+<style scoped>
+@media (max-width: 767.98px) {
+  .chat-panel > :deep(div:first-child) {
+    width: 100%;
+    border-right: 0;
+  }
+
+  .chat-panel > :deep(div:nth-child(2)) {
+    display: none;
+  }
+
+  .chat-panel-selected > :deep(div:first-child) {
+    display: none;
+  }
+
+  .chat-panel-selected > :deep(div:nth-child(2)) {
+    display: block;
+    padding: 12px;
+  }
+
+  .chat-panel-invalid > :deep(div:nth-child(2)) {
+    padding-top: 56px;
+  }
+
+  .chat-mobile-invalid-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 70;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 48px;
+    padding: 0 8px;
+    font-size: 14px;
+    color: var(--ui-color-text-2);
+    background: var(--ui-color-bg-1);
+    border-bottom: 1px solid var(--ui-color-border-2);
+  }
+}
+</style>

@@ -114,4 +114,17 @@ const iconClass: Record<ToastType, string> = {
 .ui-toast-move {
   transition: transform 0.2s ease;
 }
+
+@media (max-width: 767.98px) {
+  .ui-toast-list {
+    top: calc(16px + env(safe-area-inset-top));
+    width: calc(100% - 24px);
+  }
+
+  .ui-toast {
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+  }
+}
 </style>

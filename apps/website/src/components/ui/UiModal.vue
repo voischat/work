@@ -211,4 +211,39 @@ onUnmounted(() => {
 .ui-modal-fade-leave-to .ui-modal {
   transform: translateY(-12px);
 }
+
+@media (max-width: 767.98px) {
+  .ui-modal-wrapper {
+    padding: 0;
+  }
+
+  .ui-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    max-width: none;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .ui-modal-header {
+    height: 52px;
+  }
+
+  .ui-modal-body {
+    flex: 1;
+    padding: 16px;
+  }
+
+  .ui-modal-footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .ui-modal-close {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
 </style>

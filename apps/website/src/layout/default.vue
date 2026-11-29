@@ -1,22 +1,29 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
+import { shallowRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 const sidebarCollapsed = shallowRef(false)
+const drawerOpen = shallowRef(false)
+const route = useRoute()
+
+watch(() => route.fullPath, () => {
+  drawerOpen.value = false
+})
 </script>
 
 <template>
   <div h-full grid="~ rows-[min-content_1fr]">
     <div>
-      <Navbar />
+      <Navbar show-menu @toggle-menu="drawerOpen = !drawerOpen" />
     </div>
     <div flex of-hidden relative>
       <div
         :class="sidebarCollapsed ? 'w-0 border-r-0' : 'w-[200px] border-r border-neutral-200'"
-        class="transition-all duration-300 overflow-hidden shrink-0"
+        class="app-sidebar transition-all duration-300 overflow-hidden shrink-0"
       >
         <SideBar />
       </div>
-      <div flex-1 of-auto>
+      <div class="app-content" flex-1 of-auto>
         <router-view />
       </div>
       <UiButton
@@ -31,6 +38,27 @@ const sidebarCollapsed = shallowRef(false)
         </template>
       </UiButton>
     </div>
+
+    <Teleport to="body">
+      <Transition name="drawer-fade">
+        <div v-if="drawerOpen" class="drawer-root">
+          <div class="drawer-mask" @click="drawerOpen = false" />
+          <aside class="drawer-panel">
+            <div class="drawer-header">
+              <span class="drawer-title">
+                {{ $t('project.name') }}
+              </span>
+              <button type="button" class="drawer-close" @click="drawerOpen = false">
+                <i class="i-carbon-close" />
+              </button>
+            </div>
+            <div class="drawer-body">
+              <SideBar />
+            </div>
+          </aside>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -44,5 +72,95 @@ const sidebarCollapsed = shallowRef(false)
   border-radius: 0 16px 16px 0;
   background: var(--ui-color-bg-2);
   box-shadow: none;
+}
+
+.drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+}
+
+.drawer-mask {
+  position: absolute;
+  inset: 0;
+  background: rgb(29 33 41 / 45%);
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(280px, 82vw);
+  background: var(--ui-color-bg-1);
+  box-shadow: 4px 0 16px rgb(0 0 0 / 12%);
+}
+
+.drawer-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0 16px;
+  border-bottom: 1px solid var(--ui-color-border-2);
+}
+
+.drawer-title {
+  overflow: hidden;
+  color: var(--ui-color-text-1);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.drawer-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ui-color-text-2);
+  font-size: 18px;
+  background: none;
+  border: 0;
+  border-radius: var(--ui-radius-circle);
+  cursor: pointer;
+}
+
+.drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.drawer-fade-enter-active,
+.drawer-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.drawer-fade-enter-active .drawer-panel,
+.drawer-fade-leave-active .drawer-panel {
+  transition: transform 0.2s ease;
+}
+
+.drawer-fade-enter-from,
+.drawer-fade-leave-to {
+  opacity: 0;
+}
+
+.drawer-fade-enter-from .drawer-panel,
+.drawer-fade-leave-to .drawer-panel {
+  transform: translateX(-100%);
+}
+
+@media (max-width: 767.98px) {
+  .app-sidebar,
+  .sidebar-toggle {
+    display: none;
+  }
 }
 </style>

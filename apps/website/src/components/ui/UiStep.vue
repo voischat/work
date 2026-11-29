@@ -138,4 +138,29 @@ onUnmounted(() => {
   line-height: 21px;
   white-space: normal;
 }
+
+@media (max-width: 767.98px) {
+  .ui-step {
+    flex: none;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .ui-step:not(.ui-step-last)::after {
+    display: none;
+  }
+
+  .ui-step-last {
+    padding-right: 0;
+  }
+
+  .ui-step-title {
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  .ui-step-description {
+    max-width: none;
+  }
+}
 </style>

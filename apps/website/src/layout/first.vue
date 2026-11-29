@@ -21,16 +21,16 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
 
 <template>
   <div class="container" relative>
-    <UiSpace fixed right-4 top-4 z-10>
+    <UiSpace class="login-links" fixed right-4 top-4 z-10>
       <UiLink href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer">
         {{ t('online-docs') }}
       </UiLink>
-      <span v-mid text-neutral-300>|</span>
-      <UiLink :href="webGuideUrl">
+      <span v-mid text-neutral-300 class="max-md:hidden">|</span>
+      <UiLink :href="webGuideUrl" class="max-md:hidden">
         {{ t('web-guide') }}
       </UiLink>
-      <span v-mid text-neutral-300>|</span>
-      <UiLink :href="appGuideUrl">
+      <span v-mid text-neutral-300 class="max-md:hidden">|</span>
+      <UiLink :href="appGuideUrl" class="max-md:hidden">
         {{ t('app-guide') }}
       </UiLink>
     </UiSpace>
@@ -43,7 +43,7 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
         {{ t('project.name') }}
       </div>
     </div>
-    <LoginBanner />
+    <LoginBanner class="max-md:hidden" />
     <div class="content">
       <div class="content-inner">
         <RouterView />
@@ -90,6 +90,48 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
     margin-left: 4px;
     color: var(--ui-color-fill-1);
     font-size: 20px;
+  }
+}
+</style>
+
+<style lang="less" scoped>
+@media (max-width: 767.98px) {
+  .container {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .content {
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: 72px 16px 80px;
+  }
+
+  .content-inner {
+    width: 100%;
+  }
+
+  .logo {
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+
+    &-text {
+      color: var(--ui-color-text-1);
+      font-size: 16px;
+    }
+
+    img {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .login-links {
+    top: calc(14px + env(safe-area-inset-top));
+    right: 12px;
+    font-size: 12px;
   }
 }
 </style>

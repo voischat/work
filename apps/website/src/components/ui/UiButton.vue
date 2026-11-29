@@ -276,4 +276,15 @@ const classes = computed(() => [
     transform: rotate(360deg);
   }
 }
+
+@media (max-width: 767.98px) {
+  .ui-btn-medium {
+    height: 36px;
+  }
+
+  .ui-btn-shape-circle.ui-btn-medium {
+    width: 36px;
+    height: 36px;
+  }
+}
 </style>

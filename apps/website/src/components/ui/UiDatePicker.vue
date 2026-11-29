@@ -303,4 +303,14 @@ onUnmounted(() => stopClick?.())
   background: none;
   cursor: not-allowed;
 }
+
+@media (max-width: 767.98px) {
+  .ui-date-trigger {
+    height: 36px;
+  }
+
+  .ui-date-popup {
+    width: min(280px, calc(100vw - 24px));
+  }
+}
 </style>

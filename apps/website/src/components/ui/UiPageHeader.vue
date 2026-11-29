@@ -94,4 +94,29 @@ const emit = defineEmits<{
   margin-top: 12px;
   border-top: 1px solid var(--ui-color-border-2);
 }
+
+@media (max-width: 767.98px) {
+  .ui-page-header {
+    padding: 8px 0;
+  }
+
+  .ui-page-header-breadcrumb {
+    padding: 0 16px;
+    margin-bottom: 2px;
+  }
+
+  .ui-page-header-header {
+    min-height: 32px;
+    padding: 0 16px;
+  }
+
+  .ui-page-header-title {
+    font-size: 18px;
+  }
+
+  .ui-page-header-content {
+    padding: 12px 16px;
+    margin-top: 8px;
+  }
+}
 </style>

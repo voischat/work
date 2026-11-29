@@ -51,4 +51,18 @@ withDefaults(defineProps<{
   padding: 16px;
   color: var(--ui-color-text-2);
 }
+
+@media (max-width: 767.98px) {
+  .ui-card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .ui-card-body {
+    padding: 12px;
+  }
+}
 </style>
