@@ -70,6 +70,8 @@ declare module 'vue' {
     UiDoption: typeof import('./components/ui/UiDoption.vue')['default']
     UiDropdown: typeof import('./components/ui/UiDropdown.vue')['default']
     UiEmpty: typeof import('./components/ui/UiEmpty.vue')['default']
+    UiForm: typeof import('./components/ui/UiForm.vue')['default']
+    UiFormItem: typeof import('./components/ui/UiFormItem.vue')['default']
     UiImage: typeof import('./components/ui/UiImage.vue')['default']
     UiImagePreview: typeof import('./components/ui/UiImagePreview.vue')['default']
     UiInput: typeof import('./components/ui/UiInput.vue')['default']
@@ -88,6 +90,7 @@ declare module 'vue' {
     UiPopconfirm: typeof import('./components/ui/UiPopconfirm.vue')['default']
     UiRadio: typeof import('./components/ui/UiRadio.vue')['default']
     UiRadioGroup: typeof import('./components/ui/UiRadioGroup.vue')['default']
+    UiResizeBox: typeof import('./components/ui/UiResizeBox.vue')['default']
     UiResult: typeof import('./components/ui/UiResult.vue')['default']
     UiSelect: typeof import('./components/ui/UiSelect.vue')['default']
     UiSkeleton: typeof import('./components/ui/UiSkeleton.vue')['default']
@@ -104,5 +107,6 @@ declare module 'vue' {
     UiTag: typeof import('./components/ui/UiTag.vue')['default']
     UiTooltip: typeof import('./components/ui/UiTooltip.vue')['default']
     UiTrigger: typeof import('./components/ui/UiTrigger.vue')['default']
+    UiUpload: typeof import('./components/ui/UiUpload.vue')['default']
   }
 }

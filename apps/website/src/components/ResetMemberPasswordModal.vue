@@ -4,8 +4,8 @@ import md5 from 'md5'
 import * as v from 'valibot'
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const props = defineProps<{
@@ -16,7 +16,7 @@ const { t } = useI18n()
 
 const open = defineModel('open', { default: false })
 
-const { form, handleSubmit, rules, reset } = useForm(v.object({
+const { form, handleSubmit, rules, reset } = useValibotForm(v.object({
   password: v.pipe(v.string(() => t('form.error.password-nonempty'))),
   user_id: v.optional(v.number(), () => props.member?.user_id),
 }))
@@ -53,15 +53,15 @@ const submit = handleSubmit((values: any) => {
       bordered
       mb4
     />
-    <a-form :model="form" :rules layout="vertical" @submit="submit">
-      <a-form-item field="password">
+    <UiForm :model="form" :rules layout="vertical" @submit="submit">
+      <UiFormItem field="password">
         <UiInput v-model="form.password" :placeholder="t('password')" :maxlength="20" show-word-limit type="password" />
-      </a-form-item>
-      <a-form-item>
+      </UiFormItem>
+      <UiFormItem>
         <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
         </UiButton>
-      </a-form-item>
-    </a-form>
+      </UiFormItem>
+    </UiForm>
   </UiModal>
 </template>

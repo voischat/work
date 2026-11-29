@@ -6,10 +6,7 @@ import { createAutoInsert } from 'eslint-plugin-unimport'
 import noComments from './tools/lint/no-comments.ts'
 
 const ignores = [
-  '**/pages-deprecated/**',
   '**/assets/**',
-  '**/components-depercated/**',
-  '**/components/ui/**',
   '**/public/**',
   // The SDK packages run on Oxlint/Oxfmt (see oxlint.config.ts).
   'packages/**',

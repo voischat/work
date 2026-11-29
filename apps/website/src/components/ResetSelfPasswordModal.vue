@@ -3,15 +3,15 @@ import { objectEntries } from '@antfu/utils'
 import md5 from 'md5'
 import * as v from 'valibot'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const { t } = useI18n()
 
 const open = defineModel('open', { default: false })
 
-const { form, handleSubmit, rules, reset } = useForm(v.object({
+const { form, handleSubmit, rules, reset } = useValibotForm(v.object({
   old_password: v.pipe(v.string(() => t('form.error.old-password-nonempty'))),
   new_password: v.pipe(v.string(() => t('form.error.new-password-nonempty'))),
 }))
@@ -34,18 +34,18 @@ const submit = handleSubmit((values) => {
 
 <template>
   <UiModal v-model="open" :title=" t('button.reset-password')" :footer="false">
-    <a-form :model="form" :rules @submit="submit">
-      <a-form-item field="old_password" :label="t('old-password')">
+    <UiForm :model="form" :rules @submit="submit">
+      <UiFormItem field="old_password" :label="t('old-password')">
         <UiInput v-model="form.old_password" :maxlength="20" show-word-limit type="password" />
-      </a-form-item>
-      <a-form-item field="new_password" :label="t('new-password')">
+      </UiFormItem>
+      <UiFormItem field="new_password" :label="t('new-password')">
         <UiInput v-model="form.new_password" :maxlength="20" show-word-limit type="password" />
-      </a-form-item>
-      <a-form-item>
+      </UiFormItem>
+      <UiFormItem>
         <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
         </UiButton>
-      </a-form-item>
-    </a-form>
+      </UiFormItem>
+    </UiForm>
   </UiModal>
 </template>

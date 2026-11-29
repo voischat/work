@@ -1,6 +1,6 @@
 ---
 name: verify-weila-work-web
-description: Drive the real Weila Work web console (apps/website, Vue 3 + Arco, https localhost dev server) through ego-browser to prove a change works — log in with the QA account, exercise a page or list like a user, capture requests and rendered rows as evidence, and discover whether and where a backend endpoint is deployed. Use whenever work needs runtime verification, a screenshot, a before/after data comparison, or proof that a page or endpoint works: any new or changed page, any mock-verified flow you are about to hand over, any user report of an errcode or a 404, and any check of which host or port serves a v2 endpoint.
+description: Drive the real Weila Work web console (apps/website, Vue 3 + Ui, https localhost dev server) through ego-browser to prove a change works — log in with the QA account, exercise a page or list like a user, capture requests and rendered rows as evidence, and discover whether and where a backend endpoint is deployed. Use whenever work needs runtime verification, a screenshot, a before/after data comparison, or proof that a page or endpoint works: any new or changed page, any mock-verified flow you are about to hand over, any user report of an errcode or a 404, and any check of which host or port serves a v2 endpoint.
 ---
 
 # Verify weila-work-web

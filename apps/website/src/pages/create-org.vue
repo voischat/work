@@ -5,8 +5,8 @@ import * as v from 'valibot'
 import { useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { isRemoteImage } from '~/utils/is'
@@ -32,7 +32,7 @@ const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRe
 
 const open = defineModel('open', { default: false })
 
-const { rules, form, reset, handleSubmit } = useForm(v.object({
+const { rules, form, reset, handleSubmit } = useValibotForm(v.object({
   name: v.pipe(v.string(() => t('form.error.name-nonempty'))),
   avatar: v.optional(v.string(), ''),
 }))
@@ -68,21 +68,21 @@ const submit = handleSubmit(async (values: any) => {
 
 <template>
   <div pt8>
-    <a-form :rules layout="vertical" mxa w500px border p8 rounded-lg :model="form" @submit="submit">
+    <UiForm :rules layout="vertical" mxa w500px border p8 rounded-lg :model="form" @submit="submit">
       <h1 text-2xl text-center leading-loose font-semibold>
         {{ $t('org.create-org') }}
       </h1>
-      <a-form-item field="name" label="企业名">
+      <UiFormItem field="name" label="企业名">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-      </a-form-item>
-      <a-form-item field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
+      </UiFormItem>
+      <UiFormItem field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
-      </a-form-item>
-      <a-form-item>
+      </UiFormItem>
+      <UiFormItem>
         <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
         </UiButton>
-      </a-form-item>
-    </a-form>
+      </UiFormItem>
+    </UiForm>
   </div>
 </template>

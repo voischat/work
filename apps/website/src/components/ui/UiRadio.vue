@@ -22,15 +22,14 @@ function select() {
 
 <template>
   <label
-    :class="[
-      'ui-radio',
+    class="ui-radio" :class="[
       isButton && 'ui-radio-button',
       checked && 'ui-radio-checked',
       disabled && 'ui-radio-disabled',
     ]"
   >
     <input type="radio" :checked="checked" :disabled="disabled" @change="select">
-    <span v-if="!isButton" :class="['ui-radio-icon', checked && 'ui-radio-icon-checked']" />
+    <span v-if="!isButton" class="ui-radio-icon" :class="[checked && 'ui-radio-icon-checked']" />
     <span :class="isButton ? 'ui-radio-button-content' : 'ui-radio-label'">
       <slot />
     </span>

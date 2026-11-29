@@ -33,7 +33,9 @@ const alignMap = {
   stretch: 'stretch',
 }
 
-const effectiveAlign = computed(() => props.align ?? (props.direction === 'vertical' ? 'stretch' : 'center'))
+const effectiveAlign = computed(() => props.align ?? (props.direction === 'vertical'
+  ? 'stretch'
+  : 'center'))
 
 const classes = computed(() => [
   'ui-space',

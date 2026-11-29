@@ -39,10 +39,10 @@ await page.cdp('Network.enable')
 
 const switchState = (): Promise<string> =>
   page.evaluate(() => {
-    const label = [...document.querySelectorAll('.arco-form-item-label')].find(
+    const label = [...document.querySelectorAll('.ui-form-item-label')].find(
       (el) => el.textContent.trim() === '部门管理员',
     )
-    const item = label?.closest('.arco-form-item')
+    const item = label?.closest('.ui-form-item')
     const sw = item?.querySelector('button.ui-switch')
     return sw ? (sw.disabled ? 'disabled' : 'enabled') : 'missing'
   })

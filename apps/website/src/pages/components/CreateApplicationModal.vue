@@ -3,8 +3,8 @@ import * as v from 'valibot'
 import { shallowRef, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const emit = defineEmits<{
@@ -15,7 +15,7 @@ const { t } = useI18n()
 
 const open = shallowRef(false)
 
-const { form, rules, handleSubmit, reset } = useForm(v.object({
+const { form, rules, handleSubmit, reset } = useValibotForm(v.object({
   name: v.pipe(v.string(() => t('form.error.name-nonempty'))),
 }))
 
@@ -43,15 +43,15 @@ const submit = handleSubmit(() => {
     {{ t('application.create') }}
   </UiButton>
   <UiModal v-model="open" :title="t('application.create')" :footer="false">
-    <a-form :rules :model="form" auto-label-width @submit="submit">
-      <a-form-item field="name" :label="t('application.name-label')">
+    <UiForm :rules :model="form" auto-label-width @submit="submit">
+      <UiFormItem field="name" :label="t('application.name-label')">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-      </a-form-item>
-      <a-form-item>
+      </UiFormItem>
+      <UiFormItem>
         <UiButton mla html-type="submit" variant="primary" :loading="isPending">
           {{ t('button.submit') }}
         </UiButton>
-      </a-form-item>
-    </a-form>
+      </UiFormItem>
+    </UiForm>
   </UiModal>
 </template>

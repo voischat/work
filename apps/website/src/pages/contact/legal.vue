@@ -4,8 +4,8 @@ import { storeToRefs } from 'pinia'
 import * as v from 'valibot'
 import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useSelfInfoStore } from '~/stores/selfInfo'
@@ -26,7 +26,7 @@ const { stop } = watch(data, (value) => {
   }
 })
 
-const { form: userForm, rules: userRules, handleSubmit: handleUserSubmit } = useForm(v.object({
+const { form: userForm, rules: userRules, handleSubmit: handleUserSubmit } = useValibotForm(v.object({
   id: v.optional(v.number(), () => (data.value as UserLegal)?.id ?? undefined),
   name: v.optional(v.pipe(v.string()), () => (data.value as UserLegal)?.name ?? ''),
   identify: v.optional(v.pipe(
@@ -45,7 +45,7 @@ const { form: userForm, rules: userRules, handleSubmit: handleUserSubmit } = use
   watch: [category, data],
 })
 
-const { form: corpForm, rules: corpRules, handleSubmit: handleCorpSubmit } = useForm(v.object({
+const { form: corpForm, rules: corpRules, handleSubmit: handleCorpSubmit } = useValibotForm(v.object({
   id: v.optional(v.number(), () => (data.value as CorpLegal)?.id ?? undefined),
   name: v.optional(v.string(), () => (data.value as CorpLegal)?.name ?? ''),
   identify: v.optional(v.pipe(
@@ -195,7 +195,7 @@ function createUploadHandler(assign: (url: string) => void) {
         </UiRadioGroup>
       </div>
       <div>
-        <a-form
+        <UiForm
           v-if="category === 1"
           p4
           :model="userForm"
@@ -203,15 +203,15 @@ function createUploadHandler(assign: (url: string) => void) {
           border-b
           @submit="submitUser"
         >
-          <a-form-item :label="$t('person-name')" field="name">
+          <UiFormItem :label="$t('person-name')" field="name">
             <UiInput
               v-model="userForm.name"
               clearable
               style="width: 450px"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item :label="$t('legal.identify-number')" field="identify">
+          <UiFormItem :label="$t('legal.identify-number')" field="identify">
             <UiInput
               v-model="userForm.identify"
               :maxlength="18"
@@ -220,10 +220,10 @@ function createUploadHandler(assign: (url: string) => void) {
               clearable
               style="width: 450px"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item :label="$t('legal.label.id-card-front')" field="identify_card_front">
-            <a-upload
+          <UiFormItem :label="$t('legal.label.id-card-front')" field="identify_card_front">
+            <UiUpload
               :multiple="false"
               :limit="1"
               :file-list="[{ uid: 'identify_card_front', url: userForm.identify_card_front }].filter(i => i.url)"
@@ -232,10 +232,10 @@ function createUploadHandler(assign: (url: string) => void) {
               image-preview
               :custom-request="createUploadHandler(url => { userForm.identify_card_front = url })"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item :label="$t('legal.label.id-card-reverse')" field="identify_card_reverse">
-            <a-upload
+          <UiFormItem :label="$t('legal.label.id-card-reverse')" field="identify_card_reverse">
+            <UiUpload
               :multiple="false"
               :file-list="[{ uid: 'identify_card_reverse', url: userForm.identify_card_reverse }].filter(i => i.url)"
               :default-file-list="[]"
@@ -244,16 +244,16 @@ function createUploadHandler(assign: (url: string) => void) {
               image-preview
               :custom-request="createUploadHandler(url => { userForm.identify_card_reverse = url })"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item>
+          <UiFormItem>
             <UiButton variant="primary" size="large" html-type="submit">
               {{ $t('legal.update-info') }}
             </UiButton>
-          </a-form-item>
-        </a-form>
+          </UiFormItem>
+        </UiForm>
 
-        <a-form
+        <UiForm
           v-if="category === 0"
           p4
           :model="corpForm"
@@ -261,16 +261,16 @@ function createUploadHandler(assign: (url: string) => void) {
           border-b
           @submit="submitCorp"
         >
-          <a-form-item :label="$t('legal.label.corp-name')" field="name">
+          <UiFormItem :label="$t('legal.label.corp-name')" field="name">
             <UiInput
               v-model="corpForm.name"
               :placeholder="$t('legal.placeholder.corp-name')"
               clearable
               style="width: 450px"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item :label="$t('legal.label.cert-number')" field="identify">
+          <UiFormItem :label="$t('legal.label.cert-number')" field="identify">
             <UiInput
               v-model="corpForm.identify"
               :maxlength="18"
@@ -279,10 +279,10 @@ function createUploadHandler(assign: (url: string) => void) {
               clearable
               style="width: 450px"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item :label="$t('legal.label.business-license')" field="business_license">
-            <a-upload
+          <UiFormItem :label="$t('legal.label.business-license')" field="business_license">
+            <UiUpload
               :multiple="false"
               :default-file-list="[]"
               :file-list="[{ uid: 'business_license', url: corpForm.business_license }].filter(i => i.url)"
@@ -291,14 +291,14 @@ function createUploadHandler(assign: (url: string) => void) {
               image-preview
               :custom-request="createUploadHandler(url => { corpForm.business_license = url })"
             />
-          </a-form-item>
+          </UiFormItem>
 
-          <a-form-item>
+          <UiFormItem>
             <UiButton variant="primary" size="large" html-type="submit">
               {{ $t('legal.update-info') }}
             </UiButton>
-          </a-form-item>
-        </a-form>
+          </UiFormItem>
+        </UiForm>
       </div>
     </div>
   </UiPageHeader>

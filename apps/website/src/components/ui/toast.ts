@@ -26,7 +26,9 @@ const timers = new Map<number, ReturnType<typeof setTimeout>>()
 let nextId = 0
 
 function normalize(input: string | ToastOptions): ToastOptions {
-  return typeof input === 'string' ? { content: input } : input
+  return typeof input === 'string'
+    ? { content: input }
+    : input
 }
 function dismissToast(id: number) {
   const timer = timers.get(id)
@@ -44,11 +46,17 @@ function push(type: ToastType, input: string | ToastOptions) {
 
   toastItems.value = [
     ...toastItems.value,
-    { id, type, content: options.content, title: options.title, duration },
+    {
+      id,
+      type,
+      content: options.content,
+      title: options.title,
+      duration,
+    },
   ]
 
   if (duration > 0)
-    timers.set(id, setTimeout(() => dismissToast(id), duration))
+    timers.set(id, setTimeout(dismissToast, duration, id))
 
   return id
 }

@@ -7,7 +7,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <div :class="['ui-skeleton', animation && 'ui-skeleton-animation']">
+  <div class="ui-skeleton" :class="[animation && 'ui-skeleton-animation']">
     <slot />
   </div>
 </template>

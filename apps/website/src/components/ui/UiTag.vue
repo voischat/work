@@ -15,7 +15,7 @@ const tone = computed(() => props.color || 'gray')
 </script>
 
 <template>
-  <span :class="['ui-tag', `ui-tag-${tone}`, `ui-tag-${size}`, `ui-tag-${shape}`]">
+  <span class="ui-tag" :class="[`ui-tag-${tone}`, `ui-tag-${size}`, `ui-tag-${shape}`]">
     <slot />
   </span>
 </template>

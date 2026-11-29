@@ -3,8 +3,8 @@ import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { shallowRef, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useAuthStore } from '~/stores/auth'
@@ -15,7 +15,7 @@ const open = defineModel('open', { default: false })
 
 const formRef = useTemplateRef('formRef')
 
-const { form, rules, handleSubmit, reset } = useForm(v.object({
+const { form, rules, handleSubmit, reset } = useValibotForm(v.object({
   phone: v.pipe(v.string(() => t('form.error.phone-nonempty'))),
   country_code: v.optional(v.string(), '86'),
   verifycode: v.string(() => t('form.error.verify-code-nonempty')),
@@ -62,8 +62,8 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
       <div>{{ t('delete-account-form.title') }}</div>
     </template>
 
-    <a-form ref="formRef" style="margin: 0 auto; width: fit-content;" :model="form" :rules layout="vertical" @submit="submit">
-      <a-form-item field="phone" hide-label>
+    <UiForm ref="formRef" style="margin: 0 auto; width: fit-content;" :model="form" :rules layout="vertical" @submit="submit">
+      <UiFormItem field="phone" hide-label>
         <UiInputGroup>
           <UiSelect v-model="form.country_code" style="width: 100px">
             <UiOption value="86" label="+86" />
@@ -77,9 +77,9 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
             clearable
           />
         </UiInputGroup>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item field="country_code">
+      <UiFormItem field="country_code">
         <div flex gap2>
           <UiInput
             v-model="verifyImageAnswer"
@@ -89,9 +89,9 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
           />
           <img v-if="verifyImageData?.image" :src="verifyImageData.image" w-30 @click="() => refreshImageCode()">
         </div>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item field="verifycode">
+      <UiFormItem field="verifycode">
         <div flex gap2>
           <UiInput
             v-model="form.verifycode"
@@ -108,9 +108,9 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
             }"
           />
         </div>
-      </a-form-item>
+      </UiFormItem>
 
-      <a-form-item>
+      <UiFormItem>
         <UiPopconfirm
           :content="t('delete-account-form.confirm-content')"
           type="warning"
@@ -120,7 +120,7 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
             {{ t('button.submit') }}
           </UiButton>
         </UiPopconfirm>
-      </a-form-item>
-    </a-form>
+      </UiFormItem>
+    </UiForm>
   </UiModal>
 </template>

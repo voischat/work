@@ -12,13 +12,15 @@ const props = withDefaults(defineProps<{
 const spinnerStyle = computed(() => {
   if (props.tipSize == null)
     return undefined
-  const size = typeof props.tipSize === 'number' ? `${props.tipSize}px` : props.tipSize
+  const size = typeof props.tipSize === 'number'
+    ? `${props.tipSize}px`
+    : props.tipSize
   return { width: size, height: size, borderWidth: '2px' }
 })
 </script>
 
 <template>
-  <div v-if="!$slots.default" class="ui-spin" :class="{ 'ui-spin-standalone': true }">
+  <div v-if="!$slots.default" class="ui-spin ui-spin-standalone">
     <span class="ui-spin-indicator" :style="spinnerStyle" />
     <span v-if="tip" class="ui-spin-tip">{{ tip }}</span>
   </div>

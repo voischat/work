@@ -15,7 +15,9 @@ const sizes = {
   large: 64,
 }
 
-const sizePx = computed(() => typeof props.size === 'number' ? props.size : sizes[props.size] ?? sizes.medium)
+const sizePx = computed(() => typeof props.size === 'number'
+  ? props.size
+  : sizes[props.size] ?? sizes.medium)
 const style = computed(() => ({
   width: `${sizePx.value}px`,
   height: `${sizePx.value}px`,

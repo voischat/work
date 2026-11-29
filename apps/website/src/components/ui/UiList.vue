@@ -9,7 +9,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <div :class="['ui-list', `ui-list-${size}`, bordered && 'ui-list-bordered']">
+  <div class="ui-list" :class="[`ui-list-${size}`, bordered && 'ui-list-bordered']">
     <slot />
   </div>
 </template>

@@ -6,10 +6,10 @@ import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { computed, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { TrackType } from '~/api/contact'
 import { toast } from '~/components/ui/toast'
 import { useLocShareGate } from '~/composables/useLocShareGate'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useAppStore } from '~/stores/app'
@@ -35,7 +35,7 @@ const authStore = useAuthStore()
 const selfInfoStore = useSelfInfoStore()
 const weilaStore = useWeilaStore()
 
-const { form, rules, handleSubmit, reset } = useForm(v.object({
+const { form, rules, handleSubmit, reset } = useValibotForm(v.object({
   user_id: v.optional(v.number(), () => props.member?.user_id),
   name: v.optional(v.pipe(v.string()), () => props.member?.name),
   job_num: v.optional(v.string(), () => props.member?.job_num),
@@ -127,17 +127,17 @@ const getLocShareTooltip = computed(() => () =>
 
 <template>
   <UiModal v-model="open" :title="t('edit')" :footer="false">
-    <a-form :rules :model="form" @submit="submit">
-      <a-form-item field="name" :label="t('member.form.name.label')">
+    <UiForm :rules :model="form" @submit="submit">
+      <UiFormItem field="name" :label="t('member.form.name.label')">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-      </a-form-item>
-      <a-form-item v-if="member?.product" :label="t('member.form.product.label')">
+      </UiFormItem>
+      <UiFormItem v-if="member?.product" :label="t('member.form.product.label')">
         <UiInput disabled :model-value="member.product" :maxlength="20" show-word-limit />
-      </a-form-item>
-      <a-form-item v-if="member?.imei" label="IMEI">
+      </UiFormItem>
+      <UiFormItem v-if="member?.imei" label="IMEI">
         <UiInput disabled :model-value="member.imei" :maxlength="20" show-word-limit />
-      </a-form-item>
-      <a-form-item field="dept_id" :label="t('member.form.dept.label')">
+      </UiFormItem>
+      <UiFormItem field="dept_id" :label="t('member.form.dept.label')">
         <UiSelect
           v-if="!props.deptId && selfInfoStore.isOwner"
           v-model:model-value="form.dept_id"
@@ -151,17 +151,17 @@ const getLocShareTooltip = computed(() => () =>
           :model-value="depts?.find(d => d.id === (props.deptId || form.dept_id))?.name || ''"
           readonly
         />
-      </a-form-item>
-      <a-form-item :label="$t('weila-number')">
+      </UiFormItem>
+      <UiFormItem :label="$t('weila-number')">
         <UiInput :model-value="member?.user_num" disabled />
-      </a-form-item>
-      <a-form-item field="job_num" :label="t('member.form.job-num.label')">
+      </UiFormItem>
+      <UiFormItem field="job_num" :label="t('member.form.job-num.label')">
         <UiInput v-model="form.job_num" :maxlength="12" show-word-limit />
-      </a-form-item>
-      <a-form-item field="phone" :label="t('phone-number')">
+      </UiFormItem>
+      <UiFormItem field="phone" :label="t('phone-number')">
         <UiInput v-model="form.phone" :maxlength="11" show-word-limit />
-      </a-form-item>
-      <a-form-item field="sex" :label="t('member.form.gender.label')">
+      </UiFormItem>
+      <UiFormItem field="sex" :label="t('member.form.gender.label')">
         <UiRadioGroup v-model="form.sex">
           <UiRadio :value="0">
             {{ t('male') }}
@@ -170,11 +170,11 @@ const getLocShareTooltip = computed(() => () =>
             {{ t('female') }}
           </UiRadio>
         </UiRadioGroup>
-      </a-form-item>
-      <a-form-item field="avatar" :label="t('member.form.avatar.label')">
+      </UiFormItem>
+      <UiFormItem field="avatar" :label="t('member.form.avatar.label')">
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
-      </a-form-item>
-      <a-form-item
+      </UiFormItem>
+      <UiFormItem
         field="loc_share" :label="t('member.form.loc_share.label')"
       >
         <UiSwitch
@@ -182,15 +182,15 @@ const getLocShareTooltip = computed(() => () =>
           :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
           :disabled="isLocShareLocked" unchecked-color="#ddd"
         />
-      </a-form-item>
-      <a-form-item v-if="member?.type !== 1" field="is_dept_admin" :label="t('dept-manager')">
+      </UiFormItem>
+      <UiFormItem v-if="member?.type !== 1" field="is_dept_admin" :label="t('dept-manager')">
         <UiSwitch
           v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
           unchecked-color="#ddd"
           :disabled="!selfInfoStore.isOwner"
         />
-      </a-form-item>
-      <a-form-item v-if="authStore?.vip?.supports?.track" field="track" :label="t('change-member.form.track.label')">
+      </UiFormItem>
+      <UiFormItem v-if="authStore?.vip?.supports?.track" field="track" :label="t('change-member.form.track.label')">
         <UiRadioGroup v-model="form.track" type="button">
           <UiRadio :value="TrackType.Close">
             {{ t('track-type.close') }}
@@ -215,12 +215,12 @@ const getLocShareTooltip = computed(() => () =>
             {{ t('track-type.fast') }}
           </UiRadio>
         </UiRadioGroup>
-      </a-form-item>
-      <a-form-item>
+      </UiFormItem>
+      <UiFormItem>
         <UiButton mla variant="primary" html-type="submit" :loading="isPending">
           {{ t('button.submit') }}
         </UiButton>
-      </a-form-item>
-    </a-form>
+      </UiFormItem>
+    </UiForm>
   </UiModal>
 </template>

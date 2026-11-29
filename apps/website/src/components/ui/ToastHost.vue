@@ -16,12 +16,14 @@ const iconClass: Record<ToastType, string> = {
       <TransitionGroup name="ui-toast">
         <div
           v-for="item in toastItems" :key="item.id"
-          :class="['ui-toast', `ui-toast-${item.type}`]"
+          class="ui-toast" :class="[`ui-toast-${item.type}`]"
           @click="toast.dismiss(item.id)"
         >
           <span class="ui-toast-icon" :class="iconClass[item.type]" />
           <div class="ui-toast-body">
-            <div v-if="item.title" class="ui-toast-title">{{ item.title }}</div>
+            <div v-if="item.title" class="ui-toast-title">
+              {{ item.title }}
+            </div>
             <div class="ui-toast-content">
               <template v-if="typeof item.content === 'string'">
                 {{ item.content }}

@@ -23,13 +23,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number]
-  change: [value: string | number]
+  'change': [value: string | number]
 }>()
 
 const { locale } = useI18n()
 
-const placeholderText = computed(() => props.placeholder || (locale.value.startsWith('zh') ? '请选择' : 'Please select'))
-const fillStyle = computed(() => props.inline ? undefined : { width: '100%' })
+const placeholderText = computed(() => props.placeholder || (locale.value.startsWith('zh')
+  ? '请选择'
+  : 'Please select'))
+const fillStyle = computed(() => props.inline
+  ? undefined
+  : { width: '100%' })
 
 const open = shallowRef(false)
 const search = shallowRef('')
@@ -56,7 +60,12 @@ function isSelected(value: string | number) {
   return props.modelValue === value
 }
 
-provide(selectKey, { register, unregister, select, isSelected })
+provide(selectKey, {
+  register,
+  unregister,
+  select,
+  isSelected,
+})
 
 const options = computed<SelectOptionRecord[]>(() => props.options ?? registered.value)
 const selectedLabel = computed(() => options.value.find(option => option.value === props.modelValue)?.label ?? '')
@@ -106,7 +115,7 @@ onUnmounted(() => stopClick?.())
 
 <template>
   <UiTrigger v-model:popup-visible="open" trigger="click" position="bl" :popup-translate="[0, 4]" block :style="fillStyle">
-    <span ref="viewRef" :class="['ui-select', open && 'ui-select-open']">
+    <span ref="viewRef" class="ui-select" :class="[open && 'ui-select-open']">
       <span v-if="selectedLabel" class="ui-select-value">{{ selectedLabel }}</span>
       <span v-else class="ui-select-placeholder">{{ placeholderText }}</span>
       <i class="ui-select-arrow i-carbon-chevron-down" />
@@ -124,7 +133,7 @@ onUnmounted(() => stopClick?.())
           <button
             v-for="option in filtered" :key="(String(option.value))"
             type="button"
-            :class="['ui-select-option', option.value === modelValue && 'ui-select-option-selected']"
+            class="ui-select-option" :class="[option.value === modelValue && 'ui-select-option-selected']"
             :disabled="option.disabled"
             @click="choose(option)"
           >

@@ -15,7 +15,9 @@ const visible = shallowRef(false)
 function toSize(value?: number | string) {
   if (value == null)
     return undefined
-  return typeof value === 'number' || /^\d+$/.test(value) ? `${value}px` : value
+  return typeof value === 'number' || /^\d+$/.test(value)
+    ? `${value}px`
+    : value
 }
 
 const imgStyle = computed(() => ({

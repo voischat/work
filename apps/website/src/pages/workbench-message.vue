@@ -733,7 +733,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           </UiButton>
         </template>
       </WlChatPanel>
-      <a-resize-box
+      <UiResizeBox
         v-if="showLocationPanel"
         v-model:width="panelWidth"
         :directions="['left']"
@@ -752,8 +752,8 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           </div>
           <RealtimeLocationPanel :id="realtimeLocationPanelId" :type="realtimeLocationPanelType" class="flex-1 min-h-0" />
         </div>
-      </a-resize-box>
-      <a-resize-box
+      </UiResizeBox>
+      <UiResizeBox
         v-if="showGroupSettingsPanel && selectedGroupId !== undefined"
         v-model:width="groupSettingsPanelWidth"
         :directions="['left']"
@@ -766,7 +766,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           @close="showGroupSettingsPanel = false"
           @success="handleGroupSettingsSuccess"
         />
-      </a-resize-box>
+      </UiResizeBox>
     </div>
     <UiModal
       v-model="isLocationPickerOpen" title="发送位置" :footer="false" width="min(960px, 92vw)"

@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number | boolean]
-  change: [value: string | number | boolean]
+  'change': [value: string | number | boolean]
 }>()
 
 const internal = shallowRef(props.defaultChecked)
@@ -66,7 +66,7 @@ async function toggle() {
     type="button"
     role="switch"
     :aria-checked="checked"
-    :class="['ui-switch', checked && 'ui-switch-checked', disabled && 'ui-switch-disabled']"
+    class="ui-switch" :class="[checked && 'ui-switch-checked', disabled && 'ui-switch-disabled']"
     :style="trackStyle"
     :disabled="disabled"
     @click="toggle"

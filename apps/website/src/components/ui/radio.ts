@@ -1,5 +1,4 @@
-import type { InjectionKey } from 'vue'
-import type { Ref } from 'vue'
+import type { InjectionKey, Ref } from 'vue'
 
 export interface RadioContext {
   value: Ref<string | number | undefined>

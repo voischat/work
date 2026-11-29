@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
-  change: [value: string]
+  'change': [value: string]
 }>()
 
 const { locale } = useI18n()
@@ -38,12 +38,22 @@ const selected = computed(() => parse(props.modelValue))
 const monthLabel = computed(() => {
   const year = view.value.getFullYear()
   const month = view.value.getMonth() + 1
-  return locale.value.startsWith('zh') ? `${year}年${month}月` : `${year}-${String(month).padStart(2, '0')}`
+  return locale.value.startsWith('zh')
+    ? `${year}年${month}月`
+    : `${year}-${String(month).padStart(2, '0')}`
 })
 
 const weekdays = computed(() => locale.value.startsWith('zh')
   ? ['一', '二', '三', '四', '五', '六', '日']
-  : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'])
+  : [
+      'Mo',
+      'Tu',
+      'We',
+      'Th',
+      'Fr',
+      'Sa',
+      'Su',
+    ])
 
 const days = computed(() => {
   const first = new Date(view.value.getFullYear(), view.value.getMonth(), 1)
@@ -102,7 +112,7 @@ onUnmounted(() => stopClick?.())
 
 <template>
   <span class="ui-date-picker">
-    <span :class="['ui-date-trigger', open && 'ui-date-trigger-open']" @click="open = !open">
+    <span class="ui-date-trigger" :class="[open && 'ui-date-trigger-open']" @click="open = !open">
       <span v-if="modelValue" class="ui-date-value">{{ modelValue }}</span>
       <span v-else class="ui-date-placeholder">{{ placeholder }}</span>
       <i class="ui-date-icon i-carbon-calendar" />
@@ -124,8 +134,7 @@ onUnmounted(() => stopClick?.())
         <button
           v-for="cell in days" :key="cell.date.getTime()"
           type="button"
-          :class="[
-            'ui-date-day',
+          class="ui-date-day" :class="[
             !cell.inMonth && 'ui-date-day-outside',
             cell.selected && 'ui-date-day-selected',
             cell.today && 'ui-date-day-today',

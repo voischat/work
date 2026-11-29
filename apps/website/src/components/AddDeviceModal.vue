@@ -4,10 +4,10 @@ import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { computed, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { TrackType } from '~/api/contact'
 import { toast } from '~/components/ui/toast'
 import { useLocShareGate } from '~/composables/useLocShareGate'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useAppStore } from '~/stores/app'
@@ -33,7 +33,7 @@ const { data: depts } = useWeilaFetch<any>('corp/address/get-my-manage-all-dept'
   enabled: open,
 })
 
-const { form, rules, handleSubmit, reset } = useForm(v.object({
+const { form, rules, handleSubmit, reset } = useValibotForm(v.object({
   verifycode: v.optional(v.pipe(v.string(), v.minLength(1, () => t('form.error.verify-code-nonempty'))), ''),
   name: v.pipe(v.string(() => t('form.error.name-nonempty'))),
   job_num: v.optional(v.string(), ''),
@@ -107,16 +107,16 @@ const getLocShareTooltip = computed(() => () =>
 <template>
   <ModalTrigger v-model:open="open" :trigger="{ variant: 'primary' }" :title=" t('add-device') ">
     <template #content>
-      <a-form ref="formRef" :model="form" :rules auto-label-width @submit="submit">
-        <a-form-item field="name">
+      <UiForm ref="formRef" :model="form" :rules auto-label-width @submit="submit">
+        <UiFormItem field="name">
           <template #label>
             <RequiredLabel>
               {{ t('name') }}
             </RequiredLabel>
           </template>
           <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-        </a-form-item>
-        <a-form-item field="dept_id" :label="t('member.form.dept.label')">
+        </UiFormItem>
+        <UiFormItem field="dept_id" :label="t('member.form.dept.label')">
           <UiSelect
             v-if="props.deptId === undefined"
             allow-search :empty="t('no-data')"
@@ -129,23 +129,23 @@ const getLocShareTooltip = computed(() => () =>
             :model-value="depts?.find((d: any) => d?.id === props.deptId)?.name || ''"
             readonly
           />
-        </a-form-item>
-        <a-form-item field="job_num" :label="t('member.form.job-num.label')">
+        </UiFormItem>
+        <UiFormItem field="job_num" :label="t('member.form.job-num.label')">
           <UiInput v-model="form.job_num" :maxlength="12" show-word-limit />
-        </a-form-item>
-        <a-form-item field="verifycode">
+        </UiFormItem>
+        <UiFormItem field="verifycode">
           <template #label>
             <RequiredLabel>
               {{ t('verify-code') }}
             </RequiredLabel>
           </template>
           <UiInput v-model="form.verifycode" :maxlength="20" show-word-limit />
-        </a-form-item>
-        <a-form-item :label="t('phone-number')" field="phone">
+        </UiFormItem>
+        <UiFormItem :label="t('phone-number')" field="phone">
           <UiInput v-model="form.phone" :maxlength="11" show-word-limit />
-        </a-form-item>
+        </UiFormItem>
 
-        <a-form-item field="sex" :label="t('gender')">
+        <UiFormItem field="sex" :label="t('gender')">
           <UiRadioGroup v-model="form.sex">
             <UiRadio :value="0">
               {{ t('male') }}
@@ -154,11 +154,11 @@ const getLocShareTooltip = computed(() => () =>
               {{ t('female') }}
             </UiRadio>
           </UiRadioGroup>
-        </a-form-item>
-        <a-form-item field="avatar" :label="t('member.form.avatar.label')">
+        </UiFormItem>
+        <UiFormItem field="avatar" :label="t('member.form.avatar.label')">
           <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
-        </a-form-item>
-        <a-form-item
+        </UiFormItem>
+        <UiFormItem
           field="loc_share" :label="t('member.form.loc_share.label')"
         >
           <UiSwitch
@@ -166,8 +166,8 @@ const getLocShareTooltip = computed(() => () =>
             :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
             :disabled="isLocShareLocked" unchecked-color="#ddd"
           />
-        </a-form-item>
-        <a-form-item v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">
+        </UiFormItem>
+        <UiFormItem v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">
           <UiRadioGroup v-model="form.track" type="button">
             <UiRadio :value="TrackType.Close">
               {{ t('track-type.close') }}
@@ -192,14 +192,14 @@ const getLocShareTooltip = computed(() => () =>
               {{ t('track-type.fast') }}
             </UiRadio>
           </UiRadioGroup>
-        </a-form-item>
+        </UiFormItem>
 
-        <a-form-item>
+        <UiFormItem>
           <UiButton :loading="isPending" mla variant="primary" @click="(e) => formRef?.handleSubmit(e)">
             {{ t('button.submit') }}
           </UiButton>
-        </a-form-item>
-      </a-form>
+        </UiFormItem>
+      </UiForm>
     </template>
   </ModalTrigger>
 </template>

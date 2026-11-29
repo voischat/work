@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { isRemoteImage } from '~/utils/is'
@@ -24,7 +24,7 @@ const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRe
 
 const { data: depts } = useWeilaFetch<any[]>('corp/address/get-my-manage-all-dept')
 
-const { form, rules, handleSubmit, reset } = useForm(v.object({
+const { form, rules, handleSubmit, reset } = useValibotForm(v.object({
   name: v.pipe(v.string(() => t('form.error.name-nonempty'))),
   dept_id: v.optional(v.number(), () => depts.value?.[0]?.id || 0),
   burst_mode: v.optional(v.number(), 0),
@@ -66,11 +66,11 @@ const submit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <a-form :rules :model="form" auto-label-width @submit="submit">
-    <a-form-item field="name" :label="t('org-form.name.label')">
+  <UiForm :rules :model="form" auto-label-width @submit="submit">
+    <UiFormItem field="name" :label="t('org-form.name.label')">
       <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-    </a-form-item>
-    <a-form-item field="dept_id" :label="t('member.form.dept.label')">
+    </UiFormItem>
+    <UiFormItem field="dept_id" :label="t('member.form.dept.label')">
       <UiSelect
         v-if="props.deptId === undefined"
         allow-search :empty="t('no-data')"
@@ -84,11 +84,11 @@ const submit = handleSubmit(async (values) => {
         :model-value="depts?.find(d => d.id === props.deptId)?.name || ''"
         readonly
       />
-    </a-form-item>
-    <a-form-item field="avatar" :label="t('avatar')">
+    </UiFormItem>
+    <UiFormItem field="avatar" :label="t('avatar')">
       <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
-    </a-form-item>
-    <a-form-item field="burst_mode" :label="t('burst-mode')">
+    </UiFormItem>
+    <UiFormItem field="burst_mode" :label="t('burst-mode')">
       <UiRadioGroup v-model="form.burst_mode" direction="vertical">
         <UiRadio :value="0">
           {{ t('burst-mode-0') }}
@@ -97,12 +97,12 @@ const submit = handleSubmit(async (values) => {
           {{ t('burst-mode-1') }}
         </UiRadio>
       </UiRadioGroup>
-    </a-form-item>
+    </UiFormItem>
 
-    <a-form-item>
+    <UiFormItem>
       <UiButton mla html-type="submit" variant="primary" :loading="isPending">
         {{ t('button.submit') }}
       </UiButton>
-    </a-form-item>
-  </a-form>
+    </UiFormItem>
+  </UiForm>
 </template>

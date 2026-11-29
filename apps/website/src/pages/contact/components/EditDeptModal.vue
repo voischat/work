@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'zod-arco-rules/valibot'
 import { toast } from '~/components/ui/toast'
+import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 
 const props = defineProps<{
@@ -18,7 +18,7 @@ const { t } = useI18n()
 
 const open = defineModel('open', { default: false })
 
-const { form, rules, handleSubmit, reset } = useForm(v.object({
+const { form, rules, handleSubmit, reset } = useValibotForm(v.object({
   dept_id: v.optional(v.number(), () => props.dept?.id),
   name: v.optional(v.string(), () => props.dept?.name),
 }))
@@ -60,15 +60,15 @@ const submit = handleSubmit((values: any) => {
 <template>
   <ModalTrigger v-model:open="open" :title=" t('edit')">
     <template #content>
-      <a-form :rules :model="form" @submit="submit">
-        <a-form-item field="name" :label="t('org-form.name.label')">
+      <UiForm :rules :model="form" @submit="submit">
+        <UiFormItem field="name" :label="t('org-form.name.label')">
           <UiInput v-model="form.name" :maxlength="20" show-word-limit />
-        </a-form-item>
+        </UiFormItem>
 
         <UiButton variant="primary" mla w-fit :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
         </UiButton>
-      </a-form>
+      </UiForm>
     </template>
   </ModalTrigger>
 </template>

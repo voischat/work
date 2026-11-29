@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number]
-  change: [value: string | number]
+  'change': [value: string | number]
 }>()
 
 function select(value: string | number) {
