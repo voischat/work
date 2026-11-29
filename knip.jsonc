@@ -11,7 +11,8 @@
     ".": {
       // tsdown and vue-tsc are resolved by packages/core/scripts/typecheck-parity.ts.
       // tsrs is oxlint's type-aware backend, resolved at runtime rather than imported.
-      "ignoreDependencies": ["tsdown", "tsrs", "vue-tsc"],
+      // scripts/arco-usage.ts resolves vue through apps/website for compiler-sfc.
+      "ignoreDependencies": ["tsdown", "tsrs", "vue-tsc", "vue"],
       "entry": [
         // consumed by `pnpm run up` (taze)
         "taze.config.ts",
