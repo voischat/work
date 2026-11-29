@@ -55,9 +55,9 @@ const { mutate, isPending } = useWeilaMutation<never, {
         type="warning"
         @ok="mutate({ user_id: member!.user_id })"
       >
-        <a-button type="primary" :loading="isPending">
+        <UiButton variant="primary" :loading="isPending">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-popconfirm>
     </template>
   </a-modal>

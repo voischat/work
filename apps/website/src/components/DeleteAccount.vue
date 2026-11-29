@@ -64,28 +64,28 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
 
     <a-form ref="formRef" style="margin: 0 auto; width: fit-content;" :model="form" :rules layout="vertical" @submit="submit">
       <a-form-item field="phone" hide-label>
-        <a-input-group>
+        <UiInputGroup>
           <a-select v-model="form.country_code" style="width: 100px">
             <a-option value="86" label="+86" />
             <a-option value="852" label="+852" />
             <a-option value="853" label="+853" />
             <a-option value="886" label="+886" />
           </a-select>
-          <a-input
+          <UiInput
             v-model="form.phone"
             :placeholder="t('phone')"
-            allow-clear
+            clearable
           />
-        </a-input-group>
+        </UiInputGroup>
       </a-form-item>
 
       <a-form-item field="country_code">
         <div flex gap2>
-          <a-input
+          <UiInput
             v-model="verifyImageAnswer"
             :placeholder="t('img-verify-code')"
-            allow-clear
-            :max-length="6"
+            clearable
+            :maxlength="6"
           />
           <img v-if="verifyImageData?.image" :src="verifyImageData.image" w-30 @click="() => refreshImageCode()">
         </div>
@@ -93,10 +93,10 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
 
       <a-form-item field="verifycode">
         <div flex gap2>
-          <a-input
+          <UiInput
             v-model="form.verifycode"
             :placeholder="t('sms-verify-code')"
-            allow-clear
+            clearable
           />
           <SendSmsButton
             :opts="{
@@ -116,9 +116,9 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
           type="warning"
           @ok="confirmSubmit"
         >
-          <a-button mla type="primary" :loading="isPending">
+          <UiButton mla variant="primary" :loading="isPending">
             {{ t('button.submit') }}
-          </a-button>
+          </UiButton>
         </a-popconfirm>
       </a-form-item>
     </a-form>

@@ -681,19 +681,19 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     </div>
     <div v-else-if="sdkInitState === 'missing-credentials'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
       <span>{{ t('chat.sdk-missing-credentials') }}</span>
-      <a-button type="primary" @click="relogin">
+      <UiButton variant="primary" @click="relogin">
         {{ t('chat.sdk-relogin') }}
-      </a-button>
+      </UiButton>
     </div>
     <div v-else-if="sdkInitState === 'login-failed'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
       <span>{{ t('chat.sdk-login-failed') }}</span>
       <div class="flex gap-2">
-        <a-button type="primary" @click="initSdk">
+        <UiButton variant="primary" @click="initSdk">
           {{ t('chat.sdk-retry') }}
-        </a-button>
-        <a-button @click="relogin">
+        </UiButton>
+        <UiButton @click="relogin">
           {{ t('chat.sdk-relogin') }}
-        </a-button>
+        </UiButton>
       </div>
     </div>
     <div v-else-if="weilaCore && userInfo" class="flex h-full">
@@ -711,26 +711,26 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           <ChatLauncher :core="weilaCore" />
         </template>
         <template #session-actions>
-          <a-button
+          <UiButton
             v-if="selectedSessionType !== undefined && (isGroupSessionType(selectedSessionType) || isIndividualSessionType(selectedSessionType))"
-            type="text"
+            variant="text"
             @click="showLocationPanel = !showLocationPanel"
           >
             <template #icon>
               <i class="i-carbon-location" />
             </template>
             {{ $t('chat.member-location') }}
-          </a-button>
-          <a-button
+          </UiButton>
+          <UiButton
             v-if="selectedGroupId !== undefined && !isSelectedSessionUnavailable"
-            type="text"
+            variant="text"
             @click="showGroupSettingsPanel = !showGroupSettingsPanel"
           >
             <template #icon>
               <i class="i-carbon-overflow-menu-vertical" />
             </template>
             {{ t('group.settings.title') }}
-          </a-button>
+          </UiButton>
         </template>
       </WlChatPanel>
       <a-resize-box
@@ -744,11 +744,11 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
         <div h-full flex flex-col>
           <div class="flex justify-between items-center p-3 border-b">
             <span font-medium>{{ $t('chat.member-location') }}</span>
-            <a-button status="danger" type="text" @click="showLocationPanel = false">
+            <UiButton intent="danger" variant="text" @click="showLocationPanel = false">
               <template #icon>
                 <i class="i-carbon-close" />
               </template>
-            </a-button>
+            </UiButton>
           </div>
           <RealtimeLocationPanel :id="realtimeLocationPanelId" :type="realtimeLocationPanelType" class="flex-1 min-h-0" />
         </div>
@@ -775,7 +775,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     >
       <MapPicker v-if="isLocationPickerOpen" ref="mapPickerRef" @update:value="handleLocationPicked" />
       <div v-if="isSendingLocation" absolute inset-0 z-10 flex items-center justify-center bg-white:70 backdrop-blur-sm>
-        <a-spin tip="正在上传位置图片..." />
+        <UiSpin tip="正在上传位置图片..." />
       </div>
     </a-modal>
     <a-modal
@@ -793,12 +793,12 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     >
       <div>{{ t('chat.delete-session.content', { name: pendingDeleteSessionName }) }}</div>
       <div mt6 flex justify-end gap3>
-        <a-button :disabled="isDeletingSession" @click="handleCancelDeleteSession">
+        <UiButton :disabled="isDeletingSession" @click="handleCancelDeleteSession">
           {{ t('button.cancel') }}
-        </a-button>
-        <a-button status="danger" type="primary" :loading="isDeletingSession" @click="handleConfirmDeleteSession">
+        </UiButton>
+        <UiButton intent="danger" variant="primary" :loading="isDeletingSession" @click="handleConfirmDeleteSession">
           {{ t('button.confirm') }}
-        </a-button>
+        </UiButton>
       </div>
     </a-modal>
     <ChatSessionPickerModal

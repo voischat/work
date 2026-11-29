@@ -106,23 +106,23 @@ function getBurstModeLabel(mode?: number) {
       <span font-medium>{{ t('group.settings.title') }}</span>
       <div class="flex items-center gap-1">
         <EditGroupModal :group="group" @success="handleGroupUpdated">
-          <a-button type="text" size="mini">
+          <UiButton variant="text" size="mini">
             <template #icon>
               <i class="i-carbon-edit" />
             </template>
             {{ t('button.edit') }}
-          </a-button>
+          </UiButton>
         </EditGroupModal>
-        <a-button status="danger" type="text" @click="emits('close')">
+        <UiButton intent="danger" variant="text" @click="emits('close')">
           <template #icon>
             <i class="i-carbon-close" />
           </template>
-        </a-button>
+        </UiButton>
       </div>
     </div>
 
     <div flex-1 min-h-0 of-y-auto p-4>
-      <a-spin :loading="!group" class="w-full">
+      <UiSpin :loading="!group" class="w-full">
         <div class="flex items-start gap-4 pb-4 border-b border-neutral-200">
           <ChannelAvatar :src="group?.avatar" :name="group?.name" size="lg" />
           <div flex-1 min-w-0>
@@ -130,9 +130,9 @@ function getBurstModeLabel(mode?: number) {
               <span class="text-lg font-medium truncate">
                 {{ group?.name ?? '-' }}
               </span>
-              <a-tag size="small">
+              <UiTag size="small">
                 {{ getBurstModeLabel(group?.burst_mode) }}
-              </a-tag>
+              </UiTag>
             </div>
             <div class="mt-1 text-sm text-neutral-500">
               {{ t('group.settings.member-count', { count: memberCount }) }}
@@ -142,23 +142,23 @@ function getBurstModeLabel(mode?: number) {
             </div>
           </div>
         </div>
-      </a-spin>
+      </UiSpin>
 
       <div class="pt-4">
         <div class="flex items-center justify-between gap-3 pb-4">
-          <a-input-search
+          <UiInputSearch
             v-model="searchQuery"
             class="flex-1"
             :placeholder="t('search')"
-            allow-clear
+            clearable
           />
           <AddGroupMemberModal :group-id="groupId" @success="handleMembersChanged">
-            <a-button type="primary">
+            <UiButton variant="primary">
               <template #icon>
                 <i class="i-carbon-add" />
               </template>
               {{ t('button.add-group-member') }}
-            </a-button>
+            </UiButton>
           </AddGroupMemberModal>
         </div>
 
@@ -166,7 +166,7 @@ function getBurstModeLabel(mode?: number) {
           {{ t('group.settings.members-count', { count: filteredMembers.length }) }}
         </div>
 
-        <a-spin :loading="!members" class="w-full">
+        <UiSpin :loading="!members" class="w-full">
           <div v-if="filteredMembers.length" class="flex flex-col">
             <OrgTreeMemberItem
               v-for="member in filteredMembers"
@@ -178,11 +178,11 @@ function getBurstModeLabel(mode?: number) {
             >
               <template #actions>
                 <a-dropdown position="br" :hide-on-select="false">
-                  <a-button type="text" size="mini">
+                  <UiButton variant="text" size="mini">
                     <template #icon>
                       <i class="i-carbon-overflow-menu-horizontal" />
                     </template>
-                  </a-button>
+                  </UiButton>
                   <template #content>
                     <a-doption @click="handleEditMember(member)">
                       {{ t('button.edit') }}
@@ -198,7 +198,7 @@ function getBurstModeLabel(mode?: number) {
           <div v-else class="py-10 text-center text-neutral-400">
             {{ t('no-data') }}
           </div>
-        </a-spin>
+        </UiSpin>
       </div>
     </div>
   </div>

@@ -57,9 +57,9 @@ function openDept(dept: DeptModel) {
   >
     <a-card :header-style="selfInfoStore.isOwner ? {} : { display: 'none' }">
       <template #title>
-        <a-space v-if="selfInfoStore.isOwner">
+        <UiSpace v-if="selfInfoStore.isOwner">
           <CreateDeptModal @success="refetch" />
-        </a-space>
+        </UiSpace>
       </template>
 
       <DataTable

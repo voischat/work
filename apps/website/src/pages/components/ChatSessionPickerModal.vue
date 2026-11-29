@@ -138,7 +138,7 @@ function handleSelectGroup(group: GroupModel) {
         v-if="loading"
         class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-sm"
       >
-        <a-spin tip-size="24" />
+        <UiSpin tip-size="24" />
         <span class="text-sm text-neutral-500">{{ loadingText }}</span>
       </div>
 
@@ -153,13 +153,13 @@ function handleSelectGroup(group: GroupModel) {
 
         <a-tab-pane key="group" title="群组对话">
           <div class="flex flex-col gap-3">
-            <a-input
+            <UiInput
               v-model="groupSearch"
               placeholder="搜索群组"
-              allow-clear
+              clearable
             />
 
-            <a-spin
+            <UiSpin
               :loading="isGroupsPending"
               class="min-h-48"
             >
@@ -176,8 +176,8 @@ function handleSelectGroup(group: GroupModel) {
                 >
                   <a-list-item-meta>
                     <template #avatar>
-                      <a-avatar
-                        :image-url="group.avatar?.replace(/^https?:/, '')"
+                      <UiAvatar
+                        :src="group.avatar?.replace(/^https?:/, '')"
                       />
                     </template>
                     <template #title>
@@ -193,31 +193,31 @@ function handleSelectGroup(group: GroupModel) {
 
               <CreateGroupModal @success="refetchGroups">
                 <template #trigger="{ open }">
-                  <a-button type="outline" long class="mt-3" @click="open">
+                  <UiButton variant="outline" long class="mt-3" @click="open">
                     <template #icon>
                       <i class="i-carbon-add" />
                     </template>
                     {{ $t('group.create') }}
-                  </a-button>
+                  </UiButton>
                 </template>
               </CreateGroupModal>
-            </a-spin>
+            </UiSpin>
 
             <div class="flex justify-end gap-2 pt-2 border-t border-neutral-100">
-              <a-button
+              <UiButton
                 size="mini"
                 :disabled="groupPage <= 0"
                 @click="goPrev"
               >
                 {{ $t('chat.previous-page') }}
-              </a-button>
-              <a-button
+              </UiButton>
+              <UiButton
                 size="mini"
                 :disabled="!hasMoreGroups"
                 @click="goNext"
               >
                 {{ $t('chat.next-page') }}
-              </a-button>
+              </UiButton>
             </div>
           </div>
         </a-tab-pane>

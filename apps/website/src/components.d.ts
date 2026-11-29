@@ -54,5 +54,16 @@ declare module 'vue' {
     TheCropper: typeof import('./components/TheCropper.vue')['default']
     TheModal: typeof import('./components/TheModal.vue')['default']
     ToastHost: typeof import('./components/ui/ToastHost.vue')['default']
+    UiAvatar: typeof import('./components/ui/UiAvatar.vue')['default']
+    UiButton: typeof import('./components/ui/UiButton.vue')['default']
+    UiButtonGroup: typeof import('./components/ui/UiButtonGroup.vue')['default']
+    UiInput: typeof import('./components/ui/UiInput.vue')['default']
+    UiInputGroup: typeof import('./components/ui/UiInputGroup.vue')['default']
+    UiInputPassword: typeof import('./components/ui/UiInputPassword.vue')['default']
+    UiInputSearch: typeof import('./components/ui/UiInputSearch.vue')['default']
+    UiLink: typeof import('./components/ui/UiLink.vue')['default']
+    UiSpace: typeof import('./components/ui/UiSpace.vue')['default']
+    UiSpin: typeof import('./components/ui/UiSpin.vue')['default']
+    UiTag: typeof import('./components/ui/UiTag.vue')['default']
   }
 }

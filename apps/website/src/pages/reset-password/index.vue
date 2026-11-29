@@ -118,54 +118,54 @@ function handleImageCodeCancel() {
 
     <a-form :model="form" :rules layout="vertical" @submit="submit">
       <a-form-item field="phone" hide-label>
-        <a-input-group>
+        <UiInputGroup>
           <a-select v-model="form.country_code" style="width: 90px" :placeholder="t('binding-phone-form.placeholder.country-code')">
             <a-option value="86" label="+86" />
             <a-option value="852" label="+852" />
             <a-option value="853" label="+853" />
             <a-option value="886" label="+886" />
           </a-select>
-          <a-input
+          <UiInput
             v-model="form.phone"
             :placeholder="t('phone')"
-            allow-clear
+            clearable
           />
-        </a-input-group>
+        </UiInputGroup>
       </a-form-item>
 
       <a-form-item field="verifycode" hide-label>
-        <a-input
+        <UiInput
           v-model="form.verifycode"
           :placeholder="$t('verify-code')"
-          allow-clear
+          clearable
         >
           <template #suffix>
-            <a-button
-              type="text"
+            <UiButton
+              variant="text"
               :loading="isSendingMessage"
               :disabled="!form.phone"
               @click="handleSendSmsCode"
             >
               {{ $t('get-sms-code') }}
-            </a-button>
+            </UiButton>
           </template>
-        </a-input>
+        </UiInput>
       </a-form-item>
 
       <a-form-item field="password" hide-label>
-        <a-input-password
+        <UiInputPassword
           v-model="form.password"
           :placeholder="t('form-placeholder.please-enter-new-password')"
-          allow-clear
+          clearable
         />
       </a-form-item>
 
-      <a-button type="primary" html-type="submit" :loading="isSubmiting" long>
+      <UiButton variant="primary" html-type="submit" :loading="isSubmiting" long>
         {{ t('button.submit') }}
-      </a-button>
-      <a-button type="text" long mt-4 @click="() => router.go(-1)">
+      </UiButton>
+      <UiButton variant="text" long mt-4 @click="() => router.go(-1)">
         {{ t('button.login') }}
-      </a-button>
+      </UiButton>
     </a-form>
 
     <a-modal
@@ -176,22 +176,22 @@ function handleImageCodeCancel() {
     >
       <div space-y-8>
         <div flex gap2>
-          <a-input
+          <UiInput
             v-model="imageCode"
             :placeholder="t('binding-phone-form.placeholder.image-verifycode')"
-            allow-clear
-            :max-length="6"
+            clearable
+            :maxlength="6"
           />
           <img v-if="data?.image" :src="data.image" @click="() => refreshImageCode()">
         </div>
         <div flex gap4>
           <div flex-1 />
-          <a-button @click="handleImageCodeCancel">
+          <UiButton @click="handleImageCodeCancel">
             {{ $t('button.cancel') }}
-          </a-button>
-          <a-button type="primary" @click="handleImageCodeConfirm">
+          </UiButton>
+          <UiButton variant="primary" @click="handleImageCodeConfirm">
             {{ $t('button.ok') }}
-          </a-button>
+          </UiButton>
         </div>
       </div>
     </a-modal>

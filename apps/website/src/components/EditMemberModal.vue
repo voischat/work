@@ -129,13 +129,13 @@ const getLocShareTooltip = computed(() => () =>
   <a-modal v-model:visible="open" :title="t('edit')" :footer="false">
     <a-form :rules :model="form" @submit="submit">
       <a-form-item field="name" :label="t('member.form.name.label')">
-        <a-input v-model="form.name" :max-length="20" show-word-limit />
+        <UiInput v-model="form.name" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item v-if="member?.product" :label="t('member.form.product.label')">
-        <a-input disabled :default-value="member.product" :max-length="20" show-word-limit />
+        <UiInput disabled :model-value="member.product" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item v-if="member?.imei" label="IMEI">
-        <a-input disabled :default-value="member.imei" :max-length="20" show-word-limit />
+        <UiInput disabled :model-value="member.imei" :maxlength="20" show-word-limit />
       </a-form-item>
       <a-form-item field="dept_id" :label="t('member.form.dept.label')">
         <a-select
@@ -146,20 +146,20 @@ const getLocShareTooltip = computed(() => () =>
         >
           <a-option v-for="{ name, id }, key in depts" :key :value="id" :label="name" />
         </a-select>
-        <a-input
+        <UiInput
           v-else
           :model-value="depts?.find(d => d.id === (props.deptId || form.dept_id))?.name || ''"
           readonly
         />
       </a-form-item>
       <a-form-item :label="$t('weila-number')">
-        <a-input :model-value="member?.user_num" disabled />
+        <UiInput :model-value="member?.user_num" disabled />
       </a-form-item>
       <a-form-item field="job_num" :label="t('member.form.job-num.label')">
-        <a-input v-model="form.job_num" :max-length="12" show-word-limit />
+        <UiInput v-model="form.job_num" :maxlength="12" show-word-limit />
       </a-form-item>
       <a-form-item field="phone" :label="t('phone-number')">
-        <a-input v-model="form.phone" :max-length="11" show-word-limit />
+        <UiInput v-model="form.phone" :maxlength="11" show-word-limit />
       </a-form-item>
       <a-form-item field="sex" :label="t('member.form.gender.label')">
         <a-radio-group v-model="form.sex">
@@ -217,9 +217,9 @@ const getLocShareTooltip = computed(() => () =>
         </a-radio-group>
       </a-form-item>
       <a-form-item>
-        <a-button mla type="primary" html-type="submit" :loading="isPending">
+        <UiButton mla variant="primary" html-type="submit" :loading="isPending">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form-item>
     </a-form>
   </a-modal>

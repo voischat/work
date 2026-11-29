@@ -41,10 +41,10 @@ const { mutate: sendSMS, isPending } = useWeilaMutation<SendVerifySmsBody>('comm
 </script>
 
 <template>
-  <a-button
-    :loading="isPending" :disabled="state === 'countdown'" min-w-30 :class="classes" type="primary"
+  <UiButton
+    :loading="isPending" :disabled="state === 'countdown'" min-w-30 :class="classes" variant="primary"
     @click="() => sendSMS(opts)"
   >
     {{ state === 'idle' ? t('register.form.getSMS') : countdown }}
-  </a-button>
+  </UiButton>
 </template>

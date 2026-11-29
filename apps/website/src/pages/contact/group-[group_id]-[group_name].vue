@@ -213,19 +213,19 @@ function openMember(member: Member) {
       </a-breadcrumb>
     </template>
     <template #extra>
-      <a-button v-if="canSendGroupMessage || selfInfoStore.isOwner || selfInfoStore.isAdmin" type="primary" @click="openGroupChat">
+      <UiButton v-if="canSendGroupMessage || selfInfoStore.isOwner || selfInfoStore.isAdmin" variant="primary" @click="openGroupChat">
         {{ t('button.send-message') }}
-      </a-button>
+      </UiButton>
     </template>
     <a-card>
       <template #title>
-        <a-space>
+        <UiSpace>
           <AddGroupMemberModal :group-id="groupId">
-            <a-button>
+            <UiButton>
               <i i-ph-plus inline-block /> {{ t('button.add-group-member') }}
-            </a-button>
+            </UiButton>
           </AddGroupMemberModal>
-        </a-space>
+        </UiSpace>
       </template>
 
       <DataTable
@@ -237,44 +237,44 @@ function openMember(member: Member) {
         @row-click="openMember"
       >
         <template #cell-avatar="{ record }">
-          <a-avatar :image-url="record.avatar?.replace(/^https?:/, '')">
+          <UiAvatar :src="record.avatar?.replace(/^https?:/, '')">
             <i class="i-carbon-user" />
-          </a-avatar>
+          </UiAvatar>
         </template>
         <template #cell-online_status="{ record }">
-          <a-tag :color="record.online_status === 1 ? 'green' : 'gray'">
+          <UiTag :color="record.online_status === 1 ? 'green' : 'gray'">
             {{ record.online_status === 1 ? t('online') : t('offline') }}
-          </a-tag>
+          </UiTag>
         </template>
         <template #cell-dept_ids="{ record }">
           {{ deptName(record.dept_id) }}
         </template>
         <template #cell-loc_share="{ record }">
-          <a-tag v-if="record.loc_share" color="green">
+          <UiTag v-if="record.loc_share" color="green">
             {{ t('open') }}
-          </a-tag>
-          <a-tag v-else color="gray">
+          </UiTag>
+          <UiTag v-else color="gray">
             {{ t('close') }}
-          </a-tag>
+          </UiTag>
         </template>
         <template #cell-track="{ record }">
-          <a-tag>{{ trackLabel(record.track) }}</a-tag>
+          <UiTag>{{ trackLabel(record.track) }}</UiTag>
         </template>
         <template #cell-actions="{ record }">
           <div flex gap2>
-            <a-button
+            <UiButton
               v-if="!selfInfoStore.isCurrentUser(record.user_id)"
               :disabled="startingSessionUserId === record.user_id"
               @click="handleSendMessage(record)"
             >
               {{ t('button.send-message') }}
-            </a-button>
+            </UiButton>
             <DeleteGroupMemberModal
               :group-id="groupId" :member="selectedItem"
             >
-              <a-button status="danger">
+              <UiButton intent="danger">
                 {{ t('button.delete') }}
-              </a-button>
+              </UiButton>
             </DeleteGroupMemberModal>
           </div>
         </template>

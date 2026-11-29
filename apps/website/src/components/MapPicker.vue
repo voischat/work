@@ -257,9 +257,9 @@ defineExpose({
         <button v-if="regeo && addr !== regeo.Address" btn="ghost sm" color-primary @click="addr = regeo.Address">
           {{ t('button.reset') }}
         </button>
-        <a-button type="primary" :disabled="!regeo" class="min-w-28" @click="confirm">
+        <UiButton variant="primary" :disabled="!regeo" class="min-w-28" @click="confirm">
           {{ t('button.send') }}
-        </a-button>
+        </UiButton>
       </div>
     </div>
   </div>

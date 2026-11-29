@@ -200,17 +200,17 @@ const loginBySms = handleSmsLogin((values: any) => {
             </a-auto-complete>
           </a-form-item>
           <a-form-item field="password" hide-label>
-            <a-input-password
+            <UiInputPassword
               v-model="loginForm.password"
-              :input-attrs="{ password: 'password', autocomplete: 'current-password' }"
-              :placeholder="t('login.form.password.placeholder')" allow-clear :invisible-button="false"
+
+              :placeholder="t('login.form.password.placeholder')" clearable
             >
               <template #prefix>
                 <i class="i-carbon-locked" />
               </template>
-            </a-input-password>
+            </UiInputPassword>
           </a-form-item>
-          <a-space :size="16" direction="vertical">
+          <UiSpace :size="16" direction="vertical">
             <div class="login-form-password-actions">
               <a-checkbox
                 checked="rememberPassword" :model-value="isRememberPassword"
@@ -219,7 +219,7 @@ const loginBySms = handleSmsLogin((values: any) => {
                 {{ t('login.form.rememberPassword') }}
               </a-checkbox>
               <RouterLink to="/reset-password">
-                <a-link>{{ t('login.form.forgetPassword') }}</a-link>
+                <UiLink>{{ t('login.form.forgetPassword') }}</UiLink>
               </RouterLink>
             </div>
             <div flex="~ justify-between">
@@ -227,85 +227,85 @@ const loginBySms = handleSmsLogin((values: any) => {
                 {{ $t('i-have-read-and-agree') }}
               </a-checkbox>
 
-              <a-link href="https://www.voiswork.cn/common/corp-web/privacy">
+              <UiLink href="https://www.voiswork.cn/common/corp-web/privacy">
                 {{ t('privacy-agreement') }}
-              </a-link>
+              </UiLink>
             </div>
-            <a-button type="primary" html-type="submit" long :loading="passwordPending" :disabled="!privacyAgreed">
+            <UiButton variant="primary" html-type="submit" long :loading="passwordPending" :disabled="!privacyAgreed">
               {{ t('login.form.login') }}
-            </a-button>
-          </a-space>
+            </UiButton>
+          </UiSpace>
         </a-form>
       </a-tab-pane>
       <a-tab-pane key="sms" :title="t('login-by-phone')">
         <a-form :model="smsLoginForm" :rules="smsLoginRules" class="login-form" layout="vertical" @submit="loginBySms">
           <a-form-item field="phone" hide-label>
-            <a-input-group flex w-full>
+            <UiInputGroup flex w-full>
               <a-select v-model="smsLoginForm.country_code" w-fit>
                 <a-option value="86" label="+86" />
               </a-select>
-              <a-input
+              <UiInput
                 v-model="smsLoginForm.phone"
                 flex-1
                 :placeholder="t('binding-phone-form.placeholder.phone')"
-                allow-clear
+                clearable
               />
-            </a-input-group>
+            </UiInputGroup>
           </a-form-item>
           <a-form-item>
-            <a-space>
-              <a-input
+            <UiSpace>
+              <UiInput
                 v-model="imageCode"
-                allow-clear
-                :max-length="6"
+                clearable
+                :maxlength="6"
                 :placeholder="t('binding-phone-form.placeholder.image-verifycode')"
               />
               <img v-if="data?.image" :src="data.image" min-w-30 @click="() => refreshImageCode()">
-            </a-space>
+            </UiSpace>
           </a-form-item>
           <a-form-item field="verifycode" hide-label>
-            <a-input v-model="smsLoginForm.verifycode" allow-clear pr0>
+            <UiInput v-model="smsLoginForm.verifycode" clearable style="padding-right: 0">
               <template #suffix>
-                <a-button
-                  type="text"
+                <UiButton
+                  variant="text"
                   :loading="isSendingMessage"
                   :disabled="!(smsLoginForm.phone && imageCode) || isActive"
                   @click="handleSendSmsCode"
                 >
                   {{ isActive ? `${countdown}s` : $t('get-sms-code') }}
-                </a-button>
+                </UiButton>
               </template>
-            </a-input>
+            </UiInput>
           </a-form-item>
-          <a-space :size="16" direction="vertical">
+          <UiSpace :size="16" direction="vertical">
             <div flex="~ justify-between">
               <a-checkbox v-model="privacyAgreed">
                 {{ $t('i-have-read-and-agree') }}
               </a-checkbox>
 
-              <a-link href="https://www.voiswork.cn/common/corp-web/privacy">
+              <UiLink href="https://www.voiswork.cn/common/corp-web/privacy">
                 {{ t('privacy-agreement') }}
-              </a-link>
+              </UiLink>
             </div>
-            <a-button type="primary" html-type="submit" long :loading="smsPending" :disabled="!privacyAgreed">
+            <UiButton variant="primary" html-type="submit" long :loading="smsPending" :disabled="!privacyAgreed">
               {{ t('login.form.login') }}
-            </a-button>
-          </a-space>
+            </UiButton>
+          </UiSpace>
         </a-form>
       </a-tab-pane>
     </a-tabs>
-    <a-space :size="16" w-full direction="vertical" style="margin-top: 16px;">
+    <UiSpace :size="16" w-full direction="vertical" style="margin-top: 16px;">
       <router-link to="/register">
-        <a-button type="text" long class="login-form-register-btn">
+        <UiButton variant="text" long class="login-form-register-btn">
           {{ $t('register.form.title') }}
-        </a-button>
+        </UiButton>
       </router-link>
       <a href="http://static.voischat.cn/common/app-download?type=corp-normal">
-        <a-button type="text" long class="login-form-register-btn">
+        <UiButton variant="text" long class="login-form-register-btn">
           {{ $t('download-android-app') }}
-        </a-button>
+        </UiButton>
       </a>
-    </a-space>
+    </UiSpace>
   </div>
 </template>
 

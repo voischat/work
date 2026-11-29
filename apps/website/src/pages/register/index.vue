@@ -107,73 +107,73 @@ const submit = handleSubmit((values: any) => {
     </div>
     <a-form :model="form" :rules class="login-form" layout="vertical" @submit="submit">
       <a-form-item field="phone" hide-label>
-        <a-input
-          v-model="form.phone" :max-length="20" :placeholder="t('register.form.phone.placeholder')" allow-clear
+        <UiInput
+          v-model="form.phone" :maxlength="20" :placeholder="t('register.form.phone.placeholder')" clearable
           show-word-limit
         >
           <template #prepend>
-            <a-tag>
+            <UiTag>
               +86
-            </a-tag>
+            </UiTag>
           </template>
-        </a-input>
+        </UiInput>
       </a-form-item>
 
       <a-form-item>
-        <a-space>
-          <a-input
+        <UiSpace>
+          <UiInput
             v-model="imageCode"
-            allow-clear
-            :max-length="6"
+            clearable
+            :maxlength="6"
             :placeholder="t('binding-phone-form.placeholder.image-verifycode')"
           />
           <img v-if="data?.image" :src="data.image" min-w-30 @click="() => refreshImageCode()">
-        </a-space>
+        </UiSpace>
       </a-form-item>
 
       <a-form-item field="verifycode" hide-label>
-        <a-input v-model="form.verifycode" :placeholder="t('register.form.verifyCode.placeholder')" allow-clear pr0>
+        <UiInput v-model="form.verifycode" :placeholder="t('register.form.verifyCode.placeholder')" clearable style="padding-right: 0">
           <template #suffix>
-            <a-button
-              type="text"
+            <UiButton
+              variant="text"
               :loading="isSendingMessage"
               :disabled="!(form.phone && imageCode) || isActive"
               @click="handleSendSmsCode"
             >
               {{ isActive ? `${countdown}s` : $t('get-sms-code') }}
-            </a-button>
+            </UiButton>
           </template>
-        </a-input>
+        </UiInput>
       </a-form-item>
 
       <a-form-item field="password" hide-label>
-        <a-input-password v-model="form.password" :placeholder="t('login.form.password.placeholder')" allow-clear>
+        <UiInputPassword v-model="form.password" :placeholder="t('login.form.password.placeholder')" clearable>
           <template #prefix>
             <i class="i-carbon-locked" />
           </template>
-        </a-input-password>
+        </UiInputPassword>
       </a-form-item>
 
-      <a-space :size="16" direction="vertical">
+      <UiSpace :size="16" direction="vertical">
         <div flex="~ justify-between">
           <a-checkbox v-model="privacyAgreed">
             {{ $t('i-have-read-and-agree') }}
           </a-checkbox>
 
-          <a-link href="https://www.voiswork.cn/common/corp-web/privacy">
+          <UiLink href="https://www.voiswork.cn/common/corp-web/privacy">
             {{ t('privacy-agreement') }}
-          </a-link>
+          </UiLink>
         </div>
-        <a-button type="primary" long html-type="submit" :disabled="!privacyAgreed">
+        <UiButton variant="primary" long html-type="submit" :disabled="!privacyAgreed">
           {{ t('register.form.submit') }}
-        </a-button>
+        </UiButton>
 
         <router-link to="/login">
-          <a-button type="text" long class="login-form-register-btn">
+          <UiButton variant="text" long class="login-form-register-btn">
             {{ t('register.form.login') }}
-          </a-button>
+          </UiButton>
         </router-link>
-      </a-space>
+      </UiSpace>
     </a-form>
   </div>
 </template>

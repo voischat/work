@@ -45,48 +45,48 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
 
 <template>
   <div flex="~ justify-between" border-b p4 pr10>
-    <a-space>
+    <UiSpace>
       <img alt="logo" rounded-full size-10 src="/src/assets/logo.png">
       <a-typography-title :style="{ margin: 0, fontSize: '18px' }" :heading="5" max-lg:hidden>
         {{ t('project.name') }}
       </a-typography-title>
-      <a-tag color="green" shape="round">
+      <UiTag color="green" shape="round">
         {{ $t('v-version') }} {{ version }}
-      </a-tag>
-      <a-tag shape="round" color="gray" space-x-2>
+      </UiTag>
+      <UiTag shape="round" color="gray" space-x-2>
         <i class="i-carbon-code" /> <span>{{ $t('build-time') }} {{ buildTime }}</span>
-      </a-tag>
-    </a-space>
-    <a-space size="large">
+      </UiTag>
+    </UiSpace>
+    <UiSpace size="large">
       <li v-if="isDev">
         <a-tooltip :content="t('settings.language')">
-          <a-button class="nav-btn" type="outline" shape="circle" @click="toggleLocales">
+          <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleLocales">
             <template #icon>
               <i class="i-carbon-translate" />
             </template>
-          </a-button>
+          </UiButton>
         </a-tooltip>
       </li>
       <a-trigger trigger="click" position="br" :popup-translate="[0, 8]">
-        <a-button class="nav-btn" type="outline" shape="circle">
+        <UiButton class="nav-btn" variant="outline" shape="circle">
           <template #icon>
             <i class="i-carbon-book" />
           </template>
-        </a-button>
+        </UiButton>
         <template #content>
           <div bg-white border rounded-lg p2 shadow-lg>
-            <a-link
+            <UiLink
               href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer"
               block p2
             >
               {{ t('online-docs') }}
-            </a-link>
-            <a-link :href="webGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
+            </UiLink>
+            <UiLink :href="webGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
               {{ t('web-guide') }}
-            </a-link>
-            <a-link :href="appGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
+            </UiLink>
+            <UiLink :href="appGuideUrl" target="_blank" rel="noopener noreferrer" block p2>
               {{ t('app-guide') }}
-            </a-link>
+            </UiLink>
           </div>
         </template>
       </a-trigger>
@@ -96,18 +96,18 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
           : t('settings.navbar.screen.toFull')
         "
       >
-        <a-button class="nav-btn" type="outline" shape="circle" @click="toggleFullScreen">
+        <UiButton class="nav-btn" variant="outline" shape="circle" @click="toggleFullScreen">
           <template #icon>
             <i v-if="isFullscreen" class="i-carbon-minimize" />
             <i v-else class="i-carbon-maximize" />
           </template>
-        </a-button>
+        </UiButton>
       </a-tooltip>
 
       <a-dropdown trigger="click" :popup-max-height="false">
-        <a-avatar hover:op75 cursor-pointer :image-url="selfInfoStore.selfInfo?.avatar">
+        <UiAvatar hover:op75 cursor-pointer :src="selfInfoStore.selfInfo?.avatar">
           <i class="i-carbon-user" />
-        </a-avatar>
+        </UiAvatar>
 
         <template #content>
           <div class="p4 flex-col gap-[15px] text-center items-center justify-center">
@@ -119,29 +119,29 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
                 {{ t('weila-number') }}: {{ selfInfoStore.selfInfo.user_num }}
               </div>
               <div class="flex items-center gap-2">
-                <a-tag color="blue" mxa>
+                <UiTag color="blue" mxa>
                   +{{ selfInfoStore.selfInfo.country_code }} {{ selfInfoStore.selfInfo.bind_phone }}
-                </a-tag>
+                </UiTag>
               </div>
             </div>
             <div flex="~ col" mt6 gap2>
-              <a-button @click="bindingPhoneModalVisible = true">
+              <UiButton @click="bindingPhoneModalVisible = true">
                 {{ t('binding-phone') }}
-              </a-button>
-              <a-button @click="resetPasswordModalVisible = true">
+              </UiButton>
+              <UiButton @click="resetPasswordModalVisible = true">
                 {{ t('button.reset-password') }}
-              </a-button>
-              <a-button @click="tryLogout">
+              </UiButton>
+              <UiButton @click="tryLogout">
                 {{ t('logout') }}
-              </a-button>
-              <a-button status="danger" @click="deleteAccountModalVisible = true">
+              </UiButton>
+              <UiButton intent="danger" @click="deleteAccountModalVisible = true">
                 {{ t('button.delete-account') }}
-              </a-button>
+              </UiButton>
             </div>
           </div>
         </template>
       </a-dropdown>
-    </a-space>
+    </UiSpace>
   </div>
 
   <ResetSelfPasswordModal v-model:open="resetPasswordModalVisible" />

@@ -19,7 +19,7 @@ const sidebarCollapsed = shallowRef(false)
       <div flex-1 of-auto>
         <router-view />
       </div>
-      <a-button
+      <UiButton
         :class="sidebarCollapsed ? 'left-0' : 'left-[199px]'"
         class="sidebar-toggle absolute top-1/2 -translate-y-1/2 z-50 transition-all duration-300"
         size="small"
@@ -29,7 +29,7 @@ const sidebarCollapsed = shallowRef(false)
           <i v-if="sidebarCollapsed" class="i-carbon-chevron-right" />
           <i v-else class="i-carbon-chevron-left" />
         </template>
-      </a-button>
+      </UiButton>
     </div>
   </div>
 </template>

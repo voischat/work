@@ -36,16 +36,16 @@ const { mutate, isPending } = useWeilaMutation('corp/address/delete-dept', {
 </script>
 
 <template>
-  <ModalTrigger v-model:open="open" :trigger="{ status: 'danger' }" :title=" t('delete.modal.title') ">
+  <ModalTrigger v-model:open="open" :trigger="{ intent: 'danger' }" :title=" t('delete.modal.title') ">
     <template #content>
       <p>
         {{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}
       </p>
     </template>
     <template #footer>
-      <a-button type="primary" :loading="isPending" @click="() => mutate({ dept_id: dept?.id })">
+      <UiButton variant="primary" :loading="isPending" @click="() => mutate({ dept_id: dept?.id })">
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </template>
   </ModalTrigger>
 </template>

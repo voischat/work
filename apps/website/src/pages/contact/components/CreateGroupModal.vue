@@ -23,9 +23,9 @@ function handleSuccess() {
 
 <template>
   <slot name="trigger" :open="() => open = true">
-    <a-button type="primary" @click="open = true">
+    <UiButton variant="primary" @click="open = true">
       {{ t('button.create-group') }}
-    </a-button>
+    </UiButton>
   </slot>
   <a-modal v-model:visible="open" :title=" t('button.create-group') " :footer="false">
     <CreateGroupForm v-if="open" :dept-id="props.deptId" @success="handleSuccess" />

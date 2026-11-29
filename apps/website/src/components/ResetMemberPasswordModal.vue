@@ -55,12 +55,12 @@ const submit = handleSubmit((values: any) => {
     />
     <a-form :model="form" :rules layout="vertical" @submit="submit">
       <a-form-item field="password">
-        <a-input v-model="form.password" :placeholder="t('password')" :max-length="20" show-word-limit type="password" />
+        <UiInput v-model="form.password" :placeholder="t('password')" :maxlength="20" show-word-limit type="password" />
       </a-form-item>
       <a-form-item>
-        <a-button mla type="primary" :loading="isPending" html-type="submit">
+        <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
-        </a-button>
+        </UiButton>
       </a-form-item>
     </a-form>
   </a-modal>

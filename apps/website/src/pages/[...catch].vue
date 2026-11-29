@@ -18,9 +18,9 @@ function back() {
   <div class="content">
     <a-result class="result" status="404" subtitle="not found" />
     <div class="operation-row">
-      <a-button key="back" type="primary" @click="back">
+      <UiButton key="back" variant="primary" @click="back">
         {{ $t('back') }}
-      </a-button>
+      </UiButton>
     </div>
   </div>
 </template>

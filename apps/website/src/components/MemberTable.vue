@@ -193,27 +193,27 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
     </template>
 
     <template #cell-avatar="{ record }">
-      <a-avatar :image-url="record.avatar">
+      <UiAvatar :src="record.avatar">
         <i class="i-carbon-user" />
-      </a-avatar>
+      </UiAvatar>
     </template>
 
     <template #cell-online_status="{ record }">
-      <a-tag :color="record.online_status === 1 ? 'green' : 'gray'">
+      <UiTag :color="record.online_status === 1 ? 'green' : 'gray'">
         {{ record.online_status === 1 ? t('online') : t('offline') }}
-      </a-tag>
+      </UiTag>
     </template>
 
     <template #cell-member_types="{ record }">
-      <a-tag :color="record.is_dept_admin ? 'orange' : ''">
+      <UiTag :color="record.is_dept_admin ? 'orange' : ''">
         {{ typeLabel(record.type) }}
-      </a-tag>
+      </UiTag>
     </template>
 
     <template #cell-grp_cnt="{ record }">
-      <a-tag :color="record.grp_cnt >= record.grp_lmt ? 'magenta' : 'gray'">
+      <UiTag :color="record.grp_cnt >= record.grp_lmt ? 'magenta' : 'gray'">
         {{ record.grp_cnt }} / {{ record.grp_lmt }}
-      </a-tag>
+      </UiTag>
     </template>
 
     <template #cell-dept_ids="{ record }">
@@ -225,16 +225,16 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
     </template>
 
     <template #cell-track="{ record }">
-      <a-tag>{{ trackLabel(record.track) }}</a-tag>
+      <UiTag>{{ trackLabel(record.track) }}</UiTag>
     </template>
 
     <template #cell-loc_share="{ record }">
-      <a-tag v-if="record.loc_share" color="green">
+      <UiTag v-if="record.loc_share" color="green">
         {{ t('open') }}
-      </a-tag>
-      <a-tag v-else color="gray">
+      </UiTag>
+      <UiTag v-else color="gray">
         {{ t('close') }}
-      </a-tag>
+      </UiTag>
     </template>
 
     <template #cell-actions="{ record }">

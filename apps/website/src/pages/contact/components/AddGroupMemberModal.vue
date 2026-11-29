@@ -56,7 +56,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
 </script>
 
 <template>
-  <ModalTrigger v-model:open="open" :trigger="{ type: 'primary' }" :title=" t('button.add-group-member') ">
+  <ModalTrigger v-model:open="open" :trigger="{ variant: 'primary' }" :title=" t('button.add-group-member') ">
     <template #content>
       <div class="min-w-100 min-h-80 max-h-[60vh] overflow-y-auto p-4">
         <OrgTree
@@ -71,14 +71,14 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
       </div>
     </template>
     <template #footer>
-      <a-button
-        type="primary" :disabled="!selectedUserIds.length" :loading="isPending" @click="() => mutate({
+      <UiButton
+        variant="primary" :disabled="!selectedUserIds.length" :loading="isPending" @click="() => mutate({
           group_id: Number(props.groupId),
           user_ids: selectedUserIds,
         })"
       >
         {{ t('button.submit') }}
-      </a-button>
+      </UiButton>
     </template>
   </ModalTrigger>
 </template>
