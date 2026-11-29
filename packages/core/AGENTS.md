@@ -173,6 +173,10 @@ The repository's `no-comments` lint rule allows only tool directives, legal head
 
 ## Special Considerations
 
+### Services
+
+Domain services are factories: `createLoginModule(coreInterface)`, `createSessionModule(coreInterface)`, and so on. `createWeilaCore()` composes them and returns the public API object; `WeilaCore` is a type, not a class. Do not reintroduce classes for domain services. Keep resource wrappers (Dexie, AudioWorklet, WLAudio, the network worker) as classes.
+
 ### State Machines
 
 `src/fsm/machines.ts` defines the machines. `src/main/main-fsm-host.ts` and `src/main/ptt-fsm.ts` build them with factory functions (`createMainFsmMachine`, `createPttFsm`), not classes. Keep playback and login state in the machine context; do not reintroduce host fields or a pointer back to the host.
@@ -232,7 +236,7 @@ Required API endpoints:
 ### Adding New Services
 
 1. Create a service file in `src/main/` (e.g., `new-feature.ts`). Do not add a `module` suffix.
-2. Define a class or factory that takes `WL_CoreInterface` and registers its service handler in the constructor
+2. Define a factory that takes `WL_CoreInterface` and returns the service object
 3. Import and initialize in `core.ts`
 4. Export public API in the service and re-export in `sdk.ts`
 
