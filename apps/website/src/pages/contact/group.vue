@@ -209,11 +209,13 @@ function openGroupChat(group: GroupModel) {
               </UiButton>
             </EditGroupModal>
             <UiDropdown :hide-on-select="false">
-              <UiButton @click="ensureGroupMembership(record.id)">
-                <template #icon>
-                  <i class="i-carbon-chevron-down" />
-                </template>
-              </UiButton>
+              <template #trigger="{ props: triggerProps }">
+                <UiButton v-bind="triggerProps" @click="ensureGroupMembership(record.id)">
+                  <template #icon>
+                    <i class="i-carbon-chevron-down" />
+                  </template>
+                </UiButton>
+              </template>
               <template #content>
                 <div flex="~ col" p0>
                   <UiDoption v-if="canSendGroupMessage(record)" @click="openGroupChat(record)">

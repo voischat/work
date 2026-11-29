@@ -1,52 +1,55 @@
 <script setup lang="ts">
-import { provide, shallowRef } from 'vue'
+import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/vue/menu'
+import { computed, provide, toRef } from 'vue'
 import { dropdownKey } from './dropdown'
-import UiTrigger from './UiTrigger.vue'
 
 const props = withDefaults(defineProps<{
-  trigger?: 'hover' | 'click'
   position?: 'br' | 'bl' | 'bottom' | 'top'
   hideOnSelect?: boolean
   popupMaxHeight?: boolean
 }>(), {
-  trigger: 'click',
   position: 'bl',
   hideOnSelect: true,
   popupMaxHeight: true,
 })
 
-const open = shallowRef(false)
+defineSlots<{
+  trigger?: (scope: { props: Record<string, unknown> }) => unknown
+  content?: () => unknown
+}>()
 
-function close() {
-  open.value = false
-}
+const placement = computed(() => {
+  const map = {
+    bl: { side: 'bottom', align: 'start' },
+    br: { side: 'bottom', align: 'end' },
+    bottom: { side: 'bottom', align: 'center' },
+    top: { side: 'top', align: 'center' },
+  } as const
+  return map[props.position]
+})
 
-provide(dropdownKey, { close, hideOnSelect: props.hideOnSelect })
-
-function onPanelClick() {
-  if (props.hideOnSelect)
-    close()
-}
+provide(dropdownKey, {
+  hideOnSelect: toRef(props, 'hideOnSelect'),
+})
 </script>
 
 <template>
-  <UiTrigger
-    v-model:popup-visible="open"
-    :trigger="trigger"
-    :position="position"
-    :popup-translate="[0, 8]"
-  >
-    <slot />
-    <template #content>
-      <div
-        class="ui-dropdown"
-        :class="{ 'ui-dropdown-scroll': popupMaxHeight }"
-        @click="onPanelClick"
-      >
-        <slot name="content" />
-      </div>
-    </template>
-  </UiTrigger>
+  <Menu modal="pointer">
+    <MenuTrigger>
+      <template #render="{ props: triggerProps }">
+        <slot name="trigger" :props="triggerProps" />
+      </template>
+    </MenuTrigger>
+    <MenuContent
+      :side="placement.side"
+      :align="placement.align"
+      :side-offset="8"
+      class="ui-dropdown"
+      :class="{ 'ui-dropdown-scroll': popupMaxHeight }"
+    >
+      <slot name="content" />
+    </MenuContent>
+  </Menu>
 </template>
 
 <style scoped>

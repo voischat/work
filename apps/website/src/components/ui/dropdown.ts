@@ -1,8 +1,7 @@
-import type { InjectionKey } from 'vue'
+import type { InjectionKey, Ref } from 'vue'
 
 export interface DropdownContext {
-  close: () => void
-  hideOnSelect: boolean
+  hideOnSelect: Ref<boolean>
 }
 
 export const dropdownKey: InjectionKey<DropdownContext> = Symbol('ui-dropdown')

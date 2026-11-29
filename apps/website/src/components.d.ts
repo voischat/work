@@ -88,6 +88,7 @@ declare module 'vue' {
     UiOption: typeof import('./components/ui/UiOption.vue')['default']
     UiPageHeader: typeof import('./components/ui/UiPageHeader.vue')['default']
     UiPopconfirm: typeof import('./components/ui/UiPopconfirm.vue')['default']
+    UiPopover: typeof import('./components/ui/UiPopover.vue')['default']
     UiRadio: typeof import('./components/ui/UiRadio.vue')['default']
     UiRadioGroup: typeof import('./components/ui/UiRadioGroup.vue')['default']
     UiResizeBox: typeof import('./components/ui/UiResizeBox.vue')['default']
@@ -106,7 +107,6 @@ declare module 'vue' {
     UiTabs: typeof import('./components/ui/UiTabs.vue')['default']
     UiTag: typeof import('./components/ui/UiTag.vue')['default']
     UiTooltip: typeof import('./components/ui/UiTooltip.vue')['default']
-    UiTrigger: typeof import('./components/ui/UiTrigger.vue')['default']
     UiUpload: typeof import('./components/ui/UiUpload.vue')['default']
   }
 }

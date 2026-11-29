@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MenuItem } from '@ui-sdk/vue/menu'
 import { computed, inject } from 'vue'
 import { dropdownKey } from './dropdown'
 
@@ -11,10 +12,12 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  click: [event: MouseEvent]
+  click: [event: Event]
 }>()
 
 const dropdown = inject(dropdownKey, undefined)
+
+const closeOnSelect = computed(() => dropdown?.hideOnSelect.value ?? true)
 
 const classes = computed(() => [
   'ui-doption',
@@ -22,22 +25,26 @@ const classes = computed(() => [
   props.disabled && 'ui-doption-disabled',
 ])
 
-function onClick(event: MouseEvent) {
+function onSelect(event: Event) {
   if (props.disabled)
     return
   emit('click', event)
-  if (dropdown?.hideOnSelect)
-    dropdown.close()
 }
 </script>
 
 <template>
-  <button type="button" :class="classes" :disabled="disabled" @click="onClick">
+  <MenuItem
+    :disabled="disabled"
+    :destructive="type === 'danger'"
+    :close-on-select="closeOnSelect"
+    :class="classes"
+    @select="onSelect"
+  >
     <slot />
-  </button>
+  </MenuItem>
 </template>
 
-<style scoped>
+<style>
 .ui-doption {
   display: flex;
   align-items: center;
@@ -55,7 +62,7 @@ function onClick(event: MouseEvent) {
   cursor: pointer;
 }
 
-.ui-doption:hover {
+.ui-doption[data-highlighted] {
   background: var(--ui-color-fill-2);
 }
 

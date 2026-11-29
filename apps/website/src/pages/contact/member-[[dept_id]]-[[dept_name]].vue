@@ -162,11 +162,13 @@ async function handleSendMessage(member: Member) {
               v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
               :hide-on-select="false"
             >
-              <UiButton>
-                <template #icon>
-                  <i class="i-carbon-chevron-down" />
-                </template>
-              </UiButton>
+              <template #trigger="{ props: triggerProps }">
+                <UiButton v-bind="triggerProps">
+                  <template #icon>
+                    <i class="i-carbon-chevron-down" />
+                  </template>
+                </UiButton>
+              </template>
               <template #content>
                 <div flex="~ col" p0>
                   <UiDoption
