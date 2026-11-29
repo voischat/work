@@ -85,11 +85,10 @@ onUpdated(report)
 
 .ui-form-item-label {
   display: flex;
-  flex: none;
+  flex: 0 0 calc(100% * 5 / 24);
   gap: 4px;
   align-items: center;
   justify-content: flex-end;
-  width: 100px;
   padding-right: 16px;
   overflow: hidden;
   color: var(--ui-color-text-2);
@@ -99,6 +98,7 @@ onUpdated(report)
 }
 
 .ui-form-item-auto .ui-form-item-label {
+  flex: none;
   width: auto;
 }
 
@@ -116,11 +116,9 @@ onUpdated(report)
 }
 
 .ui-form-item-control > :deep(.ui-input),
-.ui-form-item-control > :deep(.ui-select),
 .ui-form-item-control > :deep(.ui-date-picker),
 .ui-form-item-control > :deep(.ui-autocomplete),
 .ui-form-item-control > :deep(.ui-input-group) {
-  flex: 1 1 100%;
   width: 100%;
 }
 

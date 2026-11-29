@@ -57,7 +57,7 @@ onUnmounted(() => {
   position: relative;
   display: flex;
   flex: 1;
-  gap: 8px;
+  gap: 4px;
   align-items: flex-start;
   min-width: 0;
   overflow: hidden;
@@ -66,14 +66,14 @@ onUnmounted(() => {
 
 .ui-step-last {
   flex: 0 0 auto;
-  padding-right: 12px;
+  padding-right: 8px;
 }
 
 .ui-step:not(.ui-step-last)::after {
   position: absolute;
-  top: 10px;
+  top: 14px;
   right: 12px;
-  left: 30px;
+  left: 32px;
   height: 1px;
   background: var(--ui-color-border-2);
   content: '';
@@ -90,10 +90,11 @@ onUnmounted(() => {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   color: var(--ui-color-text-3);
-  font-size: 12px;
+  font-size: 16px;
+  line-height: 26px;
   background: var(--ui-color-bg-1);
   border: 1px solid transparent;
   border-radius: var(--ui-radius-circle);
