@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLSessionModule from 'main/session'
+import { createSessionModule } from 'main/session'
 import { WeilaPBSessionWrapper } from 'proto/pb-session-wrapper'
 import { WeilaDB } from 'db/db'
 import { WL_IDbSessionStatus, type WL_IDbSessionExtra } from 'db/db-data'
@@ -22,8 +22,7 @@ function makeSessionModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const sessionModule = new WLSessionModule(coreInterface)
-  expect(sessionModule).toBeInstanceOf(WLSessionModule)
+  const sessionModule = createSessionModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_SESSION)
 
@@ -64,7 +63,7 @@ async function seedCorpGroupSession(extra?: WL_IDbSessionExtra): Promise<void> {
   })
 }
 
-describe('WLSessionModule response routing', () => {
+describe('createSessionModule response routing', () => {
   it('routes MSGDATA responses so every send path can resolve', () => {
     const { rspPbMsg, handler } = makeSessionModule()
 
@@ -160,7 +159,7 @@ describe('WLSessionModule response routing', () => {
   })
 })
 
-describe('WLSessionModule.updateSessionProfile member count', () => {
+describe('createSessionModule.updateSessionProfile member count', () => {
   beforeEach(async () => {
     await WeilaDB.init('member-count-test', 3)
   })

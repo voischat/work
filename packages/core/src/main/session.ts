@@ -34,7 +34,6 @@ import {
   default_group_logo,
   WL_CoreInterface,
   WL_PttAudioItem,
-  WL_PttFsmListener,
   WL_PttPacket,
   WL_PttPackType,
   WL_PttPayload,
@@ -46,7 +45,6 @@ import { WeilaDB } from 'db/db'
 import { WLBuildMsgRet } from 'proto/pb-wrapper-data'
 import { createLogger } from 'log/logger'
 import { createPttFsm, getPttSeq, nextPttSeq } from 'main/ptt-fsm'
-import type { PttFsmController } from 'main/ptt-fsm'
 import { isRecord, type JsonValue } from 'main/type-guards'
 import {
   decompositionAudioData,
@@ -315,17 +313,121 @@ type SessionResponseRoute = (
   sessionMessage: WL.Session.ISessionMessage | null | undefined,
 ) => void
 
-export default class WLSessionModule {
-  private sessionList: WL_IDbSession[] = []
-  private pttFsm: PttFsmController
-  private curBurstInfo: WL_BurstInfo | null
-  private activeSession: WL_ActiveSessionInfo | null
+async function saveSessionInfo(dBSession: WL_IDbSession): Promise<boolean> {
+  if (isIndividualSessionType(dBSession.sessionType)) {
+    const userInfo = await WeilaDB.getInstance().getUser(parseInt(dBSession.sessionId))
 
-  private readonly responseRoutes = new Map<number, SessionResponseRoute>([
+    if (userInfo) {
+      dBSession.sessionName = userInfo.nick
+      dBSession.sessionAvatar = userInfo.avatar
+    }
+  } else if (isGroupSessionType(dBSession.sessionType)) {
+    const groupInfo: WL_IDbGroup | undefined = await WeilaDB.getInstance().getGroup(
+      dBSession.sessionId,
+    )
+
+    if (groupInfo) {
+      dBSession.sessionName = groupInfo.name
+      dBSession.sessionAvatar = groupInfo.avatar || default_group_logo
+    }
+  } else if (isServiceSessionType(dBSession.sessionType)) {
+    const idNumber = Long.fromValue(dBSession.sessionId)
+
+    const service: WL_IDbService | undefined = await WeilaDB.getInstance().getService(idNumber.high)
+
+    if (service) {
+      dBSession.sessionName = service.name
+      dBSession.sessionAvatar = service.avatar
+    }
+  }
+
+  if (!dBSession.sessionName) {
+    applySessionExtraProfile(dBSession)
+  }
+
+  await WeilaDB.getInstance().putSession(dBSession)
+
+  return true
+}
+
+async function isTTSPermit(msgData: WL_IDbMsgData): Promise<boolean> {
+  const sessionSetting = await WeilaDB.getInstance().getSessionSetting(
+    msgData.sessionId,
+    msgData.sessionType,
+  )
+
+  if (sessionSetting) {
+    return sessionSetting.tts
+  }
+
+  return false
+}
+
+async function prepareSinglePlayback(
+  audioMsgData: WL_IDbMsgData,
+): Promise<WL_AudioMsgData | undefined> {
+  if (audioMsgData.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE) {
+    const audioData = audioMsgData.audioData
+
+    if (!audioData.data && audioData.audioUrl) {
+      const audioUrl = audioData.audioUrl.replace(/^http(?!s)/, 'https')
+
+      try {
+        const fetched = await fetchAudioDataFromUrl(audioUrl)
+
+        if (fetched) {
+          audioMsgData.audioData = fetched
+        } else {
+          audioMsgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR
+          audioMsgData.audioData = {
+            audioUrl: audioUrl,
+            frameCount: 0,
+          }
+        }
+      } catch {
+        audioMsgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR
+        audioMsgData.audioData = {
+          audioUrl: audioUrl,
+          frameCount: 0,
+        }
+      } finally {
+        await WeilaDB.getInstance().putMsgData(audioMsgData)
+      }
+
+      if (audioMsgData.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR) {
+        return undefined
+      }
+    }
+
+    return audioMsgData
+  }
+
+  if (audioMsgData.msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE) {
+    return undefined
+  }
+
+  const pttData = audioMsgData.pttData
+
+  const audioData: WL_AudioMsgData = {
+    ...audioMsgData,
+    msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE,
+    audioData: {
+      frameCount: pttData.frameCount,
+      data: pttData.data,
+    },
+  }
+
+  await WeilaDB.getInstance().putMsgData(audioData)
+
+  return audioData.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR ? undefined : audioData
+}
+
+export function createSessionModule(coreInterface: WL_CoreInterface) {
+  const responseRoutes = new Map<number, SessionResponseRoute>([
     [
       WL.Session.SessionCommandId.SESSION_COMMAND_MSGDATA,
       (serviceHead, sessionMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           sessionMessage ? sessionMessage.rspMsg : null,
@@ -335,7 +437,7 @@ export default class WLSessionModule {
     [
       WL.Session.SessionCommandId.SESSION_COMMAND_GET_SESSION,
       (serviceHead, sessionMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           sessionMessage ? sessionMessage.rspGetSession : null,
@@ -345,7 +447,7 @@ export default class WLSessionModule {
     [
       WL.Session.SessionCommandId.SESSION_COMMAND_GET_MSG,
       (serviceHead, sessionMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           sessionMessage ? sessionMessage.rspGetMsg : null,
@@ -355,7 +457,7 @@ export default class WLSessionModule {
     [
       WL.Session.SessionCommandId.SESSION_COMMAND_READ_MSG,
       (serviceHead, sessionMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           sessionMessage ? sessionMessage.rspMsgRead : null,
@@ -365,68 +467,24 @@ export default class WLSessionModule {
     [
       WL.Session.SessionCommandId.SESSION_COMMAND_REMOVE_SESSION,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, true)
       },
     ],
   ])
 
-  constructor(private coreInterface: WL_CoreInterface) {
-    this.curBurstInfo = null
-    this.activeSession = null
-    this.coreInterface.registerPbMsgHandler(
-      WL.Service.ServiceID.SERVICE_SESSION,
-      this.onPbMsgHandler.bind(this),
-    )
+  let sessionList: WL_IDbSession[] = []
+  let curBurstInfo: WL_BurstInfo | null = null
+  let activeSession: WL_ActiveSessionInfo | null = null
 
-    const listener: WL_PttFsmListener = {
-      onPlayInd: this.onPttPlayInd.bind(this),
-      onRecordPttPacketInd: this.onPttPacketRecv.bind(this),
-    }
+  coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_SESSION, onPbMsgHandler)
 
-    this.pttFsm = createPttFsm(listener)
-  }
+  const pttFsm = createPttFsm({
+    onPlayInd: onPttPlayInd,
+    onRecordPttPacketInd: onPttPacketRecv,
+  })
 
-  private async saveSessionInfo(dBSession: WL_IDbSession): Promise<boolean> {
-    if (isIndividualSessionType(dBSession.sessionType)) {
-      const userInfo = await WeilaDB.getInstance().getUser(parseInt(dBSession.sessionId))
-
-      if (userInfo) {
-        dBSession.sessionName = userInfo.nick
-        dBSession.sessionAvatar = userInfo.avatar
-      }
-    } else if (isGroupSessionType(dBSession.sessionType)) {
-      const groupInfo: WL_IDbGroup | undefined = await WeilaDB.getInstance().getGroup(
-        dBSession.sessionId,
-      )
-
-      if (groupInfo) {
-        dBSession.sessionName = groupInfo.name
-        dBSession.sessionAvatar = groupInfo.avatar || default_group_logo
-      }
-    } else if (isServiceSessionType(dBSession.sessionType)) {
-      const idNumber = Long.fromValue(dBSession.sessionId)
-
-      const service: WL_IDbService | undefined = await WeilaDB.getInstance().getService(
-        idNumber.high,
-      )
-
-      if (service) {
-        dBSession.sessionName = service.name
-        dBSession.sessionAvatar = service.avatar
-      }
-    }
-
-    if (!dBSession.sessionName) {
-      applySessionExtraProfile(dBSession)
-    }
-
-    await WeilaDB.getInstance().putSession(dBSession)
-
-    return true
-  }
-
-  private findSessionIndex(sessionId: string, sessionType: number): number {
-    return this.sessionList.findIndex((value) => {
+  function findSessionIndex(sessionId: string, sessionType: number): number {
+    return sessionList.findIndex((value) => {
       return (
         value.sessionId === sessionId &&
         value.sessionType === dbEnum<WL_IDbSessionType>(sessionType)
@@ -434,18 +492,16 @@ export default class WLSessionModule {
     })
   }
 
-  private isActiveSession(sessionId: string, sessionType: number): boolean {
-    return (
-      this.activeSession?.sessionId === sessionId && this.activeSession?.sessionType === sessionType
-    )
+  function isActiveSession(sessionId: string, sessionType: number): boolean {
+    return activeSession?.sessionId === sessionId && activeSession?.sessionType === sessionType
   }
 
-  private async persistSessionUpdate(session: WL_IDbSession): Promise<void> {
+  async function persistSessionUpdate(session: WL_IDbSession): Promise<void> {
     await WeilaDB.getInstance().putSession(session)
-    this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_SESSION_UPDATED_IND, session)
+    coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_SESSION_UPDATED_IND, session)
   }
 
-  public async updateSessionProfile(
+  async function updateSessionProfile(
     sessionId: string,
     sessionType: number,
     profile: WL_SessionProfileUpdate,
@@ -486,25 +542,25 @@ export default class WLSessionModule {
       return session
     }
 
-    const index = this.findSessionIndex(sessionId, sessionType)
+    const index = findSessionIndex(sessionId, sessionType)
 
     if (index !== -1) {
-      this.sessionList[index] = session
-      await this.persistSessionUpdate(this.sessionList[index])
+      sessionList[index] = session
+      await persistSessionUpdate(sessionList[index])
     } else {
-      await this.persistSessionUpdate(session)
+      await persistSessionUpdate(session)
     }
 
     return session
   }
 
-  private applySessionMsgData(
+  function applySessionMsgData(
     session: WL_IDbSession,
     msgData: WL_IDbMsgData,
     markRead: boolean,
     countUnread = true,
   ): void {
-    const isIncoming = msgData.senderId !== this.coreInterface.getLoginUserInfo().userId
+    const isIncoming = msgData.senderId !== coreInterface.getLoginUserInfo().userId
     session.lastMsgId = msgData.msgId
     session.lastMsgData = msgData
     session.latestUpdate = new Date().getTime() / 1000
@@ -517,7 +573,7 @@ export default class WLSessionModule {
     }
   }
 
-  private async syncSessionReadAck(
+  async function syncSessionReadAck(
     sessionId: string,
     sessionType: number,
     readMsgId: number,
@@ -533,7 +589,7 @@ export default class WLSessionModule {
     )
 
     if (buildResult.resultCode === 0) {
-      const rsp = await this.coreInterface.sendPbMsg(buildResult)
+      const rsp = await coreInterface.sendPbMsg(buildResult)
       log.info('设已读的响应结果', rsp)
 
       return true
@@ -542,12 +598,12 @@ export default class WLSessionModule {
     return Promise.reject('创建读取消息异常:' + buildResult.resultCode)
   }
 
-  private async updateSessionReadLocally(index: number, msgId: number): Promise<boolean> {
+  async function updateSessionReadLocally(index: number, msgId: number): Promise<boolean> {
     if (index === -1 || msgId <= 0) {
       return false
     }
 
-    const session = this.sessionList[index]
+    const session = sessionList[index]
     const nextReadMsgId = Math.max(session.readMsgId || 0, msgId)
 
     if (nextReadMsgId <= (session.readMsgId || 0)) {
@@ -556,17 +612,17 @@ export default class WLSessionModule {
 
     session.readMsgId = nextReadMsgId
     session.unreadCount = 0
-    await this.persistSessionUpdate(session)
+    await persistSessionUpdate(session)
 
     return true
   }
 
-  private async updateSessionByNewMsgData(
+  async function updateSessionByNewMsgData(
     msgData: WL_IDbMsgData,
     countUnread = true,
   ): Promise<void> {
-    const index = this.findSessionIndex(msgData.sessionId, msgData.sessionType)
-    const shouldMarkRead = this.isActiveSession(msgData.sessionId, msgData.sessionType)
+    const index = findSessionIndex(msgData.sessionId, msgData.sessionType)
+    const shouldMarkRead = isActiveSession(msgData.sessionId, msgData.sessionType)
 
     if (index === -1) {
       let session: WL_IDbSession = {
@@ -583,7 +639,7 @@ export default class WLSessionModule {
 
       if (isServiceSessionType(msgData.sessionType)) {
         const serviceSession: WL_IDbServiceSessionInfo | undefined =
-          await this.coreInterface.executeCoreFunc('weila_getServiceSession', msgData.sessionId)
+          await coreInterface.executeCoreFunc('weila_getServiceSession', msgData.sessionId)
 
         if (serviceSession) {
           session.sessionId = msgData.sessionId
@@ -598,7 +654,7 @@ export default class WLSessionModule {
       } else {
         if (isGroupSessionType(msgData.sessionType)) {
           try {
-            await this.coreInterface.executeCoreFunc('weila_getGroupFromServer', session.sessionId)
+            await coreInterface.executeCoreFunc('weila_getGroupFromServer', session.sessionId)
           } catch (err) {
             log.error('新消息创建会话时获取群信息失败:', {
               sessionId: session.sessionId,
@@ -611,7 +667,7 @@ export default class WLSessionModule {
         session = await WeilaDB.getInstance().fillSessionInfo(session)
       }
 
-      this.applySessionMsgData(session, msgData, shouldMarkRead, countUnread)
+      applySessionMsgData(session, msgData, shouldMarkRead, countUnread)
 
       if (!shouldMarkRead) {
         session.readMsgId = session.readMsgId || 0
@@ -620,15 +676,15 @@ export default class WLSessionModule {
 
       session.combo_id_type = session.sessionId + '_' + session.sessionType
       await WeilaDB.getInstance().putSession(session)
-      this.sessionList.push(session)
-      this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_SESSION_OPEN_IND, session)
+      sessionList.push(session)
+      coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_SESSION_OPEN_IND, session)
     } else {
-      this.applySessionMsgData(this.sessionList[index], msgData, shouldMarkRead, countUnread)
-      await this.persistSessionUpdate(this.sessionList[index])
+      applySessionMsgData(sessionList[index], msgData, shouldMarkRead, countUnread)
+      await persistSessionUpdate(sessionList[index])
     }
 
     if (shouldMarkRead && msgData.msgId > 0) {
-      void this.syncSessionReadAck(msgData.sessionId, msgData.sessionType, msgData.msgId).catch(
+      void syncSessionReadAck(msgData.sessionId, msgData.sessionType, msgData.msgId).catch(
         (reason) => {
           log.error('同步活跃会话已读失败:', reason)
         },
@@ -636,7 +692,7 @@ export default class WLSessionModule {
     }
   }
 
-  private async getAudioMsgDataFromTextMsgData(msgData: WL_TextMsgData): Promise<WL_AudioMsgData> {
+  async function getAudioMsgDataFromTextMsgData(msgData: WL_TextMsgData): Promise<WL_AudioMsgData> {
     try {
       const weilaTokenItem = await WeilaDB.getInstance().getSettingItem(
         WL_IDbSettingID.SETTING_LOGIN_TOKEN,
@@ -676,7 +732,7 @@ export default class WLSessionModule {
       const et = '' + (Math.floor(Date.now() / 1000) + 20)
 
       const data: SpeechSynthesisPayload = {
-        user_id: this.coreInterface.getLoginUserInfo().userId,
+        user_id: coreInterface.getLoginUserInfo().userId,
         text: speakerInfo + msgData.textData,
         speed: 8,
         vol: 6,
@@ -760,7 +816,7 @@ export default class WLSessionModule {
     }
   }
 
-  private onPbMsgHandler(data: WL.Service.IServiceMessage): void {
+  function onPbMsgHandler(data: WL.Service.IServiceMessage): void {
     const serverMessage = data
     const serviceHead = serverMessage.serviceHead
 
@@ -770,7 +826,7 @@ export default class WLSessionModule {
       const commandId = serviceHead.commandId
 
       if (commandId !== undefined && commandId !== null) {
-        const route = this.responseRoutes.get(commandId)
+        const route = responseRoutes.get(commandId)
 
         if (route) route(serviceHead, serverMessage.sessionMessage)
       }
@@ -787,7 +843,7 @@ export default class WLSessionModule {
           const msgDataRaw = ntfMsg.msgData
 
           if (!msgDataRaw) return
-          const loginUserInfo = this.coreInterface.getLoginUserInfo()
+          const loginUserInfo = coreInterface.getLoginUserInfo()
 
           const msgDatas = WeilaDB.getInstance().convertFromMsgDataRaws(
             [msgDataRaw],
@@ -802,17 +858,16 @@ export default class WLSessionModule {
             const isPttMsg = msgData.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE
 
             if (msgData.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE) {
-              const { msgData: audioMsgData, isNewAudioItem } =
-                await this.pttFsm.putPttMsgData(msgData)
+              const { msgData: audioMsgData, isNewAudioItem } = await pttFsm.putPttMsgData(msgData)
 
-              await this.updateSessionByNewMsgData(audioMsgData, isNewAudioItem)
+              await updateSessionByNewMsgData(audioMsgData, isNewAudioItem)
             } else if (msgData.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_TEXT_TYPE) {
               msgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_READ
-              this.isTTSPermit(msgData)
+              isTTSPermit(msgData)
                 .then(async (value) => {
                   if (value) {
-                    const audioData = await this.getAudioMsgDataFromTextMsgData(msgData)
-                    this.pttFsm.putAudioMsgData(audioData, false)
+                    const audioData = await getAudioMsgDataFromTextMsgData(msgData)
+                    pttFsm.putAudioMsgData(audioData, false)
                   }
                 })
                 .catch((reason) => {
@@ -820,7 +875,7 @@ export default class WLSessionModule {
                 })
             } else if (msgData.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE) {
               msgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_NEW
-              this.pttFsm.putAudioMsgData(msgData, true)
+              pttFsm.putAudioMsgData(msgData, true)
             } else {
               msgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_READ
             }
@@ -829,8 +884,8 @@ export default class WLSessionModule {
 
             if (!isPttMsg) {
               if (msgData.msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_WITHDRAW_TYPE) {
-                await this.updateSessionByNewMsgData(msgData)
-                this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_MSG_RECV_IND, msgData)
+                await updateSessionByNewMsgData(msgData)
+                coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_MSG_RECV_IND, msgData)
                 await WeilaDB.getInstance().putMsgData(msgData)
               } else {
                 const withdrawMsgId = msgData.withdrawMsgId
@@ -846,7 +901,7 @@ export default class WLSessionModule {
 
                   if (withdrawMsgData) {
                     withdrawMsgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_WITHDRAW
-                    this.coreInterface.sendExtEvent(
+                    coreInterface.sendExtEvent(
                       WL_ExtEventID.WL_EXT_NEW_MSG_RECV_IND,
                       withdrawMsgData,
                     )
@@ -865,20 +920,7 @@ export default class WLSessionModule {
     }
   }
 
-  private async isTTSPermit(msgData: WL_IDbMsgData): Promise<boolean> {
-    const sessionSetting = await WeilaDB.getInstance().getSessionSetting(
-      msgData.sessionId,
-      msgData.sessionType,
-    )
-
-    if (sessionSetting) {
-      return sessionSetting.tts
-    }
-
-    return false
-  }
-
-  public async getMsgDataFromServer(
+  async function getMsgDataFromServer(
     sessionId: string,
     sessionType: number,
     fromMsgId: number,
@@ -893,7 +935,7 @@ export default class WLSessionModule {
 
     let readMsgId = 0
 
-    const sessionIdx = this.sessionList.findIndex((value) => {
+    const sessionIdx = sessionList.findIndex((value) => {
       return (
         value.sessionId === sessionId &&
         value.sessionType === dbEnum<WL_IDbSessionType>(sessionType)
@@ -901,17 +943,17 @@ export default class WLSessionModule {
     })
 
     if (sessionIdx !== -1) {
-      readMsgId = this.sessionList[sessionIdx].readMsgId
+      readMsgId = sessionList[sessionIdx].readMsgId
     }
 
     if (buildResult.resultCode === 0) {
-      const rspGetMsg: WL.Session.IRspGetMsg = await this.coreInterface.sendPbMsg(buildResult)
+      const rspGetMsg: WL.Session.IRspGetMsg = await coreInterface.sendPbMsg(buildResult)
       const msgList = rspGetMsg.msgList ?? []
       log.info('从服务器获取:' + msgList.length + ' 条记录')
 
       let msgDatas = WeilaDB.getInstance().convertFromMsgDataRaws(
         msgList,
-        this.coreInterface.getLoginUserInfo().userId,
+        coreInterface.getLoginUserInfo().userId,
       )
 
       for (let msgData of msgDatas) {
@@ -960,7 +1002,7 @@ export default class WLSessionModule {
       }
 
       msgDatas.forEach((value) => {
-        if (value.senderId !== this.coreInterface.getLoginUserInfo().userId) {
+        if (value.senderId !== coreInterface.getLoginUserInfo().userId) {
           if (value.msgId > readMsgId) {
             value.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_NEW
           } else {
@@ -980,27 +1022,27 @@ export default class WLSessionModule {
     return Promise.reject('创建读取消息异常:' + buildResult.resultCode)
   }
 
-  private readonly audioPrefetchInFlight = new Set<string>()
+  const audioPrefetchInFlight = new Set<string>()
 
-  private prefetchAudioData(msgDatas: WL_IDbMsgData[]): Promise<void> {
+  function prefetchAudioData(msgDatas: WL_IDbMsgData[]): Promise<void> {
     return msgDatas.reduce(
-      (chain, msgData) => chain.then(() => this.prefetchAudioMsgData(msgData)),
+      (chain, msgData) => chain.then(() => prefetchAudioMsgData(msgData)),
       Promise.resolve(),
     )
   }
 
-  private async prefetchAudioMsgData(msgData: WL_IDbMsgData): Promise<void> {
+  async function prefetchAudioMsgData(msgData: WL_IDbMsgData): Promise<void> {
     if (msgData.msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE) {
       return
     }
 
     const audioUrl = msgData.audioData.audioUrl
 
-    if (!audioUrl || msgData.audioData.data || this.audioPrefetchInFlight.has(msgData.combo_id)) {
+    if (!audioUrl || msgData.audioData.data || audioPrefetchInFlight.has(msgData.combo_id)) {
       return
     }
 
-    this.audioPrefetchInFlight.add(msgData.combo_id)
+    audioPrefetchInFlight.add(msgData.combo_id)
 
     try {
       const audioData = await fetchAudioDataFromUrl(audioUrl)
@@ -1010,16 +1052,16 @@ export default class WLSessionModule {
 
         await WeilaDB.getInstance().putMsgData(msgData)
 
-        this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_AUDIO_READY_IND, msgData)
+        coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_AUDIO_READY_IND, msgData)
       }
     } catch (e) {
       log.error('后台获取音频数据异常:', e)
     } finally {
-      this.audioPrefetchInFlight.delete(msgData.combo_id)
+      audioPrefetchInFlight.delete(msgData.combo_id)
     }
   }
 
-  public async getMsgDatas(
+  async function getMsgDatas(
     sessionId: string,
     sessionType: number,
     startMsgId: number,
@@ -1041,25 +1083,25 @@ export default class WLSessionModule {
     log.info('从数据库得到的%d条数据:', dbMsgDataList.length)
 
     if (dbMsgDataList.length < count) {
-      await this.getMsgDataFromServer(sessionId, sessionType, startMsgId, count)
+      await getMsgDataFromServer(sessionId, sessionType, startMsgId, count)
     }
 
     const result = startMsgId
       ? await WeilaDB.getInstance().getMsgDatasWithRange(sessionId, sessionType, startMsgId, count)
       : await WeilaDB.getInstance().getLastMsgDatas(sessionId, sessionType, count)
 
-    void this.prefetchAudioData(result)
+    void prefetchAudioData(result)
 
     return result
   }
 
-  public async setSessionMsgRead(
+  async function setSessionMsgRead(
     sessionId: string,
     sessionType: number,
     msgId: number,
   ): Promise<boolean> {
-    const index = this.findSessionIndex(sessionId, sessionType)
-    const currentReadMsgId = index !== -1 ? this.sessionList[index].readMsgId || 0 : 0
+    const index = findSessionIndex(sessionId, sessionType)
+    const currentReadMsgId = index !== -1 ? sessionList[index].readMsgId || 0 : 0
     const targetMsgId = Math.max(currentReadMsgId, msgId)
 
     if (targetMsgId <= currentReadMsgId) {
@@ -1067,42 +1109,42 @@ export default class WLSessionModule {
     }
 
     if (index !== -1) {
-      await this.updateSessionReadLocally(index, targetMsgId)
+      await updateSessionReadLocally(index, targetMsgId)
     }
 
-    await this.syncSessionReadAck(sessionId, sessionType, targetMsgId)
+    await syncSessionReadAck(sessionId, sessionType, targetMsgId)
 
     return true
   }
 
-  public async setActiveSession(sessionId: string, sessionType: number): Promise<boolean> {
-    this.activeSession = {
+  async function setActiveSession(sessionId: string, sessionType: number): Promise<boolean> {
+    activeSession = {
       sessionId,
       sessionType,
     }
 
-    const index = this.findSessionIndex(sessionId, sessionType)
+    const index = findSessionIndex(sessionId, sessionType)
 
     if (index === -1) {
       return true
     }
 
-    const session = this.sessionList[index]
+    const session = sessionList[index]
     const targetMsgId = session.lastMsgId || 0
 
     if (targetMsgId > (session.readMsgId || 0)) {
-      await this.updateSessionReadLocally(index, targetMsgId)
-      await this.syncSessionReadAck(sessionId, sessionType, targetMsgId)
+      await updateSessionReadLocally(index, targetMsgId)
+      await syncSessionReadAck(sessionId, sessionType, targetMsgId)
     }
 
     return true
   }
 
-  public clearActiveSession(): void {
-    this.activeSession = null
+  function clearActiveSession(): void {
+    activeSession = null
   }
 
-  private async syncSessionsByType(type: number, settingId: WL_IDbSettingID): Promise<boolean> {
+  async function syncSessionsByType(type: number, settingId: WL_IDbSettingID): Promise<boolean> {
     const dbInstance = WeilaDB.getInstance()
     let settingItem = await dbInstance.getSettingItem(settingId)
     let latestTime = 0
@@ -1114,10 +1156,7 @@ export default class WLSessionModule {
     const buildResult = WeilaPBSessionWrapper.buildGetSessionReq(Long.fromValue(latestTime), type)
 
     if (buildResult.resultCode === 0) {
-      const rspMsg: WL.Session.IRspGetSession = await this.coreInterface.sendPbMsg(
-        buildResult,
-        30000,
-      )
+      const rspMsg: WL.Session.IRspGetSession = await coreInterface.sendPbMsg(buildResult, 30000)
 
       log.info('buildGetSessionReq type=%d:', type, rspMsg)
 
@@ -1148,17 +1187,17 @@ export default class WLSessionModule {
     return Promise.reject('创建消息失败:' + buildResult.resultCode)
   }
 
-  public async initSessions(): Promise<boolean> {
-    await this.syncSessionsByType(0, WL_IDbSettingID.SETTING_SESSION_LATEST_UPDATE)
-    await this.syncSessionsByType(1, WL_IDbSettingID.SETTING_CORP_SESSION_LATEST_UPDATE)
+  async function initSessions(): Promise<boolean> {
+    await syncSessionsByType(0, WL_IDbSettingID.SETTING_SESSION_LATEST_UPDATE)
+    await syncSessionsByType(1, WL_IDbSettingID.SETTING_CORP_SESSION_LATEST_UPDATE)
 
-    this.sessionList = await WeilaDB.getInstance().getSessions()
-    log.info('会话列表:', this.sessionList)
+    sessionList = await WeilaDB.getInstance().getSessions()
+    log.info('会话列表:', sessionList)
 
     return true
   }
 
-  public async sendAudioMsg(
+  async function sendAudioMsg(
     sessionId: string,
     sessionType: number,
     audioUrl: string,
@@ -1169,7 +1208,7 @@ export default class WLSessionModule {
       frameCount: frameCount ? frameCount : 0,
     }
 
-    return this.sendMsgData(
+    return sendMsgData(
       sessionId,
       sessionType,
       audioData,
@@ -1177,7 +1216,7 @@ export default class WLSessionModule {
     )
   }
 
-  public async sendPttMsgByData(
+  async function sendPttMsgByData(
     sessionId: string,
     sessionType: number,
     data: Uint8Array,
@@ -1193,15 +1232,10 @@ export default class WLSessionModule {
       sourceType: WL.Session.AudioSourceType.PTT_SOURCE_APP,
     }
 
-    return this.sendMsgData(
-      sessionId,
-      sessionType,
-      pttData,
-      WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE,
-    )
+    return sendMsgData(sessionId, sessionType, pttData, WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE)
   }
 
-  public async sendMsgData(
+  async function sendMsgData(
     sessionId: string,
     sessionType: number,
     data: MsgPayload,
@@ -1218,7 +1252,7 @@ export default class WLSessionModule {
       WL_IDbSettingID.SETTING_MSG_SENDING_SEQ,
     )
 
-    const index = this.sessionList.findIndex((value) => {
+    const index = sessionList.findIndex((value) => {
       return (
         value.sessionId === sessionId &&
         value.sessionType === dbEnum<WL_IDbSessionType>(sessionType)
@@ -1226,7 +1260,7 @@ export default class WLSessionModule {
     })
 
     const lastMsgData = await WeilaDB.getInstance().getLastMsgData(sessionId, sessionType)
-    const senderId = msgData?.senderId ?? this.coreInterface.getLoginUserInfo().userId
+    const senderId = msgData?.senderId ?? coreInterface.getLoginUserInfo().userId
     const built = builder(sessionId, sessionType, senderId, msgType, data)
 
     if (!built) {
@@ -1264,7 +1298,7 @@ export default class WLSessionModule {
 
     if (buildResult.resultCode === 0) {
       try {
-        const rspMsg: WL.Session.IRspMsg = await this.coreInterface.sendPbMsg(buildResult)
+        const rspMsg: WL.Session.IRspMsg = await coreInterface.sendPbMsg(buildResult)
         await WeilaDB.getInstance().delMsgDataByComboId(dbMsgData.combo_id)
 
         if (msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_WITHDRAW_TYPE && isNumber(data)) {
@@ -1279,7 +1313,7 @@ export default class WLSessionModule {
           if (originalMsg) {
             originalMsg.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_WITHDRAW
             await WeilaDB.getInstance().putMsgData(originalMsg)
-            this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_MSG_RECV_IND, originalMsg)
+            coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_MSG_RECV_IND, originalMsg)
           }
         }
 
@@ -1289,11 +1323,11 @@ export default class WLSessionModule {
         dbMsgData.combo_id = getMsgDataIdByCombo(dbMsgData, 0)
 
         if (index !== -1) {
-          this.applySessionMsgData(this.sessionList[index], dbMsgData, true)
-          log.info('session:', this.sessionList)
-          await this.persistSessionUpdate(this.sessionList[index])
+          applySessionMsgData(sessionList[index], dbMsgData, true)
+          log.info('session:', sessionList)
+          await persistSessionUpdate(sessionList[index])
         } else {
-          await this.startSession(sessionId, sessionType, undefined, dbMsgData.msgId, dbMsgData)
+          await startSession(sessionId, sessionType, undefined, dbMsgData.msgId, dbMsgData)
         }
 
         return true
@@ -1305,7 +1339,7 @@ export default class WLSessionModule {
       } finally {
         if (msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_WITHDRAW_TYPE) {
           await WeilaDB.getInstance().putMsgData(dbMsgData)
-          this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, dbMsgData)
+          coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, dbMsgData)
         }
       }
     }
@@ -1313,7 +1347,7 @@ export default class WLSessionModule {
     return Promise.reject('创建消息失败:不存在消息类型:' + msgType)
   }
 
-  public async deleteSession(sessionId: string, sessionType: number): Promise<boolean> {
+  async function deleteSession(sessionId: string, sessionType: number): Promise<boolean> {
     const buildMsgRet = WeilaPBSessionWrapper.buildRemoveSessionReq(
       Long.fromValue(sessionId),
       sessionType,
@@ -1321,17 +1355,17 @@ export default class WLSessionModule {
 
     if (buildMsgRet.resultCode === 0) {
       try {
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+        await coreInterface.sendPbMsg(buildMsgRet)
       } finally {
         const sessionInfo = await WeilaDB.getInstance().getSession(sessionId, sessionType)
-        const index = this.findSessionIndex(sessionId, sessionType)
+        const index = findSessionIndex(sessionId, sessionType)
 
         if (index !== -1) {
-          this.sessionList.splice(index, 1)
+          sessionList.splice(index, 1)
         }
 
-        if (this.isActiveSession(sessionId, sessionType)) {
-          this.clearActiveSession()
+        if (isActiveSession(sessionId, sessionType)) {
+          clearActiveSession()
         }
 
         if (sessionInfo) {
@@ -1345,7 +1379,7 @@ export default class WLSessionModule {
     return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async startSession(
+  async function startSession(
     sessionId: string,
     sessionType: number,
     extra?: WL_IDbSessionExtra,
@@ -1359,11 +1393,11 @@ export default class WLSessionModule {
         dbSessionInfo.extra = extra
 
         if (applySessionExtraProfile(dbSessionInfo)) {
-          const index = this.findSessionIndex(sessionId, sessionType)
+          const index = findSessionIndex(sessionId, sessionType)
 
           if (index !== -1) {
-            this.sessionList[index] = dbSessionInfo
-            await this.persistSessionUpdate(this.sessionList[index])
+            sessionList[index] = dbSessionInfo
+            await persistSessionUpdate(sessionList[index])
           } else {
             await WeilaDB.getInstance().putSession(dbSessionInfo)
           }
@@ -1391,110 +1425,49 @@ export default class WLSessionModule {
       sessionInfo.lastMsgData = lastMsgData
     }
 
-    await this.saveSessionInfo(sessionInfo)
-    this.sessionList.push(sessionInfo)
+    await saveSessionInfo(sessionInfo)
+    sessionList.push(sessionInfo)
 
-    this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_SESSION_OPEN_IND, sessionInfo)
+    coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_NEW_SESSION_OPEN_IND, sessionInfo)
 
     return sessionInfo
   }
 
-  public async initAudioSystem(): Promise<boolean> {
-    return this.pttFsm.initAudio()
+  async function initAudioSystem(): Promise<boolean> {
+    return pttFsm.initAudio()
   }
 
-  public async playSingleAudioItem(msgData: WL_AudioMsgData): Promise<boolean> {
-    return this.pttFsm.playSingle(msgData)
+  async function playSingleAudioItem(msgData: WL_AudioMsgData): Promise<boolean> {
+    return pttFsm.playSingle(msgData)
   }
 
-  public async prepareSinglePlayback(
-    audioMsgData: WL_IDbMsgData,
-  ): Promise<WL_AudioMsgData | undefined> {
-    if (audioMsgData.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE) {
-      const audioData = audioMsgData.audioData
-
-      if (!audioData.data && audioData.audioUrl) {
-        const audioUrl = audioData.audioUrl.replace(/^http(?!s)/, 'https')
-
-        try {
-          const fetched = await fetchAudioDataFromUrl(audioUrl)
-
-          if (fetched) {
-            audioMsgData.audioData = fetched
-          } else {
-            audioMsgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR
-            audioMsgData.audioData = {
-              audioUrl: audioUrl,
-              frameCount: 0,
-            }
-          }
-        } catch {
-          audioMsgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR
-          audioMsgData.audioData = {
-            audioUrl: audioUrl,
-            frameCount: 0,
-          }
-        } finally {
-          await WeilaDB.getInstance().putMsgData(audioMsgData)
-        }
-
-        if (audioMsgData.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR) {
-          return undefined
-        }
-      }
-
-      return audioMsgData
-    }
-
-    if (audioMsgData.msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE) {
-      return undefined
-    }
-
-    const pttData = audioMsgData.pttData
-
-    const audioData: WL_AudioMsgData = {
-      ...audioMsgData,
-      msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE,
-      audioData: {
-        frameCount: pttData.frameCount,
-        data: pttData.data,
-      },
-    }
-
-    await WeilaDB.getInstance().putMsgData(audioData)
-
-    return audioData.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR
-      ? undefined
-      : audioData
+  async function playHistoryAudioItems(msgDatas: WL_AudioMsgData[]): Promise<boolean> {
+    return pttFsm.playHistory(msgDatas)
   }
 
-  public async playHistoryAudioItems(msgDatas: WL_AudioMsgData[]): Promise<boolean> {
-    return this.pttFsm.playHistory(msgDatas)
+  function isPttFsmIdle(): boolean {
+    return pttFsm?.isIdle() ?? true
   }
 
-  public isPttFsmIdle(): boolean {
-    return this.pttFsm?.isIdle() ?? true
+  function stopPlayAudio(): Promise<void> {
+    pttFsm.stopPlayAudio()
+
+    return pttFsm.waitForIdle(5000)
   }
 
-  public stopPlayAudio(): Promise<void> {
-    this.pttFsm.stopPlayAudio()
-
-    return this.pttFsm.waitForIdle(5000)
+  function pausePlayAudio(): void {
+    pttFsm.pausePlayAudio()
   }
 
-  public pausePlayAudio(): void {
-    this.pttFsm.pausePlayAudio()
+  function resumePlayAudio(): void {
+    pttFsm.resumePlayAudio()
   }
 
-  public resumePlayAudio(): void {
-    this.pttFsm.resumePlayAudio()
+  function getSinglePlayProgressMs(): Promise<number> {
+    return pttFsm.getPlayProgressMs()
   }
 
-  public getSinglePlayProgressMs(): Promise<number> {
-    return this.pttFsm.getPlayProgressMs()
-  }
-
-  private async onPttPlayInd(
+  async function onPttPlayInd(
     audioItem: WL_PttAudioItem | null,
     indData: WL_PttPlayIndData,
   ): Promise<void> {
@@ -1503,11 +1476,11 @@ export default class WLSessionModule {
       indData,
     }
 
-    this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_PTT_PLAY_IND, pttPlayInd)
+    coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_PTT_PLAY_IND, pttPlayInd)
   }
 
-  private async sendPttPacket(pttPacket: WL_PttPacket, isNotify: boolean): Promise<void> {
-    const burstInfo = this.curBurstInfo
+  async function sendPttPacket(pttPacket: WL_PttPacket, isNotify: boolean): Promise<void> {
+    const burstInfo = curBurstInfo
 
     if (!burstInfo) return
 
@@ -1544,7 +1517,7 @@ export default class WLSessionModule {
         combo_id: '',
         audioData,
         msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE,
-        senderId: this.coreInterface.getLoginUserInfo().userId,
+        senderId: coreInterface.getLoginUserInfo().userId,
         sessionId: burstInfo.sessionId,
         sessionType: burstInfo.sessionType,
         autoReply: 0,
@@ -1579,14 +1552,14 @@ export default class WLSessionModule {
     const buildMsgRet = WeilaPBSessionWrapper.buildPttSessionMsgReq(
       Long.fromValue(burstInfo.sessionId),
       burstInfo.sessionType,
-      this.coreInterface.getLoginUserInfo().userId,
+      coreInterface.getLoginUserInfo().userId,
       false,
       pttData,
     )
 
     if (buildMsgRet.resultCode === 0) {
       try {
-        const rsp: WL.Session.IRspMsg = await this.coreInterface.sendPbMsg(buildMsgRet)
+        const rsp: WL.Session.IRspMsg = await coreInterface.sendPbMsg(buildMsgRet)
         dbMsgData.msgId = rsp.msgId ?? 0
         dbMsgData.created = Long.fromValue(rsp.created ?? 0).toNumber()
         dbMsgData.status = WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_SENT
@@ -1612,13 +1585,13 @@ export default class WLSessionModule {
             await WeilaDB.getInstance().delMsgDataByComboId(dbMsgData.combo_id)
             dbMsgData.combo_id = getMsgDataIdByCombo(dbMsgData, 0)
             await WeilaDB.getInstance().putMsgData(dbMsgData)
-            const sessionIndex = this.findSessionIndex(burstInfo.sessionId, burstInfo.sessionType)
+            const sessionIndex = findSessionIndex(burstInfo.sessionId, burstInfo.sessionType)
 
             if (sessionIndex !== -1) {
-              this.applySessionMsgData(this.sessionList[sessionIndex], dbMsgData, true)
-              await this.persistSessionUpdate(this.sessionList[sessionIndex])
+              applySessionMsgData(sessionList[sessionIndex], dbMsgData, true)
+              await persistSessionUpdate(sessionList[sessionIndex])
             } else {
-              await this.startSession(
+              await startSession(
                 burstInfo.sessionId,
                 burstInfo.sessionType,
                 undefined,
@@ -1628,33 +1601,33 @@ export default class WLSessionModule {
             }
 
             pttRecordInd.state = WL_PttRecordState.PTT_AUDIO_RECORDING_END
-            this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, dbMsgData)
+            coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, dbMsgData)
           } else {
             pttRecordInd.state = WL_PttRecordState.PTT_AUDIO_RECORDING_START
           }
         } else {
           if (isNotify) {
-            await this.pttFsm.releaseTalkByError()
+            await pttFsm.releaseTalkByError()
             pttRecordInd.state = WL_PttRecordState.PTT_AUDIO_RECORDING_END
-            this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, dbMsgData)
+            coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, dbMsgData)
           }
         }
 
         if (isNotify) {
-          this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_PTT_RECORD_IND, pttRecordInd)
+          coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_PTT_RECORD_IND, pttRecordInd)
         }
       }
     }
   }
 
-  public async sendPttPacketsByAudioData(
+  async function sendPttPacketsByAudioData(
     sessionId: string,
     sessionType: number,
     audioData: Uint8Array,
   ): Promise<boolean> {
     let pttPayloads = decompositionAudioData(audioData)
     nextPttSeq()
-    this.curBurstInfo = {
+    curBurstInfo = {
       curMarker: WL_PttPackType.PTT_FIRST_PACK,
       packetPayloadList: [],
       sessionId,
@@ -1686,19 +1659,19 @@ export default class WLSessionModule {
         seqInPackage: i,
       }
 
-      await this.sendPttPacket(pttMsgData, false)
+      await sendPttPacket(pttMsgData, false)
     }
 
     return true
   }
 
-  private async onPttPacketRecv(pttPacket: WL_PttPacket): Promise<void> {
-    return this.sendPttPacket(pttPacket, true)
+  async function onPttPacketRecv(pttPacket: WL_PttPacket): Promise<void> {
+    return sendPttPacket(pttPacket, true)
   }
 
-  public async requestTalk(sessionId: string, sessionType: number): Promise<boolean> {
-    await this.pttFsm.requestTalk()
-    this.curBurstInfo = {
+  async function requestTalk(sessionId: string, sessionType: number): Promise<boolean> {
+    await pttFsm.requestTalk()
+    curBurstInfo = {
       curMarker: WL_PttPackType.PTT_FIRST_PACK,
       packetPayloadList: [],
       sessionId,
@@ -1711,19 +1684,68 @@ export default class WLSessionModule {
     return true
   }
 
-  public async releaseTalk(): Promise<boolean> {
-    return this.pttFsm.releaseTalk()
+  async function releaseTalk(): Promise<boolean> {
+    return pttFsm.releaseTalk()
   }
 
-  public clearActiveSessionState(): void {
-    this.clearActiveSession()
+  function clearActiveSessionState(): void {
+    clearActiveSession()
   }
 
-  getSessionList(): WL_IDbSession[] {
-    return this.sessionList
+  function getSessionList(): WL_IDbSession[] {
+    return sessionList
   }
 
-  playNext() {
-    return this.pttFsm.playNext()
+  function playNext() {
+    return pttFsm.playNext()
+  }
+
+  return {
+    applySessionMsgData,
+    clearActiveSession,
+    clearActiveSessionState,
+    deleteSession,
+    findSessionIndex,
+    getAudioMsgDataFromTextMsgData,
+    getMsgDataFromServer,
+    getMsgDatas,
+    getSessionList,
+    getSinglePlayProgressMs,
+    initAudioSystem,
+    initSessions,
+    isActiveSession,
+    isPttFsmIdle,
+    isTTSPermit,
+    onPbMsgHandler,
+    onPttPacketRecv,
+    onPttPlayInd,
+    pausePlayAudio,
+    persistSessionUpdate,
+    playHistoryAudioItems,
+    playNext,
+    playSingleAudioItem,
+    prefetchAudioData,
+    prefetchAudioMsgData,
+    prepareSinglePlayback,
+    releaseTalk,
+    requestTalk,
+    resumePlayAudio,
+    saveSessionInfo,
+    sendAudioMsg,
+    sendMsgData,
+    sendPttMsgByData,
+    sendPttPacket,
+    sendPttPacketsByAudioData,
+    setActiveSession,
+    setSessionMsgRead,
+    startSession,
+    stopPlayAudio,
+    syncSessionReadAck,
+    syncSessionsByType,
+    updateSessionByNewMsgData,
+    updateSessionProfile,
+    updateSessionReadLocally,
   }
 }
+
+export type SessionModule = ReturnType<typeof createSessionModule>
