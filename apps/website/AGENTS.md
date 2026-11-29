@@ -22,6 +22,8 @@ Arco Design Vue 正在被自研组件替换。新代码只使用 `src/components
 - 视觉规格以 Arco 运行时计算样式为准（32px 控件、2px 圆角、`#165DFF` 主色等已固化在 tokens）。桌面端按 1440×900 逐页和逐弹窗截图比对；SSIM 差异集中在文字抗锯齿和 1px 边框是可接受的，布局位移不可接受。
 - 组件约定的 API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`）。不要再把 Arco 的 props 原样搬进新组件。
 - Scoped 样式会覆盖 UnoCSS 工具类（属性选择器提高特异性）。组件基础样式不要设置调用方需要覆盖的 `position`、`width`、`flex` 或 padding 工具类；需要时让工具类生效或在迁移时改成内联样式。
+- Vue scoped CSS 的 `:slotted()` 里不要用兄弟组合器（如 `:slotted(* + *)`），它会编译成非法选择器并在 lightningcss 压缩时失败；用 `:slotted(*:first-child)` 反向覆盖。
+
 
 
 

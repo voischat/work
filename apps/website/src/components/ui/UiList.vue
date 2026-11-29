@@ -30,13 +30,14 @@ withDefaults(defineProps<{
 
 .ui-list > :slotted(*) {
   padding: 12px 16px;
+  border-top: 1px solid var(--ui-color-fill-2);
 }
 
 .ui-list-small > :slotted(*) {
   padding: 8px 12px;
 }
 
-.ui-list > :slotted(* + *) {
-  border-top: 1px solid var(--ui-color-fill-2);
+.ui-list > :slotted(*:first-child) {
+  border-top: 0;
 }
 </style>
