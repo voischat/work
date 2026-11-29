@@ -18,7 +18,7 @@
 pnpm run build
 ```
 
-Builds the worklet bundles first, then the four ESM entries with Rspack, then declarations with `tsc`. Output: `dist/weilasdk.mjs`, `dist/weilasdk_data.mjs`, `dist/weilasdk_log.mjs`, `dist/weilasdk.d.ts`, and `dist/worklets/*.iife.js`.
+Builds the worklet bundles first, then the four ESM entries with Rspack, then declarations with `tsc`. Output: `dist/sdk.mjs`, `dist/sdk-data.mjs`, `dist/sdk-log.mjs`, `dist/sdk.d.ts`, and `dist/worklets/*.iife.js`.
 
 ### Development Build
 
@@ -55,10 +55,10 @@ packages/core/
 │   ├── main/           # Core SDK logic, modules, networking
 │   ├── proto/          # Protobuf message wrappers and utilities
 │   ├── assets/         # Binary resources (WASM, audio files)
-│   ├── weilasdk.ts     # Main SDK entry point
-│   ├── weilasdk_data.ts
-│   ├── weilasdk_log.ts
-│   └── weila_compile_config.ts
+│   ├── sdk.ts     # Main SDK entry point
+│   ├── sdk-data.ts
+│   ├── sdk-log.ts
+│   └── compile-config.ts
 ├── dist/               # Build output (ESM bundles, assets, worklets)
 ├── tests/              # Dist smoke test and the real-backend integration suite
 ├── scripts/            # Lint and typecheck budget gates
@@ -88,6 +88,7 @@ Configured in both `tsconfig.json` and `rspack.config.mts`:
 
 ### Naming Conventions
 
+- **File names**: kebab-case. Do not prefix with `weila_` and do not suffix with `module`.
 - **Variables/Functions**: `camelCase` (e.g., `weila_init`, `sendPbMsg`, `processSendingPbMsg`)
 - **Classes/Interfaces/Types**: `PascalCase` (e.g., `WeilaCore`, `WL_IDbUserInfo`, `WLPlayerState`)
 - **Constants/Enums**: `SCREAMING_SNAKE_CASE` (e.g., `WL_DB_MSG_DATA_STATUS_ERR`)
@@ -105,15 +106,15 @@ Example:
 
 ```typescript
 // External libraries
-import { interpret } from 'xstate'
+import { fromPromise } from 'xstate'
 import Long from 'long'
 
 // Internal types
-import { WL_CoreInterface, WL_LoginParam, WL_LoginResult } from 'main/weila_internal_data'
+import { WL_CoreInterface, WL_LoginParam, WL_LoginResult } from 'main/internal-data'
 
 // Internal modules
-import { createLogger } from 'log/weila_log'
-import { WLConfig } from 'main/weila_config'
+import { createLogger } from 'log/logger'
+import { WLConfig } from 'main/config'
 ```
 
 ### TypeScript Style
@@ -172,10 +173,14 @@ The repository's `no-comments` lint rule allows only tool directives, legal head
 
 ## Special Considerations
 
+### State Machines
+
+`src/fsm/machines.ts` defines the machines. `src/main/main-fsm-host.ts` and `src/main/ptt-fsm.ts` build them with factory functions (`createMainFsmMachine`, `createPttFsm`), not classes. Keep playback and login state in the machine context; do not reintroduce host fields or a pointer back to the host.
+
 ### Web Workers
 
-- Worker files use `.worker.ts` suffix (e.g., `weila_network.worker.ts`)
-- Import `main/weila_network.worker` directly. The module declaration lives in `src/loader-modules.d.ts`.
+- Worker files use `.worker.ts` suffix (e.g., `network.worker.ts`)
+- Import `main/network.worker` directly. The module declaration lives in `src/loader-modules.d.ts`.
 - Configured with `worker-rspack-loader` in `rspack.config.mts` and inlined as a Blob
 
 ### Worklets (Audio)
@@ -224,23 +229,23 @@ Required API endpoints:
 
 ## Common Tasks
 
-### Adding New Modules
+### Adding New Services
 
-1. Create module file in `src/main/` (e.g., `weila_new_module.ts`)
-2. Define a module class that takes `WL_CoreInterface` and registers its service handler in the constructor
-3. Import and initialize in `weila_core.ts`
-4. Export public API in module and re-export in `weilasdk.ts`
+1. Create a service file in `src/main/` (e.g., `new-feature.ts`). Do not add a `module` suffix.
+2. Define a class or factory that takes `WL_CoreInterface` and registers its service handler in the constructor
+3. Import and initialize in `core.ts`
+4. Export public API in the service and re-export in `sdk.ts`
 
 ### Updating Protobuf Definitions
 
 1. Modify proto files in `src/proto/proto_raws/`
 2. Regenerate `weilapb.js` and `weilapb.d.ts` with protobuf compiler
-3. Update wrappers in `src/proto/weilapb_*_wrapper.ts` if message structure changed
+3. Update wrappers in `src/proto/pb-*.ts` if message structure changed
 
 ### Adding Database Tables
 
-1. Define interface in `src/database/weila_db_data.ts` (prefix with `WL_IDb`)
-2. Add table schema in `src/database/weila_db.ts` (extend WeilaDB class)
+1. Define interface in `src/database/db-data.ts` (prefix with `WL_IDb`)
+2. Add table schema in `src/database/db.ts` (extend WeilaDB class)
 3. Use Dexie API for queries (`.where()`, `.toArray()`, `.put()`, etc.)
 
 ---
@@ -257,4 +262,4 @@ Before committing changes, run these from the repo root:
 - [ ] Public APIs are exported from the entry points
 - [ ] Import paths use configured aliases, not relative `../../` paths
 - [ ] Failures are logged with `log.error()`
-- [ ] No `console.log`; use `createLogger` from `log/weila_log`
+- [ ] No `console.log`; use `createLogger` from `log/logger`

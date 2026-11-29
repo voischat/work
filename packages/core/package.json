@@ -25,21 +25,21 @@
   "files": [
     "dist"
   ],
-  "main": "dist/weilasdk.mjs",
-  "module": "dist/weilasdk.mjs",
-  "types": "dist/weilasdk.d.ts",
+  "main": "dist/sdk.mjs",
+  "module": "dist/sdk.mjs",
+  "types": "dist/sdk.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/weilasdk.d.ts",
-      "import": "./dist/weilasdk.mjs"
+      "types": "./dist/sdk.d.ts",
+      "import": "./dist/sdk.mjs"
     },
     "./data": {
-      "types": "./dist/weilasdk_data.d.ts",
-      "import": "./dist/weilasdk_data.mjs"
+      "types": "./dist/sdk-data.d.ts",
+      "import": "./dist/sdk-data.mjs"
     },
     "./log": {
-      "types": "./dist/weilasdk_log.d.ts",
-      "import": "./dist/weilasdk_log.mjs"
+      "types": "./dist/sdk-log.d.ts",
+      "import": "./dist/sdk-log.mjs"
     }
   },
   "scripts": {

@@ -19,7 +19,7 @@ export interface ArtifactContract {
 const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(PACKAGE, 'dist')
 const BASELINE = join(PACKAGE, 'artifacts', 'contract-baseline.json')
-const ENTRY = 'weilasdk.mjs'
+const ENTRY = 'sdk.mjs'
 const LICENSE_SIDECAR = /\.LICENSE\.txt$/
 
 export function parseEsmExports(source: string): string[] {
@@ -105,7 +105,7 @@ export function collectArtifacts(dist = DIST): ArtifactContract {
     }
   }
 
-  const declarations = join(dist, 'weilasdk.d.ts')
+  const declarations = join(dist, 'sdk.d.ts')
 
   return {
     entry: ENTRY,

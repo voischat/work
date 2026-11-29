@@ -40,7 +40,7 @@ const fileName = moduleURL.split('/').pop()
 
 ```js
 // 修复后：按调用顺序重定向，不依赖文件名匹配
-const workletRedirects = ['/weila_player.worklet.iife.js', '/weila_recorder.worklet.iife.js']
+const workletRedirects = ['/player.worklet.iife.js', '/recorder.worklet.iife.js']
 let workletCallIndex = 0
 
 AudioWorklet.prototype.addModule = async function (moduleURL, ...args) {
@@ -92,7 +92,7 @@ Web Audio API 中，`AudioWorkletNode` 和 worklet 处理器之间通过 `Messag
 - 使用 `port.onmessage = handler` 赋值时，会**自动调用** `port.start()`，消息开始投递
 - 使用 `port.addEventListener('message', handler)` 时，**不会自动调用** `port.start()`，需要手动调用
 
-SDK 源码中（`packages/core/src/audio/weila_audio.ts`，第 207 行和 499 行）使用的是 `addEventListener` 方式，但**没有** `port.start()`。
+SDK 源码中（`packages/core/src/audio/audio-manager.ts`，第 207 行和 499 行）使用的是 `addEventListener` 方式，但**没有** `port.start()`。
 
 结果：worklet 确实创建了，也确实在运行，但 worklet 发出的 `OPEN_RSP` 消息永远无法到达主线程，SDK 内部的 5 秒超时计时器到期后触发 `请求超时 1`。
 

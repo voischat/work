@@ -1,6 +1,6 @@
 # SDK integration tests
 
-These tests drive the built `dist/weilasdk.mjs` directly in headless Chromium, with no UI. They log in to the real backend with a test account, wait for the account data to sync, and exercise the public `WeilaCore` API.
+These tests drive the built `dist/sdk.mjs` directly in headless Chromium, with no UI. They log in to the real backend with a test account, wait for the account data to sync, and exercise the public `WeilaCore` API.
 
 The suite skips itself when the environment is not configured, so CI stays green. To run it, copy `.env.example` to `.env.integration` and fill in the values. `.env.integration` is ignored by git.
 

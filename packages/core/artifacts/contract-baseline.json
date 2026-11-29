@@ -1,5 +1,5 @@
 {
-  "entry": "weilasdk.mjs",
+  "entry": "sdk.mjs",
   "exports": [
     "WL_AnswerStatus",
     "WL_BUILD_ID",
@@ -92,217 +92,221 @@
       "bytes": 58430,
       "sha256": "196c94f82331ba166bcf29a65aaa828aa5502e8b2313276ddf05a5480d4a35cd"
     },
-    "audio/weila_audio.d.ts": {
-      "bytes": 2018,
-      "sha256": "49eb544e269220c4ae4a0ee3d593ce02f59998b21f35f2cadc5a94c3a58f12b4"
-    },
-    "audio/weila_audio_data.d.ts": {
+    "audio/audio-data.d.ts": {
       "bytes": 1426,
       "sha256": "cd932b49214d68eaba5055e63412d493fe8f8959542c4a72f9c00f4d400219fd"
     },
-    "audio/weila_compositor_array.d.ts": {
+    "audio/audio-manager.d.ts": {
+      "bytes": 2006,
+      "sha256": "6dbb6e797c09f5108512c1b94c092ed5fb964072eac0d30be097ffa4ea38680b"
+    },
+    "audio/compositor-array.d.ts": {
       "bytes": 398,
       "sha256": "b0d70c72515f5bbe0d74b867b8cd2af2a6f69bd3c91269a8239a8a4d21371683"
     },
-    "audio/weila_ring_player.d.ts": {
-      "bytes": 208,
-      "sha256": "d5ae2ba24b8497b487c26d7943b9cba22e61301578d5d8d9fc32950db122cc1e"
-    },
-    "audio/weila_ringbuffer.d.ts": {
+    "audio/ring-buffer.d.ts": {
       "bytes": 435,
       "sha256": "7fa420d051d570175c8dab7e762e928edfdb319c8aed0aacb04b88578f247cf7"
     },
-    "database/db_enum.d.ts": {
-      "bytes": 99,
-      "sha256": "2e1977458d3e96bacb80c1f3d288a250695765454ca8905974b9b80967213664"
+    "audio/ring-player.d.ts": {
+      "bytes": 202,
+      "sha256": "ac5ab9dac517ca0a11430c3215d8e1530473d857c79e436721ae64600ba5c637"
     },
-    "database/weila_db.d.ts": {
-      "bytes": 7825,
-      "sha256": "46469a72525cb7f8e8bf1cb42e71e8d86f4edd5b315a6a4bbee433b92c5f66e8"
-    },
-    "database/weila_db_data.d.ts": {
-      "bytes": 12658,
-      "sha256": "47a7391df0912c9d891c7ce8a693f0faf46e1da3fe7f19f933425d6449bd7806"
-    },
-    "fsm/weila_fsm_script.d.ts": {
-      "bytes": 7640,
-      "sha256": "a61e15eb78018f02e186557382b16c897e8b7a70417f98c3bdc2e3dc3fabcd05"
-    },
-    "log/weila_log.d.ts": {
-      "bytes": 538,
-      "sha256": "3fc0f1b25539bcafca0a5b500f8d6ef0cae3cc944392e20bb82cd1f68d690684"
-    },
-    "main/weila_ali_oss.d.ts": {
-      "bytes": 862,
-      "sha256": "15175808718ca8165d21c2ae143909bc633d74c98e6f6bb97a925333b4c9216a"
-    },
-    "main/weila_audio_init_controller.d.ts": {
-      "bytes": 724,
-      "sha256": "75daf09fc2cdac24c8fec59dc193a7899d2a1c4d3840a2802331af6b4c9e2943"
-    },
-    "main/weila_business_module.d.ts": {
-      "bytes": 1596,
-      "sha256": "48518a3898047fc009ea79793a050e847030fc92bd680eb8f80e10597891a9e7"
-    },
-    "main/weila_config.d.ts": {
-      "bytes": 833,
-      "sha256": "182b83e0b841bac5adfcd857e418a2878eb4cfe1e2a1abf9f767964176005e56"
-    },
-    "main/weila_core.d.ts": {
-      "bytes": 11446,
-      "sha256": "139ad7d1eb023e4f911fada98fa2e97eb0b65533138036c1019ec14407696205"
-    },
-    "main/weila_external_data.d.ts": {
-      "bytes": 5766,
-      "sha256": "708775a52c5a2354a0ac4473fe073cdfecc316ae49f3356afc00d60806a3207e"
-    },
-    "main/weila_friend_module.d.ts": {
-      "bytes": 875,
-      "sha256": "3319edf99eca946f4627a1caad252e286bba4fda7f18e19b366b26a02500af42"
-    },
-    "main/weila_group_module.d.ts": {
-      "bytes": 1644,
-      "sha256": "4133c38b927335f4b444a3aa403cb3bf451569592ef0f977d8878a9464e170b5"
-    },
-    "main/weila_internal_data.d.ts": {
-      "bytes": 3390,
-      "sha256": "948258f46b069eaf53322b4aa79c527b7699fcb0c6eb2cadad5a22ca5b3b28ca"
-    },
-    "main/weila_location_module.d.ts": {
-      "bytes": 388,
-      "sha256": "ea03abd045dd3c2e211c66aca2768420255e8e9d9fc377a869b038e6e14f290b"
-    },
-    "main/weila_login_module.d.ts": {
-      "bytes": 858,
-      "sha256": "4ba383162eccd4b150a050614fe4021e556a02fd1fce87bfea3d7a89d8d84a41"
-    },
-    "main/weila_main_fsm_host.d.ts": {
-      "bytes": 2454,
-      "sha256": "91341d37976a02b412a0d3237ac0581fd83a49b67d7ad6f45f2946b8526ad0ed"
-    },
-    "main/weila_network.worker.d.ts": {
-      "bytes": 11,
-      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
-    },
-    "main/weila_network_gateway.d.ts": {
-      "bytes": 575,
-      "sha256": "969f2ecc1b4ab2bdf221d9387d0de47b53d86116ae6e53103fb660bc14c06bb5"
-    },
-    "main/weila_pb_dispatcher.d.ts": {
-      "bytes": 550,
-      "sha256": "d58b566f73619256ee028892191a5ac7411d37c9a9470287ca3119c4b83f9589"
-    },
-    "main/weila_ptt_fsm.d.ts": {
-      "bytes": 4788,
-      "sha256": "d3899330cccd22d47590696e829bb0ab604d0062cbbee0a919d17116bbd6fc61"
-    },
-    "main/weila_session_module.d.ts": {
-      "bytes": 3188,
-      "sha256": "bec62d3c91e4ae961765d72b914236e6a61010225cfc0a0f4b977aa7c59602ab"
-    },
-    "main/weila_type_guards.d.ts": {
-      "bytes": 447,
-      "sha256": "811d68b5ad70c5345588e2ff2b67105a61b34fbbca7690cfe7932e2a5134e2e0"
-    },
-    "main/weila_user_module.d.ts": {
-      "bytes": 356,
-      "sha256": "904aa5f7297901a2e0e64ea951f968b0cf124d9097d9033af0e5841b51ee509f"
-    },
-    "main/weila_utils.d.ts": {
-      "bytes": 2125,
-      "sha256": "0d8cb6a6d4a47512fefcd9796874efb0e4492f5c417d47e89509fec7d8edb5e9"
-    },
-    "proto/weilapb_business_wrapper.d.ts": {
-      "bytes": 1301,
-      "sha256": "5856193422010560d257afaf080df44768559bd6699c4183fff936f72e46aec3"
-    },
-    "proto/weilapb_friend_wrapper.d.ts": {
-      "bytes": 1054,
-      "sha256": "9e0a3a35957e73b723ebb8e6babb786b5b274cd1e5831b4b8e8b81e0e20bc132"
-    },
-    "proto/weilapb_group_wrapper.d.ts": {
-      "bytes": 2418,
-      "sha256": "5007b6a7e29ce42910ef5280be5acf42c766b1ab00ca57aa6c80945ae731aaad"
-    },
-    "proto/weilapb_location_wrapper.d.ts": {
-      "bytes": 573,
-      "sha256": "7db02e4ddae30c6e83f47a7c3b0f93cc5fe821430b93d248b00d71f05eb30c9b"
-    },
-    "proto/weilapb_login_wrapper.d.ts": {
-      "bytes": 967,
-      "sha256": "7d43726f05ab437650f145398fbe711b954ca46e136c3f2365849e6803604e17"
-    },
-    "proto/weilapb_msg_header.d.ts": {
-      "bytes": 457,
-      "sha256": "2663817aaf3941714170c90630335936bc2811b7350ed8cd6131da47b2e8572e"
-    },
-    "proto/weilapb_service_msg_parser.d.ts": {
-      "bytes": 803,
-      "sha256": "da448a57f334a9cb65d87c595f367a67b8118d4004e513027265233cf2a2419b"
-    },
-    "proto/weilapb_session_wrapper.d.ts": {
-      "bytes": 2504,
-      "sha256": "3c78aea621008bcbd9896322bdee5873686597c30a91816afefda0a9eb900bf8"
-    },
-    "proto/weilapb_textmsg_parser.d.ts": {
-      "bytes": 2356,
-      "sha256": "dc278b9ab56ca2580a6f2ab7054c9ac81b3009020f83577ac6aa8a627af32e7f"
-    },
-    "proto/weilapb_user_wrapper.d.ts": {
-      "bytes": 423,
-      "sha256": "500bf9fab98cddcc68a981b0b3b8e718bb096881ee40756cea6d8993f656520c"
-    },
-    "proto/weilapb_utils.d.ts": {
-      "bytes": 308,
-      "sha256": "c91c13583d033b8a5aa699d7cffd0f679c842e4f9b77fdfe667ca86165814f88"
-    },
-    "proto/weilapb_wrapper.d.ts": {
-      "bytes": 296,
-      "sha256": "e40e2b4b0cf32858e5f6e79a71e741410d17a1f122a71d6f7d5308587f93eceb"
-    },
-    "proto/weilapb_wrapper_data.d.ts": {
-      "bytes": 1950,
-      "sha256": "cbae0a3aaff0cc3c4cd3e7df701f66e67e63daeddb2cda28521a7b874c55d59a"
-    },
-    "weila_compile_config.d.ts": {
+    "compile-config.d.ts": {
       "bytes": 1151,
       "sha256": "bb42fe8e3a75fc941bb92ce24cf6b9e53b0c83567fd92ada91cb13ec84585e31"
     },
-    "weilasdk.d.ts": {
-      "bytes": 786,
-      "sha256": "1094003ea32f058dfa757dfae6ba9396b4eb8454fd7dcd3de3be66d960d6f226"
-    },
-    "weilasdk.mjs": {
-      "bytes": 4976526,
-      "sha256": "a8ff9bfd2a739f17ad0678ff486e32d33a7a6552e34826cb0286e68084f35082"
-    },
-    "weilasdk_compile_cfg.mjs": {
+    "compile-config.mjs": {
       "bytes": 951,
-      "sha256": "2886fa94d399e78a1145ddbde4487a0453c57bc90fba4459e7c570aedac3882f"
+      "sha256": "0183330dbc1a0f0f6e804386e6970775c5f8ecea749044ddcace7f8f261e80a2"
     },
-    "weilasdk_data.d.ts": {
-      "bytes": 86,
-      "sha256": "0320669cebde0335f80902cbe5c6c66e79905f904e6a3c8095283e8e0f5abbd4"
+    "database/db-data.d.ts": {
+      "bytes": 15164,
+      "sha256": "7d38450195899c5812034ea887be39e3f516bda6be7c6ce8aba5490b587652c2"
     },
-    "weilasdk_data.mjs": {
+    "database/db-enum.d.ts": {
+      "bytes": 99,
+      "sha256": "2e1977458d3e96bacb80c1f3d288a250695765454ca8905974b9b80967213664"
+    },
+    "database/db.d.ts": {
+      "bytes": 8205,
+      "sha256": "dccb0e7dc6bdc42d290e71b380247ed21a5bc4f2226af42e50b4dfd49a9f2b3e"
+    },
+    "fsm/machines.d.ts": {
+      "bytes": 8004,
+      "sha256": "0c732fba02f40cd35fe9d7bc2156df4b7653a4e4b2fece9520748cb832b5c662"
+    },
+    "log/logger.d.ts": {
+      "bytes": 538,
+      "sha256": "3fc0f1b25539bcafca0a5b500f8d6ef0cae3cc944392e20bb82cd1f68d690684"
+    },
+    "main/ali-oss.d.ts": {
+      "bytes": 862,
+      "sha256": "15175808718ca8165d21c2ae143909bc633d74c98e6f6bb97a925333b4c9216a"
+    },
+    "main/audio-init-controller.d.ts": {
+      "bytes": 724,
+      "sha256": "75daf09fc2cdac24c8fec59dc193a7899d2a1c4d3840a2802331af6b4c9e2943"
+    },
+    "main/business.d.ts": {
+      "bytes": 1893,
+      "sha256": "4a5bb547e561fd2d358884bc5b819fe2bef574c33601a4c05bf3e379d3647742"
+    },
+    "main/config.d.ts": {
+      "bytes": 833,
+      "sha256": "182b83e0b841bac5adfcd857e418a2878eb4cfe1e2a1abf9f767964176005e56"
+    },
+    "main/core.d.ts": {
+      "bytes": 11398,
+      "sha256": "c4ad7a486e01c2c95a87fc7f55dfac2e3ddbc0e25db06be4c6ac5f6c64ef7c47"
+    },
+    "main/external-data.d.ts": {
+      "bytes": 6405,
+      "sha256": "24578ba0b7035caf0fa4d6e2fef16e608e18694d930c2c90e3633715a72ece1a"
+    },
+    "main/friend.d.ts": {
+      "bytes": 863,
+      "sha256": "dcb4ae83ea89c0f1a946e8cbe268633938d5c90293d058e17d6474a09f1c3806"
+    },
+    "main/group.d.ts": {
+      "bytes": 1964,
+      "sha256": "e3730a707770aa6ff80b72d55136403cafd14dadbdbf06739102f01235a274d7"
+    },
+    "main/internal-data.d.ts": {
+      "bytes": 4431,
+      "sha256": "649ba178c3abc077d61a2f73e7b750a75d019a5b2fac0dd38e3b06302807c4dd"
+    },
+    "main/location.d.ts": {
+      "bytes": 376,
+      "sha256": "e6bde389966f70efa908e15e193ff87163c57968cb04c6be5fe741f545866465"
+    },
+    "main/login.d.ts": {
+      "bytes": 846,
+      "sha256": "20ab36c51fabea385bf1c7914b28cbb6646feb82be9358ade834c2eb66e36386"
+    },
+    "main/main-fsm-host.d.ts": {
+      "bytes": 1772,
+      "sha256": "c28674addda244321924260c77e5881b1497fc72d517f69e885cd0a5f365ae6e"
+    },
+    "main/msg-content.d.ts": {
+      "bytes": 223,
+      "sha256": "ed7f5234931aab342e32a8f316b13322caf3049d86e74461f5760e67572e0234"
+    },
+    "main/network-gateway.d.ts": {
+      "bytes": 556,
+      "sha256": "1717384f0ff350c6e1071ebcfc7c32b44d6c6b7299740357c2d1bc3eb3064504"
+    },
+    "main/network.worker.d.ts": {
+      "bytes": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    "main/pb-dispatcher.d.ts": {
+      "bytes": 643,
+      "sha256": "6200e413e8286c0b5707ad38c04f6e54f8542a64be0aad1815877f0d91e1adba"
+    },
+    "main/ptt-fsm.d.ts": {
+      "bytes": 2002,
+      "sha256": "7359bc450ff7e1ac83dab9198f1f3fa72e7c6fd2711c5574a358ed219c70dc64"
+    },
+    "main/session.d.ts": {
+      "bytes": 3217,
+      "sha256": "c429b5249715cbb1e43ca80c4025c5779d30622b243cd1b9bb51d43944dce9c4"
+    },
+    "main/type-guards.d.ts": {
+      "bytes": 447,
+      "sha256": "811d68b5ad70c5345588e2ff2b67105a61b34fbbca7690cfe7932e2a5134e2e0"
+    },
+    "main/user.d.ts": {
+      "bytes": 344,
+      "sha256": "586405731970fac583b8450af0d35dc64f6ee88f2a059a9c74dd265a469cadce"
+    },
+    "main/utils.d.ts": {
+      "bytes": 2242,
+      "sha256": "e744b4b5108f810e42c00e2d5983eab6d03ab73edec230f27a4be0ab94eedbab"
+    },
+    "proto/pb-business-wrapper.d.ts": {
+      "bytes": 1296,
+      "sha256": "cf228af8542565d37a823b1710d679d687067ca92da1f5c5e2e00591e7c0d4f0"
+    },
+    "proto/pb-friend-wrapper.d.ts": {
+      "bytes": 1049,
+      "sha256": "14bb06d602e062bff6403a3a79e1020ab17ed54113d4182c3f2bd04456843ea9"
+    },
+    "proto/pb-group-wrapper.d.ts": {
+      "bytes": 2413,
+      "sha256": "ab170a39fc73849d44a63faad07941b5efe392a44ddba9c1e16fe994a4e58b50"
+    },
+    "proto/pb-location-wrapper.d.ts": {
+      "bytes": 568,
+      "sha256": "fd995f7a15a0422892e85076ed92733db6978484bb921fecb15231d8021c4f63"
+    },
+    "proto/pb-login-wrapper.d.ts": {
+      "bytes": 962,
+      "sha256": "f2d403f627419fa5b54346cadcd2cf45e93fe76d5c29a80bac7800269df82be3"
+    },
+    "proto/pb-msg-header.d.ts": {
+      "bytes": 452,
+      "sha256": "45c982b7d1226a30badb7fbbe492a91a1f9d2463a85445e4469d5141ec70887e"
+    },
+    "proto/pb-service-msg-parser.d.ts": {
+      "bytes": 133,
+      "sha256": "4703cca79434fbedaaef6fac5057c2cb7d5817ceda183ec91f91462aa71ef376"
+    },
+    "proto/pb-session-wrapper.d.ts": {
+      "bytes": 2493,
+      "sha256": "af4b0018e76acaa489e091bc059e2adc743b68c69a991be17880e8ada3297e1c"
+    },
+    "proto/pb-textmsg-parser.d.ts": {
+      "bytes": 2218,
+      "sha256": "a28a530145ec627d147523c1398ceb158646cd0a7a8bcf480ea572c23d09e4cc"
+    },
+    "proto/pb-user-wrapper.d.ts": {
+      "bytes": 418,
+      "sha256": "75333374bc632d3a5244527a41ab1e91fc8d4df9efba14579dd41427350d0691"
+    },
+    "proto/pb-utils.d.ts": {
+      "bytes": 308,
+      "sha256": "c91c13583d033b8a5aa699d7cffd0f679c842e4f9b77fdfe667ca86165814f88"
+    },
+    "proto/pb-wrapper-data.d.ts": {
+      "bytes": 1950,
+      "sha256": "cbae0a3aaff0cc3c4cd3e7df701f66e67e63daeddb2cda28521a7b874c55d59a"
+    },
+    "proto/pb-wrapper.d.ts": {
+      "bytes": 291,
+      "sha256": "55086267e33639f841e5526997f335fb97da505260b4817439d0e2b4ed8ae033"
+    },
+    "sdk-data.d.ts": {
+      "bytes": 74,
+      "sha256": "2ae71abae542cc584497883b9e24aa1bf7368decacb3ba8cbd8daa2306a2ce83"
+    },
+    "sdk-data.mjs": {
       "bytes": 1273874,
-      "sha256": "31fa53c6fd5753eca77241b51c2fbff2953bf9e1ac371e59b487044b4e1ce93b"
+      "sha256": "413e50ced59eb26496d2cc89b113fa8644b7f57a425a3db5c4eaae64a3d6fecd"
     },
-    "weilasdk_log.d.ts": {
-      "bytes": 148,
-      "sha256": "2966b73ab140ffed19e972e184b400245023f1c2437d7e17ecb01a03ec96a45a"
+    "sdk-log.d.ts": {
+      "bytes": 142,
+      "sha256": "45df1875b76e379740c01c5745d42caa074556c905adbc00b39818b626b29ba9"
     },
-    "weilasdk_log.mjs": {
+    "sdk-log.mjs": {
       "bytes": 737,
       "sha256": "8f9f5333da1170185f473b34bf12886cf2950145be4a9509ded697668a79d57f"
     },
-    "worklets/weila_player.worklet.iife.js": {
-      "bytes": 80087,
-      "sha256": "58068af1e3baf472e450d56b6ffb4a2b07d96e1818c29a131ff02c36efd902df"
+    "sdk.d.ts": {
+      "bytes": 733,
+      "sha256": "bdf109753ddabb7e3721ef4d55afe041d2d992df7655bd9191e37085b9d0d10f"
     },
-    "worklets/weila_recorder.worklet.iife.js": {
-      "bytes": 76882,
-      "sha256": "b8b1f1bb7672a0a60369683b97d336453fdbc9c412f419a68b93b6c09ccaed25"
+    "sdk.mjs": {
+      "bytes": 4969704,
+      "sha256": "e4b690b7858637fa1cd68abd1ea9c6b71346a4dc07d19386cbce64a6f588d10c"
+    },
+    "worklets/player.worklet.iife.js": {
+      "bytes": 80072,
+      "sha256": "4c730c1792c84d03c503b2bc7f383c94197e1a4c505ce896482ea512447a34f9"
+    },
+    "worklets/recorder.worklet.iife.js": {
+      "bytes": 76940,
+      "sha256": "887f7827b2a26a1c49e694990042e80cbf09826fc48015acd518102c17b216f2"
     }
   }
 }

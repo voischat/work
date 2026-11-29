@@ -85,7 +85,7 @@ test('worklet bundles register their processors', () => {
     URL,
   }
 
-  for (const file of ['weila_player.worklet.iife.js', 'weila_recorder.worklet.iife.js'])
+  for (const file of ['player.worklet.iife.js', 'recorder.worklet.iife.js'])
     vm.runInNewContext(readFileSync(join(PACKAGE, 'dist/worklets', file), 'utf8'), sandbox)
   expect(registered).toEqual(['weila_player_processor', 'weila_recorder_processor'])
 })
