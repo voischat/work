@@ -39,6 +39,8 @@ pnpm run typecheck:tsc
 
 ### Testing
 
+Invariants live beside their module as `*.property.spec.ts` and use fast-check's named exports. `docs/bug-property-map.md` maps every historical fix to its invariant and test; `docs/invariants.md` records what is proven, tested, or refuted. Add a property test when a change fixes a bug that can be stated as a general rule.
+
 Unit tests run with Vitest (`pnpm test`). The built bundle is smoke-tested in Chromium with Playwright (`pnpm test:dist`). The real-backend suite under `tests/integration` runs with `pnpm test:integration` and skips when `.env.integration` is absent.
 
 ---
@@ -191,6 +193,10 @@ Domain services are factories: `createLoginModule(coreInterface)`, `createSessio
 
 - Worklet files use `.worklet.js` suffix
 - `rspack.worklets.config.mts` builds each worklet as a standalone IIFE, and `worklet-inline-loader.ts` embeds the result as a Blob URL factory
+
+### Bundle Boundaries
+
+`ali-oss` is externalized and imported dynamically so it never enters the eager bundle. `tests/dist-smoke.spec.ts` fails if it reappears in `dist/sdk.mjs`, and `scripts/load-bench.ts` (run with `pnpm run bench:load`) measures the cold-load result in Chromium under Fast 3G and 4x CPU throttling. Record load changes in `docs/perf-load.md`.
 
 ### Binary Assets
 
