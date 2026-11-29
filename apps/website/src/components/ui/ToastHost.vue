@@ -40,7 +40,7 @@ const iconClass: Record<ToastType, string> = {
   position: fixed;
   top: 40px;
   left: 50%;
-  z-index: 3000;
+  z-index: var(--ui-z-toast);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -56,13 +56,13 @@ const iconClass: Record<ToastType, string> = {
   min-height: 43px;
   max-width: 60vw;
   padding: 10px 16px;
-  color: #1d2129;
-  font-size: 14px;
-  line-height: 21px;
-  background: #fff;
-  border: 1px solid #e5e6eb;
-  border-radius: 2px;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 10%);
+  color: var(--ui-color-text-1);
+  font-size: var(--ui-font-size);
+  line-height: var(--ui-line-height);
+  background: var(--ui-color-bg-1);
+  border: 1px solid var(--ui-color-border-2);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: var(--ui-shadow-popup);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -83,19 +83,19 @@ const iconClass: Record<ToastType, string> = {
 }
 
 .ui-toast-success .ui-toast-icon {
-  color: #00b42a;
+  color: var(--ui-color-success);
 }
 
 .ui-toast-error .ui-toast-icon {
-  color: #f53f3f;
+  color: var(--ui-color-danger);
 }
 
 .ui-toast-warning .ui-toast-icon {
-  color: #ff7d00;
+  color: var(--ui-color-warning);
 }
 
 .ui-toast-info .ui-toast-icon {
-  color: #165dff;
+  color: var(--ui-color-primary);
 }
 
 .ui-toast-enter-active,

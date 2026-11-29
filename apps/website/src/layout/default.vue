@@ -39,10 +39,10 @@ const sidebarCollapsed = shallowRef(false)
   width: 24px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--color-border-3);
+  border: 1px solid var(--ui-color-border-3);
   border-left: 0;
   border-radius: 0 16px 16px 0;
-  background: var(--color-bg-2);
+  background: var(--ui-color-bg-2);
   box-shadow: none;
 }
 </style>

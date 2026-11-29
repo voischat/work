@@ -67,20 +67,6 @@ export default defineConfig(() => {
       ],
     },
 
-    css: {
-      preprocessorMaxWorkers: 0,
-      preprocessorOptions: {
-        less: {
-          modifyVars: {
-            hack: `true; @import (reference) "${resolve(
-              'src/assets/style/breakpoint.less',
-            )}";`,
-          },
-          javascriptEnabled: true,
-        },
-      },
-    },
-
     server: {
       cors: true,
       proxy: {

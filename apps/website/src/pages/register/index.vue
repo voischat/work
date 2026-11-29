@@ -191,14 +191,14 @@ const submit = handleSubmit((values: any) => {
   }
 
   &-sub-title {
-    color: var(--color-text-3);
+    color: var(--ui-color-text-3);
     font-size: 16px;
     line-height: 24px;
   }
 
   &-error-msg {
     height: 32px;
-    color: rgb(var(--red-6));
+    color: var(--ui-color-danger);
     line-height: 32px;
   }
 
@@ -208,7 +208,7 @@ const submit = handleSubmit((values: any) => {
   }
 
   &-register-btn {
-    color: var(--color-text-3) !important;
+    color: var(--ui-color-text-3) !important;
   }
 }
 </style>

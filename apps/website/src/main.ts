@@ -11,13 +11,12 @@ import { vTips } from './directives/v-tips'
 
 import { setup } from './setup'
 import '@valibot/i18n/zh-CN'
-// https://arco.design/docs/designlab/use-theme-package
-import '~/assets/style/global.less'
-import 'cropperjs/dist/cropper.min.css'
-
-import '~/styles/main.css'
 import '@unocss/reset/tailwind.css'
 import 'virtual:uno.css'
+import 'cropperjs/dist/cropper.min.css'
+import '~/styles/tokens.css'
+import '~/assets/style/global.less'
+import '~/styles/main.css'
 
 import '@vois/weila-sdk-ui/index.css'
 

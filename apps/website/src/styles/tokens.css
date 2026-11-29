@@ -1,0 +1,43 @@
+:root {
+  --ui-font-family: Inter, -apple-system, "system-ui", "PingFang SC", "Hiragino Sans GB", "noto sans", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ui-font-size: 14px;
+  --ui-line-height: 21px;
+
+  --ui-color-primary: #165dff;
+  --ui-color-primary-rgb: 22, 93, 255;
+  --ui-color-primary-hover: #4080ff;
+  --ui-color-primary-active: #0e42d2;
+  --ui-color-danger: #f53f3f;
+  --ui-color-danger-rgb: 245, 63, 63;
+  --ui-color-success: #00b42a;
+  --ui-color-success-rgb: 0, 180, 42;
+  --ui-color-warning: #ff7d00;
+  --ui-color-warning-rgb: 255, 125, 0;
+
+  --ui-color-text-1: #1d2129;
+  --ui-color-text-2: #4e5969;
+  --ui-color-text-3: #86909c;
+  --ui-color-text-4: #c9cdd4;
+  --ui-color-fill-1: #f7f8fa;
+  --ui-color-fill-2: #f2f3f5;
+  --ui-color-fill-3: #e5e6eb;
+  --ui-color-fill-4: #c9cdd4;
+  --ui-color-bg-1: #fff;
+  --ui-color-bg-2: #fff;
+  --ui-color-bg-3: #fff;
+  --ui-color-bg-4: #fff;
+  --ui-color-bg-5: #fff;
+  --ui-color-border-1: #f2f3f5;
+  --ui-color-border-2: #e5e6eb;
+  --ui-color-border-3: #c9cdd4;
+  --ui-color-border-4: #86909c;
+
+  --ui-radius-sm: 2px;
+  --ui-radius-md: 4px;
+  --ui-control-height: 32px;
+  --ui-shadow-popup: 0 4px 10px rgb(0 0 0 / 10%);
+
+  --ui-z-dropdown: 1000;
+  --ui-z-modal: 1001;
+  --ui-z-toast: 3000;
+}

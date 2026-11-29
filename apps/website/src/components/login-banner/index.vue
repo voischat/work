@@ -49,7 +49,7 @@ const carouselItem = computed(() => [
   }
 
   &-title {
-    color: var(--color-fill-1);
+    color: var(--ui-color-fill-1);
     font-weight: 500;
     font-size: 20px;
     line-height: 28px;
@@ -57,7 +57,7 @@ const carouselItem = computed(() => [
 
   &-sub-title {
     margin-top: 8px;
-    color: var(--color-text-3);
+    color: var(--ui-color-text-3);
     font-size: 14px;
     line-height: 22px;
   }
