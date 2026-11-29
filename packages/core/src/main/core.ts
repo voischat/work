@@ -63,7 +63,8 @@ import { dbEnum } from 'db/db-enum'
 import { createLogger } from 'log/logger'
 import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from 'main/utils'
 import { isCallable, isNumber, isRecord, isString } from 'main/type-guards'
-import WLLoginModule from 'main/login'
+import { createLoginModule } from 'main/login'
+import type { LoginModule } from 'main/login'
 import { createSessionModule } from 'main/session'
 import type { SessionModule } from 'main/session'
 import WLFriendModule from 'main/friend'
@@ -152,7 +153,7 @@ class WeilaCore implements WL_CoreInterface {
   networkGateway: WeilaNetworkGateway
   pbMsgHandlerList: Map<number, WL_PbMsgHandler>
   loginUserInfo?: WL_IDbUserInfo
-  loginModule: WLLoginModule
+  loginModule: LoginModule
   sessionModule: SessionModule
   friendModule: WLFriendModule
   groupModule: GroupModule
@@ -184,7 +185,7 @@ class WeilaCore implements WL_CoreInterface {
     this.network = new Network()
     this.network.addEventListener('message', this.onNetworkMessage.bind(this))
 
-    this.loginModule = new WLLoginModule(this)
+    this.loginModule = createLoginModule(this)
     this.friendModule = new WLFriendModule(this)
     this.groupModule = createGroupModule(this)
     this.businessModule = createBusinessModule(this)

@@ -30,13 +30,63 @@ type LoginResponseRoute = (
   loginMessage: WL.Login.ILoginMessage | null | undefined,
 ) => void
 
-export default class WLLoginModule {
-  private readonly responseRoutes = new Map<number, LoginResponseRoute>([
+function getKickoutReasonText(reason: number): string {
+  switch (dbEnum<WL.Login.KickoutReason>(reason)) {
+    case WL.Login.KickoutReason.KICKOUT_REASON_LOCK:
+      return 'Account has been locked'
+    case WL.Login.KickoutReason.KICKOUT_REASON_DUPLICATE_CLIENT:
+      return 'Same client type logged in elsewhere'
+    case WL.Login.KickoutReason.KICKOUT_REASON_MOBILE_KICK:
+      return 'Kicked by mobile device'
+    default:
+      return 'Unknown reason'
+  }
+}
+
+async function getExtensionList(): Promise<WL_IDbExtension[]> {
+  const extensionInfos = await WeilaDB.getInstance().getExtensions()
+  const extensions: WL_IDbExtension[] = []
+
+  let userIds = extensionInfos.map((value) => {
+    return value.userId
+  })
+
+  let supervisorIds = extensionInfos.map((value) => {
+    return value.supervisorId
+  })
+
+  const userInfos = await WeilaDB.getInstance().getUserInfos(userIds)
+  userIds = userInfos.map((value) => {
+    return value.userId
+  })
+  const supervisors = await WeilaDB.getInstance().getUserInfos(supervisorIds)
+  supervisorIds = supervisors.map((value) => {
+    return value.userId
+  })
+
+  for (const ext of extensionInfos) {
+    const userIdIndex = userIds.indexOf(ext.userId)
+    const supervisorIndex = supervisorIds.indexOf(ext.supervisorId)
+
+    const extension: WL_IDbExtension = {
+      userInfo: userInfos[userIdIndex],
+      supervisor: supervisors[supervisorIndex],
+      info: ext,
+    }
+
+    extensions.push(extension)
+  }
+
+  return extensions
+}
+
+export function createLoginModule(coreInterface: WL_CoreInterface) {
+  const responseRoutes = new Map<number, LoginResponseRoute>([
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_LOGIN_APP,
       (serviceHead, loginMessage) => {
         const respond = () => {
-          this.coreInterface.rspPbMsg(
+          coreInterface.rspPbMsg(
             serviceHead.seq ?? 0,
             serviceHead.resultCode ?? 0,
             loginMessage ? loginMessage.rspLoginApp : null,
@@ -59,7 +109,7 @@ export default class WLLoginModule {
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_LOGOUT,
       (serviceHead) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           serviceHead.resultCode === 0,
@@ -71,13 +121,13 @@ export default class WLLoginModule {
       WL.Login.LoginCommandId.LOGIN_COMMAND_HEARTBEAT,
       (serviceHead) => {
         log.info('收到心跳响应')
-        this.coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, null)
+        coreInterface.rspPbMsg(serviceHead.seq ?? 0, serviceHead.resultCode ?? 0, null)
       },
     ],
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_GET_EXTENSIONLIST,
       (serviceHead, loginMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           loginMessage ? loginMessage.rspGetExtensionList : null,
@@ -87,7 +137,7 @@ export default class WLLoginModule {
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_SET_EXTENSION_CONFIG,
       (serviceHead, loginMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           loginMessage ? loginMessage.rspSetExtensionConfig : null,
@@ -97,7 +147,7 @@ export default class WLLoginModule {
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_BIND_EXTENSION,
       (serviceHead, loginMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           loginMessage ? loginMessage.rspBindExtension : null,
@@ -107,7 +157,7 @@ export default class WLLoginModule {
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_UNBIND_EXTENSION,
       (serviceHead, loginMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           loginMessage ? loginMessage.rspUnbindExtension : null,
@@ -117,7 +167,7 @@ export default class WLLoginModule {
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_REFRESH_ACCESS_TOKEN,
       (serviceHead, loginMessage) => {
-        this.coreInterface.rspPbMsg(
+        coreInterface.rspPbMsg(
           serviceHead.seq ?? 0,
           serviceHead.resultCode ?? 0,
           loginMessage ? loginMessage.rspRefreshAccessToken : null,
@@ -126,14 +176,9 @@ export default class WLLoginModule {
     ],
   ])
 
-  constructor(private coreInterface: WL_CoreInterface) {
-    this.coreInterface.registerPbMsgHandler(
-      WL.Service.ServiceID.SERVICE_LOGIN,
-      this.onPbMsgHandler.bind(this),
-    )
-  }
+  coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_LOGIN, onPbMsgHandler)
 
-  private onPbMsgHandler(data: WL.Service.IServiceMessage): void {
+  function onPbMsgHandler(data: WL.Service.IServiceMessage): void {
     const serverMessage: WL.Service.IServiceMessage = data
     const serviceHead = serverMessage.serviceHead
 
@@ -143,7 +188,7 @@ export default class WLLoginModule {
       const commandId = serviceHead.commandId
 
       if (commandId !== undefined && commandId !== null) {
-        const route = this.responseRoutes.get(commandId)
+        const route = responseRoutes.get(commandId)
 
         if (route) route(serviceHead, serverMessage.loginMessage)
       }
@@ -176,7 +221,7 @@ export default class WLLoginModule {
                 verifyCode: ntf.verificationCode ?? '',
               }
 
-              this.coreInterface.sendExtEvent(
+              coreInterface.sendExtEvent(
                 WL_ExtEventID.WL_EXT_DEVICE_BINDING_ANSWER_IND,
                 bindAnswerInfo,
               )
@@ -195,11 +240,11 @@ export default class WLLoginModule {
 
             const kickoutInfo: WL_KickoutInfo = {
               reason,
-              reasonText: this.getKickoutReasonText(reason),
+              reasonText: getKickoutReasonText(reason),
             }
 
-            this.coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_KICKOUT_IND, kickoutInfo)
-            void this.coreInterface.executeCoreFunc('weila_logout')
+            coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_KICKOUT_IND, kickoutInfo)
+            void coreInterface.executeCoreFunc('weila_logout')
           }
 
           break
@@ -207,20 +252,7 @@ export default class WLLoginModule {
     }
   }
 
-  private getKickoutReasonText(reason: number): string {
-    switch (dbEnum<WL.Login.KickoutReason>(reason)) {
-      case WL.Login.KickoutReason.KICKOUT_REASON_LOCK:
-        return 'Account has been locked'
-      case WL.Login.KickoutReason.KICKOUT_REASON_DUPLICATE_CLIENT:
-        return 'Same client type logged in elsewhere'
-      case WL.Login.KickoutReason.KICKOUT_REASON_MOBILE_KICK:
-        return 'Kicked by mobile device'
-      default:
-        return 'Unknown reason'
-    }
-  }
-
-  public async loginReq(
+  async function loginReq(
     account: string,
     password: string,
     countryCode: string,
@@ -239,10 +271,7 @@ export default class WLLoginModule {
     )
 
     if (wlBuildMsgRet.resultCode === 0) {
-      const loginAppRsp: WL.Login.IRspLoginApp = await this.coreInterface.sendPbMsg(
-        wlBuildMsgRet,
-        10000,
-      )
+      const loginAppRsp: WL.Login.IRspLoginApp = await coreInterface.sendPbMsg(wlBuildMsgRet, 10000)
 
       const rawUserInfo: WL.Common.IUserInfo | undefined = loginAppRsp.userInfo ?? undefined
 
@@ -266,11 +295,11 @@ export default class WLLoginModule {
     return Promise.reject('创建登录消息失败:' + wlBuildMsgRet.resultCode)
   }
 
-  public async logoutReq(): Promise<boolean> {
+  async function logoutReq(): Promise<boolean> {
     const wlBuildMsgRet = WeilaPBLoginWrapper.buildLogoutReq()
 
     if (wlBuildMsgRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(wlBuildMsgRet)
+      await coreInterface.sendPbMsg(wlBuildMsgRet)
 
       return true
     }
@@ -278,11 +307,11 @@ export default class WLLoginModule {
     return Promise.reject('创建登出消息失败:' + wlBuildMsgRet.resultCode)
   }
 
-  public async sendHeartbeat(): Promise<boolean> {
+  async function sendHeartbeat(): Promise<boolean> {
     const buildRet = WeilaPBLoginWrapper.buildHeartbeatReq()
 
     if (buildRet.resultCode === 0) {
-      await this.coreInterface.sendPbMsg(buildRet)
+      await coreInterface.sendPbMsg(buildRet)
 
       return true
     }
@@ -290,12 +319,11 @@ export default class WLLoginModule {
     return Promise.reject('发送心跳失败')
   }
 
-  public async refreshToken(): Promise<boolean> {
+  async function refreshToken(): Promise<boolean> {
     const buildRet = WeilaPBLoginWrapper.buildRefreshTokenReq()
 
     if (buildRet.resultCode === 0) {
-      const refreshRsp: WL.Login.IRspRefreshAccessToken =
-        await this.coreInterface.sendPbMsg(buildRet)
+      const refreshRsp: WL.Login.IRspRefreshAccessToken = await coreInterface.sendPbMsg(buildRet)
 
       const tokenInfo: WL_IDbSetting = {
         id: WL_IDbSettingID.SETTING_LOGIN_TOKEN,
@@ -310,11 +338,11 @@ export default class WLLoginModule {
     return Promise.reject('刷新token失败')
   }
 
-  public async bindDevice(verifyCode: string): Promise<number> {
+  async function bindDevice(verifyCode: string): Promise<number> {
     const buildMsgRet = WeilaPBLoginWrapper.buildBindExtensionReq(verifyCode)
 
     if (buildMsgRet.resultCode === 0) {
-      const rspBindMsg: WL.Login.RspBindExtension = await this.coreInterface.sendPbMsg(
+      const rspBindMsg: WL.Login.RspBindExtension = await coreInterface.sendPbMsg(
         buildMsgRet,
         30000,
       )
@@ -325,12 +353,11 @@ export default class WLLoginModule {
     return Promise.reject('绑定设备消息创建失败:' + buildMsgRet.resultCode)
   }
 
-  public async unbindDevice(deviceUserId: number): Promise<number> {
+  async function unbindDevice(deviceUserId: number): Promise<number> {
     const buildMsgRet = WeilaPBLoginWrapper.buildUnbindExtensionReq(deviceUserId)
 
     if (buildMsgRet.resultCode === 0) {
-      const rspUnbindMsg: WL.Login.RspUnbindExtension =
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rspUnbindMsg: WL.Login.RspUnbindExtension = await coreInterface.sendPbMsg(buildMsgRet)
 
       if (
         dbEnum<WL_IDbExtensionState>(rspUnbindMsg.extensionState) ===
@@ -345,7 +372,7 @@ export default class WLLoginModule {
     return Promise.reject('解除绑定消息创建失败:' + buildMsgRet.resultCode)
   }
 
-  public async initExtension(): Promise<boolean> {
+  async function initExtension(): Promise<boolean> {
     let subUserVerItem: WL_IDbSetting | undefined = await WeilaDB.getInstance().getSettingItem(
       WL_IDbSettingID.SETTING_SUB_USERINFO_VER_UPDATE,
     )
@@ -360,10 +387,7 @@ export default class WLLoginModule {
     const buildMsgRet = WeilaPBLoginWrapper.buildGetExtensionListReq()
 
     if (buildMsgRet.resultCode === 0) {
-      const rsp: WL.Login.IRspGetExtensionList = await this.coreInterface.sendPbMsg(
-        buildMsgRet,
-        30000,
-      )
+      const rsp: WL.Login.IRspGetExtensionList = await coreInterface.sendPbMsg(buildMsgRet, 30000)
 
       if (rsp.infos && rsp.infos.length > 0) {
         const extensionInfos: WL_IDbExtensionInfo[] = []
@@ -397,44 +421,7 @@ export default class WLLoginModule {
     return Promise.reject('初始化设备消息失败:' + buildMsgRet.resultCode)
   }
 
-  public async getExtensionList(): Promise<WL_IDbExtension[]> {
-    const extensionInfos = await WeilaDB.getInstance().getExtensions()
-    const extensions: WL_IDbExtension[] = []
-
-    let userIds = extensionInfos.map((value) => {
-      return value.userId
-    })
-
-    let supervisorIds = extensionInfos.map((value) => {
-      return value.supervisorId
-    })
-
-    const userInfos = await WeilaDB.getInstance().getUserInfos(userIds)
-    userIds = userInfos.map((value) => {
-      return value.userId
-    })
-    const supervisors = await WeilaDB.getInstance().getUserInfos(supervisorIds)
-    supervisorIds = supervisors.map((value) => {
-      return value.userId
-    })
-
-    for (const ext of extensionInfos) {
-      const userIdIndex = userIds.indexOf(ext.userId)
-      const supervisorIndex = supervisorIds.indexOf(ext.supervisorId)
-
-      const extension: WL_IDbExtension = {
-        userInfo: userInfos[userIdIndex],
-        supervisor: supervisors[supervisorIndex],
-        info: ext,
-      }
-
-      extensions.push(extension)
-    }
-
-    return extensions
-  }
-
-  public async setDeviceConfig(
+  async function setDeviceConfig(
     cfgKey: string,
     cfgValue: string,
     subUserId: number,
@@ -443,8 +430,7 @@ export default class WLLoginModule {
     log.info('setDeviceConfig', cfgKey, cfgValue, subUserId)
 
     if (buildMsgRet.resultCode === 0) {
-      const rspConfig: WL.Login.IRspSetExtensionConfig =
-        await this.coreInterface.sendPbMsg(buildMsgRet)
+      const rspConfig: WL.Login.IRspSetExtensionConfig = await coreInterface.sendPbMsg(buildMsgRet)
 
       log.info('setDeviceConfig', rspConfig)
 
@@ -453,4 +439,20 @@ export default class WLLoginModule {
 
     return Promise.reject('创造消息失败:' + buildMsgRet.resultCode)
   }
+
+  return {
+    onPbMsgHandler,
+    getKickoutReasonText,
+    loginReq,
+    logoutReq,
+    sendHeartbeat,
+    refreshToken,
+    bindDevice,
+    unbindDevice,
+    initExtension,
+    getExtensionList,
+    setDeviceConfig,
+  }
 }
+
+export type LoginModule = ReturnType<typeof createLoginModule>

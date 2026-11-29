@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { WL } from 'proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import WLLoginModule from 'main/login'
+import { createLoginModule } from 'main/login'
 import { WeilaPBLoginWrapper } from 'proto/pb-login-wrapper'
 
 function makeLoginModule() {
@@ -19,8 +19,7 @@ function makeLoginModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const loginModule = new WLLoginModule(coreInterface)
-  expect(loginModule).toBeInstanceOf(WLLoginModule)
+  createLoginModule(coreInterface)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_LOGIN)
 
@@ -46,7 +45,7 @@ function buildResponse(
   })
 }
 
-describe('WLLoginModule response routing', () => {
+describe('createLoginModule response routing', () => {
   it('routes REFRESH_ACCESS_TOKEN responses so refreshToken() can resolve', () => {
     const { rspPbMsg, handler } = makeLoginModule()
 
