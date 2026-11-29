@@ -77,27 +77,38 @@ class Network {
         while (this.currentRecv >= WeilaMsgHeader.msgHeaderLen) {
           const weilaHeader = WeilaMsgHeader.parseFromBuffer(this.recvBuffer)
 
-          if (weilaHeader) {
-            const headerValue = weilaHeader.getValue()
+          if (!weilaHeader) {
+            break
+          }
 
-            if (this.currentRecv >= headerValue.length) {
-              const wlMsgData: WL_PbMsgData = {
-                header: headerValue,
-                pbMsgData: this.recvBuffer.slice(WeilaMsgHeader.msgHeaderLen, headerValue.length),
-              }
+          const headerValue = weilaHeader.getValue()
 
-              this.recvBuffer.copyWithin(0, headerValue.length, this.currentRecv)
-              this.currentRecv -= headerValue.length
+          if (
+            headerValue.length < WeilaMsgHeader.msgHeaderLen ||
+            headerValue.length > this.maxRecvBufSize
+          ) {
+            this.currentRecv = 0
+            this.socket?.close()
+            break
+          }
 
-              const netEvent: WL_NetworkEvent = {
-                eventId: WL_NetworkEventID.NET_MSG_RECV_IND_EVT,
-                eventData: wlMsgData,
-              }
-
-              this.ctx.postMessage(netEvent, { transfer: [] })
-            } else {
-              break
+          if (this.currentRecv >= headerValue.length) {
+            const wlMsgData: WL_PbMsgData = {
+              header: headerValue,
+              pbMsgData: this.recvBuffer.slice(WeilaMsgHeader.msgHeaderLen, headerValue.length),
             }
+
+            this.recvBuffer.copyWithin(0, headerValue.length, this.currentRecv)
+            this.currentRecv -= headerValue.length
+
+            const netEvent: WL_NetworkEvent = {
+              eventId: WL_NetworkEventID.NET_MSG_RECV_IND_EVT,
+              eventData: wlMsgData,
+            }
+
+            this.ctx.postMessage(netEvent, { transfer: [] })
+          } else {
+            break
           }
         }
       }

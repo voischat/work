@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WL_NetworkEvent, WL_NetworkEventID } from 'main/internal-data'
+import WeilaMsgHeader from 'proto/pb-msg-header'
 
 class FakeWebSocket {
   static CONNECTING = 0
@@ -40,6 +41,12 @@ class FakeWebSocket {
   fire(type: string): void {
     for (const listener of this.listeners.get(type) ?? []) {
       listener(new Event(type))
+    }
+  }
+
+  fireMessage(data: Uint8Array): void {
+    for (const listener of this.listeners.get('message') ?? []) {
+      listener(new MessageEvent('message', { data }))
     }
   }
 }
@@ -110,6 +117,29 @@ describe('network worker send queue', () => {
     await settle()
 
     expect(socket.sent).toEqual([first, second])
+  })
+
+  it('closes the socket when a frame length cannot advance the receive buffer', async () => {
+    await importWorker()
+
+    const socket = connectWorker()
+    socket.open()
+
+    const header = new WeilaMsgHeader()
+    header.value = {
+      length: 0,
+      version: 1,
+      flag: 0,
+      serviceID: 15,
+      commandID: 16,
+      seqNum: 1,
+      reserved: 0,
+    }
+
+    socket.fireMessage(header.serializeToBuffer())
+    await settle()
+
+    expect(socket.readyState).toBe(FakeWebSocket.CLOSED)
   })
 
   it('drops queued frames on an explicit disconnect', async () => {

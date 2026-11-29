@@ -1,4 +1,8 @@
 export function hexStr2Uint8Array(hexStr: string): Uint8Array | undefined {
+  if (hexStr.length === 0) {
+    return new Uint8Array(0)
+  }
+
   if (hexStr.length % 2 === 0) {
     const hexArray = hexStr.match(/.{1,2}/g)
 
@@ -22,9 +26,11 @@ export function uint8Array2HexStr(arrayBuffer: Uint8Array): string {
 }
 
 export function getStringFromBase64(base64Str: string): string {
-  const asciiStr = window.atob(base64Str)
-
-  return decodeURIComponent(escape(asciiStr))
+  try {
+    return decodeURIComponent(escape(window.atob(base64Str)))
+  } catch {
+    return ''
+  }
 }
 
 export function uint8Array2Utf8Str(arrayBuffer: Uint8Array): string {
