@@ -243,22 +243,21 @@ function onCardClick(row: Row, event: MouseEvent): void {
               class="data-table-th relative border-b border-[#e5e6eb] bg-[#f2f3f5] p-0 text-left font-medium"
               :class="{ 'sticky right-0 z-20': column.fixedRight }"
             >
-              <div class="flex items-center px-[16px]" :class="paddingClass">
-                {{ column.title }}
+              <div class="flex items-center gap-1 px-[16px]" :class="paddingClass">
+                <span>{{ column.title }}</span>
+                <button
+                  v-if="column.filter"
+                  type="button"
+                  class="data-table-filter inline-flex h-[24px] w-[24px] flex-none items-center justify-center text-[#4e5969] transition-colors hover:bg-[#e5e6eb]"
+                  :class="{ 'data-table-filter-active text-primary': isFilterActive(column.key) }"
+                  :aria-expanded="popup?.key === column.key"
+                  aria-haspopup="dialog"
+                  :aria-label="column.title"
+                  @click="openFilter(column.key, $event)"
+                >
+                  <i class="i-carbon-filter text-[13px]" />
+                </button>
               </div>
-
-              <button
-                v-if="column.filter"
-                type="button"
-                class="data-table-filter absolute right-0 top-0 flex h-full w-[24px] items-center justify-center text-[#4e5969] transition-colors hover:bg-[#e5e6eb]"
-                :class="{ 'data-table-filter-active text-primary': isFilterActive(column.key) }"
-                :aria-expanded="popup?.key === column.key"
-                aria-haspopup="dialog"
-                :aria-label="column.title"
-                @click="openFilter(column.key, $event)"
-              >
-                <i class="i-carbon-filter text-[13px]" />
-              </button>
             </th>
           </tr>
         </thead>
