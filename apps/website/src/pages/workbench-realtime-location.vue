@@ -35,8 +35,12 @@ watch(selectedType, () => {
 
 <template>
   <div h-full min-h-0 flex flex-col>
-    <div flex flex-wrap shrink-0 gap2 p4 bg-base>
-      <UiRadioGroup v-model="selectedType" type="button">
+    <div flex shrink-0 items-center gap-2 p-4 bg-base>
+      <UiRadioGroup
+        v-model="selectedType"
+        type="button"
+        class="shrink-0 h-8 max-md:h-9! items-center p-0.5! [&_.ui-radio-button]:m-0!"
+      >
         <UiRadio value="group">
           {{ t('group.name') }}
         </UiRadio>
@@ -49,8 +53,7 @@ watch(selectedType, () => {
         v-model="selectedId"
         :options="currentOptions"
         :placeholder="t('hint.please-select')"
-        max-w-60
-        grow-1
+        class="min-w-0 flex-1 max-w-60"
       />
     </div>
 
