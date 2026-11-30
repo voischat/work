@@ -76,7 +76,7 @@ function triggerVideoPicker() {
   <div class="wl-chat-composer mt-4">
     <Dropdown class="media-dropdown wl-chat-composer__plus" :distance="8" placement="top-start">
       <button
-        class="p-2 border-0 bg-transparent rounded-lg hover:bg-neutral-100 disabled:opacity-50"
+        class="wl-chat-composer__plus-button border-0 bg-transparent rounded-lg hover:bg-neutral-100 disabled:opacity-50"
         type="button"
         :disabled="disabled"
       >
@@ -200,8 +200,49 @@ function triggerVideoPicker() {
   grid-area: ptt;
 }
 
-.wl-chat-composer__send-button {
+.wl-chat-composer__plus-button,
+.wl-chat-composer :deep(.emoji-trigger) {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.wl-chat-composer__plus-button .icon-[carbon--add],
+.wl-chat-composer :deep(.emoji-trigger .icon-[carbon--face-neutral]),
+.wl-chat-composer__send-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+}
+
+.wl-chat-composer :deep(.wl-chat-composer__ptt) {
+  width: 40px;
+  height: 40px;
+}
+
+.wl-chat-composer :deep(.wl-chat-composer__ptt .wl-ptt-button__icon) {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.wl-chat-composer__input {
+  height: 40px;
+}
+
+.wl-chat-composer__send-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: 0.5rem;
@@ -236,7 +277,8 @@ function triggerVideoPicker() {
   }
 
   .wl-chat-composer__send-button {
-    padding: 0.5rem 0.75rem;
+    width: 40px;
+    padding: 0;
   }
 
   .wl-chat-composer__send-text {
