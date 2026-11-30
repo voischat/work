@@ -33,37 +33,3 @@ const icon = computed(() => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.ui-result {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 0;
-  color: var(--ui-color-text-1);
-  text-align: center;
-}
-
-.ui-result-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  color: var(--ui-color-text-3);
-  font-size: 52px;
-  background: var(--ui-color-fill-1);
-  border-radius: var(--ui-radius-circle);
-}
-
-.ui-result-subtitle {
-  margin-top: 16px;
-  color: var(--ui-color-text-2);
-  font-size: 14px;
-  line-height: 22px;
-}
-
-.ui-result-extra {
-  margin-top: 24px;
-}
-</style>

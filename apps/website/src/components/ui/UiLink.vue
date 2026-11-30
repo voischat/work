@@ -19,20 +19,3 @@ withDefaults(defineProps<{
     <slot />
   </a>
 </template>
-
-<style scoped>
-.ui-link {
-  color: var(--ui-color-primary);
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.1s cubic-bezier(0, 0, 1, 1);
-}
-
-.ui-link:hover {
-  color: var(--ui-color-primary-hover);
-}
-
-.ui-link-block {
-  display: block;
-}
-</style>

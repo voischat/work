@@ -6,13 +6,3 @@
     <slot />
   </nav>
 </template>
-
-<style scoped>
-.ui-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  font-size: 14px;
-  line-height: 22px;
-}
-</style>

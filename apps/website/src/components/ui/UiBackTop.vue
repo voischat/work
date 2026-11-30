@@ -60,34 +60,3 @@ onUnmounted(() => {
     <i class="i-carbon-arrow-up" />
   </button>
 </template>
-
-<style scoped>
-.ui-back-top {
-  position: fixed;
-  right: 40px;
-  bottom: 40px;
-  z-index: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  color: var(--ui-color-text-2);
-  font-size: 18px;
-  background: var(--ui-color-bg-2);
-  border: 1px solid var(--ui-color-border-2);
-  border-radius: var(--ui-radius-circle);
-  box-shadow: var(--ui-shadow-popup);
-  cursor: pointer;
-}
-
-.ui-back-top:hover {
-  color: var(--ui-color-primary);
-}
-
-.ui-back-top-absolute {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-}
-</style>
