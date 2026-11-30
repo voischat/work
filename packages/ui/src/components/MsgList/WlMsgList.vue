@@ -573,7 +573,7 @@ watch(
   white-space: nowrap;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .wl-msg__meta {
     grid-template-rows: 0fr;
     opacity: 0;
