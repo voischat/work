@@ -75,6 +75,8 @@ const menu = computed<Menu>(() => {
   return data
 })
 
+const expandedKeys = computed(() => Object.values(menu.value).map(({ name }) => name))
+
 const curPath = computed(() => patchPatch(router.currentRoute.value.path))
 
 function patchPatch(path: string) {
@@ -98,8 +100,8 @@ function goTo(path: string) {
   <div h-full>
     <UiMenu
       :selected-keys="[curPath]"
+      :expanded-keys="expandedKeys"
       :style="{ height: '100%' }"
-      auto-open
       @menu-item-click="goTo"
     >
       <UiPopover v-if="corp" side="bottom" align="start" :side-offset="5" :align-offset="5" hover>
@@ -152,16 +154,16 @@ function goTo(path: string) {
           />
         </div>
       </UiPopover>
-      <UiMenuItem key="/contact/org">
+      <UiMenuItem key="/contact/org" value="/contact/org">
         {{ $t('home') }}
       </UiMenuItem>
-      <UiSubMenu v-for="{ name, submenu } in menu" :key="name">
+      <UiSubMenu v-for="{ name, submenu } in menu" :key="name" :value="name">
         <template #title>
           {{ name }}
         </template>
         <UiMenuItem
-          v-for="i in submenu" :key="i.path"
-          v-tips="() => isPathVipGated(i.path, vip, i.meta?.vip) ? t('tooltips.vip-unsupported') : ''"
+          v-for="i in submenu" :key="i.path" v-tips="() => isPathVipGated(i.path, vip, i.meta?.vip) ? t('tooltips.vip-unsupported') : ''"
+          :value="i.path"
           :disabled="isPathVipGated(i.path, vip, i.meta?.vip)"
         >
           {{ $t(i.meta.name || '') }}

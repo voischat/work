@@ -1,61 +1,56 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject } from 'vue'
-import { menuKey } from './menu'
+import { TreeItem, TreeItemLabel } from '@ui-sdk/vue/tree'
 
 const props = withDefaults(defineProps<{
+  value: string
   disabled?: boolean
 }>(), {
   disabled: false,
 })
-
-const menu = inject(menuKey, undefined)
-const instance = getCurrentInstance()
-const itemKey = String(instance?.vnode.key ?? '')
-
-const selected = computed(() => menu?.selectedKeys().includes(itemKey) ?? false)
-
-function onClick() {
-  if (props.disabled || !menu)
-    return
-  menu.select(itemKey)
-}
 </script>
 
 <template>
-  <div
-    class="ui-menu-item" :class="[selected && 'ui-menu-item-selected', disabled && 'ui-menu-item-disabled']"
-    @click="onClick"
-  >
-    <slot />
-  </div>
+  <TreeItem :value="props.value" :disabled="props.disabled" class="ui-menu-item">
+    <TreeItemLabel class="ui-menu-item-label">
+      <slot />
+    </TreeItemLabel>
+  </TreeItem>
 </template>
 
-<style scoped>
-.ui-menu-item {
+<style>
+.ui-menu-item-label {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  width: 100%;
   height: 40px;
   padding: 0 16px;
   overflow: hidden;
   color: var(--ui-color-text-2);
+  font-size: 14px;
   border-radius: var(--ui-radius-sm);
   cursor: pointer;
   transition: background-color 0.2s cubic-bezier(0, 0, 1, 1), color 0.2s cubic-bezier(0, 0, 1, 1);
 }
 
-.ui-menu-item:hover {
+.ui-menu-item-label:hover {
   background: var(--ui-color-fill-2);
 }
 
-.ui-menu-item-selected {
+.ui-menu-item-label[data-current] {
   color: var(--ui-color-primary);
   font-weight: 500;
   background: var(--ui-color-fill-2);
 }
 
-.ui-menu-item-disabled {
+.ui-menu-item-label[data-disabled] {
   color: var(--ui-color-text-4);
   background: transparent;
   cursor: not-allowed;
+}
+
+.ui-menu-item:focus-visible .ui-menu-item-label {
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: -2px;
 }
 </style>
