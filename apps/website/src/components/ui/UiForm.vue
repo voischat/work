@@ -126,21 +126,3 @@ defineExpose({
     <slot />
   </form>
 </template>
-
-<style scoped>
-.ui-form {
-  width: 100%;
-}
-
-@media (max-width: 767.98px) {
-  .ui-form > :deep(.ui-form-item:last-child:has(> .ui-form-item-control > .ui-btn)) {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-    margin-bottom: 0;
-    background: var(--ui-color-bg-1);
-    border-top: 1px solid var(--ui-color-border-2);
-  }
-}
-</style>

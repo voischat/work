@@ -32,9 +32,3 @@ onUnmounted(() => select?.unregister(record))
 <template>
   <span class="ui-option" />
 </template>
-
-<style scoped>
-.ui-option {
-  display: none;
-}
-</style>
