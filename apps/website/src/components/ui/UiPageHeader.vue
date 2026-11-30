@@ -2,8 +2,10 @@
 withDefaults(defineProps<{
   title: string
   showBack?: boolean
+  flush?: boolean
 }>(), {
   showBack: true,
+  flush: false,
 })
 
 const emit = defineEmits<{
@@ -29,7 +31,7 @@ const emit = defineEmits<{
         <slot name="extra" />
       </div>
     </div>
-    <div class="ui-page-header-content">
+    <div class="ui-page-header-content" :class="flush && '!p-0'">
       <slot />
     </div>
   </div>
