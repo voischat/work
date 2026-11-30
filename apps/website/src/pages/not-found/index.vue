@@ -12,7 +12,7 @@ const { t } = useI18n()
 
 const router = useRouter()
 function back() {
-  router.push('/')
+  router.push('/home')
 }
 </script>
 

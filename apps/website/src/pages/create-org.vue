@@ -25,7 +25,7 @@ const { data: corp, isSuccess } = useWeilaFetch<Corp>('corp/org/get-my-org')
 
 watchEffect(() => {
   if (isSuccess.value && corp.value)
-    router.push('/')
+    router.push('/home')
 })
 
 const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRef')
