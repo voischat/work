@@ -354,11 +354,17 @@ watch(
       :key="msg.combo_id"
       :data-msg-id="msg.combo_id"
       class="flex items-start gap-2 py-3"
-      :class="isSelf(msg) ? 'justify-end' : 'justify-start'"
+      :class="[isSelf(msg) ? 'justify-end' : 'justify-start', { 'wl-msg--named': !isSelf(msg) }]"
     >
-      <WlAvatar v-if="!isSelf(msg)" :src="getSenderAvatar(msg)" :name="getSenderName(msg)" />
+      <WlAvatar
+        v-if="!isSelf(msg)"
+        class="wl-msg__avatar"
+        :src="getSenderAvatar(msg)"
+        :name="getSenderName(msg)"
+      />
 
       <div class="wl-msg__body" :class="isSelf(msg) ? 'wl-msg__body--self' : 'wl-msg__body--other'">
+        <div v-if="!isSelf(msg)" class="wl-msg__sender">{{ getSenderLabel(msg) }}</div>
         <div class="wl-msg__bubble-row">
           <span
             v-if="getStatusIcon(msg) === 'sending'"
@@ -454,7 +460,6 @@ watch(
         </div>
 
         <div class="wl-msg__meta" :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'">
-          <span v-if="!isSelf(msg)" class="min-w-0 truncate">{{ getSenderLabel(msg) }}</span>
           <span class="shrink-0">{{ getMsgTime(msg) }}</span>
           <button
             v-if="canShowWithdraw(msg)"
@@ -518,6 +523,26 @@ watch(
 
 .wl-msg__body--other {
   align-items: flex-start;
+}
+
+.wl-msg--named {
+  --wl-msg-name-height: 20px;
+}
+
+.wl-msg--named > .wl-msg__avatar {
+  margin-top: var(--wl-msg-name-height);
+}
+
+.wl-msg__sender {
+  flex: none;
+  overflow: hidden;
+  max-width: 100%;
+  height: var(--wl-msg-name-height);
+  font-size: 12px;
+  line-height: 16px;
+  color: #737373;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .wl-msg__bubble-row {

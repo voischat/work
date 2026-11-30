@@ -49,6 +49,19 @@ describe('wlMsgList sender label', () => {
     expect(wrapper.text()).not.toContain('1875437')
   })
 
+  it('keeps the sender name above the bubble and out of the hover-hidden meta row', () => {
+    const wrapper = mount(WlMsgList, {
+      props: {
+        currentUserId: 1531720,
+        senderInfos: new Map(),
+        messages: [textMessage({ tag: '波刚' })],
+      },
+    })
+
+    expect(wrapper.find('.wl-msg__sender').text()).toBe('波刚')
+    expect(wrapper.find('.wl-msg__meta').text()).not.toContain('波刚')
+  })
+
   it('prefers cached sender info over the message tag', () => {
     const wrapper = mount(WlMsgList, {
       props: {
