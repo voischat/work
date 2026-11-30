@@ -32,10 +32,3 @@ const emit = defineEmits<{
     </template>
   </UiInput>
 </template>
-
-<style scoped>
-.ui-input-search-icon {
-  color: var(--ui-color-text-3);
-  font-size: 16px;
-}
-</style>

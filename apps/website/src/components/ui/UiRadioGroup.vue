@@ -43,10 +43,20 @@ provide(radioKey, {
   unregisterValue,
 })
 
+const typeClass = computed(() => ({
+  radio: 'ui-radio-group-radio',
+  button: 'ui-radio-group-button',
+} as Record<string, string>)[props.type] ?? 'ui-radio-group-radio')
+
+const directionClass = computed(() => ({
+  horizontal: 'ui-radio-group-horizontal',
+  vertical: 'ui-radio-group-vertical',
+} as Record<string, string>)[props.direction] ?? 'ui-radio-group-horizontal')
+
 const classes = computed(() => [
   'ui-radio-group',
-  `ui-radio-group-${props.type}`,
-  `ui-radio-group-${props.direction}`,
+  typeClass.value,
+  directionClass.value,
 ])
 </script>
 
@@ -55,26 +65,3 @@ const classes = computed(() => [
     <slot />
   </RadioGroup>
 </template>
-
-<style>
-.ui-radio-group {
-  display: inline-flex;
-}
-
-.ui-radio-group-horizontal {
-  flex-direction: row;
-  gap: 16px;
-}
-
-.ui-radio-group-vertical {
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ui-radio-group-button {
-  gap: 0;
-  padding: 1.5px;
-  background: var(--ui-color-fill-2);
-  border-radius: var(--ui-radius-sm);
-}
-</style>

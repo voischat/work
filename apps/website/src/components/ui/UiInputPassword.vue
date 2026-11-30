@@ -52,11 +52,3 @@ const visible = shallowRef(false)
     </template>
   </UiInput>
 </template>
-
-<style scoped>
-.ui-input-password-toggle {
-  color: var(--ui-color-text-2);
-  font-size: 16px;
-  cursor: pointer;
-}
-</style>
