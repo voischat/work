@@ -200,7 +200,7 @@ export async function ensureLogin(
   password: string,
   settleMs = 3000,
 ): Promise<string> {
-  await page.goto(`${base}/`, { timeout: 30000 })
+  await page.goto(`${base}/#/contact`, { timeout: 30000 })
   for (let step = 0; step < 4; step++) {
     const state = await pageState(page)
     if (state.form) {
