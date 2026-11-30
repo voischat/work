@@ -14,8 +14,68 @@ import { displayShortcuts } from './unocss/shortcuts/display'
 import { navigationShortcuts } from './unocss/shortcuts/navigation'
 import { overlayShortcuts } from './unocss/shortcuts/overlay'
 
+const pxScale = Object.fromEntries(
+  Array.from({ length: 401 }, (_, index) => {
+    const step = index / 2
+    return [
+      String(step),
+      `${step * 4}px`,
+    ]
+  }),
+)
+
+const containers = {
+  'xs': '320px',
+  'sm': '384px',
+  'md': '448px',
+  'lg': '512px',
+  'xl': '576px',
+  '2xl': '672px',
+  '3xl': '768px',
+  '4xl': '896px',
+  '5xl': '1024px',
+  '6xl': '1152px',
+  '7xl': '1280px',
+  'prose': '65ch',
+}
+
 export default defineConfig({
   theme: {
+    spacing: pxScale,
+    width: {
+      ...pxScale,
+      ...containers,
+    },
+    height: pxScale,
+    minWidth: pxScale,
+    minHeight: pxScale,
+    maxWidth: {
+      ...pxScale,
+      ...containers,
+    },
+    maxHeight: pxScale,
+    lineHeight: pxScale,
+    fontSize: {
+      'xs': ['12px', '20px'],
+      'sm': ['14px', '22px'],
+      'base': ['16px', '24px'],
+      'lg': ['18px', '26px'],
+      'xl': ['20px', '28px'],
+      '2xl': ['24px', '32px'],
+      '3xl': ['30px', '38px'],
+      '4xl': ['36px', '44px'],
+      '5xl': ['48px', '56px'],
+      '6xl': ['60px', '68px'],
+    },
+    borderRadius: {
+      none: '0',
+      sm: '2px',
+      DEFAULT: '4px',
+      md: '4px',
+      lg: '8px',
+      xl: '12px',
+      full: '9999px',
+    },
     colors: {
       primary: {
         DEFAULT: '#165DFF',
