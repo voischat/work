@@ -217,10 +217,40 @@ function scrollToBottom(behavior: ScrollBehavior = 'smooth') {
   })
 }
 
+const LOAD_MORE_THRESHOLD = 80
+
+let emitPending = false
+let requestedFirstId: string | null | undefined
+let anchorEl: HTMLElement | null = null
+let anchorTop: number | null = null
+
+function firstMessageRow() {
+  return listRef.value?.querySelector<HTMLElement>('[data-msg-id]') ?? null
+}
+
+function requestLoadMore() {
+  if (!props.hasMore || props.loading || emitPending) return
+
+  requestedFirstId = firstMessageRow()?.dataset.msgId ?? null
+  emitPending = true
+  emit('load-more')
+  nextTick(() => {
+    emitPending = false
+  })
+}
+
+function autoLoadMore() {
+  const el = listRef.value
+  if (!el || el.scrollTop > LOAD_MORE_THRESHOLD) return
+  requestLoadMore()
+}
+
 function onScroll() {
-  if (!listRef.value) return
-  const { scrollTop, scrollHeight, clientHeight } = listRef.value
+  const el = listRef.value
+  if (!el) return
+  const { scrollTop, scrollHeight, clientHeight } = el
   showScrollButton.value = scrollHeight - scrollTop - clientHeight > 100
+  autoLoadMore()
 }
 
 watch(
@@ -241,6 +271,50 @@ watch(
     nextTick(() => scrollToBottom())
   },
 )
+
+const viewportSources = [() => props.messages, () => props.warning, () => props.loading]
+
+function rowOffset(row: HTMLElement) {
+  const el = listRef.value
+  if (!el) return null
+  return row.getBoundingClientRect().top - el.getBoundingClientRect().top
+}
+
+watch(
+  viewportSources,
+  () => {
+    anchorEl = firstMessageRow()
+    anchorTop = anchorEl ? rowOffset(anchorEl) : null
+  },
+  { flush: 'pre' },
+)
+
+watch(
+  viewportSources,
+  () => {
+    const el = listRef.value
+    const offset = anchorEl?.isConnected ? rowOffset(anchorEl) : null
+    if (el && anchorTop != null && offset != null) {
+      el.scrollTop += offset - anchorTop
+    }
+    anchorEl = null
+    anchorTop = null
+  },
+  { flush: 'post' },
+)
+
+watch(
+  () => props.loading,
+  (loading, wasLoading) => {
+    if (loading || !wasLoading) return
+
+    const requested = requestedFirstId !== undefined
+    const grew = firstMessageRow()?.dataset.msgId !== requestedFirstId
+    requestedFirstId = undefined
+    if (!requested || grew) nextTick(autoLoadMore)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -254,171 +328,170 @@ watch(
       class="sticky top-0 z-10 mb-2 w-full flex items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-orange-700 shadow-sm"
     >
       <span class="icon-[carbon--warning-filled] size-5 shrink-0" />
-      <span class="text-sm">{{ warning }}</span>
+      <span class="flex-1 text-sm">{{ warning }}</span>
+      <button
+        v-if="hasMore"
+        type="button"
+        class="shrink-0 text-sm font-medium hover:text-orange-800"
+        @click="requestLoadMore"
+      >
+        {{ t('session.retry') }}
+      </button>
     </div>
 
-    <div
-      v-if="hasMore || loading"
-      class="flex justify-center py-2 cursor-pointer"
-      @click="emit('load-more')"
-    >
-      <span
-        v-if="loading"
-        class="icon-[carbon--rotate] size-5 text-neutral-400 animate-spin [animation-direction:reverse]"
-      />
-      <span v-else class="text-sm text-blue-500 hover:text-blue-600">{{
-        t('message.loadMore')
-      }}</span>
+    <div v-if="loading" class="sticky top-0 z-10 h-0">
+      <div
+        class="absolute left-1/2 top-2 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full bg-white/90 shadow"
+      >
+        <span
+          class="icon-[carbon--rotate] size-4 text-neutral-400 animate-spin [animation-direction:reverse]"
+        />
+      </div>
     </div>
 
     <div
       v-for="msg in messages"
       :key="msg.combo_id"
-      class="group flex items-start gap-2 py-3"
+      :data-msg-id="msg.combo_id"
+      class="flex items-start gap-2 py-3"
       :class="isSelf(msg) ? 'justify-end' : 'justify-start'"
     >
       <WlAvatar v-if="!isSelf(msg)" :src="getSenderAvatar(msg)" :name="getSenderName(msg)" />
 
-      <div
-        class="flex items-start gap-1 min-w-0 max-w-[70%]"
-        :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'"
-      >
-        <div class="min-w-0 flex flex-col gap-1" :class="isSelf(msg) ? 'items-end' : 'items-start'">
-          <div class="flex flex-col gap-1" :class="isSelf(msg) ? 'items-end' : 'items-start'">
-            <div
-              v-if="isWithdrawMsg(msg)"
-              class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all italic"
-              :class="isSelf(msg) ? 'bg-blue-500 text-blue-100' : 'bg-white text-neutral-400'"
-            >
-              <div>
-                {{ isSelf(msg) ? t('message.withdrawnByMe') : t('message.withdrawnByOther') }}
-              </div>
+      <div class="wl-msg__body" :class="isSelf(msg) ? 'wl-msg__body--self' : 'wl-msg__body--other'">
+        <div class="wl-msg__bubble-row">
+          <span
+            v-if="getStatusIcon(msg) === 'sending'"
+            class="wl-msg__status icon-[carbon--rotate] animate-spin [animation-direction:reverse] text-neutral-400"
+          />
+          <span
+            v-else-if="getStatusIcon(msg) === 'unsent' || getStatusIcon(msg) === 'error'"
+            class="wl-msg__status icon-[carbon--warning] text-orange-400"
+          />
+          <span
+            v-else-if="getStatusIcon(msg) === 'read'"
+            class="wl-msg__status icon-[carbon--checkmark] text-green-500"
+          />
+          <span
+            v-else-if="getStatusIcon(msg) === 'sent'"
+            class="wl-msg__status icon-[carbon--checkmark] text-neutral-400"
+          />
+
+          <div
+            v-if="isWithdrawMsg(msg)"
+            class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all italic"
+            :class="isSelf(msg) ? 'bg-blue-500 text-blue-100' : 'bg-white text-neutral-400'"
+          >
+            <div>
+              {{ isSelf(msg) ? t('message.withdrawnByMe') : t('message.withdrawnByOther') }}
             </div>
-
-            <WlTextBubble
-              v-else-if="isText(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :sender="getSender(msg)"
-            />
-
-            <WlAudioBubble
-              v-else-if="isAudio(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :playing="playingAudioId === msg.combo_id"
-              :paused="pausedAudioId === msg.combo_id"
-              :progress-ms="
-                playingAudioId === msg.combo_id || pausedAudioId === msg.combo_id
-                  ? playProgressMs
-                  : null
-              "
-              @play="emit('audio-play', msg)"
-              @pause="emit('audio-pause', msg)"
-            />
-
-            <WlImageBubble
-              v-else-if="isImage(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :sender="getSender(msg)"
-              @click="handleImageClick"
-            />
-
-            <WlLocationBubble
-              v-else-if="isLocation(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :sender="getSender(msg)"
-              @click="handleLocationClick"
-            />
-
-            <WlFileBubble
-              v-else-if="isFile(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :sender="getSender(msg)"
-              @click="handleFileClick"
-            />
-
-            <WlVideoBubble
-              v-else-if="isVideo(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :sender="getSender(msg)"
-              @click="handleVideoClick"
-            />
-
-            <WlServiceBubble
-              v-else-if="isServicePayload(msg)"
-              :msg="msg"
-              :is-self="isSelf(msg)"
-              :sender="getSender(msg)"
-              @image-click="handleImageClick"
-              @location-click="handleLocationClick"
-            />
-
-            <WlUnknownBubble v-else :msg="msg" :is-self="isSelf(msg)" :sender="getSender(msg)" />
           </div>
-          <div
-            class="max-w-full truncate text-xs text-neutral-500 px-1 flex items-center gap-2"
-            :class="isSelf(msg) ? 'justify-end' : 'justify-start'"
-          >
-            <span v-if="!isSelf(msg)" class="truncate">{{ getSenderLabel(msg) }}</span>
-            <span class="shrink-0 text-neutral-400">{{ getMsgTime(msg) }}</span>
-            <span
-              v-if="getStatusIcon(msg) === 'sending'"
-              class="icon-[carbon--rotate] size-3 shrink-0 animate-spin [animation-direction:reverse] text-neutral-400"
-            />
-            <span
-              v-else-if="getStatusIcon(msg) === 'unsent' || getStatusIcon(msg) === 'error'"
-              class="icon-[carbon--warning] size-3 shrink-0 text-orange-400"
-            />
-            <span
-              v-else-if="getStatusIcon(msg) === 'read'"
-              class="icon-[carbon--checkmark] size-3 shrink-0 text-green-500"
-            />
-            <span
-              v-else-if="getStatusIcon(msg) === 'sent'"
-              class="icon-[carbon--checkmark] size-3 shrink-0 text-neutral-400"
-            />
-          </div>
-          <div
-            class="flex items-center gap-2"
-            :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'"
-          >
-            <button
-              v-if="canShowWithdraw(msg)"
-              type="button"
-              class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-              :title="t('message.withdraw')"
-              @click.stop="emit('withdraw', msg)"
-            >
-              <span class="icon-[carbon--undo] size-4" />
-            </button>
-            <button
-              v-if="canShowForward(msg)"
-              type="button"
-              class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-              :title="t('message.forward')"
-              @click.stop="emit('forward', msg)"
-            >
-              <span class="icon-[carbon--share] size-4" />
-            </button>
-            <button
-              v-if="canShowCopy(msg)"
-              type="button"
-              class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-              :class="{ 'text-green-500': isCopied(msg) }"
-              :title="t('message.copy')"
-              @click.stop="handleCopyText(msg)"
-            >
-              <span
-                :class="
-                  isCopied(msg) ? 'icon-[carbon--checkmark] size-4' : 'icon-[carbon--copy] size-4'
-                "
-              />
-            </button>
+
+          <WlTextBubble
+            v-else-if="isText(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :sender="getSender(msg)"
+          />
+
+          <WlAudioBubble
+            v-else-if="isAudio(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :playing="playingAudioId === msg.combo_id"
+            :paused="pausedAudioId === msg.combo_id"
+            :progress-ms="
+              playingAudioId === msg.combo_id || pausedAudioId === msg.combo_id
+                ? playProgressMs
+                : null
+            "
+            @play="emit('audio-play', msg)"
+            @pause="emit('audio-pause', msg)"
+          />
+
+          <WlImageBubble
+            v-else-if="isImage(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :sender="getSender(msg)"
+            @click="handleImageClick"
+          />
+
+          <WlLocationBubble
+            v-else-if="isLocation(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :sender="getSender(msg)"
+            @click="handleLocationClick"
+          />
+
+          <WlFileBubble
+            v-else-if="isFile(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :sender="getSender(msg)"
+            @click="handleFileClick"
+          />
+
+          <WlVideoBubble
+            v-else-if="isVideo(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :sender="getSender(msg)"
+            @click="handleVideoClick"
+          />
+
+          <WlServiceBubble
+            v-else-if="isServicePayload(msg)"
+            :msg="msg"
+            :is-self="isSelf(msg)"
+            :sender="getSender(msg)"
+            @image-click="handleImageClick"
+            @location-click="handleLocationClick"
+          />
+
+          <WlUnknownBubble v-else :msg="msg" :is-self="isSelf(msg)" :sender="getSender(msg)" />
+        </div>
+
+        <div class="wl-msg__meta">
+          <div class="wl-msg__meta-clip">
+            <div class="wl-msg__meta-row" :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'">
+              <span v-if="!isSelf(msg)" class="min-w-0 truncate">{{ getSenderLabel(msg) }}</span>
+              <span class="shrink-0">{{ getMsgTime(msg) }}</span>
+              <span class="min-w-0 flex-1" />
+              <button
+                v-if="canShowWithdraw(msg)"
+                type="button"
+                class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+                :title="t('message.withdraw')"
+                @click.stop="emit('withdraw', msg)"
+              >
+                <span class="icon-[carbon--undo] size-4" />
+              </button>
+              <button
+                v-if="canShowForward(msg)"
+                type="button"
+                class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+                :title="t('message.forward')"
+                @click.stop="emit('forward', msg)"
+              >
+                <span class="icon-[carbon--share] size-4" />
+              </button>
+              <button
+                v-if="canShowCopy(msg)"
+                type="button"
+                class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+                :class="{ 'text-green-500': isCopied(msg) }"
+                :title="t('message.copy')"
+                @click.stop="handleCopyText(msg)"
+              >
+                <span
+                  :class="
+                    isCopied(msg) ? 'icon-[carbon--checkmark] size-4' : 'icon-[carbon--copy] size-4'
+                  "
+                />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -435,3 +508,81 @@ watch(
     </button>
   </div>
 </template>
+
+<style scoped>
+.wl-msg__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 70%;
+}
+
+.wl-msg__body--self {
+  align-items: flex-end;
+}
+
+.wl-msg__body--other {
+  align-items: flex-start;
+}
+
+.wl-msg__bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wl-msg__bubble-row > * {
+  min-width: 0;
+}
+
+.wl-msg__status {
+  flex: none;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.wl-msg__meta {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  grid-template-rows: 1fr;
+  max-width: 100%;
+  opacity: 1;
+  transition:
+    grid-template-rows 180ms ease-out,
+    opacity 120ms ease-out;
+}
+
+.wl-msg__meta-clip {
+  box-sizing: border-box;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.wl-msg__meta-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #737373;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wl-msg__meta {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .wl-msg__body:hover .wl-msg__meta,
+  .wl-msg__body:focus-within .wl-msg__meta {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+</style>
