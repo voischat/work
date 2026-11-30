@@ -63,7 +63,6 @@ export const weilaUiMessages = {
       },
     },
     message: {
-      loadMore: '加载更多',
       uploading: '上传中...',
       uploadFailed: '上传失败',
       imageLoadFailed: '图片加载失败',
@@ -146,7 +145,6 @@ export const weilaUiMessages = {
       },
     },
     message: {
-      loadMore: 'Load more',
       uploading: 'Uploading...',
       uploadFailed: 'Upload failed',
       imageLoadFailed: 'Image failed to load',
