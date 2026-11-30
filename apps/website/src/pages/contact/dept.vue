@@ -52,8 +52,8 @@ function openDept(dept: DeptModel) {
 
 <template>
   <UiPageHeader
-    :show-back="false"
     :title="$t($route.meta.name || '')"
+    @back="$router.back"
   >
     <UiCard :header-style="selfInfoStore.isOwner ? {} : { display: 'none' }">
       <template #title>

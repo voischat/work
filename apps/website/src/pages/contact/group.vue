@@ -182,8 +182,8 @@ function openGroupChat(group: GroupModel) {
 
 <template>
   <UiPageHeader
-    :show-back="false"
     :title="$t($route.meta.name || '')"
+    @back="$router.back"
   >
     <UiCard>
       <template #title>
