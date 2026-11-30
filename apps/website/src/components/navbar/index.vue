@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
-import { shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { useToggleLocales } from '~/composables/useToggleLocales'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { isDev } from '~/shared'
@@ -22,6 +23,9 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const isWorkbenchSubpage = computed(() => route.path.startsWith('/workbench/') && route.path !== '/workbench')
 
 const profileOpen = shallowRef(false)
 
@@ -65,6 +69,11 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
           </template>
         </UiButton>
       </div>
+      <UiButton v-if="isWorkbenchSubpage" variant="text" shape="circle" class="text-[var(--ui-color-text-2)]! hover:text-[var(--ui-color-text-1)]!" @click="router.back()">
+        <template #icon>
+          <i class="i-carbon-arrow-left" />
+        </template>
+      </UiButton>
       <img alt="logo" rounded-full size-10 max-md:size-8 src="/src/assets/logo.png">
       <h1 :style="{ margin: 0, fontSize: '18px' }" max-lg:hidden>
         {{ t('project.name') }}
