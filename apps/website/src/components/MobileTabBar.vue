@@ -14,7 +14,7 @@ const tabs = computed(() => [
     active: route.path === '/contact/org',
   },
   {
-    to: '/contact/member',
+    to: '/contact',
     label: t('menu.contact'),
     icon: 'i-carbon-user-multiple',
     active: route.path.startsWith('/contact') && route.path !== '/contact/org',
@@ -26,7 +26,7 @@ const tabs = computed(() => [
     active: route.path.startsWith('/workbench/message') || route.path.startsWith('/message'),
   },
   {
-    to: '/workbench/application',
+    to: '/workbench',
     label: t('menu.workbench'),
     icon: 'i-carbon-apps',
     active: route.path.startsWith('/workbench') && !route.path.startsWith('/workbench/message'),

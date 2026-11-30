@@ -19,7 +19,8 @@ declare module 'vue-router/auto-routes' {
    */
   export interface RouteNamedMap {
     '/[...catch]': RouteRecordInfo<'/[...catch]', '/:catch(.*)', { catch: ParamValue<true> }, { catch: ParamValue<false> }>,
-    '/contact': RouteRecordInfo<'/contact', '/contact', Record<never, never>, Record<never, never>, '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/legal' | '/contact/member-[[dept_id]]-[[dept_name]]' | '/contact/org'>,
+    '/contact': RouteRecordInfo<'/contact', '/contact', Record<never, never>, Record<never, never>, '/contact/' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/legal' | '/contact/member-[[dept_id]]-[[dept_name]]' | '/contact/org'>,
+    '/contact/': RouteRecordInfo<'/contact/', '/contact', Record<never, never>, Record<never, never>>,
     '/contact/dept': RouteRecordInfo<'/contact/dept', '/contact/dept', Record<never, never>, Record<never, never>>,
     '/contact/dept-[dept_id]-[dept_name]': RouteRecordInfo<'/contact/dept-[dept_id]-[dept_name]', '/contact/dept-:dept_id-:dept_name', { dept_id: ParamValue<true>, dept_name: ParamValue<true> }, { dept_id: ParamValue<false>, dept_name: ParamValue<false> }>,
     '/contact/group': RouteRecordInfo<'/contact/group', '/contact/group', Record<never, never>, Record<never, never>>,
@@ -36,6 +37,7 @@ declare module 'vue-router/auto-routes' {
     '/redirect/': RouteRecordInfo<'/redirect/', '/redirect', Record<never, never>, Record<never, never>>,
     '/register/': RouteRecordInfo<'/register/', '/register', Record<never, never>, Record<never, never>>,
     '/reset-password/': RouteRecordInfo<'/reset-password/', '/reset-password', Record<never, never>, Record<never, never>>,
+    '/workbench/': RouteRecordInfo<'/workbench/', '/workbench', Record<never, never>, Record<never, never>>,
     '/workbench/application': RouteRecordInfo<'/workbench/application', '/workbench/application', Record<never, never>, Record<never, never>>,
     '/workbench/message': RouteRecordInfo<'/workbench/message', '/workbench/message', Record<never, never>, Record<never, never>>,
     '/workbench/realtime-location': RouteRecordInfo<'/workbench/realtime-location', '/workbench/realtime-location', Record<never, never>, Record<never, never>>,
@@ -58,8 +60,12 @@ declare module 'vue-router/auto-routes' {
       views: never
     }
     'src/pages/contact.vue': {
-      routes: '/contact' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/legal' | '/contact/member-[[dept_id]]-[[dept_name]]' | '/contact/org'
+      routes: '/contact' | '/contact/' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/legal' | '/contact/member-[[dept_id]]-[[dept_name]]' | '/contact/org'
       views: 'default'
+    }
+    'src/pages/contact/index.vue': {
+      routes: '/contact/'
+      views: never
     }
     'src/pages/contact/dept.vue': {
       routes: '/contact/dept'
@@ -123,6 +129,10 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/reset-password/index.vue': {
       routes: '/reset-password/'
+      views: never
+    }
+    'src/pages/workbench/index.vue': {
+      routes: '/workbench/'
       views: never
     }
     'src/pages/workbench-application.vue': {
