@@ -284,6 +284,82 @@ watch(
         :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'"
       >
         <div class="min-w-0 flex flex-col gap-1" :class="isSelf(msg) ? 'items-end' : 'items-start'">
+          <div class="flex flex-col gap-1" :class="isSelf(msg) ? 'items-end' : 'items-start'">
+            <div
+              v-if="isWithdrawMsg(msg)"
+              class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all italic"
+              :class="isSelf(msg) ? 'bg-blue-500 text-blue-100' : 'bg-white text-neutral-400'"
+            >
+              <div>
+                {{ isSelf(msg) ? t('message.withdrawnByMe') : t('message.withdrawnByOther') }}
+              </div>
+            </div>
+
+            <WlTextBubble
+              v-else-if="isText(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :sender="getSender(msg)"
+            />
+
+            <WlAudioBubble
+              v-else-if="isAudio(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :playing="playingAudioId === msg.combo_id"
+              :paused="pausedAudioId === msg.combo_id"
+              :progress-ms="
+                playingAudioId === msg.combo_id || pausedAudioId === msg.combo_id
+                  ? playProgressMs
+                  : null
+              "
+              @play="emit('audio-play', msg)"
+              @pause="emit('audio-pause', msg)"
+            />
+
+            <WlImageBubble
+              v-else-if="isImage(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :sender="getSender(msg)"
+              @click="handleImageClick"
+            />
+
+            <WlLocationBubble
+              v-else-if="isLocation(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :sender="getSender(msg)"
+              @click="handleLocationClick"
+            />
+
+            <WlFileBubble
+              v-else-if="isFile(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :sender="getSender(msg)"
+              @click="handleFileClick"
+            />
+
+            <WlVideoBubble
+              v-else-if="isVideo(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :sender="getSender(msg)"
+              @click="handleVideoClick"
+            />
+
+            <WlServiceBubble
+              v-else-if="isServicePayload(msg)"
+              :msg="msg"
+              :is-self="isSelf(msg)"
+              :sender="getSender(msg)"
+              @image-click="handleImageClick"
+              @location-click="handleLocationClick"
+            />
+
+            <WlUnknownBubble v-else :msg="msg" :is-self="isSelf(msg)" :sender="getSender(msg)" />
+          </div>
           <div
             class="max-w-full truncate text-xs text-neutral-500 px-1 flex items-center gap-2"
             :class="isSelf(msg) ? 'justify-end' : 'justify-start'"
@@ -307,82 +383,6 @@ watch(
               class="icon-[carbon--checkmark] size-3 shrink-0 text-neutral-400"
             />
           </div>
-
-          <div
-            v-if="isWithdrawMsg(msg)"
-            class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all italic"
-            :class="isSelf(msg) ? 'bg-blue-500 text-blue-100' : 'bg-white text-neutral-400'"
-          >
-            <div>
-              {{ isSelf(msg) ? t('message.withdrawnByMe') : t('message.withdrawnByOther') }}
-            </div>
-          </div>
-
-          <WlTextBubble
-            v-else-if="isText(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :sender="getSender(msg)"
-          />
-
-          <WlAudioBubble
-            v-else-if="isAudio(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :playing="playingAudioId === msg.combo_id"
-            :paused="pausedAudioId === msg.combo_id"
-            :progress-ms="
-              playingAudioId === msg.combo_id || pausedAudioId === msg.combo_id
-                ? playProgressMs
-                : null
-            "
-            @play="emit('audio-play', msg)"
-            @pause="emit('audio-pause', msg)"
-          />
-
-          <WlImageBubble
-            v-else-if="isImage(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :sender="getSender(msg)"
-            @click="handleImageClick"
-          />
-
-          <WlLocationBubble
-            v-else-if="isLocation(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :sender="getSender(msg)"
-            @click="handleLocationClick"
-          />
-
-          <WlFileBubble
-            v-else-if="isFile(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :sender="getSender(msg)"
-            @click="handleFileClick"
-          />
-
-          <WlVideoBubble
-            v-else-if="isVideo(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :sender="getSender(msg)"
-            @click="handleVideoClick"
-          />
-
-          <WlServiceBubble
-            v-else-if="isServicePayload(msg)"
-            :msg="msg"
-            :is-self="isSelf(msg)"
-            :sender="getSender(msg)"
-            @image-click="handleImageClick"
-            @location-click="handleLocationClick"
-          />
-
-          <WlUnknownBubble v-else :msg="msg" :is-self="isSelf(msg)" :sender="getSender(msg)" />
-
           <div
             class="flex items-center gap-2"
             :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'"
