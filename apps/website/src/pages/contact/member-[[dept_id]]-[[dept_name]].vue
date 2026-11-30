@@ -219,10 +219,3 @@ async function handleSendMessage(member: Member) {
     </UiCard>
   </UiPageHeader>
 </template>
-
-<style scoped>
-:deep(.ui-card-title) {
-  flex: 1;
-  min-width: 0;
-}
-</style>

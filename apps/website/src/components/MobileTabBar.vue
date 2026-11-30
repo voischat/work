@@ -20,16 +20,10 @@ const tabs = computed(() => [
     active: route.path.startsWith('/contact') && route.path !== '/contact/org',
   },
   {
-    to: '/workbench/message',
-    label: t('submenu.chat'),
-    icon: 'i-carbon-chat',
-    active: route.path.startsWith('/workbench/message') || route.path.startsWith('/message'),
-  },
-  {
     to: '/workbench',
     label: t('menu.workbench'),
     icon: 'i-carbon-apps',
-    active: route.path.startsWith('/workbench') && !route.path.startsWith('/workbench/message'),
+    active: route.path.startsWith('/workbench') || route.path.startsWith('/message'),
   },
 ])
 </script>
@@ -40,48 +34,11 @@ const tabs = computed(() => [
       v-for="tab in tabs" :key="tab.to"
       :to="tab.to"
       class="mobile-tabbar-item"
-      :class="{ 'is-active': tab.active }"
+      :class="tab.active ? 'text-primary' : 'text-[var(--ui-color-text-3)]'"
       :aria-current="tab.active ? 'page' : undefined"
     >
-      <i :class="tab.icon" />
+      <i class="mobile-tabbar-icon" :class="[tab.icon]" />
       <span>{{ tab.label }}</span>
     </RouterLink>
   </nav>
 </template>
-
-<style scoped>
-.mobile-tabbar {
-  display: none;
-}
-
-.mobile-tabbar-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  color: var(--ui-color-text-3);
-  font-size: 11px;
-  text-decoration: none;
-}
-
-.mobile-tabbar-item i {
-  font-size: 20px;
-}
-
-.mobile-tabbar-item.is-active {
-  color: var(--ui-color-primary);
-}
-
-@media (max-width: 767.98px) {
-  .mobile-tabbar {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    min-height: calc(56px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    background: var(--ui-color-bg-1);
-    border-top: 1px solid var(--ui-color-border-2);
-  }
-}
-</style>
