@@ -707,164 +707,166 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
 </script>
 
 <template>
-  <div h-full>
-    <div v-if="sdkInitState === 'initializing'" class="flex items-center justify-center h-full text-neutral-400">
-      {{ t('chat.sdk-loading') }}
-    </div>
-    <div v-else-if="sdkInitState === 'missing-credentials'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
-      <span>{{ t('chat.sdk-missing-credentials') }}</span>
-      <UiButton variant="primary" @click="relogin">
-        {{ t('chat.sdk-relogin') }}
-      </UiButton>
-    </div>
-    <div v-else-if="sdkInitState === 'login-failed'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
-      <span>{{ t('chat.sdk-login-failed') }}</span>
-      <div class="flex gap-2">
-        <UiButton variant="primary" @click="initSdk">
-          {{ t('chat.sdk-retry') }}
-        </UiButton>
-        <UiButton @click="relogin">
+  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
+    <div h-full>
+      <div v-if="sdkInitState === 'initializing'" class="flex items-center justify-center h-full text-neutral-400">
+        {{ t('chat.sdk-loading') }}
+      </div>
+      <div v-else-if="sdkInitState === 'missing-credentials'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
+        <span>{{ t('chat.sdk-missing-credentials') }}</span>
+        <UiButton variant="primary" @click="relogin">
           {{ t('chat.sdk-relogin') }}
         </UiButton>
       </div>
-    </div>
-    <div v-else-if="weilaCore && userInfo" class="relative h-full">
-      <div v-if="isSelectedSessionUnavailable" class="chat-mobile-invalid-bar md:hidden">
-        <UiButton variant="text" @click="backToList">
-          <template #icon>
-            <i class="i-carbon-arrow-left" />
+      <div v-else-if="sdkInitState === 'login-failed'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
+        <span>{{ t('chat.sdk-login-failed') }}</span>
+        <div class="flex gap-2">
+          <UiButton variant="primary" @click="initSdk">
+            {{ t('chat.sdk-retry') }}
+          </UiButton>
+          <UiButton @click="relogin">
+            {{ t('chat.sdk-relogin') }}
+          </UiButton>
+        </div>
+      </div>
+      <div v-else-if="weilaCore && userInfo" class="relative h-full">
+        <div v-if="isSelectedSessionUnavailable" class="chat-mobile-invalid-bar md:hidden">
+          <UiButton variant="text" @click="backToList">
+            <template #icon>
+              <i class="i-carbon-arrow-left" />
+            </template>
+          </UiButton>
+          <span class="truncate">{{ t('chat.session-unavailable') }}</span>
+        </div>
+        <Resizable :layout="chatLayout" class="chat-layout h-full" @layout-change="onLayoutChange">
+          <ResizablePanel id="chat" class="chat-pane min-w-0">
+            <WlChatPanel
+              ref="chatPanelRef" v-model:selected-session-id="selectedSessionId"
+              v-model:selected-session-type="selectedSessionType" :core="weilaCore" :current-user-id="currentUserId"
+              :before-send="beforeSend" :batch-resolve-session-profiles="batchResolveSessionProfiles"
+              class="chat-panel h-full min-w-0" :class="[hasSelectedSession && 'chat-panel-selected', isSelectedSessionUnavailable && 'chat-panel-invalid']" message-list-height="calc(100vh - 220px)" show-forward show-withdraw
+              :can-forward="canForward" :can-withdraw="canWithdraw"
+              @delete-session="handleDeleteSessionRequest" @trigger-map-picker="openLocationPicker"
+              @location-click="handleShowLocation" @ptt-error="handlePttError" @send-blocked="handleSendBlocked"
+              @invalid-sessions-change="handleInvalidSessionsChange" @forward="handleForward" @withdraw="handleWithdraw"
+            >
+              <template #session-footer>
+                <ChatLauncher :core="weilaCore" />
+              </template>
+              <template #session-back>
+                <div class="md:hidden">
+                  <UiButton variant="text" @click="backToList">
+                    <template #icon>
+                      <i class="i-carbon-arrow-left" />
+                    </template>
+                  </UiButton>
+                </div>
+              </template>
+              <template #session-actions>
+                <UiButton
+                  v-if="selectedSessionType !== undefined && (isGroupSessionType(selectedSessionType) || isIndividualSessionType(selectedSessionType))"
+                  variant="text"
+                  @click="showLocationPanel = !showLocationPanel"
+                >
+                  <template #icon>
+                    <i class="i-carbon-location" />
+                  </template>
+                  {{ $t('chat.member-location') }}
+                </UiButton>
+                <UiButton
+                  v-if="selectedGroupId !== undefined && !isSelectedSessionUnavailable"
+                  variant="text"
+                  @click="showGroupSettingsPanel = !showGroupSettingsPanel"
+                >
+                  <template #icon>
+                    <i class="i-carbon-overflow-menu-vertical" />
+                  </template>
+                  {{ t('group.settings.title') }}
+                </UiButton>
+              </template>
+            </WlChatPanel>
+          </ResizablePanel>
+          <template v-if="showLocationPanel">
+            <ResizableHandle class="chat-resize-handle" aria-label="Resize location panel" />
+            <ResizablePanel
+              id="location"
+              min-size="320px"
+              max-size="600px"
+              class="side-panel h-full border-l border-neutral-200 bg-white of-visible"
+            >
+              <div h-full flex flex-col>
+                <div class="flex justify-between items-center p-3 border-b">
+                  <span font-medium>{{ $t('chat.member-location') }}</span>
+                  <UiButton intent="danger" variant="text" @click="showLocationPanel = false">
+                    <template #icon>
+                      <i class="i-carbon-close" />
+                    </template>
+                  </UiButton>
+                </div>
+                <RealtimeLocationPanel :id="realtimeLocationPanelId" :type="realtimeLocationPanelType" class="flex-1 min-h-0" />
+              </div>
+            </ResizablePanel>
           </template>
-        </UiButton>
-        <span class="truncate">{{ t('chat.session-unavailable') }}</span>
+          <template v-if="showGroupSettingsPanel && selectedGroupId !== undefined">
+            <ResizableHandle class="chat-resize-handle" aria-label="Resize group settings panel" />
+            <ResizablePanel
+              id="group-settings"
+              min-size="320px"
+              max-size="600px"
+              class="side-panel h-full border-l border-neutral-200 bg-white"
+            >
+              <GroupSettings
+                :group-id="selectedGroupId"
+                @close="showGroupSettingsPanel = false"
+                @success="handleGroupSettingsSuccess"
+              />
+            </ResizablePanel>
+          </template>
+        </Resizable>
       </div>
-      <Resizable :layout="chatLayout" class="chat-layout h-full" @layout-change="onLayoutChange">
-        <ResizablePanel id="chat" class="chat-pane min-w-0">
-          <WlChatPanel
-            ref="chatPanelRef" v-model:selected-session-id="selectedSessionId"
-            v-model:selected-session-type="selectedSessionType" :core="weilaCore" :current-user-id="currentUserId"
-            :before-send="beforeSend" :batch-resolve-session-profiles="batchResolveSessionProfiles"
-            class="chat-panel h-full min-w-0" :class="[hasSelectedSession && 'chat-panel-selected', isSelectedSessionUnavailable && 'chat-panel-invalid']" message-list-height="calc(100vh - 220px)" show-forward show-withdraw
-            :can-forward="canForward" :can-withdraw="canWithdraw"
-            @delete-session="handleDeleteSessionRequest" @trigger-map-picker="openLocationPicker"
-            @location-click="handleShowLocation" @ptt-error="handlePttError" @send-blocked="handleSendBlocked"
-            @invalid-sessions-change="handleInvalidSessionsChange" @forward="handleForward" @withdraw="handleWithdraw"
-          >
-            <template #session-footer>
-              <ChatLauncher :core="weilaCore" />
-            </template>
-            <template #session-back>
-              <div class="md:hidden">
-                <UiButton variant="text" @click="backToList">
-                  <template #icon>
-                    <i class="i-carbon-arrow-left" />
-                  </template>
-                </UiButton>
-              </div>
-            </template>
-            <template #session-actions>
-              <UiButton
-                v-if="selectedSessionType !== undefined && (isGroupSessionType(selectedSessionType) || isIndividualSessionType(selectedSessionType))"
-                variant="text"
-                @click="showLocationPanel = !showLocationPanel"
-              >
-                <template #icon>
-                  <i class="i-carbon-location" />
-                </template>
-                {{ $t('chat.member-location') }}
-              </UiButton>
-              <UiButton
-                v-if="selectedGroupId !== undefined && !isSelectedSessionUnavailable"
-                variant="text"
-                @click="showGroupSettingsPanel = !showGroupSettingsPanel"
-              >
-                <template #icon>
-                  <i class="i-carbon-overflow-menu-vertical" />
-                </template>
-                {{ t('group.settings.title') }}
-              </UiButton>
-            </template>
-          </WlChatPanel>
-        </ResizablePanel>
-        <template v-if="showLocationPanel">
-          <ResizableHandle class="chat-resize-handle" aria-label="Resize location panel" />
-          <ResizablePanel
-            id="location"
-            min-size="320px"
-            max-size="600px"
-            class="side-panel h-full border-l border-neutral-200 bg-white of-visible"
-          >
-            <div h-full flex flex-col>
-              <div class="flex justify-between items-center p-3 border-b">
-                <span font-medium>{{ $t('chat.member-location') }}</span>
-                <UiButton intent="danger" variant="text" @click="showLocationPanel = false">
-                  <template #icon>
-                    <i class="i-carbon-close" />
-                  </template>
-                </UiButton>
-              </div>
-              <RealtimeLocationPanel :id="realtimeLocationPanelId" :type="realtimeLocationPanelType" class="flex-1 min-h-0" />
-            </div>
-          </ResizablePanel>
-        </template>
-        <template v-if="showGroupSettingsPanel && selectedGroupId !== undefined">
-          <ResizableHandle class="chat-resize-handle" aria-label="Resize group settings panel" />
-          <ResizablePanel
-            id="group-settings"
-            min-size="320px"
-            max-size="600px"
-            class="side-panel h-full border-l border-neutral-200 bg-white"
-          >
-            <GroupSettings
-              :group-id="selectedGroupId"
-              @close="showGroupSettingsPanel = false"
-              @success="handleGroupSettingsSuccess"
-            />
-          </ResizablePanel>
-        </template>
-      </Resizable>
-    </div>
-    <UiModal
-      v-model="isLocationPickerOpen" title="发送位置" :footer="false" width="min(960px, 92vw)"
-      :mask-closable="!isSendingLocation" :esc-to-close="!isSendingLocation" :closable="!isSendingLocation"
-      body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
-    >
-      <MapPicker v-if="isLocationPickerOpen" ref="mapPickerRef" @update:value="handleLocationPicked" />
-      <div v-if="isSendingLocation" absolute inset-0 z-10 flex items-center justify-center bg-white:70 backdrop-blur-sm>
-        <UiSpin tip="正在上传位置图片..." />
-      </div>
-    </UiModal>
-    <UiModal
-      v-model="isLocationModalOpen" title="查看位置" :footer="false" width="min(960px, 92vw)"
-      body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
-    >
-      <LocationViewer
-        v-if="isLocationModalOpen && displayedLocation" :latitude="displayedLocation.latitude"
-        :longitude="displayedLocation.longitude" :name="displayedLocation.name" :address="displayedLocation.address"
+      <UiModal
+        v-model="isLocationPickerOpen" title="发送位置" :footer="false" width="min(960px, 92vw)"
+        :mask-closable="!isSendingLocation" :esc-to-close="!isSendingLocation" :closable="!isSendingLocation"
+        body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
+      >
+        <MapPicker v-if="isLocationPickerOpen" ref="mapPickerRef" @update:value="handleLocationPicked" />
+        <div v-if="isSendingLocation" absolute inset-0 z-10 flex items-center justify-center bg-white:70 backdrop-blur-sm>
+          <UiSpin tip="正在上传位置图片..." />
+        </div>
+      </UiModal>
+      <UiModal
+        v-model="isLocationModalOpen" title="查看位置" :footer="false" width="min(960px, 92vw)"
+        body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
+      >
+        <LocationViewer
+          v-if="isLocationModalOpen && displayedLocation" :latitude="displayedLocation.latitude"
+          :longitude="displayedLocation.longitude" :name="displayedLocation.name" :address="displayedLocation.address"
+        />
+      </UiModal>
+      <UiModal
+        v-model="isDeleteSessionModalOpen" :title="t('chat.delete-session.title')" :footer="false"
+        :mask-closable="!isDeletingSession" :esc-to-close="!isDeletingSession" :closable="!isDeletingSession"
+      >
+        <div>{{ t('chat.delete-session.content', { name: pendingDeleteSessionName }) }}</div>
+        <div mt6 flex justify-end gap3>
+          <UiButton :disabled="isDeletingSession" @click="handleCancelDeleteSession">
+            {{ t('button.cancel') }}
+          </UiButton>
+          <UiButton intent="danger" variant="primary" :loading="isDeletingSession" @click="handleConfirmDeleteSession">
+            {{ t('button.confirm') }}
+          </UiButton>
+        </div>
+      </UiModal>
+      <ChatSessionPickerModal
+        v-model:visible="isForwardPickerOpen"
+        :core="weilaCore"
+        title="转发到"
+        :loading="isForwarding"
+        :disabled-user-ids="[selfUserId]"
+        @select="handleForwardTargetSelect"
       />
-    </UiModal>
-    <UiModal
-      v-model="isDeleteSessionModalOpen" :title="t('chat.delete-session.title')" :footer="false"
-      :mask-closable="!isDeletingSession" :esc-to-close="!isDeletingSession" :closable="!isDeletingSession"
-    >
-      <div>{{ t('chat.delete-session.content', { name: pendingDeleteSessionName }) }}</div>
-      <div mt6 flex justify-end gap3>
-        <UiButton :disabled="isDeletingSession" @click="handleCancelDeleteSession">
-          {{ t('button.cancel') }}
-        </UiButton>
-        <UiButton intent="danger" variant="primary" :loading="isDeletingSession" @click="handleConfirmDeleteSession">
-          {{ t('button.confirm') }}
-        </UiButton>
-      </div>
-    </UiModal>
-    <ChatSessionPickerModal
-      v-model:visible="isForwardPickerOpen"
-      :core="weilaCore"
-      title="转发到"
-      :loading="isForwarding"
-      :disabled-user-ids="[selfUserId]"
-      @select="handleForwardTargetSelect"
-    />
-  </div>
+    </div>
+  </UiPageHeader>
 </template>
 
 <style scoped>

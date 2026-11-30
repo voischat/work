@@ -65,11 +65,13 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - `router-guard` 不再按 UA 跳 `/mobile`；`/mobile` 仍是 App 下载页。
 - 移动验证：ego-browser 设 `390×844`、`mobile: true`，逐页检查 `document.documentElement.scrollWidth <= innerWidth`，并走登录、表格筛选/编辑、抽屉导航、消息会话、文件/位置面板。
 - 手机端有 `MobileTabBar` 三个主路由（主页/通讯录/工作台），它是布局 grid 的底行，不是 fixed 覆盖；`app-content` 高度自动减去 tabbar。通讯录、工作台 tab 进入 `/contact`、`/workbench` 根页，根页用 `SectionIndex` 两列卡片跳转子页面。
+- 工作台子页的返回放在页面级 `UiPageHeader`，与通讯录子页一致；不要在 Navbar 放 route back。
 - 手机端 `UiModal` 不再是全屏：宽度 `100vw - 32px`、最大高度 `100dvh - 64px`、圆角居中；不要再改回 `100dvh`。
 - `UiModal` 不要用 `data-starting-style` 隐藏内容：`ModalTrigger` 用 `v-if` 挂载已打开的 modal 时起始态不会移除；只保留 `data-ending-style` 的退场。
 - 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
 - 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。
 - 短表单 Modal 高度用 `fit-content`；重置密码等表单用 `UiInputPassword` 和 footer 取消/提交。
+- `UiModal` footer 默认是 `flex justify-end gap-2`，操作按钮直接放 footer 或用 flex wrapper；不要用 `text-right` 依赖内联按钮对齐。
 - 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
 - `components/ui` 样式在 `apps/website/unocss/shortcuts/{display,controls,overlay,navigation}.ts`，组件内不再保留 `<style>`。根字号固定 16px，`body` 仍用 `--ui-font-size:14px`；`unocss.config.ts` 把 spacing、字号、行高、圆角和容器宽度统一成 px 主题（4px 步进），让 `p-4`、`text-sm`、`rounded-sm`、`max-md:` 在 16px 根字号下直接可用。shortcut 不要用 px arbitrary value；颜色、阴影和尺寸令牌继续用 `var(--ui-*)`；动态变体类必须写成静态 class map，UnoCSS 不扫描模板字符串。
 - org 页头像用容器尺寸（class）控制，不再给 `UiImage` 传固定 width/height，否则移动端缩小会裁切内图。

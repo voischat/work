@@ -26,7 +26,7 @@ export const displayShortcuts: [string, string][] = [
   ['ui-page-header-main', 'flex items-center min-h-8'],
   ['ui-page-header-back', 'inline-flex items-center justify-center w-6 h-8 mr-2 -ml-1 text-[var(--ui-color-text-2)] cursor-pointer hover:text-[var(--ui-color-text-1)]'],
   ['ui-page-header-title', 'overflow-hidden text-[var(--ui-color-text-1)] text-xl font-semibold whitespace-nowrap text-ellipsis max-md:text-lg'],
-  ['ui-page-header-content', 'flex-1 px-8 py-5 mt-3 border-t border-[var(--ui-color-border-2)] max-md:px-4 max-md:py-3 max-md:mt-2'],
+  ['ui-page-header-content', 'flex-1 min-h-0 px-8 py-5 mt-3 border-t border-[var(--ui-color-border-2)] max-md:px-4 max-md:py-3 max-md:mt-2'],
   ['ui-descriptions', 'text-sm'],
   ['ui-descriptions-title', 'mb-4 text-[var(--ui-color-text-1)] text-base font-medium leading-normal'],
   ['ui-descriptions-table', 'w-full border-collapse'],

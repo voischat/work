@@ -34,29 +34,31 @@ watch(selectedType, () => {
 </script>
 
 <template>
-  <div h-full min-h-0 flex flex-col>
-    <div flex shrink-0 items-center gap-2 p-4 bg-base>
-      <UiRadioGroup
-        v-model="selectedType"
-        type="button"
-        class="shrink-0 h-8 max-md:h-9! items-center p-0.5! [&_.ui-radio-button]:m-0!"
-      >
-        <UiRadio value="group">
-          {{ t('group.name') }}
-        </UiRadio>
-        <UiRadio value="dept">
-          {{ t('dept.name') }}
-        </UiRadio>
-      </UiRadioGroup>
+  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
+    <div h-full min-h-0 flex flex-col>
+      <div flex shrink-0 items-center gap-2 p-4 bg-base>
+        <UiRadioGroup
+          v-model="selectedType"
+          type="button"
+          class="shrink-0 h-8 max-md:h-9! items-center p-0.5! [&_.ui-radio-button]:m-0!"
+        >
+          <UiRadio value="group">
+            {{ t('group.name') }}
+          </UiRadio>
+          <UiRadio value="dept">
+            {{ t('dept.name') }}
+          </UiRadio>
+        </UiRadioGroup>
 
-      <UiSelect
-        v-model="selectedId"
-        :options="currentOptions"
-        :placeholder="t('hint.please-select')"
-        class="min-w-0 flex-1 max-w-60"
-      />
+        <UiSelect
+          v-model="selectedId"
+          :options="currentOptions"
+          :placeholder="t('hint.please-select')"
+          class="min-w-0 flex-1 max-w-60"
+        />
+      </div>
+
+      <RealtimeLocationPanel :id="selectedId" :type="selectedType" class="flex-1 min-h-0" />
     </div>
-
-    <RealtimeLocationPanel :id="selectedId" :type="selectedType" class="flex-1 min-h-0" />
-  </div>
+  </UiPageHeader>
 </template>
