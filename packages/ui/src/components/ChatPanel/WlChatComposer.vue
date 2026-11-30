@@ -168,6 +168,7 @@ function triggerVideoPicker() {
 
 <style scoped>
 .wl-chat-composer__send-button {
+  flex: none;
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: 0.5rem;
@@ -176,6 +177,7 @@ function triggerVideoPicker() {
   cursor: pointer;
   font: inherit;
   line-height: 1.5;
+  white-space: nowrap;
 }
 
 .wl-chat-composer__send-button:hover:not(:disabled) {
