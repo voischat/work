@@ -9,6 +9,10 @@ import {
   transformerVariantGroup,
 } from 'unocss'
 import { presetExtra } from 'unocss-preset-extra'
+import { controlShortcuts } from './unocss/shortcuts/controls'
+import { displayShortcuts } from './unocss/shortcuts/display'
+import { navigationShortcuts } from './unocss/shortcuts/navigation'
+import { overlayShortcuts } from './unocss/shortcuts/overlay'
 
 export default defineConfig({
   theme: {
@@ -45,6 +49,10 @@ export default defineConfig({
     ['section-index-card', 'flex flex-col gap-3 items-start min-h-[108px] p-4 text-[var(--ui-color-text-1)] no-underline bg-[var(--ui-color-bg-2)] border border-[var(--ui-color-border-2)] rounded-[var(--ui-radius-md)] transition-colors duration-200 hover:bg-[var(--ui-color-fill-1)] hover:border-[var(--ui-color-border-3)] active:border-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1'],
     ['section-index-icon', 'text-primary text-[28px] leading-none'],
     ['section-index-label', 'text-[15px] font-medium leading-[22px]'],
+    ...displayShortcuts,
+    ...controlShortcuts,
+    ...overlayShortcuts,
+    ...navigationShortcuts,
   ],
   presets: [
     presetWind3(),
