@@ -104,6 +104,14 @@ function backToList() {
   showLocationPanel.value = false
   showGroupSettingsPanel.value = false
 }
+
+function handlePageBack() {
+  if (hasSelectedSession.value) {
+    backToList()
+    return
+  }
+  router.back()
+}
 const isForwardPickerOpen = shallowRef(false)
 const forwardingMsg = shallowRef<WL_IDbMsgData>()
 const isForwarding = shallowRef(false)
@@ -707,7 +715,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
 </script>
 
 <template>
-  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
+  <UiPageHeader :title="$t($route.meta.name || '')" flush @back="handlePageBack">
     <div h-full>
       <div v-if="sdkInitState === 'initializing'" class="flex items-center justify-center h-full text-neutral-400">
         {{ t('chat.sdk-loading') }}
@@ -731,11 +739,6 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
       </div>
       <div v-else-if="weilaCore && userInfo" class="relative h-full">
         <div v-if="isSelectedSessionUnavailable" class="chat-mobile-invalid-bar md:hidden">
-          <UiButton variant="text" @click="backToList">
-            <template #icon>
-              <i class="i-carbon-arrow-left" />
-            </template>
-          </UiButton>
           <span class="truncate">{{ t('chat.session-unavailable') }}</span>
         </div>
         <Resizable :layout="chatLayout" class="chat-layout h-full" @layout-change="onLayoutChange">
@@ -753,35 +756,30 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
               <template #session-footer>
                 <ChatLauncher :core="weilaCore" />
               </template>
-              <template #session-back>
-                <div class="md:hidden">
-                  <UiButton variant="text" @click="backToList">
-                    <template #icon>
-                      <i class="i-carbon-arrow-left" />
-                    </template>
-                  </UiButton>
-                </div>
-              </template>
               <template #session-actions>
                 <UiButton
                   v-if="selectedSessionType !== undefined && (isGroupSessionType(selectedSessionType) || isIndividualSessionType(selectedSessionType))"
                   variant="text"
+                  :aria-label="$t('chat.member-location')"
+                  :title="$t('chat.member-location')"
                   @click="showLocationPanel = !showLocationPanel"
                 >
                   <template #icon>
                     <i class="i-carbon-location" />
                   </template>
-                  {{ $t('chat.member-location') }}
+                  <span class="max-md:hidden">{{ $t('chat.member-location') }}</span>
                 </UiButton>
                 <UiButton
                   v-if="selectedGroupId !== undefined && !isSelectedSessionUnavailable"
                   variant="text"
+                  :aria-label="t('group.settings.title')"
+                  :title="t('group.settings.title')"
                   @click="showGroupSettingsPanel = !showGroupSettingsPanel"
                 >
                   <template #icon>
                     <i class="i-carbon-overflow-menu-vertical" />
                   </template>
-                  {{ t('group.settings.title') }}
+                  <span class="max-md:hidden">{{ t('group.settings.title') }}</span>
                 </UiButton>
               </template>
             </WlChatPanel>
