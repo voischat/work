@@ -12,7 +12,7 @@ const { t } = useI18n()
 
 const router = useRouter()
 function back() {
-  router.push('/contact/org')
+  router.push('/')
 }
 </script>
 

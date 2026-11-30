@@ -5,10 +5,12 @@ import { watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useSelfInfoStore } from '~/stores/selfInfo'
-import EditCorpModal from './components/EditCorpModal.vue'
+import EditCorpModal from './contact/components/EditCorpModal.vue'
 
 definePage({
-  alias: ['/'],
+  meta: {
+    name: 'corp-info',
+  },
 })
 
 const router = useRouter()
@@ -26,7 +28,7 @@ const selfInfoStore = useSelfInfoStore()
 </script>
 
 <template>
-  <UiPageHeader :title="$t('corp-info')" @back="$router.back">
+  <UiPageHeader :show-back="false" :title="$t('corp-info')">
     <div>
       <UiEmpty v-if="!corp" />
       <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>

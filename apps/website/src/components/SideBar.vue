@@ -110,7 +110,7 @@ function goTo(path: string) {
             v-bind="triggerProps"
             type="button"
             class="w-full cursor-pointer bg-transparent text-left text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between"
-            @click="goTo('/contact/org')"
+            @click="goTo('/')"
           >
             <div flex gap-2 items-center>
               <UiImage width="40" height="40" :src="corp.avatar" rounded-full size-10 />
@@ -154,7 +154,7 @@ function goTo(path: string) {
           />
         </div>
       </UiPopover>
-      <UiMenuItem key="/contact/org" value="/contact/org">
+      <UiMenuItem key="/" value="/">
         {{ $t('home') }}
       </UiMenuItem>
       <UiSubMenu v-for="{ name, submenu } in menu" :key="name" :value="name">

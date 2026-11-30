@@ -8,16 +8,16 @@ const { t } = useI18n()
 
 const tabs = computed(() => [
   {
-    to: '/contact/org',
+    to: '/',
     label: t('home'),
     icon: 'i-carbon-home',
-    active: route.path === '/contact/org',
+    active: route.path === '/',
   },
   {
     to: '/contact',
     label: t('menu.contact'),
     icon: 'i-carbon-user-multiple',
-    active: route.path.startsWith('/contact') && route.path !== '/contact/org',
+    active: route.path.startsWith('/contact'),
   },
   {
     to: '/workbench',

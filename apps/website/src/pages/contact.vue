@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 const menus = reactive({
-  '/contact/org': 'corp-info',
   '/contact/group': 'submenu.group-manage',
   '/contact/dept': 'submenu.dept-manage',
   '/contact/member': 'submenu.member-manage',
