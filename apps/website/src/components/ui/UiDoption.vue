@@ -19,9 +19,16 @@ const dropdown = inject(dropdownKey, undefined)
 
 const closeOnSelect = computed(() => dropdown?.hideOnSelect.value ?? true)
 
+const typeClass = computed(() => ({
+  normal: '',
+  warning: 'ui-doption-warning',
+  danger: 'ui-doption-danger',
+  success: 'ui-doption-success',
+} as const)[props.type])
+
 const classes = computed(() => [
   'ui-doption',
-  `ui-doption-${props.type}`,
+  typeClass.value,
   props.disabled && 'ui-doption-disabled',
 ])
 
@@ -43,47 +50,3 @@ function onSelect(event: Event) {
     <slot />
   </MenuItem>
 </template>
-
-<style>
-.ui-doption {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 5px 16px;
-  color: var(--ui-color-text-1);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 22px;
-  white-space: nowrap;
-  text-align: left;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.ui-doption[data-highlighted] {
-  background: var(--ui-color-fill-2);
-}
-
-.ui-doption-disabled {
-  color: var(--ui-color-text-4);
-  cursor: not-allowed;
-}
-
-.ui-doption-disabled:hover {
-  background: none;
-}
-
-.ui-doption-warning {
-  color: var(--ui-color-warning);
-}
-
-.ui-doption-danger {
-  color: var(--ui-color-danger);
-}
-
-.ui-doption-success {
-  color: var(--ui-color-success);
-}
-</style>

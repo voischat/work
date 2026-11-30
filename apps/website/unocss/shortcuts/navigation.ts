@@ -1,1 +1,19 @@
-export const navigationShortcuts: [string, string][] = []
+export const navigationShortcuts: [string, string][] = [
+  ['ui-tabs', 'w-full'],
+  ['ui-tabs-header', 'flex border-b border-b-[var(--ui-color-border-2)] max-[767.98px]:overflow-x-auto max-[767.98px]:[scrollbar-width:none] max-[767.98px]:[&::-webkit-scrollbar]:hidden'],
+  ['ui-tabs-tab', 'relative py-[8px] mr-[24px] text-[var(--ui-color-text-2)] [font-family:inherit] text-[14px] leading-[22px] whitespace-nowrap bg-transparent border-0 cursor-pointer hover:text-[var(--ui-color-text-1)] [&[data-selected]]:text-[var(--ui-color-primary)]! [&[data-selected]]:font-medium [&[data-selected]]:after:absolute [&[data-selected]]:after:right-0 [&[data-selected]]:after:bottom-[-1px] [&[data-selected]]:after:left-0 [&[data-selected]]:after:h-[2px] [&[data-selected]]:after:bg-[var(--ui-color-primary)] [&[data-selected]]:after:content-[""] max-[767.98px]:py-[10px] max-[767.98px]:mr-[20px]'],
+  ['ui-tabs-body', 'pt-[16px]'],
+  ['ui-menu', 'box-border w-full h-full px-[8px] overflow-y-auto text-[14px] leading-[1.5715]'],
+  ['ui-menu-item', '[&:focus-visible_.ui-menu-item-label]:[outline:2px_solid_var(--ui-color-primary)] [&:focus-visible_.ui-menu-item-label]:[outline-offset:-2px]'],
+  ['ui-menu-item-label', 'flex items-center box-border w-full h-[40px] px-[16px] overflow-hidden text-[var(--ui-color-text-2)] text-[14px] rounded-[var(--ui-radius-sm)] cursor-pointer [transition:background-color_0.2s_cubic-bezier(0,0,1,1),color_0.2s_cubic-bezier(0,0,1,1)] hover:bg-[var(--ui-color-fill-2)] [&[data-current]]:text-[var(--ui-color-primary)] [&[data-current]]:font-medium [&[data-current]]:bg-[var(--ui-color-fill-2)] [&[data-disabled]]:text-[var(--ui-color-text-4)]! [&[data-disabled]]:bg-transparent! [&[data-disabled]]:cursor-not-allowed!'],
+  ['ui-sub-menu-title', 'flex items-center justify-between box-border w-full h-[40px] px-[16px] text-[var(--ui-color-text-2)] text-[14px] rounded-[var(--ui-radius-sm)] cursor-pointer hover:bg-[var(--ui-color-fill-2)]'],
+  ['ui-sub-menu-label', 'flex-1 min-w-0 overflow-hidden whitespace-nowrap text-ellipsis'],
+  ['ui-sub-menu-arrow', 'inline-flex flex-none items-center justify-center w-[12px] h-[12px] ml-[8px] text-[var(--ui-color-text-3)] text-[12px] [transition:transform_0.2s_ease] [&[data-expanded]]:[transform:rotate(180deg)]'],
+  ['ui-sub-menu-content', 'pl-[20px]'],
+  ['ui-dropdown', 'box-border min-w-[100px] p-[4px_0] bg-[var(--ui-color-bg-1)] border border-[var(--ui-color-fill-3)] rounded-[var(--ui-radius-md)] shadow-[0_4px_10px_rgb(0_0_0_/_10%)]'],
+  ['ui-dropdown-scroll', 'max-h-[260px] overflow-y-auto'],
+  ['ui-doption', 'flex items-center box-border w-full px-[16px] py-[5px] text-[var(--ui-color-text-1)] font-[inherit] text-[14px] leading-[22px] whitespace-nowrap text-left bg-transparent border-0 cursor-pointer [&[data-highlighted]]:bg-[var(--ui-color-fill-2)] [&[data-disabled]]:text-[var(--ui-color-text-4)] [&[data-disabled]]:cursor-not-allowed [&[data-disabled]:hover]:bg-transparent'],
+  ['ui-doption-warning', 'text-[var(--ui-color-warning)]'],
+  ['ui-doption-danger', 'text-[var(--ui-color-danger)]'],
+  ['ui-doption-success', 'text-[var(--ui-color-success)]'],
+]

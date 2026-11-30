@@ -42,15 +42,3 @@ function onAction(value: string) {
     <slot />
   </Tree>
 </template>
-
-<style>
-.ui-menu {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 0 8px;
-  overflow-y: auto;
-  font-size: 14px;
-  line-height: 1.5715;
-}
-</style>
