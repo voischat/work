@@ -117,15 +117,25 @@ function triggerVideoPicker() {
     </Dropdown>
 
     <WLEmojiPicker class="wl-chat-composer__emoji" @select="emit('emoji-select', $event)" />
-    <input
-      :value="modelValue"
-      type="text"
-      :placeholder="t('chat.inputPlaceholder')"
-      class="wl-chat-composer__input min-w-0 px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-      :disabled="disabled"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-      @keyup.enter="emit('send')"
-    />
+    <div class="wl-chat-composer__field">
+      <input
+        :value="modelValue"
+        type="text"
+        :placeholder="t('chat.inputPlaceholder')"
+        class="wl-chat-composer__input min-w-0 pl-3 pr-12 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        :disabled="disabled"
+        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+        @keyup.enter="emit('send')"
+      />
+      <WlPttButton
+        class="wl-chat-composer__ptt"
+        :status="pttStatus"
+        size="md"
+        :disabled="disabled"
+        @start="emit('ptt-start')"
+        @stop="emit('ptt-stop')"
+      />
+    </div>
     <button
       type="button"
       class="wl-chat-composer__send-button wl-chat-composer__send"
@@ -137,14 +147,6 @@ function triggerVideoPicker() {
       <span class="wl-chat-composer__send-icon icon-[carbon--send-alt]" aria-hidden="true"></span>
       <span class="wl-chat-composer__send-text">{{ t('chat.send') }}</span>
     </button>
-    <WlPttButton
-      class="wl-chat-composer__ptt"
-      :status="pttStatus"
-      size="md"
-      :disabled="disabled"
-      @start="emit('ptt-start')"
-      @stop="emit('ptt-stop')"
-    />
     <input
       ref="imageInput"
       type="file"
@@ -173,8 +175,8 @@ function triggerVideoPicker() {
 <style scoped>
 .wl-chat-composer {
   display: grid;
-  grid-template-areas: 'plus emoji input send ptt';
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'plus emoji input send';
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   gap: 0.5rem;
   align-items: center;
 }
@@ -187,8 +189,15 @@ function triggerVideoPicker() {
   grid-area: emoji;
 }
 
-.wl-chat-composer__input {
+.wl-chat-composer__field {
+  position: relative;
+  display: flex;
   grid-area: input;
+  align-items: center;
+  min-width: 0;
+}
+
+.wl-chat-composer__input {
   width: 100%;
 }
 
@@ -206,7 +215,7 @@ function triggerVideoPicker() {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 36px;
   height: 40px;
   padding: 0;
 }
@@ -223,8 +232,12 @@ function triggerVideoPicker() {
 }
 
 .wl-chat-composer :deep(.wl-chat-composer__ptt) {
-  width: 40px;
-  height: 40px;
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
 }
 
 .wl-chat-composer :deep(.wl-chat-composer__ptt .wl-ptt-button__icon) {
@@ -273,7 +286,7 @@ function triggerVideoPicker() {
 
 @media (max-width: 767.98px) {
   .wl-chat-composer {
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
 
   .wl-chat-composer__send-button {
