@@ -17,15 +17,15 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 控制台 UI 全部使用 `src/components/ui` 下的 `Ui*` 组件和 `src/styles/tokens.css` 的 `--ui-*` 令牌。Arco Design Vue 已于 2026-11-29 完全移除，不要重新引入 Arco，也不要新增 `.arco-*` 选择器。
 
-- 规格来源：Arco 运行时计算样式已固化进 tokens 和组件 scoped CSS（32px 控件、2px 圆角、`#165DFF` 主色、Modal 垂直居中、水平表单标签列 100px）。
-- 桌面端按 1440×900 逐页和逐弹窗截图比对；SSIM 差异集中在文字抗锯齿、1px 边框和动态数据是可接受的，布局位移不可接受。
+- 规格来源：Arco 运行时计算样式已固化进 tokens 和 UnoCSS shortcuts（32px 控件、2px 圆角、`#165DFF` 主色、Modal 垂直居中、水平表单标签列 100px）。
+- 桌面端按 1440×900 逐页和逐弹窗截图；不追 1px 或动画时长完全一致，布局位移和横向溢出不可接受。
 - API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`），不要把 Arco 的 props 原样搬回新组件。
-- Scoped 样式会覆盖 UnoCSS 工具类（属性选择器提高特异性）。组件基础样式不要设置调用方需要覆盖的 `position`、`width`、`flex` 或 padding 工具类；需要时让工具类生效或在迁移时改成内联样式。
+- Ui 组件不使用 scoped 样式；调用方需要覆盖的布局属性不要写进组件基础 shortcut，交给调用点的 utility。
 - Vue scoped CSS 的 `:slotted()` 里不要用兄弟组合器（如 `:slotted(* + *)`），它会编译成非法选择器并在 lightningcss 压缩时失败；用 `:slotted(*:first-child)` 反向覆盖。
 - 行为层使用 Vercel UI SDK（`@ui-sdk/vue` + `@ui-sdk/core`，beta）：Button、Modal、Select、Toast、Popconfirm、Tabs、Switch、Checkbox、Radio、Dropdown、Tooltip、Popover、DatePicker、Input、FormItem、Upload、Resizable、Avatar、Carousel、AutoComplete、ImagePreview、Menu、SubMenu、Collapsible 已由 SDK parts/behaviors 驱动，外观仍由 `Ui*` + tokens 控制。改这些组件前读 `apps/website/node_modules/@ui-sdk/vue/docs/llms.txt` 和对应组件文档。
 - 弹层统一用 SDK parts：`UiPopover`（Popover）、`UiDropdown`（Menu）、`UiTooltip`（Tooltip）；`UiTrigger`/`usePopup` 已删除。触发器用 scoped slot 接收 `{ props }` 并绑定到原生 button 或组件，不要把 SDK Trigger 再包一层 button。
 - `UiDropdown` 的内容项是 `UiDoption` → SDK `MenuItem`；`hideOnSelect` 映射到 `closeOnSelect`。Popover 内容的自有背景/边框由调用点的 class 提供。
-- SDK 组件根为 fragment（Switch/Checkbox/Radio）时，父组件 scoped 的 `data-v` 不会落到根节点；这些 `Ui*` 的根样式保持 unscoped（类名唯一）。single-root 的 Tabs/Select 等仍可 scoped。
+- SDK 组件根可能是 fragment（Switch/Checkbox/Radio），所以 Ui 样式全部走全局 shortcut，依赖唯一 `ui-*` 类名，不依赖父组件 scoped `data-v`。
 - `UiDatePicker` 用 SDK DatePicker/Calendar；`CalendarDay` 渲染的是 `<td>`，样式写在 cell 和内部 label 上，不要按 button 写。`disabledDate` 会转成 SDK 的 ISO `unavailable` 谓词。
 - `UiInput` 用 SDK InputGroup/Input/InputClear；`InputClear` 的 `value-change` reason `clear-press` 驱动原有 `clear` 事件。`UiFormItem` 用 Field/FieldLabel/FieldError，UiForm 仍负责规则校验。
 - `UiUpload` 用 SDK FileInput/FileInputTrigger，`customRequest` 语义不变；触发器根是 SDK fragment，样式保持 unscoped。
@@ -56,8 +56,8 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 ## Mobile
 
-- 断点：`< 768px` 为手机。默认布局隐藏侧栏，导航栏出现菜单按钮，`SideBar` 进入抽屉；DataTable 切换为两列卡片；`UiModal` 全屏；表单标签上置、输入全宽；`UiSteps` 纵向；消息页单栏（会话列表/聊天二选一，带返回）；位置/群组设置面板以全屏覆盖层出现。
-- 桌面端 `>= 768px` 保持原样；移动改造后 1440×900 截图与改造前 SSIM 0.998 以上。
+- 断点：`< 768px` 为手机。默认布局隐藏侧栏，导航栏出现菜单按钮，`SideBar` 进入抽屉；DataTable 切换为两列卡片；`UiModal` 保持非全屏；表单标签上置、输入全宽；`UiSteps` 纵向；消息页单栏（会话列表/聊天二选一，带返回）；位置/群组设置面板以全屏覆盖层出现。
+- 桌面端 `>= 768px` 保持结构和可读性；视觉验证看布局、间距和控件尺寸，不追逐像素 SSIM。
 - 平板 768–1023 仍使用桌面壳与横向滚动表格，后续再扩到抽屉/卡片。
 - 新组件必须在 `< 768px` 下可用：不要在 scoped 样式里写死宽度；表单、弹窗、表格按上述行为适配。安全区使用 `env(safe-area-inset-*)`。
 - 手机列表卡片只展示可扫读字段；次要列用 `TableColumn.mobileHide` 隐藏，详情留在编辑弹窗。
@@ -71,7 +71,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。
 - 短表单 Modal 高度用 `fit-content`；重置密码等表单用 `UiInputPassword` 和 footer 取消/提交。
 - 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
-- `components/ui` 样式迁移到 `apps/website/unocss/shortcuts/{display,controls,overlay,navigation}.ts`，组件内不再保留 `<style>`。长度/字号用 px arbitrary value，根字号是 14px，`p-4`/`text-sm` 这类 rem 值会缩小规格；动态变体类必须写成静态 class map，UnoCSS 不扫描模板字符串。
+- `components/ui` 样式在 `apps/website/unocss/shortcuts/{display,controls,overlay,navigation}.ts`，组件内不再保留 `<style>`。`html` 根字号固定 16px 供 Uno rem 比例，`body` 仍用 `--ui-font-size:14px`；shortcut 只用标准 spacing、字号、圆角和断点（`p-4`、`text-sm`、`rounded-sm`、`max-md:`），不要用 px arbitrary value。颜色、阴影和尺寸令牌继续用 `var(--ui-*)`；动态变体类必须写成静态 class map，UnoCSS 不扫描模板字符串。
 - org 页头像用容器尺寸（class）控制，不再给 `UiImage` 传固定 width/height，否则移动端缩小会裁切内图。
 - 登录页 `.login-form-wrapper` 在手机端 `max-width:320px; margin-inline:auto`。
 - 添加群成员列表手机高度用 `calc(100dvh - 220px)`，最低 360px，不再用 `min-w-100` 固定 400px 宽。
