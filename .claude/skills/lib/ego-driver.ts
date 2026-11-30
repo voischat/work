@@ -205,7 +205,7 @@ export async function ensureLogin(
     const state = await pageState(page)
     if (state.form) {
       await loginHere(page, account, password)
-      await page.waitForFunction(() => location.hash === '#/' || location.hash.includes('#/contact/'), undefined, {
+      await page.waitForFunction(() => location.hash === '#/home' || location.hash.includes('#/contact/'), undefined, {
         timeout: 20000,
       })
       await page.waitForTimeout(settleMs) // let vip / self-info settle before asserting UI

@@ -20,15 +20,16 @@ declare module 'vue-router/auto-routes' {
   export interface RouteNamedMap {
     '/': RouteRecordInfo<'/', '/', Record<never, never>, Record<never, never>>,
     '/[...catch]': RouteRecordInfo<'/[...catch]', '/:catch(.*)', { catch: ParamValue<true> }, { catch: ParamValue<false> }>,
-    '/contact': RouteRecordInfo<'/contact', '/contact', Record<never, never>, Record<never, never>, '/contact/' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/legal' | '/contact/member-[[dept_id]]-[[dept_name]]'>,
+    '/contact': RouteRecordInfo<'/contact', '/contact', Record<never, never>, Record<never, never>, '/contact/' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/member-[[dept_id]]-[[dept_name]]'>,
     '/contact/': RouteRecordInfo<'/contact/', '/contact', Record<never, never>, Record<never, never>>,
     '/contact/dept': RouteRecordInfo<'/contact/dept', '/contact/dept', Record<never, never>, Record<never, never>>,
     '/contact/dept-[dept_id]-[dept_name]': RouteRecordInfo<'/contact/dept-[dept_id]-[dept_name]', '/contact/dept-:dept_id-:dept_name', { dept_id: ParamValue<true>, dept_name: ParamValue<true> }, { dept_id: ParamValue<false>, dept_name: ParamValue<false> }>,
     '/contact/group': RouteRecordInfo<'/contact/group', '/contact/group', Record<never, never>, Record<never, never>>,
     '/contact/group-[group_id]-[group_name]': RouteRecordInfo<'/contact/group-[group_id]-[group_name]', '/contact/group-:group_id-:group_name', { group_id: ParamValue<true>, group_name: ParamValue<true> }, { group_id: ParamValue<false>, group_name: ParamValue<false> }>,
-    '/contact/legal': RouteRecordInfo<'/contact/legal', '/contact/legal', Record<never, never>, Record<never, never>>,
     '/contact/member-[[dept_id]]-[[dept_name]]': RouteRecordInfo<'/contact/member-[[dept_id]]-[[dept_name]]', '/contact/member-:dept_id?-:dept_name?', { dept_id?: ParamValueZeroOrOne<true>, dept_name?: ParamValueZeroOrOne<true> }, { dept_id?: ParamValueZeroOrOne<false>, dept_name?: ParamValueZeroOrOne<false> }>,
     '/create-org': RouteRecordInfo<'/create-org', '/create-org', Record<never, never>, Record<never, never>>,
+    '/home/': RouteRecordInfo<'/home/', '/home', Record<never, never>, Record<never, never>>,
+    '/home/legal': RouteRecordInfo<'/home/legal', '/home/legal', Record<never, never>, Record<never, never>>,
     '/login/': RouteRecordInfo<'/login/', '/login', Record<never, never>, Record<never, never>>,
     '/message': RouteRecordInfo<'/message', '/message', Record<never, never>, Record<never, never>, '/message/[group_id]-[group_name]'>,
     '/message/[group_id]-[group_name]': RouteRecordInfo<'/message/[group_id]-[group_name]', '/message/:group_id-:group_name', { group_id: ParamValue<true>, group_name: ParamValue<true> }, { group_id: ParamValue<false>, group_name: ParamValue<false> }>,
@@ -64,7 +65,7 @@ declare module 'vue-router/auto-routes' {
       views: never
     }
     'src/pages/contact.vue': {
-      routes: '/contact' | '/contact/' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/legal' | '/contact/member-[[dept_id]]-[[dept_name]]'
+      routes: '/contact' | '/contact/' | '/contact/dept' | '/contact/dept-[dept_id]-[dept_name]' | '/contact/group' | '/contact/group-[group_id]-[group_name]' | '/contact/member-[[dept_id]]-[[dept_name]]'
       views: 'default'
     }
     'src/pages/contact/index.vue': {
@@ -87,16 +88,20 @@ declare module 'vue-router/auto-routes' {
       routes: '/contact/group-[group_id]-[group_name]'
       views: never
     }
-    'src/pages/contact/legal.vue': {
-      routes: '/contact/legal'
-      views: never
-    }
     'src/pages/contact/member-[[dept_id]]-[[dept_name]].vue': {
       routes: '/contact/member-[[dept_id]]-[[dept_name]]'
       views: never
     }
     'src/pages/create-org.vue': {
       routes: '/create-org'
+      views: never
+    }
+    'src/pages/home/index.vue': {
+      routes: '/home/'
+      views: never
+    }
+    'src/pages/home/legal.vue': {
+      routes: '/home/legal'
       views: never
     }
     'src/pages/login/index.vue': {

@@ -12,7 +12,7 @@ const route = useRoute()
 
 const gotoPath = typeof route.query.path === 'string'
   ? route.query.path
-  : '/'
+  : '/home'
 
 router.replace({ path: gotoPath })
 </script>

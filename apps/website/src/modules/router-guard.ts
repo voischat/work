@@ -14,7 +14,7 @@ export const install: UserModule = ({ app, router }) => {
     if (requiresAuth && !localStorage.getItem('token')) {
       next({ name: '/login/', replace: true })
     }
-    else if (!requiresAuth || to.path === '/') {
+    else if (!requiresAuth || to.path === '/home') {
       next()
     }
     else {
@@ -28,7 +28,7 @@ export const install: UserModule = ({ app, router }) => {
               : 'tooltips.vip-unsupported',
           ),
         )
-        next({ path: '/', replace: true })
+        next({ path: '/home', replace: true })
         return
       }
       next()

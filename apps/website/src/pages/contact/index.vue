@@ -21,11 +21,6 @@ const links = computed<SectionLink[]>(() => [
     label: t('submenu.member-manage'),
     icon: 'i-carbon-user-multiple',
   },
-  {
-    to: '/contact/legal',
-    label: t('org.auth'),
-    icon: 'i-carbon-certificate',
-  },
 ])
 </script>
 
