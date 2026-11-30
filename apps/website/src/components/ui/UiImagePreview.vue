@@ -29,7 +29,7 @@ function close() {
   <Dialog :open="modelValue" @open-change="onOpenChange">
     <DialogBackdrop class="ui-image-preview-mask" />
     <DialogContent
-      class="ui-image-preview"
+      class="ui-image-preview ui-image-preview-dialog"
       initial-focus="content"
       aria-label="Image preview"
       @click="close"
@@ -38,36 +38,3 @@ function close() {
     </DialogContent>
   </Dialog>
 </template>
-
-<style>
-.ui-image-preview-mask {
-  position: fixed;
-  inset: 0;
-  background: rgb(29 33 41 / 60%);
-  cursor: zoom-out;
-}
-
-.ui-image-preview[data-slot='dialog-content'] {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: var(--ui-z-modal);
-  width: fit-content;
-  height: fit-content;
-  max-width: 90vw;
-  max-height: 90vh;
-  margin: auto !important;
-  padding: 0;
-  overflow: visible;
-  background: transparent;
-  border: 0;
-  outline: none;
-  cursor: zoom-out;
-}
-
-.ui-image-preview-inner {
-  display: block;
-  max-width: 90vw;
-  max-height: 90vh;
-  object-fit: contain;
-}
-</style>

@@ -37,31 +37,3 @@ const style = computed(() => ({
     </AvatarFallback>
   </Avatar>
 </template>
-
-<style>
-.ui-avatar {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: #fff;
-  line-height: 1;
-  background: var(--ui-color-fill-4);
-  border-radius: var(--ui-radius-circle);
-}
-
-.ui-avatar-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ui-avatar-fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-</style>

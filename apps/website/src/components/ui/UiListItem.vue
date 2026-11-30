@@ -6,13 +6,3 @@
     <slot />
   </div>
 </template>
-
-<style scoped>
-.ui-list-item {
-  display: flex;
-  justify-content: space-between;
-  box-sizing: border-box;
-  width: 100%;
-  overflow: hidden;
-}
-</style>
