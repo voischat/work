@@ -50,6 +50,7 @@ declare module 'vue' {
     ResetSelfPasswordModal: typeof import('./components/ResetSelfPasswordModal.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SectionIndex: typeof import('./components/SectionIndex.vue')['default']
     SendSmsButton: typeof import('./components/SendSmsButton.vue')['default']
     SideBar: typeof import('./components/SideBar.vue')['default']
     TableActions: typeof import('./components/TableActions.vue')['default']
