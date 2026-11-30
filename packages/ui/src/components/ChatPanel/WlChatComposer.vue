@@ -215,13 +215,22 @@ function triggerVideoPicker() {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   padding: 0;
 }
 
 .wl-chat-composer__plus-button .icon-[carbon--add],
-.wl-chat-composer :deep(.emoji-trigger .icon-[carbon--face-neutral]),
+.wl-chat-composer :deep(.emoji-trigger .icon-[carbon--face-neutral]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 1;
+}
+
 .wl-chat-composer__send-icon {
   display: inline-flex;
   align-items: center;
