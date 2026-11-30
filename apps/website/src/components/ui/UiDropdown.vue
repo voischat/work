@@ -51,20 +51,3 @@ provide(dropdownKey, {
     </MenuContent>
   </Menu>
 </template>
-
-<style scoped>
-.ui-dropdown {
-  box-sizing: border-box;
-  min-width: 100px;
-  padding: 4px 0;
-  background: var(--ui-color-bg-1);
-  border: 1px solid var(--ui-color-fill-3);
-  border-radius: var(--ui-radius-md);
-  box-shadow: 0 4px 10px rgb(0 0 0 / 10%);
-}
-
-.ui-dropdown-scroll {
-  max-height: 260px;
-  overflow-y: auto;
-}
-</style>

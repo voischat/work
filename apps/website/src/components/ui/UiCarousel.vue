@@ -25,20 +25,3 @@ withDefaults(defineProps<{
     </CarouselViewport>
   </Carousel>
 </template>
-
-<style scoped>
-.ui-carousel {
-  width: 100%;
-  height: 100%;
-}
-
-.ui-carousel-viewport {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.ui-carousel-content {
-  height: 100%;
-}
-</style>
