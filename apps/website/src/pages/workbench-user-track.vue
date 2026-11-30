@@ -117,7 +117,7 @@ watch(map, (m) => {
 </script>
 
 <template>
-  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
+  <UiPageHeader :title="$t($route.meta.name || '')" flush @back="$router.back">
     <div class="track-layout flex h-full min-h-0">
       <div class="track-toolbar md:hidden">
         <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
