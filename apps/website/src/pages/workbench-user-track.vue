@@ -117,68 +117,70 @@ watch(map, (m) => {
 </script>
 
 <template>
-  <div class="track-layout flex h-full min-h-0">
-    <div class="track-toolbar md:hidden">
-      <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
-      <UiButton variant="outline" class="track-picker-trigger" @click="pickerOpen = true">
-        <template #icon>
-          <i class="i-carbon-user" />
-        </template>
-        <span class="truncate">{{ selectedLabel || t('select-member') }}</span>
-      </UiButton>
-    </div>
-    <aside class="track-aside min-h-0 shrink-0 flex-col border-neutral-200 bg-white">
-      <div class="border-b border-neutral-100 p-4">
-        <div class="mb-3 text-base font-medium">
-          {{ t('user-track') }}
-        </div>
-        <div class="flex gap-2">
-          <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
-        </div>
+  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
+    <div class="track-layout flex h-full min-h-0">
+      <div class="track-toolbar md:hidden">
+        <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
+        <UiButton variant="outline" class="track-picker-trigger" @click="pickerOpen = true">
+          <template #icon>
+            <i class="i-carbon-user" />
+          </template>
+          <span class="truncate">{{ selectedLabel || t('select-member') }}</span>
+        </UiButton>
       </div>
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <OrgTree v-model:selected="selectedOrgItems" select-mode="solo" />
-      </div>
-    </aside>
-    <div min-w-0 flex-1 of-hidden relative>
-      <MapStatusCapsule
-        ref="capsuleRef"
-        :state="fetchState"
-        :date="latestDate"
-        :error-message="error?.message"
-        :items="tracks"
-        :fields="trackFields"
-        :can-fetch="canFetch"
-        @focus="onFocusAllMarkers"
-        @refresh="() => refetch().then(() => toast.success(t('message.refresh-success')))"
-        @item-click="handleTrackClick"
-      />
-
-      <ElAmap :center="center" :zoom="zoom" relative h-full w-full @init="(m) => map = m">
-        <ElAmapLayerSatellite :visible="satelliteVisible" />
-
-        <ElAmapLoca>
-          <ElAmapLocaLine :visible="trackVisible" :source-data="trackFeatureCollection" :layer-style="layerStyle" />
-        </ElAmapLoca>
-
-        <MapTypeSwitcher v-model="satelliteVisible" />
-      </ElAmap>
-    </div>
-
-    <Teleport to="body">
-      <div v-if="pickerOpen" class="track-picker-root">
-        <header class="track-picker-header">
-          <span class="track-picker-title">{{ t('select-member') }}</span>
-          <button type="button" class="track-picker-close" @click="pickerOpen = false">
-            <i class="i-carbon-close" />
-          </button>
-        </header>
-        <div class="track-picker-body">
+      <aside class="track-aside min-h-0 shrink-0 flex-col border-neutral-200 bg-white">
+        <div class="border-b border-neutral-100 p-4">
+          <div class="mb-3 text-base font-medium">
+            {{ t('user-track') }}
+          </div>
+          <div class="flex gap-2">
+            <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
+          </div>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto">
           <OrgTree v-model:selected="selectedOrgItems" select-mode="solo" />
         </div>
+      </aside>
+      <div min-w-0 flex-1 of-hidden relative>
+        <MapStatusCapsule
+          ref="capsuleRef"
+          :state="fetchState"
+          :date="latestDate"
+          :error-message="error?.message"
+          :items="tracks"
+          :fields="trackFields"
+          :can-fetch="canFetch"
+          @focus="onFocusAllMarkers"
+          @refresh="() => refetch().then(() => toast.success(t('message.refresh-success')))"
+          @item-click="handleTrackClick"
+        />
+
+        <ElAmap :center="center" :zoom="zoom" relative h-full w-full @init="(m) => map = m">
+          <ElAmapLayerSatellite :visible="satelliteVisible" />
+
+          <ElAmapLoca>
+            <ElAmapLocaLine :visible="trackVisible" :source-data="trackFeatureCollection" :layer-style="layerStyle" />
+          </ElAmapLoca>
+
+          <MapTypeSwitcher v-model="satelliteVisible" />
+        </ElAmap>
       </div>
-    </Teleport>
-  </div>
+
+      <Teleport to="body">
+        <div v-if="pickerOpen" class="track-picker-root">
+          <header class="track-picker-header">
+            <span class="track-picker-title">{{ t('select-member') }}</span>
+            <button type="button" class="track-picker-close" @click="pickerOpen = false">
+              <i class="i-carbon-close" />
+            </button>
+          </header>
+          <div class="track-picker-body">
+            <OrgTree v-model:selected="selectedOrgItems" select-mode="solo" />
+          </div>
+        </div>
+      </Teleport>
+    </div>
+  </UiPageHeader>
 </template>
 
 <style scoped>

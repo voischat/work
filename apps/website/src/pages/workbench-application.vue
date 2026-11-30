@@ -98,8 +98,8 @@ function confirmDelete() {
 
 <template>
   <UiPageHeader
-    :show-back="false"
     :title="$t($route.meta.name || '')"
+    @back="$router.back"
   >
     <UiCard>
       <template #title>
