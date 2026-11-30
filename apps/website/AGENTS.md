@@ -70,7 +70,8 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
 - 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。
 - 短表单 Modal 高度用 `fit-content`；重置密码等表单用 `UiInputPassword` 和 footer 取消/提交。
-- 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。`src/components/ui` 的 token CSS 是设计系统实现，保留。
+- 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
+- `components/ui` 样式迁移到 `apps/website/unocss/shortcuts/{display,controls,overlay,navigation}.ts`，组件内不再保留 `<style>`。长度/字号用 px arbitrary value，根字号是 14px，`p-4`/`text-sm` 这类 rem 值会缩小规格；动态变体类必须写成静态 class map，UnoCSS 不扫描模板字符串。
 - org 页头像用容器尺寸（class）控制，不再给 `UiImage` 传固定 width/height，否则移动端缩小会裁切内图。
 - 登录页 `.login-form-wrapper` 在手机端 `max-width:320px; margin-inline:auto`。
 - 添加群成员列表手机高度用 `calc(100dvh - 220px)`，最低 360px，不再用 `min-w-100` 固定 400px 宽。

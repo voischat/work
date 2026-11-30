@@ -39,7 +39,9 @@ const effectiveAlign = computed(() => props.align ?? (props.direction === 'verti
 
 const classes = computed(() => [
   'ui-space',
-  `ui-space-${props.direction}`,
+  props.direction === 'vertical'
+    ? 'ui-space-vertical'
+    : 'ui-space-horizontal',
   props.wrap && 'ui-space-wrap',
 ])
 
@@ -54,31 +56,3 @@ const style = computed(() => ({
     <slot />
   </div>
 </template>
-
-<style scoped>
-.ui-space {
-  display: flex;
-}
-
-.ui-space > :slotted(*) {
-  flex: none;
-}
-
-.ui-space-vertical {
-  flex-direction: column;
-}
-
-.ui-space-wrap {
-  flex-wrap: wrap;
-}
-
-@media (max-width: 767.98px) {
-  .ui-space-horizontal {
-    flex-wrap: wrap;
-  }
-
-  .ui-space-horizontal > :slotted(*) {
-    flex: 0 1 auto;
-  }
-}
-</style>
