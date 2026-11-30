@@ -453,46 +453,41 @@ watch(
           <WlUnknownBubble v-else :msg="msg" :is-self="isSelf(msg)" :sender="getSender(msg)" />
         </div>
 
-        <div class="wl-msg__meta">
-          <div class="wl-msg__meta-clip">
-            <div class="wl-msg__meta-row" :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'">
-              <span v-if="!isSelf(msg)" class="min-w-0 truncate">{{ getSenderLabel(msg) }}</span>
-              <span class="shrink-0">{{ getMsgTime(msg) }}</span>
-              <span class="min-w-0 flex-1" />
-              <button
-                v-if="canShowWithdraw(msg)"
-                type="button"
-                class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-                :title="t('message.withdraw')"
-                @click.stop="emit('withdraw', msg)"
-              >
-                <span class="icon-[carbon--undo] size-4" />
-              </button>
-              <button
-                v-if="canShowForward(msg)"
-                type="button"
-                class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-                :title="t('message.forward')"
-                @click.stop="emit('forward', msg)"
-              >
-                <span class="icon-[carbon--share] size-4" />
-              </button>
-              <button
-                v-if="canShowCopy(msg)"
-                type="button"
-                class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-                :class="{ 'text-green-500': isCopied(msg) }"
-                :title="t('message.copy')"
-                @click.stop="handleCopyText(msg)"
-              >
-                <span
-                  :class="
-                    isCopied(msg) ? 'icon-[carbon--checkmark] size-4' : 'icon-[carbon--copy] size-4'
-                  "
-                />
-              </button>
-            </div>
-          </div>
+        <div class="wl-msg__meta" :class="isSelf(msg) ? 'flex-row-reverse' : 'flex-row'">
+          <span v-if="!isSelf(msg)" class="min-w-0 truncate">{{ getSenderLabel(msg) }}</span>
+          <span class="shrink-0">{{ getMsgTime(msg) }}</span>
+          <button
+            v-if="canShowWithdraw(msg)"
+            type="button"
+            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+            :title="t('message.withdraw')"
+            @click.stop="emit('withdraw', msg)"
+          >
+            <span class="icon-[carbon--undo] size-4" />
+          </button>
+          <button
+            v-if="canShowForward(msg)"
+            type="button"
+            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+            :title="t('message.forward')"
+            @click.stop="emit('forward', msg)"
+          >
+            <span class="icon-[carbon--share] size-4" />
+          </button>
+          <button
+            v-if="canShowCopy(msg)"
+            type="button"
+            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+            :class="{ 'text-green-500': isCopied(msg) }"
+            :title="t('message.copy')"
+            @click.stop="handleCopyText(msg)"
+          >
+            <span
+              :class="
+                isCopied(msg) ? 'icon-[carbon--checkmark] size-4' : 'icon-[carbon--copy] size-4'
+              "
+            />
+          </button>
         </div>
       </div>
 
@@ -545,43 +540,28 @@ watch(
 }
 
 .wl-msg__meta {
-  display: grid;
-  flex: none;
-  align-self: stretch;
-  grid-template-rows: 1fr;
-  max-width: 100%;
-  opacity: 1;
-  transition:
-    grid-template-rows 180ms ease-out,
-    opacity 120ms ease-out;
-}
-
-.wl-msg__meta-clip {
-  box-sizing: border-box;
-  overflow: hidden;
-  min-height: 0;
-}
-
-.wl-msg__meta-row {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
   height: 28px;
   font-size: 12px;
   line-height: 16px;
   color: #737373;
   white-space: nowrap;
+  opacity: 1;
+  transition: opacity 120ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .wl-msg__meta {
-    grid-template-rows: 0fr;
     opacity: 0;
   }
 
   .wl-msg__body:hover .wl-msg__meta,
   .wl-msg__body:focus-within .wl-msg__meta {
-    grid-template-rows: 1fr;
     opacity: 1;
   }
 }
