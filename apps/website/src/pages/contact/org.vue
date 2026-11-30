@@ -30,24 +30,14 @@ const selfInfoStore = useSelfInfoStore()
     <UiEmpty v-if="!corp" />
     <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
       <div class="border p-6 max-md:p-4">
-        <header class="flex justify-between max-md:flex-col max-md:gap-3">
-          <div flex>
-            <UiImage
-              height="70"
-              width="70"
-              :src="corp.avatar"
-              class="mr-4 rounded object-cover size-20 max-md:mr-3 max-md:size-14"
-            />
-
-            <div space-y-4>
-              <h1 dark:text-white flex gap-2>
-                <div>
-                  <div text-2xl font-semibold text-gray-800 flex="~ items-center" gap2>
-                    <span> {{ corp.name || 'Organization' }} </span>
-                  </div>
-                </div>
+        <header class="org-header">
+          <div class="org-identity">
+            <UiImage :src="corp.avatar" class="org-avatar" />
+            <div class="org-meta">
+              <h1 class="org-name">
+                {{ corp.name || 'Organization' }}
               </h1>
-              <div space-x-2>
+              <div class="org-badges">
                 <CertificationTag v-if="selfInfoStore.isOwner" show-full-status />
                 <UiTag>
                   {{ vip?.name }} <span v-if="vip?.level">({{ new Date(corp.vip_expired * 1000).toLocaleDateString() }})</span>
@@ -56,7 +46,7 @@ const selfInfoStore = useSelfInfoStore()
             </div>
           </div>
 
-          <UiSpace v-if="selfInfoStore.isOwner" class="max-md:w-full">
+          <UiSpace v-if="selfInfoStore.isOwner" class="org-actions">
             <EditCorpModal />
             <UiButton variant="primary" @click="$router.push('/contact/legal')">
               {{ $t('org.auth') }}
@@ -83,6 +73,97 @@ const selfInfoStore = useSelfInfoStore()
 </template>
 
 <style scoped>
+.org-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.org-identity {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.org-avatar {
+  flex: none;
+  width: 70px;
+  height: 70px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.org-avatar :deep(.ui-image-inner) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.org-meta {
+  min-width: 0;
+}
+
+.org-name {
+  margin: 0;
+  color: var(--ui-color-text-1);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+
+.org-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.org-actions {
+  flex: none;
+}
+
+@media (max-width: 767.98px) {
+  .org-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .org-identity {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .org-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+  }
+
+  .org-name {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .org-badges {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .org-actions {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .org-actions > :deep(*) {
+    flex: 1;
+  }
+}
+
 .org-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -32,6 +32,7 @@ const actionColumn = computed(() => props.columns.find(column => column.key === 
 const avatarColumn = computed(() => props.columns.find(column => column.key === 'avatar'))
 const primaryColumn = computed(() => props.columns.find(column => column.key === 'name' || column.key === 'title'))
 const stateColumn = computed(() => props.columns.find(column => column.key === 'state'))
+const filterColumns = computed(() => props.columns.filter(column => Boolean(column.filter)))
 const cardColumns = computed(() => props.columns.filter(column =>
   column !== actionColumn.value
   && column !== avatarColumn.value
@@ -162,6 +163,21 @@ function onCardClick(row: Row, event: MouseEvent): void {
 
 <template>
   <div class="data-table w-full">
+    <div v-if="isMobile && filterColumns.length" class="data-table-mobile-filters">
+      <button
+        v-for="column in filterColumns" :key="column.key"
+        type="button"
+        class="data-table-filter data-table-mobile-filter"
+        :class="{ 'data-table-filter-active': isFilterActive(column.key) }"
+        :aria-expanded="popup?.key === column.key"
+        :aria-label="column.title"
+        @click.stop="openFilter(column.key, $event)"
+      >
+        <i class="i-carbon-filter" />
+        <span>{{ column.title }}</span>
+        <i v-if="isFilterActive(column.key)" class="i-carbon-checkmark" />
+      </button>
+    </div>
     <div v-if="isMobile" class="data-table-cards">
       <div v-if="!visibleRows.length" class="data-table-card-empty">
         <i class="i-carbon-data-table" />
@@ -190,17 +206,6 @@ function onCardClick(row: Row, event: MouseEvent): void {
           <div v-for="column in cardColumns" :key="column.key" class="data-table-card-field">
             <div class="data-table-card-label">
               <span>{{ column.title }}</span>
-              <button
-                v-if="column.filter"
-                type="button"
-                class="data-table-filter data-table-card-filter"
-                :class="{ 'data-table-filter-active': isFilterActive(column.key) }"
-                :aria-expanded="popup?.key === column.key"
-                :aria-label="column.title"
-                @click.stop="openFilter(column.key, $event)"
-              >
-                <i class="i-carbon-filter" />
-              </button>
             </div>
             <div class="data-table-card-value">
               <slot :name="`cell-${column.key}`" :record="row" :index="index">
@@ -389,6 +394,32 @@ function onCardClick(row: Row, event: MouseEvent): void {
   display: none;
 }
 
+.data-table-mobile-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.data-table-mobile-filter {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  color: #4e5969;
+  font-size: 13px;
+  background: #f7f8fa;
+  border: 1px solid #e5e6eb;
+  border-radius: 16px;
+}
+
+.data-table-mobile-filter.data-table-filter-active {
+  color: var(--ui-color-primary);
+  background: #e8f3ff;
+  border-color: var(--ui-color-primary);
+}
+
 .data-table-cards {
   display: flex;
   flex-direction: column;
@@ -506,6 +537,11 @@ function onCardClick(row: Row, event: MouseEvent): void {
 @media (max-width: 767.98px) {
   .data-table-pager {
     justify-content: center;
+  }
+
+  .data-table-card-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 }
 </style>

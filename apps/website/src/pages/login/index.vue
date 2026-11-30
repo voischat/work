@@ -346,6 +346,12 @@ const loginBySms = handleSmsLogin((values: any) => {
 
 <style scoped>
 @media (max-width: 767.98px) {
+  .login-form-wrapper {
+    width: 100%;
+    max-width: 320px;
+    margin-inline: auto;
+  }
+
   .login-brand {
     display: none;
   }
