@@ -86,14 +86,11 @@ $inspect(data)
 </script>
 
 <template>
-  <div h-full grid="~ rows-[min-content_1fr]">
-    <header flex items-center gap4 p-4 dark:bg-dark-300>
-      <h1 class="text-2xl font-bold">
-        {{ route.params.group_name }}
-      </h1>
+  <UiPageHeader :title="route.params.group_name" @back="$router.back">
+    <template #extra>
       <UiDatePicker v-model="date" />
-    </header>
-    <div relative of-scroll>
+    </template>
+    <div relative of-scroll h-full>
       <UiEmpty v-if="!data?.pages.length || !Object.keys(users).length" absolute position-center />
       <ul
         v-else
@@ -131,7 +128,7 @@ $inspect(data)
         <UiBackTop target-container="#message-list" absolute :visible-height="0" />
       </ul>
     </div>
-  </div>
+  </UiPageHeader>
 </template>
 
 <style scoped>

@@ -26,50 +26,52 @@ const selfInfoStore = useSelfInfoStore()
 </script>
 
 <template>
-  <div p4>
-    <UiEmpty v-if="!corp" />
-    <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
-      <div class="border p-6 max-md:p-4">
-        <header class="org-header">
-          <div class="org-identity">
-            <UiImage :src="corp.avatar" class="org-avatar" />
-            <div class="org-meta">
-              <h1 class="org-name">
-                {{ corp.name || 'Organization' }}
-              </h1>
-              <div class="org-badges">
-                <CertificationTag v-if="selfInfoStore.isOwner" show-full-status />
-                <UiTag>
-                  {{ vip?.name }} <span v-if="vip?.level">({{ new Date(corp.vip_expired * 1000).toLocaleDateString() }})</span>
-                </UiTag>
+  <UiPageHeader :title="$t('corp-info')" @back="$router.back">
+    <div>
+      <UiEmpty v-if="!corp" />
+      <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
+        <div class="border p-6 max-md:p-4">
+          <header class="org-header">
+            <div class="org-identity">
+              <UiImage :src="corp.avatar" class="org-avatar" />
+              <div class="org-meta">
+                <h1 class="org-name">
+                  {{ corp.name || 'Organization' }}
+                </h1>
+                <div class="org-badges">
+                  <CertificationTag v-if="selfInfoStore.isOwner" show-full-status />
+                  <UiTag>
+                    {{ vip?.name }} <span v-if="vip?.level">({{ new Date(corp.vip_expired * 1000).toLocaleDateString() }})</span>
+                  </UiTag>
+                </div>
               </div>
             </div>
-          </div>
 
-          <UiSpace v-if="selfInfoStore.isOwner" class="org-actions">
-            <EditCorpModal />
-            <UiButton variant="primary" @click="$router.push('/contact/legal')">
-              {{ $t('org.auth') }}
-            </UiButton>
-          </UiSpace>
-        </header>
-      </div>
-      <div class="org-stats" my4 gap-2>
-        <RouterLink to="/contact/member" border rounded-lg p4>
-          <UiStatistic :title="$t('member-count') " :value="corp.member_cnt" show-group-separator />
-        </RouterLink>
-        <RouterLink to="/contact/dept" border rounded-lg p4>
-          <UiStatistic :title="$t('dept-count') " :value="corp.dept_cnt" show-group-separator />
-        </RouterLink>
-        <RouterLink to="/contact/group" border rounded-lg p4>
-          <UiStatistic :title="$t('group-count')" :value="corp.group_cnt" show-group-separator />
-        </RouterLink>
-        <RouterLink to="/contact/member" border rounded-lg p4>
-          <UiStatistic :title="$t('device-count')" :value="corp.device_cnt" show-group-separator />
-        </RouterLink>
+            <UiSpace v-if="selfInfoStore.isOwner" class="org-actions">
+              <EditCorpModal />
+              <UiButton variant="primary" @click="$router.push('/contact/legal')">
+                {{ $t('org.auth') }}
+              </UiButton>
+            </UiSpace>
+          </header>
+        </div>
+        <div class="org-stats" my4 gap-2>
+          <RouterLink to="/contact/member" border rounded-lg p4>
+            <UiStatistic :title="$t('member-count') " :value="corp.member_cnt" show-group-separator />
+          </RouterLink>
+          <RouterLink to="/contact/dept" border rounded-lg p4>
+            <UiStatistic :title="$t('dept-count') " :value="corp.dept_cnt" show-group-separator />
+          </RouterLink>
+          <RouterLink to="/contact/group" border rounded-lg p4>
+            <UiStatistic :title="$t('group-count')" :value="corp.group_cnt" show-group-separator />
+          </RouterLink>
+          <RouterLink to="/contact/member" border rounded-lg p4>
+            <UiStatistic :title="$t('device-count')" :value="corp.device_cnt" show-group-separator />
+          </RouterLink>
+        </div>
       </div>
     </div>
-  </div>
+  </UiPageHeader>
 </template>
 
 <style scoped>

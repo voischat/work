@@ -132,7 +132,7 @@ async function handleSendMessage(member: Member) {
 </script>
 
 <template>
-  <UiPageHeader :show-back="false" :title="$t($route.meta.name || '')">
+  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
     <UiCard>
       <template #title>
         <TableToolbar>

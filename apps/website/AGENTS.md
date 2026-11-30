@@ -65,7 +65,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - `router-guard` 不再按 UA 跳 `/mobile`；`/mobile` 仍是 App 下载页。
 - 移动验证：ego-browser 设 `390×844`、`mobile: true`，逐页检查 `document.documentElement.scrollWidth <= innerWidth`，并走登录、表格筛选/编辑、抽屉导航、消息会话、文件/位置面板。
 - 手机端有 `MobileTabBar` 三个主路由（主页/通讯录/工作台），它是布局 grid 的底行，不是 fixed 覆盖；`app-content` 高度自动减去 tabbar。通讯录、工作台 tab 进入 `/contact`、`/workbench` 根页，根页用 `SectionIndex` 两列卡片跳转子页面。
-- 工作台子页的返回放在页面级 `UiPageHeader`，与通讯录子页一致；不要在 Navbar 放 route back。
+- 所有嵌套子路由的返回放在页面级 `UiPageHeader`，与通讯录子页一致；section 根页（`/contact`、`/workbench`、`/message`）不放 back，不要在 Navbar 放 route back。
 - 手机端 `UiModal` 不再是全屏：宽度 `100vw - 32px`、最大高度 `100dvh - 64px`、圆角居中；不要再改回 `100dvh`。
 - `UiModal` 不要用 `data-starting-style` 隐藏内容：`ModalTrigger` 用 `v-if` 挂载已打开的 modal 时起始态不会移除；只保留 `data-ending-style` 的退场。
 - 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
