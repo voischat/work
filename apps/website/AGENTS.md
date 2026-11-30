@@ -22,7 +22,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`），不要把 Arco 的 props 原样搬回新组件。
 - Scoped 样式会覆盖 UnoCSS 工具类（属性选择器提高特异性）。组件基础样式不要设置调用方需要覆盖的 `position`、`width`、`flex` 或 padding 工具类；需要时让工具类生效或在迁移时改成内联样式。
 - Vue scoped CSS 的 `:slotted()` 里不要用兄弟组合器（如 `:slotted(* + *)`），它会编译成非法选择器并在 lightningcss 压缩时失败；用 `:slotted(*:first-child)` 反向覆盖。
-- 行为层使用 Vercel UI SDK（`@ui-sdk/vue` + `@ui-sdk/core`，beta）：Button、Modal、Select、Toast、Popconfirm、Tabs、Switch、Checkbox、Radio、Dropdown、Tooltip、Popover、DatePicker、Input、FormItem、Upload、Resizable、Avatar、Carousel、AutoComplete、ImagePreview、SubMenu 已由 SDK parts/behaviors 驱动，外观仍由 `Ui*` + tokens 控制。改这些组件前读 `apps/website/node_modules/@ui-sdk/vue/docs/llms.txt` 和对应组件文档。
+- 行为层使用 Vercel UI SDK（`@ui-sdk/vue` + `@ui-sdk/core`，beta）：Button、Modal、Select、Toast、Popconfirm、Tabs、Switch、Checkbox、Radio、Dropdown、Tooltip、Popover、DatePicker、Input、FormItem、Upload、Resizable、Avatar、Carousel、AutoComplete、ImagePreview、Menu、SubMenu、Collapsible 已由 SDK parts/behaviors 驱动，外观仍由 `Ui*` + tokens 控制。改这些组件前读 `apps/website/node_modules/@ui-sdk/vue/docs/llms.txt` 和对应组件文档。
 - 弹层统一用 SDK parts：`UiPopover`（Popover）、`UiDropdown`（Menu）、`UiTooltip`（Tooltip）；`UiTrigger`/`usePopup` 已删除。触发器用 scoped slot 接收 `{ props }` 并绑定到原生 button 或组件，不要把 SDK Trigger 再包一层 button。
 - `UiDropdown` 的内容项是 `UiDoption` → SDK `MenuItem`；`hideOnSelect` 映射到 `closeOnSelect`。Popover 内容的自有背景/边框由调用点的 class 提供。
 - SDK 组件根为 fragment（Switch/Checkbox/Radio）时，父组件 scoped 的 `data-v` 不会落到根节点；这些 `Ui*` 的根样式保持 unscoped（类名唯一）。single-root 的 Tabs/Select 等仍可 scoped。
@@ -30,7 +30,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - `UiInput` 用 SDK InputGroup/Input/InputClear；`InputClear` 的 `value-change` reason `clear-press` 驱动原有 `clear` 事件。`UiFormItem` 用 Field/FieldLabel/FieldError，UiForm 仍负责规则校验。
 - `UiUpload` 用 SDK FileInput/FileInputTrigger，`customRequest` 语义不变；触发器根是 SDK fragment，样式保持 unscoped。
 - 消息页用 SDK Resizable 组替代 `UiResizeBox`；layout 是受控百分比，`min-size`/`max-size` 要写 `"320px"` 字符串，数字会被当成百分比。
-- `UiSubMenu` 用 SDK Collapsible；`UiMenu`/`UiMenuItem` 仍是侧栏导航布局（SDK 没有 inline sidebar menu 对应物）。
+- 侧栏 `UiMenu`/`UiMenuItem`/`UiSubMenu` 用 SDK Tree/TreeItem/TreeGroup；Tree 是 inline 导航树，SubMenu 的展开由 Tree 管。TreeGroup 需要 keep-mounted，current/expanded 才能识别隐藏子项。
 - `UiImagePreview` 用 SDK Dialog，图片预览进入 top layer。
 - `UiAutoComplete` 用 SDK Autocomplete，并按可见数据本地过滤，避免空列表弹层。
 - `UiCarousel` 用 SDK Carousel 的滑动/自动播放；`UiAvatar` 用 Avatar 的加载/fallback 状态。

@@ -1,37 +1,49 @@
 <script setup lang="ts">
-import { provide } from 'vue'
-import { menuKey } from './menu'
+import { Tree } from '@ui-sdk/vue/tree'
+import { shallowRef, watch } from 'vue'
 
 const props = withDefaults(defineProps<{
   selectedKeys?: string[]
-  autoOpen?: boolean
+  expandedKeys?: string[]
 }>(), {
   selectedKeys: () => [],
-  autoOpen: false,
+  expandedKeys: () => [],
 })
 
 const emit = defineEmits<{
   menuItemClick: [key: string]
 }>()
 
-function select(key: string) {
-  emit('menuItemClick', key)
+const expanded = shallowRef<string[]>([...props.expandedKeys])
+
+watch(() => props.expandedKeys, (value) => {
+  expanded.value = [...value]
+})
+
+function onExpandedChange(value: string[]) {
+  expanded.value = value
 }
 
-provide(menuKey, {
-  selectedKeys: () => props.selectedKeys,
-  select,
-  autoOpen: props.autoOpen,
-})
+function onAction(value: string) {
+  if (value.startsWith('/'))
+    emit('menuItemClick', value)
+}
 </script>
 
 <template>
-  <div class="ui-menu">
+  <Tree
+    class="ui-menu"
+    aria-label="Main navigation"
+    :current="selectedKeys[0] ?? null"
+    :expanded="expanded"
+    @expanded-change="onExpandedChange"
+    @action="onAction"
+  >
     <slot />
-  </div>
+  </Tree>
 </template>
 
-<style scoped>
+<style>
 .ui-menu {
   box-sizing: border-box;
   width: 100%;

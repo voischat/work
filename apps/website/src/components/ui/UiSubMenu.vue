@@ -1,30 +1,28 @@
 <script setup lang="ts">
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/vue/collapsible'
-import { inject } from 'vue'
-import { menuKey } from './menu'
+import { TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/vue/tree'
 
-const menu = inject(menuKey, undefined)
+const props = withDefaults(defineProps<{
+  value: string
+}>(), {})
 </script>
 
 <template>
-  <Collapsible class="ui-sub-menu" :default-open="menu?.autoOpen ?? false">
-    <CollapsibleTrigger class="ui-sub-menu-title">
+  <TreeItem :value="props.value" branch class="ui-sub-menu">
+    <TreeItemLabel class="ui-sub-menu-title">
       <span class="ui-sub-menu-label">
         <slot name="title" />
       </span>
-      <i class="ui-sub-menu-arrow i-carbon-chevron-down" />
-    </CollapsibleTrigger>
-    <CollapsiblePanel class="ui-sub-menu-content">
+      <TreeItemIndicator class="ui-sub-menu-arrow">
+        <i class="i-carbon-chevron-down" />
+      </TreeItemIndicator>
+    </TreeItemLabel>
+    <TreeGroup keep-mounted class="ui-sub-menu-content">
       <slot />
-    </CollapsiblePanel>
-  </Collapsible>
+    </TreeGroup>
+  </TreeItem>
 </template>
 
-<style scoped>
-.ui-sub-menu {
-  width: 100%;
-}
-
+<style>
 .ui-sub-menu-title {
   display: flex;
   align-items: center;
@@ -34,11 +32,7 @@ const menu = inject(menuKey, undefined)
   height: 40px;
   padding: 0 16px;
   color: var(--ui-color-text-2);
-  font-family: inherit;
   font-size: 14px;
-  text-align: left;
-  background: none;
-  border: 0;
   border-radius: var(--ui-radius-sm);
   cursor: pointer;
 }
@@ -56,15 +50,19 @@ const menu = inject(menuKey, undefined)
 }
 
 .ui-sub-menu-arrow {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
   margin-left: 8px;
   color: var(--ui-color-text-3);
   font-size: 12px;
   transition: transform 0.2s ease;
 }
 
-.ui-sub-menu-title[data-open] .ui-sub-menu-arrow,
-.ui-sub-menu-title[data-state='open'] .ui-sub-menu-arrow {
+.ui-sub-menu-arrow[data-expanded] {
   transform: rotate(180deg);
 }
 
