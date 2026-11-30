@@ -58,7 +58,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
 <template>
   <ModalTrigger v-model:open="open" :trigger="{ variant: 'primary' }" :title=" t('button.add-group-member') ">
     <template #content>
-      <div class="min-w-100 min-h-80 max-h-[60vh] overflow-y-auto p-4">
+      <div class="group-member-picker">
         <OrgTree
           v-model:selected="selectedMembers"
           class="rounded border border-neutral-200"
@@ -82,3 +82,21 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
     </template>
   </ModalTrigger>
 </template>
+
+<style scoped>
+.group-member-picker {
+  box-sizing: border-box;
+  width: 100%;
+  height: min(60vh, 520px);
+  min-height: 320px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+@media (max-width: 767.98px) {
+  .group-member-picker {
+    height: calc(100dvh - 220px);
+    min-height: 360px;
+  }
+}
+</style>

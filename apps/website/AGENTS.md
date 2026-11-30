@@ -64,6 +64,13 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - UnoCSS 的 `md:` 变体与同属性基础类冲突时可能被基础类覆盖（`hidden md:flex`、`flex-col md:flex-row` 都遇到过）。关键布局用显式 `@media (min-width: 768px)`，不要依赖工具类产出顺序。
 - `router-guard` 不再按 UA 跳 `/mobile`；`/mobile` 仍是 App 下载页。
 - 移动验证：ego-browser 设 `390×844`、`mobile: true`，逐页检查 `document.documentElement.scrollWidth <= innerWidth`，并走登录、表格筛选/编辑、抽屉导航、消息会话、文件/位置面板。
+- 手机端有 `MobileTabBar` 四个主路由（主页/通讯录/消息/工作台），它是布局 grid 的底行，不是 fixed 覆盖；`app-content` 高度自动减去 tabbar。
+- 手机端 `UiModal` 不再是全屏：宽度 `100vw - 32px`、最大高度 `100dvh - 64px`、圆角居中；不要再改回 `100dvh`。
+- `UiModal` 不要用 `data-starting-style` 隐藏内容：`ModalTrigger` 用 `v-if` 挂载已打开的 modal 时起始态不会移除；只保留 `data-ending-style` 的退场。
+- 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
+- org 页头像用容器尺寸（class）控制，不再给 `UiImage` 传固定 width/height，否则移动端缩小会裁切内图。
+- 登录页 `.login-form-wrapper` 在手机端 `max-width:320px; margin-inline:auto`。
+- 添加群成员列表手机高度用 `calc(100dvh - 220px)`，最低 360px，不再用 `min-w-100` 固定 400px 宽。
 
 ## Code Style
 

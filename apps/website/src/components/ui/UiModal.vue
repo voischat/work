@@ -76,7 +76,6 @@ function onOpenChange(open: boolean, details: { reason: string, cancel: () => vo
   transition: opacity 0.2s ease;
 }
 
-.ui-modal-mask[data-starting-style],
 .ui-modal-mask[data-ending-style] {
   opacity: 0;
 }
@@ -106,7 +105,6 @@ function onOpenChange(open: boolean, details: { reason: string, cancel: () => vo
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.ui-modal[data-starting-style],
 .ui-modal[data-ending-style] {
   opacity: 0;
   transform: translateY(-12px);
@@ -171,12 +169,12 @@ function onOpenChange(open: boolean, details: { reason: string, cancel: () => vo
 
 @media (max-width: 767.98px) {
   .ui-modal[data-slot='dialog-content'] {
-    width: 100% !important;
-    max-width: none;
-    max-height: none;
-    height: 100dvh;
-    margin: 0 !important;
-    border-radius: 0;
+    width: calc(100vw - 32px) !important;
+    max-width: 520px;
+    max-height: calc(100dvh - 64px);
+    height: auto;
+    margin: auto !important;
+    border-radius: var(--ui-radius-md);
   }
 
   .ui-modal-header {

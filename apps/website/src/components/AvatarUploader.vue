@@ -83,8 +83,8 @@ defineExpose({
         </div>
       </template>
     </UseImage>
-    <div v-else flex="~ center" rounded bg-gray:20 size-20>
-      <i i-carbon-add inline-block size-14 />
+    <div v-else class="avatar-upload-add">
+      <span class="avatar-upload-plus">+</span>
     </div>
   </div>
   <div v-else>
@@ -104,3 +104,23 @@ defineExpose({
     </div>
   </UiModal>
 </template>
+
+<style scoped>
+.avatar-upload-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  background: rgb(0 0 0 / 5%);
+  border-radius: var(--ui-radius-sm);
+}
+
+.avatar-upload-plus {
+  color: var(--ui-color-text-3);
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+</style>

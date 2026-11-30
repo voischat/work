@@ -12,7 +12,7 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div h-full grid="~ rows-[min-content_1fr]">
+  <div class="app-shell" h-full>
     <div>
       <Navbar show-menu @toggle-menu="drawerOpen = !drawerOpen" />
     </div>
@@ -38,6 +38,7 @@ watch(() => route.fullPath, () => {
         </template>
       </UiButton>
     </div>
+    <MobileTabBar />
 
     <Teleport to="body">
       <Transition name="drawer-fade">
@@ -63,6 +64,18 @@ watch(() => route.fullPath, () => {
 </template>
 
 <style scoped>
+.app-shell {
+  display: grid;
+  grid-template-rows: min-content minmax(0, 1fr);
+  height: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .app-shell {
+    grid-template-rows: min-content minmax(0, 1fr) auto;
+  }
+}
+
 .sidebar-toggle {
   width: 24px;
   height: 32px;

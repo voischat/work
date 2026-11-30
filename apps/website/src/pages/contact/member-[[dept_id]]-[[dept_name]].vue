@@ -135,17 +135,17 @@ async function handleSendMessage(member: Member) {
   <UiPageHeader :show-back="false" :title="$t($route.meta.name || '')">
     <UiCard>
       <template #title>
-        <UiSpace>
-          <CreateMemberModal />
-
-          <AddDeviceModal />
-
+        <div class="member-toolbar">
+          <div class="member-toolbar-actions">
+            <CreateMemberModal />
+            <AddDeviceModal />
+          </div>
           <UiInput
             v-model="filterInput" :maxlength="20" show-word-limit
             :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
-            w-100
+            class="member-search"
           />
-        </UiSpace>
+        </div>
       </template>
 
       <MemberTable
@@ -153,41 +153,61 @@ async function handleSendMessage(member: Member) {
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">
-          <UiButtonGroup>
-            <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
+          <div class="member-actions-desktop">
+            <UiButtonGroup>
+              <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
+                {{ t('edit') }}
+              </UiButton>
+
+              <UiDropdown
+                v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
+                :hide-on-select="false"
+              >
+                <template #trigger="{ props: triggerProps }">
+                  <UiButton v-bind="triggerProps">
+                    <template #icon>
+                      <i class="i-carbon-chevron-down" />
+                    </template>
+                  </UiButton>
+                </template>
+                <template #content>
+                  <div flex="~ col" p0>
+                    <UiDoption
+                      v-if="!selfInfoStore.isCurrentUser(record.user_id)"
+                      :disabled="startingSessionUserId === record.user_id"
+                      @click="handleSendMessage(record)"
+                    >
+                      {{ t('button.send-message') }}
+                    </UiDoption>
+                    <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isResetPasswordModalOpen = true">
+                      {{ t('reset-password.button') }}
+                    </UiDoption>
+                    <UiDoption v-if="record.type !== 255" type="warning" @click="selectedItem = record; isDeleteMemberModalOpen = true">
+                      {{ t('注销成员') }}
+                    </UiDoption>
+                  </div>
+                </template>
+              </UiDropdown>
+            </UiButtonGroup>
+          </div>
+          <div class="member-actions-mobile">
+            <UiButton size="small" @click="selectedItem = record; isEditMemberModalOpen = true">
               {{ t('edit') }}
             </UiButton>
-
-            <UiDropdown
-              v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
-              :hide-on-select="false"
+            <UiButton
+              v-if="!selfInfoStore.isCurrentUser(record.user_id)"
+              size="small" :loading="startingSessionUserId === record.user_id"
+              @click="handleSendMessage(record)"
             >
-              <template #trigger="{ props: triggerProps }">
-                <UiButton v-bind="triggerProps">
-                  <template #icon>
-                    <i class="i-carbon-chevron-down" />
-                  </template>
-                </UiButton>
-              </template>
-              <template #content>
-                <div flex="~ col" p0>
-                  <UiDoption
-                    v-if="!selfInfoStore.isCurrentUser(record.user_id)"
-                    :disabled="startingSessionUserId === record.user_id"
-                    @click="handleSendMessage(record)"
-                  >
-                    {{ t('button.send-message') }}
-                  </UiDoption>
-                  <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isResetPasswordModalOpen = true">
-                    {{ t('reset-password.button') }}
-                  </UiDoption>
-                  <UiDoption v-if="record.type !== 255" type="warning" @click="selectedItem = record; isDeleteMemberModalOpen = true">
-                    {{ t('注销成员') }}
-                  </UiDoption>
-                </div>
-              </template>
-            </UiDropdown>
-          </UiButtonGroup>
+              {{ t('button.send-message') }}
+            </UiButton>
+            <UiButton v-if="record.type !== 255" size="small" @click="selectedItem = record; isResetPasswordModalOpen = true">
+              {{ t('button.reset') }}
+            </UiButton>
+            <UiButton v-if="record.type !== 255" size="small" intent="danger" @click="selectedItem = record; isDeleteMemberModalOpen = true">
+              {{ t('button.delete') }}
+            </UiButton>
+          </div>
         </template>
       </MemberTable>
 
@@ -197,3 +217,83 @@ async function handleSendMessage(member: Member) {
     </UiCard>
   </UiPageHeader>
 </template>
+
+<style scoped>
+:deep(.ui-card-title) {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.member-toolbar-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.member-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-actions-desktop {
+  display: block;
+}
+
+.member-actions-mobile {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .member-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .member-toolbar-actions {
+    width: 100%;
+  }
+
+  .member-toolbar-actions > :deep(*) {
+    flex: 1;
+  }
+
+  .member-toolbar-actions :deep(.ui-btn) {
+    width: 100%;
+  }
+
+  .member-search {
+    flex: none;
+    width: 100%;
+    height: 36px;
+  }
+
+  .member-actions-desktop {
+    display: none;
+  }
+
+  .member-actions-mobile {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .member-actions-mobile :deep(.ui-btn) {
+    flex: none;
+    padding: 0 8px;
+  }
+
+  .member-actions-mobile :deep(.ui-btn-label) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+</style>
