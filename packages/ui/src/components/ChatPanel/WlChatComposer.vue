@@ -130,9 +130,12 @@ function triggerVideoPicker() {
       type="button"
       class="wl-chat-composer__send-button wl-chat-composer__send"
       :disabled="disabled"
+      :aria-label="t('chat.send')"
+      :title="t('chat.send')"
       @click="emit('send')"
     >
-      {{ t('chat.send') }}
+      <span class="wl-chat-composer__send-icon icon-[carbon--send-alt]" aria-hidden="true"></span>
+      <span class="wl-chat-composer__send-text">{{ t('chat.send') }}</span>
     </button>
     <WlPttButton
       class="wl-chat-composer__ptt"
@@ -223,13 +226,25 @@ function triggerVideoPicker() {
   outline: none;
 }
 
+.wl-chat-composer__send-icon {
+  display: none;
+}
+
 @media (max-width: 767.98px) {
   .wl-chat-composer {
-    grid-template-areas:
-      'plus emoji . ptt'
-      'input input input send';
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    row-gap: 0.5rem;
+    gap: 0.375rem;
+  }
+
+  .wl-chat-composer__send-button {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .wl-chat-composer__send-text {
+    display: none;
+  }
+
+  .wl-chat-composer__send-icon {
+    display: inline-flex;
   }
 }
 </style>
