@@ -34,7 +34,7 @@ watch(selectedType, () => {
 </script>
 
 <template>
-  <UiPageHeader :title="$t($route.meta.name || '')" @back="$router.back">
+  <UiPageHeader :title="$t($route.meta.name || '')" flush @back="$router.back">
     <div h-full min-h-0 flex flex-col>
       <div flex shrink-0 items-center gap-2 p-4 bg-base>
         <UiRadioGroup
