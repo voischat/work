@@ -33,19 +33,27 @@ const submit = handleSubmit((values) => {
 </script>
 
 <template>
-  <UiModal v-model="open" :title=" t('button.reset-password')" :footer="false">
-    <UiForm :model="form" :rules @submit="submit">
+  <UiModal v-model="open" :title=" t('button.reset-password')">
+    <UiForm id="reset-self-password-form" :model="form" :rules @submit="submit">
       <UiFormItem field="old_password" :label="t('old-password')">
-        <UiInput v-model="form.old_password" :maxlength="20" show-word-limit type="password" />
+        <UiInputPassword v-model="form.old_password" :maxlength="20" show-word-limit />
       </UiFormItem>
       <UiFormItem field="new_password" :label="t('new-password')">
-        <UiInput v-model="form.new_password" :maxlength="20" show-word-limit type="password" />
-      </UiFormItem>
-      <UiFormItem>
-        <UiButton mla variant="primary" :loading="isPending" html-type="submit">
-          {{ t('button.submit') }}
-        </UiButton>
+        <UiInputPassword v-model="form.new_password" :maxlength="20" show-word-limit autocomplete="new-password" />
       </UiFormItem>
     </UiForm>
+    <template #footer>
+      <div flex justify-end gap-2>
+        <UiButton @click="open = false">
+          {{ t('button.cancel') }}
+        </UiButton>
+        <UiButton
+          variant="primary" :loading="isPending" html-type="submit"
+          form="reset-self-password-form"
+        >
+          {{ t('button.submit') }}
+        </UiButton>
+      </div>
+    </template>
   </UiModal>
 </template>

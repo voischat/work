@@ -135,17 +135,18 @@ async function handleSendMessage(member: Member) {
   <UiPageHeader :show-back="false" :title="$t($route.meta.name || '')">
     <UiCard>
       <template #title>
-        <div class="member-toolbar">
-          <div class="member-toolbar-actions">
+        <TableToolbar>
+          <template #actions>
             <CreateMemberModal />
             <AddDeviceModal />
-          </div>
-          <UiInput
-            v-model="filterInput" :maxlength="20" show-word-limit
-            :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
-            class="member-search"
-          />
-        </div>
+          </template>
+          <template #search>
+            <UiInput
+              v-model="filterInput" :maxlength="20" show-word-limit
+              :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
+            />
+          </template>
+        </TableToolbar>
       </template>
 
       <MemberTable
@@ -153,7 +154,7 @@ async function handleSendMessage(member: Member) {
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">
-          <div class="member-actions-desktop">
+          <TableActions>
             <UiButtonGroup>
               <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
                 {{ t('edit') }}
@@ -189,25 +190,26 @@ async function handleSendMessage(member: Member) {
                 </template>
               </UiDropdown>
             </UiButtonGroup>
-          </div>
-          <div class="member-actions-mobile">
-            <UiButton size="small" @click="selectedItem = record; isEditMemberModalOpen = true">
-              {{ t('edit') }}
-            </UiButton>
-            <UiButton
-              v-if="!selfInfoStore.isCurrentUser(record.user_id)"
-              size="small" :loading="startingSessionUserId === record.user_id"
-              @click="handleSendMessage(record)"
-            >
-              {{ t('button.send-message') }}
-            </UiButton>
-            <UiButton v-if="record.type !== 255" size="small" @click="selectedItem = record; isResetPasswordModalOpen = true">
-              {{ t('button.reset') }}
-            </UiButton>
-            <UiButton v-if="record.type !== 255" size="small" intent="danger" @click="selectedItem = record; isDeleteMemberModalOpen = true">
-              {{ t('button.delete') }}
-            </UiButton>
-          </div>
+
+            <template #mobile>
+              <UiButton size="small" @click="selectedItem = record; isEditMemberModalOpen = true">
+                {{ t('edit') }}
+              </UiButton>
+              <UiButton
+                v-if="!selfInfoStore.isCurrentUser(record.user_id)"
+                size="small" :loading="startingSessionUserId === record.user_id"
+                @click="handleSendMessage(record)"
+              >
+                {{ t('button.send-message') }}
+              </UiButton>
+              <UiButton v-if="record.type !== 255" size="small" @click="selectedItem = record; isResetPasswordModalOpen = true">
+                {{ t('button.reset') }}
+              </UiButton>
+              <UiButton v-if="record.type !== 255" size="small" intent="danger" @click="selectedItem = record; isDeleteMemberModalOpen = true">
+                {{ t('button.delete') }}
+              </UiButton>
+            </template>
+          </TableActions>
         </template>
       </MemberTable>
 
@@ -222,78 +224,5 @@ async function handleSendMessage(member: Member) {
 :deep(.ui-card-title) {
   flex: 1;
   min-width: 0;
-}
-
-.member-toolbar {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-}
-
-.member-toolbar-actions {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-
-.member-search {
-  flex: 1;
-  min-width: 0;
-}
-
-.member-actions-desktop {
-  display: block;
-}
-
-.member-actions-mobile {
-  display: none;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-@media (max-width: 767.98px) {
-  .member-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .member-toolbar-actions {
-    width: 100%;
-  }
-
-  .member-toolbar-actions > :deep(*) {
-    flex: 1;
-  }
-
-  .member-toolbar-actions :deep(.ui-btn) {
-    width: 100%;
-  }
-
-  .member-search {
-    flex: none;
-    width: 100%;
-    height: 36px;
-  }
-
-  .member-actions-desktop {
-    display: none;
-  }
-
-  .member-actions-mobile {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .member-actions-mobile :deep(.ui-btn) {
-    flex: none;
-    padding: 0 8px;
-  }
-
-  .member-actions-mobile :deep(.ui-btn-label) {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
 }
 </style>

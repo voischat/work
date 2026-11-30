@@ -40,10 +40,10 @@ const submit = handleSubmit((values: any) => {
 </script>
 
 <template>
-  <UiModal v-model="open" :title="t('reset-password.button')" :footer="false">
+  <UiModal v-model="open" :title="t('reset-password.button')">
     <UiDescriptions
       v-if="member"
-      :column="1"
+      :column="2"
       :data="[
         { label: t('name'), value: member.name },
         { label: t('weila-number'), value: member.user_num },
@@ -53,15 +53,27 @@ const submit = handleSubmit((values: any) => {
       bordered
       mb4
     />
-    <UiForm :model="form" :rules layout="vertical" @submit="submit">
-      <UiFormItem field="password">
-        <UiInput v-model="form.password" :placeholder="t('password')" :maxlength="20" show-word-limit type="password" />
-      </UiFormItem>
-      <UiFormItem>
-        <UiButton mla variant="primary" :loading="isPending" html-type="submit">
-          {{ t('button.submit') }}
-        </UiButton>
+    <UiForm id="reset-member-password-form" :model="form" :rules layout="vertical" @submit="submit">
+      <UiFormItem field="password" :label="t('new-password')">
+        <UiInputPassword
+          v-model="form.password"
+          :placeholder="t('form-placeholder.please-enter-new-password')"
+          :maxlength="20" show-word-limit autocomplete="new-password"
+        />
       </UiFormItem>
     </UiForm>
+    <template #footer>
+      <div flex justify-end gap-2>
+        <UiButton @click="open = false">
+          {{ t('button.cancel') }}
+        </UiButton>
+        <UiButton
+          variant="primary" :loading="isPending" html-type="submit"
+          form="reset-member-password-form"
+        >
+          {{ t('button.submit') }}
+        </UiButton>
+      </div>
+    </template>
   </UiModal>
 </template>

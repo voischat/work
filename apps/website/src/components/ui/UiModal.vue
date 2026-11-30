@@ -172,7 +172,7 @@ function onOpenChange(open: boolean, details: { reason: string, cancel: () => vo
     width: calc(100vw - 32px) !important;
     max-width: 520px;
     max-height: calc(100dvh - 64px);
-    height: auto;
+    height: fit-content;
     margin: auto !important;
     border-radius: var(--ui-radius-md);
   }
