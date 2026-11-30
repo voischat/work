@@ -216,7 +216,9 @@ function onCardClick(row: Row, event: MouseEvent): void {
         </div>
 
         <div v-if="actionColumn" class="data-table-card-actions" @click.stop>
-          <slot :name="`cell-${actionColumn.key}`" :record="row" :index="index" />
+          <slot :name="`card-${actionColumn.key}`" :record="row" :index="index">
+            <slot :name="`cell-${actionColumn.key}`" :record="row" :index="index" />
+          </slot>
         </div>
       </div>
     </div>

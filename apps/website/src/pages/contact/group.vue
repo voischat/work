@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { GroupModel } from '~/api/contact'
 import type { TableColumn } from '~/utils/tableModel'
-import { computed, ref as deepRef, shallowRef } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
+import { computed, ref as deepRef, shallowRef, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -124,6 +125,18 @@ async function ensureGroupMembership(groupId: number): Promise<void> {
   }
 }
 
+const isMobile = useMediaQuery('(max-width: 767.98px)')
+
+watch([
+  isMobile,
+  () => data.value?.groups,
+], ([mobile, groups]) => {
+  if (!mobile)
+    return
+  for (const group of groups ?? [])
+    ensureGroupMembership(group.id)
+}, { immediate: true })
+
 const selectedGroup = deepRef<any>(undefined)
 const isDeleteGroupModalOpen = shallowRef(false)
 
@@ -228,6 +241,19 @@ function openGroupChat(group: GroupModel) {
               </template>
             </UiDropdown>
           </div>
+        </template>
+        <template #card-actions="{ record }">
+          <EditGroupModal :group="selectedGroup" @success="refetch">
+            <UiButton size="small" @click="() => selectedGroup = record">
+              {{ t('button.edit') }}
+            </UiButton>
+          </EditGroupModal>
+          <UiButton v-if="canSendGroupMessage(record)" size="small" @click="openGroupChat(record)">
+            {{ t('button.send-message') }}
+          </UiButton>
+          <UiButton size="small" intent="danger" @click="selectedGroup = record; isDeleteGroupModalOpen = true">
+            {{ t('button.delete') }}
+          </UiButton>
         </template>
       </DataTable>
       <UiModal v-model="isDeleteGroupModalOpen" :title="t('delete.modal.title')">

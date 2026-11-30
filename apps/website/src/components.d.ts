@@ -52,6 +52,8 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     SendSmsButton: typeof import('./components/SendSmsButton.vue')['default']
     SideBar: typeof import('./components/SideBar.vue')['default']
+    TableActions: typeof import('./components/TableActions.vue')['default']
+    TableToolbar: typeof import('./components/TableToolbar.vue')['default']
     TheCropper: typeof import('./components/TheCropper.vue')['default']
     TheModal: typeof import('./components/TheModal.vue')['default']
     ToastHost: typeof import('./components/ui/ToastHost.vue')['default']

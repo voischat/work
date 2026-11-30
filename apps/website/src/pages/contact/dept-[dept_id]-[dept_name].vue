@@ -142,17 +142,19 @@ async function handleSendMessage(member: Member) {
     </template>
     <UiCard>
       <template #title>
-        <UiSpace>
-          <CreateMemberModal :dept-id="Number(route.params.dept_id)" />
+        <TableToolbar>
+          <template #actions>
+            <CreateMemberModal :dept-id="Number(route.params.dept_id)" />
 
-          <AddDeviceModal :dept-id="Number(route.params.dept_id)" />
-
-          <UiInput
-            v-model="filterInput" :maxlength="20" show-word-limit
-            :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
-            w-100
-          />
-        </UiSpace>
+            <AddDeviceModal :dept-id="Number(route.params.dept_id)" />
+          </template>
+          <template #search>
+            <UiInput
+              v-model="filterInput" :maxlength="20" show-word-limit
+              :placeholder="`${t('name')}/${t('job-number')}/${t('weila-number')}/${t('phone-number')}`" clearable
+            />
+          </template>
+        </TableToolbar>
       </template>
       <template #extra>
         <AddDeptMemberModal v-if="selfInfoStore.isOwner" :dept-id="Number(route.params.dept_id)" @success="refetch" />
@@ -163,41 +165,62 @@ async function handleSendMessage(member: Member) {
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">
-          <UiButtonGroup>
-            <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
-              {{ t('edit') }}
-            </UiButton>
+          <TableActions>
+            <UiButtonGroup>
+              <UiButton @click="selectedItem = record; isEditMemberModalOpen = true">
+                {{ t('edit') }}
+              </UiButton>
 
-            <UiDropdown
-              v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
-              :hide-on-select="false"
-            >
-              <template #trigger="{ props: triggerProps }">
-                <UiButton v-bind="triggerProps">
-                  <template #icon>
-                    <i class="i-carbon-chevron-down" />
-                  </template>
-                </UiButton>
-              </template>
-              <template #content>
-                <div flex="~ col" p0>
-                  <UiDoption
-                    v-if="!selfInfoStore.isCurrentUser(record.user_id)"
-                    :disabled="startingSessionUserId === record.user_id"
-                    @click="handleSendMessage(record)"
-                  >
-                    {{ t('button.send-message') }}
-                  </UiDoption>
-                  <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isResetPasswordModalOpen = true">
-                    {{ t('reset-password.button') }}
-                  </UiDoption>
-                  <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isDeleteMemberModalOpen = true">
-                    {{ t('注销成员') }}
-                  </UiDoption>
-                </div>
-              </template>
-            </UiDropdown>
-          </UiButtonGroup>
+              <UiDropdown
+                v-if="!selfInfoStore.isCurrentUser(record.user_id) || record.type !== 255"
+                :hide-on-select="false"
+              >
+                <template #trigger="{ props: triggerProps }">
+                  <UiButton v-bind="triggerProps">
+                    <template #icon>
+                      <i class="i-carbon-chevron-down" />
+                    </template>
+                  </UiButton>
+                </template>
+                <template #content>
+                  <div flex="~ col" p0>
+                    <UiDoption
+                      v-if="!selfInfoStore.isCurrentUser(record.user_id)"
+                      :disabled="startingSessionUserId === record.user_id"
+                      @click="handleSendMessage(record)"
+                    >
+                      {{ t('button.send-message') }}
+                    </UiDoption>
+                    <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isResetPasswordModalOpen = true">
+                      {{ t('reset-password.button') }}
+                    </UiDoption>
+                    <UiDoption v-if="record.type !== 255" @click="selectedItem = record; isDeleteMemberModalOpen = true">
+                      {{ t('注销成员') }}
+                    </UiDoption>
+                  </div>
+                </template>
+              </UiDropdown>
+            </UiButtonGroup>
+
+            <template #mobile>
+              <UiButton size="small" @click="selectedItem = record; isEditMemberModalOpen = true">
+                {{ t('edit') }}
+              </UiButton>
+              <UiButton
+                v-if="!selfInfoStore.isCurrentUser(record.user_id)"
+                size="small" :loading="startingSessionUserId === record.user_id"
+                @click="handleSendMessage(record)"
+              >
+                {{ t('button.send-message') }}
+              </UiButton>
+              <UiButton v-if="record.type !== 255" size="small" @click="selectedItem = record; isResetPasswordModalOpen = true">
+                {{ t('button.reset') }}
+              </UiButton>
+              <UiButton v-if="record.type !== 255" size="small" intent="danger" @click="selectedItem = record; isDeleteMemberModalOpen = true">
+                {{ t('button.delete') }}
+              </UiButton>
+            </template>
+          </TableActions>
         </template>
       </MemberTable>
 
@@ -207,3 +230,16 @@ async function handleSendMessage(member: Member) {
     </UiCard>
   </UiPageHeader>
 </template>
+
+<style scoped>
+:deep(.ui-card-title) {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  :deep(.ui-card-title) {
+    flex: 1 0 100%;
+  }
+}
+</style>
