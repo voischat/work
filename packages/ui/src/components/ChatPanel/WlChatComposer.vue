@@ -73,8 +73,8 @@ function triggerVideoPicker() {
 </script>
 
 <template>
-  <div class="mt-4 flex gap-2 items-center">
-    <Dropdown class="media-dropdown" :distance="8" placement="top-start">
+  <div class="wl-chat-composer mt-4">
+    <Dropdown class="media-dropdown wl-chat-composer__plus" :distance="8" placement="top-start">
       <button
         class="p-2 border-0 bg-transparent rounded-lg hover:bg-neutral-100 disabled:opacity-50"
         type="button"
@@ -116,25 +116,26 @@ function triggerVideoPicker() {
       </template>
     </Dropdown>
 
-    <WLEmojiPicker @select="emit('emoji-select', $event)" />
+    <WLEmojiPicker class="wl-chat-composer__emoji" @select="emit('emoji-select', $event)" />
     <input
       :value="modelValue"
       type="text"
       :placeholder="t('chat.inputPlaceholder')"
-      class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+      class="wl-chat-composer__input min-w-0 px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
       :disabled="disabled"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       @keyup.enter="emit('send')"
     />
     <button
       type="button"
-      class="wl-chat-composer__send-button"
+      class="wl-chat-composer__send-button wl-chat-composer__send"
       :disabled="disabled"
       @click="emit('send')"
     >
       {{ t('chat.send') }}
     </button>
     <WlPttButton
+      class="wl-chat-composer__ptt"
       :status="pttStatus"
       size="md"
       :disabled="disabled"
@@ -167,6 +168,35 @@ function triggerVideoPicker() {
 </style>
 
 <style scoped>
+.wl-chat-composer {
+  display: grid;
+  grid-template-areas: 'plus emoji input send ptt';
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.wl-chat-composer__plus {
+  grid-area: plus;
+}
+
+.wl-chat-composer__emoji {
+  grid-area: emoji;
+}
+
+.wl-chat-composer__input {
+  grid-area: input;
+  width: 100%;
+}
+
+.wl-chat-composer__send {
+  grid-area: send;
+}
+
+.wl-chat-composer__ptt {
+  grid-area: ptt;
+}
+
 .wl-chat-composer__send-button {
   flex: none;
   padding: 0.5rem 1rem;
@@ -191,5 +221,15 @@ function triggerVideoPicker() {
 
 .wl-chat-composer__send-button:focus {
   outline: none;
+}
+
+@media (max-width: 767.98px) {
+  .wl-chat-composer {
+    grid-template-areas:
+      'plus emoji . ptt'
+      'input input input send';
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    row-gap: 0.5rem;
+  }
 }
 </style>
