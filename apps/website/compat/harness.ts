@@ -269,11 +269,13 @@ export class Chrome {
   private readonly child: ChildProcess
   private readonly connection: Connection
   private readonly profile: string
+  private readonly ownsProfile: boolean
 
-  constructor(child: ChildProcess, connection: Connection, profile: string) {
+  constructor(child: ChildProcess, connection: Connection, profile: string, ownsProfile: boolean) {
     this.child = child
     this.connection = connection
     this.profile = profile
+    this.ownsProfile = ownsProfile
   }
 
   async init(): Promise<void> {
@@ -376,6 +378,15 @@ export class Chrome {
     await this.connection.send('Input.insertText', { text: value })
   }
 
+  async resetPointer(): Promise<void> {
+    await this.connection.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: 1,
+      y: 1,
+      button: 'none',
+    })
+  }
+
   async screenshot(file: string): Promise<void> {
     const capture = await this.connection.send('Page.captureScreenshot', { format: 'png' }) as { data: string }
     await writeFile(file, Buffer.from(capture.data, 'base64'))
@@ -388,13 +399,23 @@ export class Chrome {
   async close(): Promise<void> {
     this.connection.close()
     this.child.kill('SIGKILL')
-    await rm(this.profile, { recursive: true, force: true }).catch(() => {})
+    if (this.ownsProfile)
+      await rm(this.profile, { recursive: true, force: true }).catch(() => {})
   }
 }
 
-export async function launchChrome(executablePath?: string): Promise<Chrome> {
+export async function launchChrome(executablePath?: string, profileDir?: string): Promise<Chrome> {
   const binary = executablePath ?? await ensureChrome70()
-  const profile = await mkdtemp(path.join(tmpdir(), 'weila-chrome70-'))
+  const profile = profileDir ?? await mkdtemp(path.join(tmpdir(), 'weila-chrome70-'))
+  if (profileDir) {
+    for (const name of [
+      'DevToolsActivePort',
+      'SingletonLock',
+      'SingletonSocket',
+      'SingletonCookie',
+    ])
+      await rm(path.join(profile, name), { force: true }).catch(() => {})
+  }
   const child = spawn(binary, [
     '--headless',
     '--disable-gpu',
@@ -431,16 +452,19 @@ export async function launchChrome(executablePath?: string): Promise<Chrome> {
   const targetStarted = Date.now()
   let target: { webSocketDebuggerUrl: string } | undefined
   while (!target && Date.now() - targetStarted < 10000) {
-    const response = await fetch(`http://127.0.0.1:${port}/json/list`)
-    const targets = await response.json() as Array<{ type: string, webSocketDebuggerUrl: string }>
-    target = targets.find(candidate => candidate.type === 'page')
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/json/list`)
+      const targets = await response.json() as Array<{ type: string, webSocketDebuggerUrl: string }>
+      target = targets.find(candidate => candidate.type === 'page')
+    }
+    catch {}
     if (!target)
       await delay(200)
   }
   if (!target)
     throw new Error('Chromium 70 exposed no page target')
 
-  const chrome = new Chrome(child, new Connection(target.webSocketDebuggerUrl), profile)
+  const chrome = new Chrome(child, new Connection(target.webSocketDebuggerUrl), profile, !profileDir)
   await chrome.init()
   return chrome
 }
@@ -534,6 +558,7 @@ export async function captureRoutes(chrome: Chrome, outDir: string, prefix: stri
     await settle(chrome)
     const name = route.replace(/^#\//, '').replace(/\//g, '-') || 'home'
     const file = path.join(outDir, `${prefix}-${name}.png`)
+    await chrome.resetPointer()
     await chrome.screenshot(file)
     captures.push({ name, route, file })
   }

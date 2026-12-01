@@ -70,7 +70,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - 手机端 `UiModal` 不再是全屏：宽度 `100vw - 32px`、最大高度 `100dvh - 64px`、圆角居中；不要再改回 `100dvh`。
 - `UiModal` 不要用 `data-starting-style` 隐藏内容：`ModalTrigger` 用 `v-if` 挂载已打开的 modal 时起始态不会移除；只保留 `data-ending-style` 的退场。
 - 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
-- 消息列表（`packages/ui` 的 `WlMsgList`）：对方消息的发送者名字在气泡上方常显，头像下移同样的高度、仍与气泡顶部对齐；发送状态在气泡左侧；时间、转发、复制、撤回合成一行放在气泡下方，按钮紧挨时间、不分居两侧。这一行始终占位，隐藏时只变透明、高度不变：`< 768px` 或触屏常显，`>= 768px` 且支持 hover 时默认透明、hover 气泡淡入。滚动到距顶部 80px 内自动加载旧消息，加载前后保持首行位置，不要恢复“加载更多”按钮。
+- 消息列表（`packages/ui` 的 `WlMsgList`）：消息行和会话项都必须带 `shrink-0`。Chrome 70 会把滚动容器里的列向 flex 子项压到只有 padding 高度（现代浏览器靠自动最小高度掩盖），表现为气泡重叠、头像堆叠。对方消息的发送者名字在气泡上方常显，头像下移同样的高度、仍与气泡顶部对齐；发送状态在气泡左侧；时间、转发、复制、撤回合成一行放在气泡下方，按钮紧挨时间、不分居两侧。这一行始终占位，隐藏时只变透明、高度不变：`< 768px` 或触屏常显，`>= 768px` 且支持 hover 时默认透明、hover 气泡淡入。滚动到距顶部 80px 内自动加载旧消息，加载前后保持首行位置，不要恢复“加载更多”按钮。
 - 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。
 - 短表单 Modal 高度用 `fit-content`；重置密码等表单用 `UiInputPassword` 和 footer 取消/提交。
 - `UiModal` footer 默认是 `flex justify-end gap-2`，操作按钮直接放 footer 或用 flex wrapper；不要用 `text-right` 依赖内联按钮对齐。
@@ -85,7 +85,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 移动端浏览器基线是 Chrome 70（旧 Android WebView）。兼容分三层，彼此独立：
 
 - **构建层**：`vite.config.ts` 固定 `build.target` 与 `cssTarget` 为 `chrome70`，生产构建不再输出 `?.`、`??`、class fields。`preview` 与 `server` 共用同一份 `/v1`、`/v2`、`/voischat` 代理，`compat:ui` 直接跑构建产物。
-- **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`、`Blob.prototype.arrayBuffer`、`Blob.prototype.text`、`Array.prototype.at/toSorted/toReversed/toSpliced/with/findLast/findLastIndex`、`String.prototype.at`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。`vite.config.ts` 的 `chrome70-polyfills` 插件在构建期把该模块转成 classic 内联脚本插进 `index.html`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
+- **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`、`Blob.prototype.arrayBuffer`、`Blob.prototype.text`、`Array.prototype.at/toSorted/toReversed/toSpliced/with/findLast/findLastIndex`、`String.prototype.at`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。gap 与子项既有 margin 叠加，清除时恢复原内联值；遇到非零 margin 直接跳过会少补一份 gap，消息页 composer 的 `mt-4` 就因此产生了 16px 偏移。`vite.config.ts` 的 `chrome70-polyfills` 插件在构建期把该模块转成 classic 内联脚本插进 `index.html`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
 - **取舍层**：`compat/chrome70-budget.json` 是兼容预算。`dvh`、`min()/max()`、`backdrop-filter`、`:where()`、`:focus-visible`、`@layer`、logical properties 是**已知且接受**的降级，各带原因和计数上限；登录布局、消息面板和成员选择器的 `dvh` 前面已加 `vh` 回退。新增 CSS 缺口必须先显式进预算。`WeakRef`/`FinalizationRegistry` 是强引用降级，旧浏览器上不回收对应对象。
 
 门禁：
@@ -93,8 +93,8 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 | Command | What |
 |---------|------|
 | `pnpm -C apps/website run compat:static` | 构建产物形式化检查；先 `pnpm build:web`。语法门禁（ES2019 + dynamic import/import.meta，禁 `?.`、`??`、逻辑赋值、class fields；同时扫描 SDK 内嵌在字符串里的 Worker 与 AudioWorklet 源码）、缺失 API 必须多填充或进预算、CSS 计数棘轮、内联多填充存在性。`--self-test` 先跑 17 个校准样例；`--write` 在修复后收紧 CSS 计数 |
-| `pnpm -C apps/website run compat:ui` | 下载并校验 pin 的 Chromium 70（r587811），自动起 preview，按 `390×844` 登录 stage（读 `WEILA_QA_ACCOUNT`/`WEILA_QA_PASSWORD`），检查五个手机主路由（含工作台消息页的 SDK 初始化）无横向溢出、tabbar 可见、无未捕获异常，截图和 `report.json` 写入 `compat/artifacts/`（gitignored） |
-| `pnpm -C apps/website run compat:visual` | 严格前后像素比对：现代 Google Chrome 作参考，Chrome 70 作被测，同账号同视口逐路由截图，`pixelmatch` 出 diff 图和差异比例。预算在 `compat/visual-budget.json`（每页 0.05%，实测约 0.008%–0.030%）；超过预算即失败。采集期隐藏 toast、滚动条并关闭动画。`--write` 在确认 diff 后收紧预算 |
+| `pnpm -C apps/website run compat:ui` | 下载并校验 pin 的 Chromium 70（r587811），自动起 preview，按 `390×844` 登录 stage（读 `WEILA_QA_ACCOUNT`/`WEILA_QA_PASSWORD`），检查五个手机主路由（含工作台消息页的 SDK 初始化）无横向溢出、tabbar 可见、无未捕获异常；随后打开第一个单聊和最后一个群聊，验证消息行高不低于 40px、composer 存在、消息列表可滚动、群聊图片消息渲染，截图和 `report.json` 写入 `compat/artifacts/`（gitignored） |
+| `pnpm -C apps/website run compat:visual` | 严格前后像素比对：现代 Google Chrome 作参考，Chrome 70 作被测，同账号同视口逐路由截图，`pixelmatch` 出 diff 图和差异比例。预算在 `compat/visual-budget.json`（主页面 0.05%；消息列表 0.49%、会话 0.30%，差额来自字体抗锯齿和默认头像渲染）；超过预算即失败。采集期隐藏 toast、滚动条、关闭动画、移出鼠标并 blur，消息页滚到底部后截图。`--write` 在确认 diff 后收紧预算 |
 
 CI 只跑 `compat:static`（web-build job）。`compat:ui` 的浏览器包目前只 pin 了 macOS，Linux 要在启用 CI 前补上 snapshot revision 与 sha256。
 

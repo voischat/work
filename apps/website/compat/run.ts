@@ -156,6 +156,95 @@ async function main(): Promise<void> {
       }
     }
 
+    let message: Record<string, unknown> | null = null
+    if (login.status === 'ok') {
+      await chrome.evaluate(`location.hash = '#/workbench/message'`)
+      const sessionsReady = await chrome.waitFor('document.querySelectorAll(".session-list-item").length > 0', 30000)
+      const sessionCount = await chrome.evaluate<number>('document.querySelectorAll(".session-list-item").length')
+      if (!sessionsReady || sessionCount < 1) {
+        failures.push('message: session list is empty')
+      }
+      else {
+        const sessionRect = await chrome.rect('document.querySelector(".session-list-item")')
+        if (sessionRect)
+          await chrome.clickAt(sessionRect)
+        await delay(6000)
+        const chat = await chrome.evaluate<any>(`(function () {
+          var rows = Array.prototype.slice.call(document.querySelectorAll('[data-msg-id]'));
+          var heights = rows.map(function (row) { return Math.round(row.getBoundingClientRect().height) });
+          var list = rows[0] ? rows[0].parentElement : null;
+          var composer = document.querySelector('.wl-chat-composer textarea, .wl-chat-composer input, textarea, input[placeholder*="输入消息"]');
+          return {
+            rows: rows.length,
+            minRowHeight: heights.length ? Math.min.apply(null, heights) : 0,
+            scrollHeight: list ? list.scrollHeight : 0,
+            clientHeight: list ? list.clientHeight : 0,
+            composer: !!composer,
+            text: ((document.getElementById('app') || {}).innerText || '').slice(0, 200),
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: innerWidth
+          };
+        })()`)
+        const chatFailures: string[] = []
+        if (chat.rows < 1)
+          chatFailures.push('no messages rendered')
+        if (chat.minRowHeight < 40)
+          chatFailures.push(`message rows collapsed to ${chat.minRowHeight}px`)
+        if (!chat.composer)
+          chatFailures.push('composer input missing')
+        if (chat.scrollHeight <= chat.clientHeight)
+          chatFailures.push('message list does not scroll')
+        if (chat.scrollWidth > chat.innerWidth + 1)
+          chatFailures.push('horizontal overflow')
+        if (/SDK (?:登录|加载)失败|SDK 初始化中/.test(chat.text))
+          chatFailures.push('SDK did not initialize')
+        await chrome.resetPointer()
+        const chatFile = path.join(outDir, 'chat.png')
+        await chrome.screenshot(chatFile)
+        const individual: Record<string, unknown> = {
+          sessionCount,
+          ...chat,
+          failures: chatFailures,
+          screenshot: chatFile,
+        }
+        message = individual
+        failures.push(...chatFailures.map(failure => `message: ${failure}`))
+
+        await chrome.evaluate(`location.hash = '#/workbench'`)
+        await delay(800)
+        await chrome.evaluate(`location.hash = '#/workbench/message'`)
+        await chrome.waitFor('document.querySelectorAll(".session-list-item").length > 0', 30000)
+        await delay(1500)
+        const groupRect = await chrome.rect('Array.prototype.slice.call(document.querySelectorAll(".session-list-item")).pop()')
+        if (groupRect) {
+          await chrome.clickAt(groupRect)
+          await delay(6000)
+          const group = await chrome.evaluate<any>(`(function () {
+            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-msg-id]'));
+            var heights = rows.map(function (row) { return Math.round(row.getBoundingClientRect().height) });
+            return {
+              rows: rows.length,
+              minRowHeight: heights.length ? Math.min.apply(null, heights) : 0,
+              images: document.querySelectorAll('[data-msg-id] img').length,
+              text: ((document.getElementById('app') || {}).innerText || '').slice(0, 200)
+            };
+          })()`)
+          const groupFailures: string[] = []
+          if (group.rows < 1)
+            groupFailures.push('no group messages rendered')
+          if (group.minRowHeight < 40)
+            groupFailures.push(`group message rows collapsed to ${group.minRowHeight}px`)
+          if (group.images < 1)
+            groupFailures.push('group image messages did not render')
+          await chrome.resetPointer()
+          const groupFile = path.join(outDir, 'chat-group.png')
+          await chrome.screenshot(groupFile)
+          individual.group = { ...group, failures: groupFailures, screenshot: groupFile }
+          failures.push(...groupFailures.map(failure => `message group: ${failure}`))
+        }
+      }
+    }
+
     const consoleErrors = await chrome.consoleErrors()
     const apiErrors = consoleErrors.filter(isApiConsoleError)
     const codeErrors = consoleErrors.filter(error => !isApiConsoleError(error))
@@ -168,6 +257,7 @@ async function main(): Promise<void> {
       boot,
       login,
       routes,
+      message,
       pageErrors: chrome.pageErrors,
       consoleErrors: codeErrors,
       apiErrors,
@@ -193,6 +283,13 @@ async function main(): Promise<void> {
       console.log(`  ${route.route.padEnd(12)} ${route.failures.length === 0
         ? 'ok'
         : route.failures.join('; ')}`)
+    }
+    if (message) {
+      console.log(`  message: sessions ${message.sessionCount}, rows ${message.rows}, min row ${message.minRowHeight}px, composer ${message.composer ? 'ok' : 'missing'}`)
+      const group = message.group as { rows: number, images: number, minRowHeight: number } | undefined
+      if (group)
+        console.log(`  group:   rows ${group.rows}, images ${group.images}, min row ${group.minRowHeight}px`)
+      for (const failure of message.failures as string[]) console.log(`    ${failure}`)
     }
     console.log(`  api console errors ignored: ${apiErrors.length}`)
     console.log(`  report: ${path.join(outDir, 'report.json')}`)
