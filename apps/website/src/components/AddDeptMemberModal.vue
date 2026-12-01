@@ -56,7 +56,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 <template>
   <ModalTrigger v-model:open="open" :title="t('add-member')" :trigger="{ variant: 'primary' }">
     <template #content>
-      <div class="min-w-100 min-h-80 max-h-[60vh] overflow-y-auto p-4">
+      <div class="dept-member-picker">
         <OrgTree
           v-model:selected="selectedMembers"
           class="rounded border border-neutral-200"
@@ -78,3 +78,21 @@ const { mutate, isPending } = useWeilaMutation<never, {
     </template>
   </ModalTrigger>
 </template>
+
+<style scoped>
+.dept-member-picker {
+  box-sizing: border-box;
+  width: 100%;
+  height: min(60vh, 520px);
+  min-height: 320px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+@media (max-width: 767.98px) {
+  .dept-member-picker {
+    height: calc(100dvh - 220px);
+    min-height: 360px;
+  }
+}
+</style>

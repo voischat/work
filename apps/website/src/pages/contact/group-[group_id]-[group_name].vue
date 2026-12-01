@@ -2,18 +2,15 @@
 import type { Member } from '~/types/api'
 import type { TableColumn } from '~/utils/tableModel'
 import { useQuery } from '@tanstack/vue-query'
-import { WL_IDbSessionType } from '@vois/weila-sdk-core'
-import { storeToRefs } from 'pinia'
 import { computed, shallowRef } from 'vue'
 
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { TrackType } from '~/api/contact'
-import { toast } from '~/components/ui/toast'
+import { useMemberSession } from '~/composables/useMemberSession'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useSelfInfoStore } from '~/stores/selfInfo'
-import { useWeilaStore } from '~/stores/weila'
 import AddGroupMemberModal from './components/AddGroupMemberModal.vue'
 import DeleteGroupMemberModal from './components/DeleteGroupMemberModal.vue'
 
@@ -99,65 +96,7 @@ function deptName(deptId: number): string {
   return depts.value?.find(dept => dept.id === deptId)?.name ?? ''
 }
 
-const weilaStore = useWeilaStore()
-const { core: weilaCore, userInfo } = storeToRefs(weilaStore)
-
-async function initSdk() {
-  if (weilaCore.value && userInfo.value)
-    return weilaCore.value
-
-  const loggedIn = await weilaStore.autoLogin()
-  return loggedIn ? weilaCore.value : null
-}
-
-const startingSessionUserId = shallowRef<number>()
-
-async function handleSendMessage(member: Member) {
-  if (selfInfoStore.isCurrentUser(member.user_id))
-    return
-
-  if (!member.user_id) {
-    toast.error('成员缺少用户 ID')
-    return
-  }
-
-  startingSessionUserId.value = member.user_id
-
-  try {
-    const core = weilaCore.value ?? await initSdk()
-
-    if (!core) {
-      toast.error('SDK 初始化失败，请重新登录后再试')
-      return
-    }
-
-    const session = await core.weila_startNewSession(
-      String(member.user_id),
-      WL_IDbSessionType.SESSION_CORP_INDIVIDUAL_TYPE,
-      {
-        sessionName: member.name,
-        sessionAvatar: member.avatar,
-      },
-    )
-
-    await router.push({
-      path: '/workbench/message',
-      query: {
-        sessionId: session.sessionId,
-        sessionType: String(WL_IDbSessionType.SESSION_CORP_INDIVIDUAL_TYPE),
-        sessionName: member.name,
-        sessionAvatar: member.avatar || undefined,
-      },
-    })
-  }
-  catch (err) {
-    console.error('[Group] Failed to start session:', err)
-    toast.error('发送消息失败')
-  }
-  finally {
-    startingSessionUserId.value = undefined
-  }
-}
+const { startingSessionUserId, startSession } = useMemberSession()
 
 const { data } = useWeilaFetch<{ count: number, members: Member[] }>(() => `corp/group/get-group-member-list?page=${curPage.value}&size=${pageSize.value}`, {
   body: () => ({
@@ -265,7 +204,7 @@ function openMember(member: Member) {
             <UiButton
               v-if="!selfInfoStore.isCurrentUser(record.user_id)"
               :disabled="startingSessionUserId === record.user_id"
-              @click="handleSendMessage(record)"
+              @click="startSession(record)"
             >
               {{ t('button.send-message') }}
             </UiButton>
