@@ -1,3 +1,4 @@
 [tools]
 node = "24.22.3"
 pnpm = "12.23.0"
+"github:jdx/jactionlint" = "v2.7.0"
