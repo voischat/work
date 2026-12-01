@@ -30,4 +30,13 @@ html.dark {
     max-height: calc(100vh - 4rem);
     max-height: calc(100dvh - 4rem);
   }
+
+  .ui-form-item-actions .ui-form-item-control {
+    justify-content: flex-end;
+  }
+
+  .ui-form-item-actions .ui-form-item-control > .ui-btn {
+    width: auto;
+    margin-left: 0;
+  }
 }

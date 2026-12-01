@@ -542,7 +542,7 @@ function onCardClick(row: Row, event: MouseEvent): void {
 
   .data-table-card-actions {
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: flex-end;
   }
 }
 </style>
