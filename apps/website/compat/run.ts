@@ -126,11 +126,14 @@ async function main(): Promise<void> {
         '#/home',
         '#/contact',
         '#/workbench',
+        '#/workbench/message',
         '#/message',
       ]) {
         const before = chrome.pageErrors.length
         await chrome.evaluate(`location.hash = ${JSON.stringify(route)}`)
-        await delay(2500)
+        await delay(route === '#/workbench/message'
+          ? 8000
+          : 2500)
         const state = await routeState(chrome)
         const file = path.join(outDir, `route-${route.replace(/[#/]/g, '')}.png`)
         await chrome.screenshot(file)
@@ -141,6 +144,8 @@ async function main(): Promise<void> {
           routeFailures.push('mobile tab bar is not visible')
         if (chrome.pageErrors.length > before)
           routeFailures.push(`page errors: ${chrome.pageErrors.length - before}`)
+        if (/SDK (?:登录|加载)失败|SDK 初始化中/.test(state.text))
+          routeFailures.push('SDK did not finish initializing')
         routes.push({
           route,
           ...state,

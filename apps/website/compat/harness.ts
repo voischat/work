@@ -480,6 +480,8 @@ async function startPreview(port: number): Promise<PreviewServer> {
 export async function resolveTarget(options: { url: string, port: number }): Promise<{ target: string, server: PreviewServer | null }> {
   if (options.url)
     return { target: options.url, server: null }
+  if (await waitForPort(options.port, 300).then(() => true, () => false))
+    throw new Error(`port ${options.port} is already in use; pass --url to reuse that server or --port to pick another`)
   const server = await startPreview(options.port)
   return { target: `https://127.0.0.1:${options.port}/`, server }
 }
