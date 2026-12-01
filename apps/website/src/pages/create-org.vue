@@ -78,7 +78,7 @@ const submit = handleSubmit(async (values: any) => {
       <UiFormItem field="avatar" :label="t('member.form.avatar.label')" :validate-trigger="['change', 'blur']">
         <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
       </UiFormItem>
-      <UiFormItem>
+      <UiFormItem class="ui-form-item-actions">
         <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
         </UiButton>

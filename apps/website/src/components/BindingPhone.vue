@@ -109,7 +109,7 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
         </div>
       </UiFormItem>
 
-      <UiFormItem>
+      <UiFormItem class="ui-form-item-actions">
         <UiButton mla variant="primary" html-type="submit" :loading="isPending">
           {{ t('button.submit') }}
         </UiButton>
