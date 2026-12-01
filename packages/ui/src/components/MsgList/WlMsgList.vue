@@ -325,7 +325,7 @@ watch(
   >
     <div
       v-if="warning"
-      class="sticky top-0 z-10 mb-2 w-full flex items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-orange-700 shadow-sm"
+      class="sticky top-0 z-10 mb-2 w-full flex shrink-0 items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-orange-700 shadow-sm"
     >
       <span class="icon-[carbon--warning-filled] size-5 shrink-0" />
       <span class="flex-1 text-sm">{{ warning }}</span>
@@ -353,7 +353,7 @@ watch(
       v-for="msg in messages"
       :key="msg.combo_id"
       :data-msg-id="msg.combo_id"
-      class="flex items-start gap-2 py-3"
+      class="flex items-start gap-2 py-3 shrink-0"
       :class="[isSelf(msg) ? 'justify-end' : 'justify-start', { 'wl-msg--named': !isSelf(msg) }]"
     >
       <WlAvatar
