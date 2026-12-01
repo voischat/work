@@ -101,21 +101,7 @@ CI 只跑 `compat:static`（web-build job）。`compat:ui` 的浏览器包目前
 
 SDK 的 `packages/core/rspack.config.mts` 与 `rspack.worklets.config.mts` 把 SWC 目标固定在 `es2019`：网络 Worker 和 AudioWorklet 的源码是以字符串嵌进 bundle 的，网站构建的 `chrome70` 目标不会改写字符串内容，升高 SDK 目标会重新引入 Chrome 70 无法解析的 `?.`/`??`。
 
-新增缺失 API 的流程：先在 `src/compat/chrome70.ts` 实现并加单测，再把名字加入预算 `apis.polyfilled`；无法精确实现的（如弱引用）在预算和本节记录降级语义。
-
-### 兼容性 lint（源级）
-
-`pnpm -C apps/website run lint:compat` 在源码层拦截 Chrome 70 无法执行的写法，每条 finding 都带替代方案。`--fix` 为无回退的 `dvh` 插入上一行 `vh`，`--self-test` 跑 7 个校准样例。规则覆盖 `apps/website/src`、`apps/website/unocss` 和 `packages/ui/src`，并已接入 `pnpm lint` 与 CI 的 web-checks。
-
-| Rule | 拦截 | 替代方式 |
-|------|------|----------|
-| `css-has` | `:has()` | 改用标记类（如 `ui-form-item-actions`）或重构选择器；Chrome 70 会丢弃整条规则 |
-| `css-dvh-no-fallback` | 没有 `vh` 回退的 `dvh` 声明 | 上一行声明同属性的 `vh`；`--fix` 自动插入 |
-| `css-function-no-fallback` | 没有字面量回退的 `min()/max()/clamp()` | 上一行加同属性的字面量回退 |
-| `inline-style-function` | `style`/`body-style`/`width`/`height` 属性里的 `min/max/clamp` | 移到有回退的 CSS 规则，或换成等价的 `vh`/`px` 组合 |
-| `js-api` | Chrome 70 缺失且未登记在 `chrome70-budget.json` 的 API | 在 `src/compat/chrome70.ts` 加 polyfill 和单测，登记到 `apis.polyfilled`；无法精确 polyfill 时记入 `apis.accepted` |
-
-`compat:static` 仍在构建产物层检查语法、API 与 CSS 预算，两者互补。
+JS API 兼容由标准 `eslint-plugin-compat` 在 `lint:web` 中强制：browsers 为 `chrome 70`，polyfill 列表直接读取 `compat/chrome70-budget.json` 的 `apis.polyfilled` 和 `apis.accepted`。新增 Chrome 70 缺失的 API 时，先在 `src/compat/chrome70.ts` 加实现和单测，再登记到预算，否则 ESLint 报 `compat/compat`；无法精确实现的（如弱引用）记入 `apis.accepted` 并写明降级语义。`packages/ui` 里的 API 由 `compat:static` 对构建产物统一检查。CSS 侧由 `compat:static` 的语法、CSS 预算和 `:has()` 检测兜底；`dvh`、`min()/max()/clamp()` 要手写 `vh`/字面量回退，`compat:visual` 会抓布局回归。
 
 ## Code Style
 

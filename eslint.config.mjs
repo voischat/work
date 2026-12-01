@@ -1,9 +1,15 @@
+import { readFileSync } from 'node:fs'
 import antfu from '@antfu/eslint-config'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
 import pluginQuery from '@tanstack/eslint-plugin-query'
 import { createSimplePlugin } from 'eslint-factory'
+import compat from 'eslint-plugin-compat'
 import { createAutoInsert } from 'eslint-plugin-unimport'
 import noComments from './tools/lint/no-comments.ts'
+
+const chrome70Budget = JSON.parse(
+  readFileSync(new URL('./apps/website/compat/chrome70-budget.json', import.meta.url), 'utf8'),
+)
 
 const ignores = [
   '**/assets/**',
@@ -87,6 +93,20 @@ export default antfu(
     ignores: ['**/*.md', '**/*.md/**'],
     plugins: { 'no-comments': noComments },
     rules: { 'no-comments/no-comments': 'error' },
+  },
+  {
+    files: ['apps/website/**/*.{js,ts,vue}'],
+    ignores: ['**/*.md', '**/*.md/**'],
+    plugins: { compat },
+    settings: {
+      browsers: ['chrome 70'],
+      lintAllEsApis: true,
+      polyfills: [
+        ...chrome70Budget.apis.polyfilled,
+        ...Object.keys(chrome70Budget.apis.accepted ?? {}),
+      ],
+    },
+    rules: { 'compat/compat': 'error' },
   },
   createSimplePlugin({
     name: 'no-ref',
