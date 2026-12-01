@@ -919,6 +919,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     z-index: 60;
     width: 100% !important;
     max-width: 100% !important;
+    height: 100vh;
     height: 100dvh;
     border-left: 0;
   }

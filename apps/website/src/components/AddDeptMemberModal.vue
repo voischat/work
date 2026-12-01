@@ -91,6 +91,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 
 @media (max-width: 767.98px) {
   .dept-member-picker {
+    height: calc(100vh - 220px);
     height: calc(100dvh - 220px);
     min-height: 360px;
   }

@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path, { resolve } from 'node:path'
 import process from 'node:process'
 import ViteYaml from '@modyfi/vite-plugin-yaml'
@@ -9,12 +9,35 @@ import UnoCSS from 'unocss/vite'
 import Unused from 'unplugin-unused/vite'
 import Components from 'unplugin-vue-components/vite'
 import VueRouter from 'unplugin-vue-router/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, transformWithEsbuild } from 'vite'
 import mkcert from 'vite-plugin-mkcert'
 
 import Layouts from 'vite-plugin-vue-layouts'
 
 const now = Date.now()
+
+function chrome70Polyfills() {
+  return {
+    name: 'chrome70-polyfills',
+    transformIndexHtml: {
+      order: 'pre' as const,
+      async handler(html: string) {
+        const source = await readFile(resolve(import.meta.dirname, 'src/compat/chrome70.ts'), 'utf8')
+        const { code } = await transformWithEsbuild(source, 'chrome70.ts', {
+          loader: 'ts',
+          target: 'chrome70',
+          format: 'iife',
+          minify: true,
+        })
+        const inline = `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`
+        return html.replace(
+          '<script type="module" src="/src/main.ts"></script>',
+          () => `${inline}\n    <script type="module" src="/src/main.ts"></script>`,
+        )
+      },
+    },
+  }
+}
 
 export default defineConfig(() => {
   const isDev = process.env.NODE_ENV !== 'production'
@@ -22,10 +45,33 @@ export default defineConfig(() => {
     || process.env.WEILA_V2_PROXY
     || (isDev ? 'https://192.168.0.106' : 'https://api.voischat.cn')
 
+  const proxy = {
+    '/v1': {
+      target: apiOrigin,
+      timeout: 20 * 1000,
+      changeOrigin: true,
+      secure: false,
+    },
+    '/v2': {
+      target: apiOrigin,
+      timeout: 20 * 1000,
+      changeOrigin: true,
+      secure: false,
+    },
+    '/voischat': {
+      target: apiOrigin,
+      changeOrigin: true,
+      secure: false,
+      ws: true,
+    },
+  }
+
   return {
     base: './',
 
     build: {
+      target: 'chrome70',
+      cssTarget: 'chrome70',
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'index.html'),
@@ -67,29 +113,16 @@ export default defineConfig(() => {
 
     server: {
       cors: true,
-      proxy: {
-        '/v1': {
-          target: apiOrigin,
-          timeout: 20 * 1000,
-          changeOrigin: true,
-          secure: false,
-        },
-        '/v2': {
-          target: apiOrigin,
-          timeout: 20 * 1000,
-          changeOrigin: true,
-          secure: false,
-        },
-        '/voischat': {
-          target: apiOrigin,
-          changeOrigin: true,
-          secure: false,
-          ws: true,
-        },
-      },
+      proxy,
+    },
+
+    preview: {
+      proxy,
     },
 
     plugins: [
+      chrome70Polyfills(),
+
       ViteYaml(),
 
       UnoCSS(),

@@ -95,6 +95,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
 
 @media (max-width: 767.98px) {
   .group-member-picker {
+    height: calc(100vh - 220px);
     height: calc(100dvh - 220px);
     min-height: 360px;
   }
