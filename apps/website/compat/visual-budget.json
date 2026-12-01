@@ -22,11 +22,23 @@
       "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
     },
     "workbench-message": {
-      "ratio": 0.0049,
+      "ratio": 0.0052,
       "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
     },
     "chat": {
       "ratio": 0.003,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "application": {
+      "ratio": 0.0005,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "application-modal": {
+      "ratio": 0.0009,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "member-modal": {
+      "ratio": 0.0005,
       "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
     }
   }

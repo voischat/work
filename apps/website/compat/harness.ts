@@ -363,7 +363,10 @@ export class Chrome {
   async clickByText(selector: string, text: string): Promise<void> {
     const point = await this.evaluate<Point | null>(`(function () {
       var els = Array.prototype.slice.call(document.querySelectorAll(${JSON.stringify(selector)}));
-      var el = els.filter(function (candidate) { return (candidate.innerText || '').indexOf(${JSON.stringify(text)}) >= 0; })[0];
+      var el = els.filter(function (candidate) {
+        var rect = candidate.getBoundingClientRect();
+        return (candidate.innerText || '').indexOf(${JSON.stringify(text)}) >= 0 && rect.width > 0 && rect.height > 0;
+      })[0];
       if (!el) return null;
       var r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };

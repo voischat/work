@@ -35,8 +35,8 @@
       "reason": "Chrome 70 flex containers ignore gap; src/compat/chrome70.ts installs a runtime margin fallback, and compat:visual pins the result. The count tracks utility usage."
     },
     "dvh-unit": {
-      "budget": 9,
-      "reason": "Invalid unit drops the declaration; login layout, message panel and member pickers now declare a vh fallback first. Remaining uses are modal max-heights."
+      "budget": 11,
+      "reason": "Invalid unit drops the declaration; every use now pairs a vh fallback first (login layout, message panel, member pickers, modal max-heights). The count tracks paired declarations."
     },
     "min-max-clamp": {
       "budget": 3,

@@ -107,6 +107,46 @@ async function captureMessageSurfaces(chrome: Awaited<ReturnType<typeof launchCh
   return surfaces
 }
 
+async function captureAppSurfaces(chrome: Awaited<ReturnType<typeof launchChrome>>, prefix: string): Promise<SurfaceFile[]> {
+  await chrome.evaluate(`location.hash = '#/workbench/application'`)
+  if (!await chrome.waitFor('Array.prototype.some.call(document.querySelectorAll("button"), function (button) { return (button.innerText || "").trim() === "创建应用" })', 20000))
+    throw new Error(`${prefix}: application page did not load`)
+  await delay(1500)
+  await chrome.evaluate('document.activeElement && document.activeElement.blur ? document.activeElement.blur() : null')
+  await chrome.resetPointer()
+  const appFile = path.join(outDir, `${prefix}-application.png`)
+  await chrome.screenshot(appFile)
+  const surfaces: SurfaceFile[] = [
+    { name: 'application', route: '#/workbench/application', file: appFile },
+  ]
+
+  await chrome.clickByText('button', '创建应用')
+  await delay(1200)
+  await chrome.evaluate('document.activeElement && document.activeElement.blur ? document.activeElement.blur() : null')
+  await chrome.resetPointer()
+  const modalFile = path.join(outDir, `${prefix}-application-modal.png`)
+  await chrome.screenshot(modalFile)
+  surfaces.push({ name: 'application-modal', route: '#/workbench/application (create)', file: modalFile })
+  await chrome.evaluate(`(function () { var close = document.querySelector('.ui-modal-close'); if (close) close.click() })()`)
+  await delay(800)
+
+  await chrome.evaluate(`location.hash = '#/contact/member'`)
+  await delay(6000)
+  const editReady = await chrome.evaluate<boolean>('Array.prototype.some.call(document.querySelectorAll("button"), function (button) { return (button.innerText || "").trim() === "编辑" })')
+  if (editReady) {
+    await chrome.clickByText('button', '编辑')
+    await delay(1500)
+    await chrome.evaluate('document.activeElement && document.activeElement.blur ? document.activeElement.blur() : null')
+    await chrome.resetPointer()
+    const memberFile = path.join(outDir, `${prefix}-member-modal.png`)
+    await chrome.screenshot(memberFile)
+    surfaces.push({ name: 'member-modal', route: '#/contact/member (edit)', file: memberFile })
+    await chrome.evaluate(`(function () { var close = document.querySelector('.ui-modal-close'); if (close) close.click() })()`)
+    await delay(600)
+  }
+  return surfaces
+}
+
 async function captureSurface(executablePath: string, prefix: string, target: string): Promise<SurfaceCapture> {
   const chrome = await launchChrome(executablePath)
   try {
@@ -123,6 +163,7 @@ async function captureSurface(executablePath: string, prefix: string, target: st
       throw new Error(`${prefix}: login failed (${result.hash})`)
     surfaces.push(...await captureRoutes(chrome, outDir, prefix, routes))
     surfaces.push(...await captureMessageSurfaces(chrome, prefix))
+    surfaces.push(...await captureAppSurfaces(chrome, prefix))
     return { surfaces, userAgent: await chrome.evaluate<string>('navigator.userAgent') }
   }
   finally {

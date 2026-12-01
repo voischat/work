@@ -245,6 +245,115 @@ async function main(): Promise<void> {
       }
     }
 
+    let appPage: Record<string, unknown> | null = null
+    let tallModal: Record<string, unknown> | null = null
+    if (login.status === 'ok') {
+      await chrome.evaluate(`location.hash = '#/workbench/application'`)
+      const createReady = await chrome.waitFor('Array.prototype.some.call(document.querySelectorAll("button"), function (button) { return (button.innerText || "").trim() === "创建应用" })', 20000)
+      if (!createReady) {
+        failures.push('application: create button not found')
+      }
+      else {
+        const appState = await chrome.evaluate<any>(`(function () {
+          var actions = document.querySelector('.data-table-card-actions');
+          var button = actions ? actions.querySelector('button') : null;
+          var actionsRect = actions ? actions.getBoundingClientRect() : null;
+          var buttonRect = button ? button.getBoundingClientRect() : null;
+          return {
+            deleteText: button ? (button.innerText || '').trim() : '',
+            danger: button ? String(button.className).indexOf('ui-btn-intent-danger') >= 0 : false,
+            rightAligned: !!(actionsRect && buttonRect && actionsRect.right - buttonRect.right <= 8)
+          };
+        })()`)
+        const appFailures: string[] = []
+        if (!appState.deleteText)
+          appFailures.push('delete action is missing')
+        if (!appState.danger)
+          appFailures.push('delete action is not using the danger intent')
+        if (!appState.rightAligned)
+          appFailures.push('delete action is not right aligned')
+        await chrome.resetPointer()
+        const appFile = path.join(outDir, 'application.png')
+        await chrome.screenshot(appFile)
+        await chrome.clickByText('button', '创建应用')
+        await delay(1200)
+        const modal = await chrome.evaluate<any>(`(function () {
+          var content = document.querySelector('[data-slot=dialog-content]');
+          var body = document.querySelector('.ui-modal-body');
+          if (!content) return null;
+          var contentRect = content.getBoundingClientRect();
+          var bodyRect = body ? body.getBoundingClientRect() : null;
+          return {
+            height: Math.round(contentRect.height),
+            maxHeight: getComputedStyle(content).maxHeight,
+            bodyHeight: bodyRect ? Math.round(bodyRect.height) : 0
+          };
+        })()`)
+        if (!modal) {
+          appFailures.push('create modal did not open')
+        }
+        else {
+          if (modal.maxHeight === 'none')
+            appFailures.push('modal has no max height')
+          if (modal.height < 150)
+            appFailures.push(`modal collapsed to ${modal.height}px`)
+          if (modal.bodyHeight < 100)
+            appFailures.push(`modal body collapsed to ${modal.bodyHeight}px`)
+        }
+        await chrome.resetPointer()
+        const modalFile = path.join(outDir, 'application-modal.png')
+        await chrome.screenshot(modalFile)
+        await chrome.evaluate(`(function () { var close = document.querySelector('.ui-modal-close'); if (close) close.click() })()`)
+        await delay(600)
+        appPage = {
+          ...appState,
+          modal,
+          failures: appFailures,
+          screenshots: [appFile, modalFile],
+        }
+        failures.push(...appFailures.map(failure => `application: ${failure}`))
+      }
+
+      await chrome.evaluate(`location.hash = '#/contact/member'`)
+      await delay(6000)
+      const editReady = await chrome.evaluate<boolean>('Array.prototype.some.call(document.querySelectorAll("button"), function (button) { return (button.innerText || "").trim() === "编辑" })')
+      if (editReady) {
+        await chrome.clickByText('button', '编辑')
+        await delay(1500)
+        const tall = await chrome.evaluate<any>(`(function () {
+          var content = document.querySelector('[data-slot=dialog-content]');
+          var body = document.querySelector('.ui-modal-body');
+          if (!content) return null;
+          var contentRect = content.getBoundingClientRect();
+          var bodyRect = body ? body.getBoundingClientRect() : null;
+          return {
+            height: Math.round(contentRect.height),
+            maxHeight: getComputedStyle(content).maxHeight,
+            bodyHeight: bodyRect ? Math.round(bodyRect.height) : 0,
+            viewportHeight: innerHeight
+          };
+        })()`)
+        const tallFailures: string[] = []
+        if (!tall) {
+          tallFailures.push('member modal did not open')
+        }
+        else {
+          if (tall.maxHeight === 'none')
+            tallFailures.push('modal has no max height')
+          if (tall.bodyHeight < 200)
+            tallFailures.push(`modal body collapsed to ${tall.bodyHeight}px`)
+          if (tall.height > tall.viewportHeight)
+            tallFailures.push('modal exceeds the viewport')
+        }
+        await chrome.resetPointer()
+        const tallFile = path.join(outDir, 'member-modal.png')
+        await chrome.screenshot(tallFile)
+        await chrome.evaluate(`(function () { var close = document.querySelector('.ui-modal-close'); if (close) close.click() })()`)
+        tallModal = { ...tall, failures: tallFailures, screenshot: tallFile }
+        failures.push(...tallFailures.map(failure => `member modal: ${failure}`))
+      }
+    }
+
     const consoleErrors = await chrome.consoleErrors()
     const apiErrors = consoleErrors.filter(isApiConsoleError)
     const codeErrors = consoleErrors.filter(error => !isApiConsoleError(error))
@@ -258,6 +367,8 @@ async function main(): Promise<void> {
       login,
       routes,
       message,
+      appPage,
+      tallModal,
       pageErrors: chrome.pageErrors,
       consoleErrors: codeErrors,
       apiErrors,
@@ -290,6 +401,17 @@ async function main(): Promise<void> {
       if (group)
         console.log(`  group:   rows ${group.rows}, images ${group.images}, min row ${group.minRowHeight}px`)
       for (const failure of message.failures as string[]) console.log(`    ${failure}`)
+    }
+    if (appPage) {
+      const modal = appPage.modal as { height: number, bodyHeight: number } | null
+      console.log(`  app:     delete ${appPage.deleteText}, danger ${appPage.danger}, right aligned ${appPage.rightAligned}`)
+      if (modal)
+        console.log(`  modal:   ${modal.height}px, body ${modal.bodyHeight}px`)
+      for (const failure of appPage.failures as string[]) console.log(`    ${failure}`)
+    }
+    if (tallModal) {
+      console.log(`  tall modal: ${tallModal.height}px, body ${tallModal.bodyHeight}px`)
+      for (const failure of tallModal.failures as string[]) console.log(`    ${failure}`)
     }
     console.log(`  api console errors ignored: ${apiErrors.length}`)
     console.log(`  report: ${path.join(outDir, 'report.json')}`)
