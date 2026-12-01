@@ -1,65 +1,49 @@
-import { spawn } from 'node:child_process'
-import { mkdir, stat, writeFile } from 'node:fs/promises'
+import type { LoginResult } from './harness.ts'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { CHROME70, ensureChrome70 } from './browser.mjs'
-import { launchBrowser, waitForPort } from './cdp.mjs'
-import { login as loginWithQa } from './session.mjs'
+import {
+  artifactsDir,
+  CHROME70,
+  cliOption,
+  delay,
+  launchChrome,
+  login as loginWithQa,
+  open,
+  resolveTarget,
+} from './harness.ts'
 
-const here = import.meta.dirname
-const appDir = path.resolve(here, '..')
-const args = process.argv.slice(2)
-function option(name, fallback) {
-  const index = args.indexOf(name)
-  return index >= 0 && args[index + 1]
-    ? args[index + 1]
-    : fallback
+interface BootState {
+  href: string
+  title: string
+  appChildren: number
+  text: string
+  innerWidth: number
+  innerHeight: number
+  scrollWidth: number
+  features: Record<string, string>
 }
 
-const port = Number(option('--port', '4173'))
-const url = option('--url', '')
-const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-const outDir = path.resolve(option('--out', path.join(here, 'artifacts', stamp)))
+type LoginState = LoginResult | { status: 'skipped', reason: string }
+
+interface RouteState {
+  hash: string
+  scrollWidth: number
+  innerWidth: number
+  scrollHeight: number
+  text: string
+  tabbar: { visible: boolean, height: number } | null
+}
+
+const port = Number(cliOption('--port', '4173'))
+const url = cliOption('--url', '')
+const outDir = path.resolve(cliOption('--out', artifactsDir('ui')))
 const account = process.env.WEILA_QA_ACCOUNT
 const password = process.env.WEILA_QA_PASSWORD
-const isApiConsoleError = text => /errcode=/.test(text) || /request=https?:\/\//.test(text) || /\/v[12]\//.test(text)
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+const isApiConsoleError = (text: string): boolean => /errcode=/.test(text) || /request=https?:\/\//.test(text) || /\/v[12]\//.test(text)
 
-async function startPreview() {
-  const index = await stat(path.join(appDir, 'dist', 'index.html')).catch(() => null)
-  if (!index)
-    throw new Error('dist/index.html is missing; run pnpm build:web first')
-
-  const child = spawn('pnpm', [
-    'exec',
-    'vite',
-    'preview',
-    '--port',
-    String(port),
-    '--strictPort',
-    '--host',
-    '127.0.0.1',
-  ], {
-    cwd: appDir,
-    env: { ...process.env, WEILA_API_ORIGIN: process.env.WEILA_API_ORIGIN || 'https://api.voischat.cn' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  let log = ''
-  child.stdout.on('data', (chunk) => {
-    log += chunk
-  })
-  child.stderr.on('data', (chunk) => {
-    log += chunk
-  })
-  await waitForPort(port)
-  return {
-    child,
-    log: () => log,
-  }
-}
-
-async function bootState(chrome) {
-  return chrome.evaluate(`(function () {
+function bootState(chrome: Awaited<ReturnType<typeof launchChrome>>): Promise<BootState> {
+  return chrome.evaluate<BootState>(`(function () {
     var app = document.getElementById('app');
     return {
       href: location.href,
@@ -84,8 +68,8 @@ async function bootState(chrome) {
   })()`)
 }
 
-async function routeState(chrome) {
-  return chrome.evaluate(`(function () {
+function routeState(chrome: Awaited<ReturnType<typeof launchChrome>>): Promise<RouteState> {
+  return chrome.evaluate<RouteState>(`(function () {
     var app = document.getElementById('app');
     var tabbar = document.querySelector('.mobile-tabbar');
     var rect = tabbar ? tabbar.getBoundingClientRect() : null;
@@ -100,21 +84,15 @@ async function routeState(chrome) {
   })()`)
 }
 
-async function main() {
+async function main(): Promise<void> {
   await mkdir(outDir, { recursive: true })
-  const server = url
-    ? null
-    : await startPreview()
-  const target = url || `https://127.0.0.1:${port}/`
-  const executablePath = await ensureChrome70()
-  const chrome = await launchBrowser(executablePath)
-  const failures = []
+  const { target, server } = await resolveTarget({ url, port })
+  const chrome = await launchChrome()
+  const failures: string[] = []
 
   try {
-    await chrome.navigate(target)
-    const mounted = await chrome.waitFor('document.getElementById("app") && document.getElementById("app").children.length > 0', 20000)
-    await delay(3000)
-
+    const mounted = await open(chrome, target)
+    await delay(1500)
     const boot = await bootState(chrome)
     await chrome.screenshot(path.join(outDir, 'boot.png'))
     if (!mounted)
@@ -128,20 +106,21 @@ async function main() {
     if (chrome.pageErrors.length > 0)
       failures.push(`uncaught page errors: ${chrome.pageErrors.length}`)
 
-    let login = {
-      status: 'skipped',
-      reason: account && password
-        ? 'app did not mount'
-        : 'WEILA_QA_ACCOUNT and WEILA_QA_PASSWORD are not set',
-    }
-    if (account && password && mounted) {
-      login = await loginWithQa(chrome, account, password)
+    const login: LoginState = account && password && mounted
+      ? await loginWithQa(chrome, account, password)
+      : {
+          status: 'skipped',
+          reason: account && password
+            ? 'app did not mount'
+            : 'WEILA_QA_ACCOUNT and WEILA_QA_PASSWORD are not set',
+        }
+    if (login.status === 'ok' || login.status === 'failed') {
       await chrome.screenshot(path.join(outDir, 'login.png'))
       if (login.status !== 'ok')
         failures.push('login did not reach #/home')
     }
 
-    const routes = []
+    const routes: Array<RouteState & { route: string, failures: string[], screenshot: string }> = []
     if (login.status === 'ok') {
       for (const route of [
         '#/home',
@@ -155,7 +134,7 @@ async function main() {
         const state = await routeState(chrome)
         const file = path.join(outDir, `route-${route.replace(/[#/]/g, '')}.png`)
         await chrome.screenshot(file)
-        const routeFailures = []
+        const routeFailures: string[] = []
         if (state.scrollWidth > state.innerWidth + 1)
           routeFailures.push(`horizontal overflow ${state.scrollWidth} > ${state.innerWidth}`)
         if (!state.tabbar || !state.tabbar.visible)
@@ -198,11 +177,13 @@ async function main() {
     console.log(`  boot:   ${boot.appChildren > 0
       ? 'ok'
       : 'failed'}, ${boot.innerWidth}x${boot.innerHeight}, ${boot.text.slice(0, 40).replace(/\n/g, ' ')}`)
-    console.log(`  login:  ${login.status}${login.hash
+    const loginHash = 'hash' in login
       ? ` (${login.hash})`
-      : ''}${login.reason
+      : ''
+    const loginReason = 'reason' in login
       ? ` - ${login.reason}`
-      : ''}`)
+      : ''
+    console.log(`  login:  ${login.status}${loginHash}${loginReason}`)
     for (const route of routes) {
       console.log(`  ${route.route.padEnd(12)} ${route.failures.length === 0
         ? 'ok'
@@ -225,8 +206,7 @@ async function main() {
   }
   finally {
     await chrome.close().catch(() => {})
-    if (server)
-      server.child.kill('SIGKILL')
+    server?.child.kill('SIGKILL')
   }
 }
 

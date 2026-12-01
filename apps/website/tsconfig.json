@@ -20,6 +20,7 @@
       "vite-plugin-vue-layouts/client",
       "unplugin-vue-router/client"
     ],
+    "allowImportingTsExtensions": true,
     "allowJs": true,
     "strict": true,
     "strictNullChecks": true,

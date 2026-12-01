@@ -22,9 +22,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "compat:static": "node compat/verify.mjs",
-    "compat:ui": "node compat/run.mjs",
-    "compat:visual": "node compat/visual.mjs"
+    "compat:static": "node compat/verify.ts",
+    "compat:ui": "node compat/run.ts",
+    "compat:visual": "node compat/visual.ts"
   },
   "dependencies": {
     "@antfu/utils": "catalog:",
@@ -71,6 +71,7 @@
     "@types/md5": "catalog:",
     "@types/node": "catalog:",
     "@types/nprogress": "catalog:",
+    "@types/pngjs": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vois/weila-sdk-core": "workspace:*",
     "@vois/weila-sdk-ui": "workspace:*",

@@ -3,13 +3,48 @@ import path from 'node:path'
 import process from 'node:process'
 import * as acorn from 'acorn'
 
+interface Finding {
+  file?: string
+  kind: string
+  detail: string
+}
+
+interface CssFinding {
+  file: string
+  feature: string
+  count: number
+}
+
+interface Usage {
+  count: number
+  files: Set<string>
+}
+
+interface Budget {
+  apis?: { polyfilled?: string[], accepted?: Record<string, string> }
+  css?: Record<string, { budget: number, reason: string }>
+}
+
+interface Asset {
+  name: string
+  code: string
+}
+
+interface CssReport {
+  feature: string
+  count: number
+  budget: number
+  reason: string
+  note?: string
+}
+
 const here = import.meta.dirname
 const appDir = path.resolve(here, '..')
 const distDir = process.env.WEILA_COMPAT_DIST || path.resolve(appDir, 'dist')
 const assetsDir = path.resolve(distDir, 'assets')
 const budgetPath = path.resolve(here, 'chrome70-budget.json')
 
-const MEMBER_APIS = {
+const MEMBER_APIS: Record<string, string> = {
   fromEntries: 'Object.fromEntries',
   hasOwn: 'Object.hasOwn',
   allSettled: 'Promise.allSettled',
@@ -35,7 +70,7 @@ const GLOBAL_APIS = [
   'AggregateError',
 ]
 
-const CSS_FEATURES = {
+const CSS_FEATURES: Record<string, RegExp> = {
   'flex-gap': /\bgap:/g,
   'dvh-unit': /\d(?:\.\d+)?dvh\b/g,
   'min-max-clamp': /\b(?:min|max|clamp)\(/g,
@@ -50,14 +85,14 @@ const CSS_FEATURES = {
   'prefers-color-scheme': /prefers-color-scheme/g,
 }
 
-function walk(node, visit) {
+function walk(node: any, visit: (node: any) => void): void {
   const stack = [node]
   while (stack.length > 0) {
     const current = stack.pop()
     if (!current || typeof current !== 'object')
       continue
-    if (typeof current.type === 'string' && visit(current) === false)
-      continue
+    if (typeof current.type === 'string')
+      visit(current)
     for (const key of Object.keys(current)) {
       if (key === 'type' || key === 'start' || key === 'end' || key === 'loc')
         continue
@@ -70,18 +105,18 @@ function walk(node, visit) {
   }
 }
 
-export function syntaxFindings(code, file = '<memory>') {
-  let ast
+function syntaxFindings(code: string, file = '<memory>'): Finding[] {
+  let ast: any
   try {
     ast = acorn.parse(code, { ecmaVersion: 2020, sourceType: 'module' })
   }
   catch (error) {
     return [
-      { file, kind: 'parse-error', detail: error.message },
+      { file, kind: 'parse-error', detail: (error as Error).message },
     ]
   }
 
-  const findings = []
+  const findings: Finding[] = []
   walk(ast, (node) => {
     if (node.type === 'ChainExpression')
       findings.push({ file, kind: 'optional-chaining', detail: 'optional chaining is Chrome 80+' })
@@ -95,8 +130,8 @@ export function syntaxFindings(code, file = '<memory>') {
   return findings
 }
 
-export function apiFindings(code, file = '<memory>') {
-  let ast
+function apiFindings(code: string, file = '<memory>'): Finding[] {
+  let ast: any
   try {
     ast = acorn.parse(code, { ecmaVersion: 2020, sourceType: 'module' })
   }
@@ -104,22 +139,18 @@ export function apiFindings(code, file = '<memory>') {
     return []
   }
 
-  const detected = new Set()
+  const detected = new Set<string>()
   walk(ast, (node) => {
-    if (node.type === 'Identifier' && GLOBAL_APIS.includes(node.name)) {
+    if (node.type === 'Identifier' && GLOBAL_APIS.includes(node.name))
       detected.add(node.name)
-    }
-    else if (node.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier') {
-      const name = node.property.name
-      if (Object.hasOwn(MEMBER_APIS, name))
-        detected.add(MEMBER_APIS[name])
-    }
+    else if (node.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier' && Object.hasOwn(MEMBER_APIS, node.property.name))
+      detected.add(MEMBER_APIS[node.property.name]!)
   })
   return [...detected].map(api => ({ file, kind: 'missing-api', detail: api }))
 }
 
-export function cssFindings(css, file = '<memory>') {
-  const findings = []
+function cssFindings(css: string, file = '<memory>'): CssFinding[] {
+  const findings: CssFinding[] = []
   for (const [feature, pattern] of Object.entries(CSS_FEATURES)) {
     const count = [
       ...css.matchAll(pattern),
@@ -130,8 +161,8 @@ export function cssFindings(css, file = '<memory>') {
   return findings
 }
 
-function selfTest() {
-  const syntaxCases = [
+function selfTest(): void {
+  const syntaxCases: Array<[string, boolean]> = [
     ['const a = b?.c', true],
     ['const a = b ?? c', true],
     ['const a = b &&= c', true],
@@ -140,33 +171,30 @@ function selfTest() {
     ['const a = import("./x.js")', false],
     ['const a = import.meta.url', false],
   ]
-  const apiCases = [
+  const apiCases: Array<[string, boolean]> = [
     ['globalThis.x = 1', true],
     ['Object.hasOwn(a, "b")', true],
     ['String(o).replaceAll(a, b)', true],
     ['obj.hasOwnProperty("b")', false],
   ]
-  const cssCases = [
+  const cssCases: Array<[string, boolean]> = [
     ['a{inset:0}', true],
     ['a{gap:4px}', true],
     ['a{color:red}', false],
   ]
 
-  const failures = []
+  const failures: string[] = []
   for (const [code, expected] of syntaxCases) {
-    const found = syntaxFindings(code).length > 0
-    if (found !== expected)
-      failures.push(`syntax: ${code} expected ${expected ? 'rejected' : 'accepted'}`)
+    if ((syntaxFindings(code).length > 0) !== expected)
+      failures.push(`syntax: ${code}`)
   }
   for (const [code, expected] of apiCases) {
-    const found = apiFindings(code).length > 0
-    if (found !== expected)
-      failures.push(`api: ${code} expected ${expected ? 'detected' : 'ignored'}`)
+    if ((apiFindings(code).length > 0) !== expected)
+      failures.push(`api: ${code}`)
   }
   for (const [code, expected] of cssCases) {
-    const found = cssFindings(code).length > 0
-    if (found !== expected)
-      failures.push(`css: ${code} expected ${expected ? 'detected' : 'ignored'}`)
+    if ((cssFindings(code).length > 0) !== expected)
+      failures.push(`css: ${code}`)
   }
 
   if (failures.length > 0) {
@@ -178,37 +206,29 @@ function selfTest() {
   console.log(`self-test passed (${syntaxCases.length + apiCases.length + cssCases.length} calibration cases)`)
 }
 
-async function readJsFiles() {
-  const names = (await readdir(assetsDir)).filter(name => name.endsWith('.js')).sort()
+async function readAssets(extension: string): Promise<Asset[]> {
+  const names = (await readdir(assetsDir)).filter(name => name.endsWith(extension)).sort()
   return Promise.all(names.map(async name => ({
     name,
     code: await readFile(path.join(assetsDir, name), 'utf8'),
   })))
 }
 
-async function readCssFiles() {
-  const names = (await readdir(assetsDir)).filter(name => name.endsWith('.css')).sort()
-  return Promise.all(names.map(async name => ({
-    name,
-    code: await readFile(path.join(assetsDir, name), 'utf8'),
-  })))
-}
-
-async function checkInjection() {
+async function checkInjection(): Promise<Finding[]> {
   const html = await readFile(path.resolve(distDir, 'index.html'), 'utf8')
   const scripts = [
     ...html.matchAll(/<script(?![^>]*src=)(?![^>]*type=)[^>]*>([\s\S]*?)<\/script>/g),
   ]
-  const inline = scripts.find(match => match[1].includes('globalThis'))
-  const findings = []
-  if (!inline)
-    findings.push({ kind: 'missing-inline-polyfills', detail: 'dist/index.html has no classic inline chrome70 polyfill; module chunks run before the module entry installs it' })
-  return findings
+  return scripts.some(match => match[1]!.includes('globalThis'))
+    ? []
+    : [
+        { kind: 'missing-inline-polyfills', detail: 'dist/index.html has no classic inline chrome70 polyfill; module chunks run before the module entry installs it' },
+      ]
 }
 
-async function loadBudget() {
+async function loadBudget(): Promise<Budget> {
   try {
-    return JSON.parse(await readFile(budgetPath, 'utf8'))
+    return JSON.parse(await readFile(budgetPath, 'utf8')) as Budget
   }
   catch {
     return {
@@ -218,7 +238,7 @@ async function loadBudget() {
   }
 }
 
-async function main() {
+async function main(): Promise<void> {
   if (process.argv.includes('--self-test')) {
     selfTest()
     return
@@ -229,30 +249,30 @@ async function main() {
   const polyfilled = new Set(budget.apis?.polyfilled ?? [])
   const acceptedApis = new Set(Object.keys(budget.apis?.accepted ?? {}))
   const [jsFiles, cssFiles, injection] = await Promise.all([
-    readJsFiles(),
-    readCssFiles(),
+    readAssets('.js'),
+    readAssets('.css'),
     checkInjection(),
   ])
 
   const syntax = jsFiles.flatMap(file => syntaxFindings(file.code, file.name))
   const apis = jsFiles.flatMap(file => apiFindings(file.code, file.name))
-  const apiUsage = new Map()
+  const apiUsage = new Map<string, Usage>()
   for (const finding of apis) {
     const entry = apiUsage.get(finding.detail) ?? {
       count: 0,
-      files: new Set(),
+      files: new Set<string>(),
     }
     entry.count++
-    entry.files.add(finding.file)
+    entry.files.add(finding.file!)
     apiUsage.set(finding.detail, entry)
   }
 
-  const cssUsage = new Map()
+  const cssUsage = new Map<string, Usage>()
   for (const file of cssFiles) {
     for (const finding of cssFindings(file.code, file.name)) {
       const entry = cssUsage.get(finding.feature) ?? {
         count: 0,
-        files: new Set(),
+        files: new Set<string>(),
       }
       entry.count += finding.count
       entry.files.add(finding.file)
@@ -260,19 +280,17 @@ async function main() {
     }
   }
 
-  const violations = []
+  const violations: string[] = []
   for (const finding of syntax)
     violations.push(`syntax: ${finding.file} ${finding.kind} (${finding.detail})`)
   for (const finding of injection)
     violations.push(`injection: ${finding.kind} (${finding.detail})`)
+  for (const api of apiUsage.keys()) {
+    if (!polyfilled.has(api) && !acceptedApis.has(api))
+      violations.push(`api: ${api} is used but neither polyfilled nor accepted in chrome70-budget.json`)
+  }
 
-  const unknownApis = [
-    ...apiUsage.keys(),
-  ].filter(api => !polyfilled.has(api) && !acceptedApis.has(api))
-  for (const api of unknownApis)
-    violations.push(`api: ${api} is used but neither polyfilled nor accepted in chrome70-budget.json`)
-
-  const cssReport = []
+  const cssReport: CssReport[] = []
   for (const [feature, usage] of [
     ...cssUsage.entries(),
   ].sort()) {
@@ -290,13 +308,13 @@ async function main() {
     if (usage.count > allowed.budget)
       violations.push(`css: ${feature} ${usage.count} > budget ${allowed.budget}`)
   }
-  for (const feature of Object.keys(budget.css ?? {})) {
+  for (const [feature, allowed] of Object.entries(budget.css ?? {})) {
     if (!cssUsage.has(feature)) {
       cssReport.push({
         feature,
         count: 0,
-        budget: budget.css[feature].budget,
-        reason: budget.css[feature].reason,
+        budget: allowed.budget,
+        reason: allowed.reason,
         note: 'can lower the budget',
       })
     }
@@ -305,7 +323,7 @@ async function main() {
   if (writeBudget) {
     for (const [feature, usage] of cssUsage) {
       if (budget.css?.[feature])
-        budget.css[feature].budget = usage.count
+        budget.css[feature]!.budget = usage.count
     }
     await writeFile(budgetPath, `${JSON.stringify(budget, null, 2)}\n`)
   }

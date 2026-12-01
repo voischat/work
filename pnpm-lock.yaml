@@ -273,6 +273,9 @@ catalogs:
     '@types/nprogress':
       specifier: ^0.2.3
       version: 0.2.3
+    '@types/pngjs':
+      specifier: ^6.0.5
+      version: 6.0.5
     '@ui-sdk/core':
       specifier: 0.1.0-beta.20
       version: 0.1.0-beta.20
@@ -870,6 +873,9 @@ importers:
       '@types/nprogress':
         specifier: 'catalog:'
         version: 0.2.3
+      '@types/pngjs':
+        specifier: 'catalog:'
+        version: 6.0.5
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 6.0.11(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.37.0)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
@@ -4412,6 +4418,9 @@ packages:
 
   '@types/nprogress@0.2.3':
     resolution: {integrity: sha512-k7kRA033QNtC+gLc4VPlfnue58CM1iQLgn1IMAU8VPHGOj7oIHPp9UlhedEnD/Gl8evoCjwkZjlBORtZ3JByUA==}
+
+  '@types/pngjs@6.0.5':
+    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
@@ -12381,6 +12390,10 @@ snapshots:
       undici-types: 8.9.0
 
   '@types/nprogress@0.2.3': {}
+
+  '@types/pngjs@6.0.5':
+    dependencies:
+      '@types/node': 26.6.6
 
   '@types/react@19.3.0':
     dependencies:
