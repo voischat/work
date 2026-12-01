@@ -99,7 +99,7 @@ defineExpose({ flashMessage })
 </script>
 
 <template>
-  <div class="absolute left-1/2 top-4 z-10 -translate-x-1/2 flex flex-col items-center gap-2">
+  <div class="status-capsule-anchor flex flex-col items-center gap-2">
     <div
       class="relative flex max-w-[calc(100vw-2rem)] items-center justify-center overflow-hidden rounded-full px-3 py-1.5 text-lg shadow-lg ring-1 ring-black/10 backdrop-blur transition-colors duration-300 ease-out md:px-5 md:py-2"
       :class="[wrapperClass, { 'animate-message-shake': isFlashing }]"
@@ -192,6 +192,14 @@ defineExpose({ flashMessage })
 </template>
 
 <style scoped>
+.status-capsule-anchor {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+
 .status-fade-enter-active,
 .status-fade-leave-active {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
