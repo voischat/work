@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CorpLegal, Legal, UserLegal } from '~/types/api'
+import { useMediaQuery } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import * as v from 'valibot'
 import { computed, shallowRef, watch } from 'vue'
@@ -11,6 +12,8 @@ import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 
 const weilaApi = useWeilaApi()
+
+const isNarrow = useMediaQuery('(max-width: 1023.98px)')
 
 const { data, isFetched, refetch } = useWeilaFetch<Legal>('corp/legal/get-legal', {}, {
   enabled: computed(() => storeToRefs(useSelfInfoStore()).isOwner.value),
@@ -140,7 +143,7 @@ function createUploadHandler(assign: (url: string) => void) {
             if (data.state === 8 || data.state === 9)
               return 3
           })()"
-          w-300
+          w-full max-w-300
         >
           <UiStep :title="$t('legal-form.step.fill-info')" :description="$t('legal-form.step.description.fill-info')" />
           <UiStep :title="$t('legal-form.step.waiting-verify')" :description="$t('legal-form.step.description.waiting-verify')" />
@@ -153,6 +156,7 @@ function createUploadHandler(assign: (url: string) => void) {
         <UiDescriptions
           :title="data.category === 0 ? t('legal.type.corp') : t('legal.type.personal')" size="large"
           bordered
+          :column="isNarrow ? 1 : 3"
           :data="[
             {
               label: t('legal.label.audit-status'),

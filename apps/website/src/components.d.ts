@@ -30,6 +30,7 @@ declare module 'vue' {
     MapPicker: typeof import('./components/MapPicker.vue')['default']
     MapStatusCapsule: typeof import('./components/MapStatusCapsule.vue')['default']
     MapTypeSwitcher: typeof import('./components/MapTypeSwitcher.vue')['default']
+    MemberRowActions: typeof import('./components/MemberRowActions.vue')['default']
     MemberTable: typeof import('./components/MemberTable.vue')['default']
     MessageFileContent: typeof import('./components/MessageFileContent.vue')['default']
     MessageLocationContent: typeof import('./components/MessageLocationContent.vue')['default']

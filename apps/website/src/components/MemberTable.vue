@@ -187,15 +187,9 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
         :unchecked-value="1"
         :checked-color="themeColor"
         unchecked-color="#ddd"
+        :aria-label="record.state ? t('member-state.paused') : t('member-state.enabled')"
         :before-change="value => toggleMemberState(record.user_id, Number(value) ? 0 : 1)"
-      >
-        <template #checked>
-          {{ t('member-state.enabled') }}
-        </template>
-        <template #unchecked>
-          {{ t('member-state.paused') }}
-        </template>
-      </UiSwitch>
+      />
     </template>
 
     <template #cell-avatar="{ record }">

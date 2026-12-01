@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   uncheckedColor?: string
   disabled?: boolean
   defaultChecked?: boolean
+  ariaLabel?: string
   beforeChange?: (value: string | number | boolean) => boolean | Promise<boolean>
 }>(), {
   modelValue: undefined,
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<{
   uncheckedColor: undefined,
   disabled: false,
   defaultChecked: false,
+  ariaLabel: undefined,
   beforeChange: undefined,
 })
 
@@ -72,6 +74,7 @@ function onCheckedChange(next: boolean, details: { cancel: () => void }) {
   <Switch
     :checked="checked"
     :disabled="disabled"
+    :aria-label="ariaLabel"
     class="ui-switch" :class="[checked && 'ui-switch-checked', disabled && 'ui-switch-disabled']"
     :style="trackStyle"
     @checked-change="onCheckedChange"

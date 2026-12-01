@@ -112,7 +112,7 @@ function goTo(path: string) {
             class="w-full cursor-pointer bg-transparent text-left text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between"
             @click="goTo('/home')"
           >
-            <div flex gap-2 items-center>
+            <div flex gap-2 items-center min-w-0>
               <UiImage width="40" height="40" :src="corp.avatar" rounded-full size-10 />
               <div>
                 <div font-bold truncate>
