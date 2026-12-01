@@ -67,12 +67,12 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - 手机端有 `MobileTabBar` 三个主路由（主页/通讯录/工作台），它是布局 grid 的底行，不是 fixed 覆盖；`app-content` 高度自动减去 tabbar。通讯录、工作台 tab 进入 `/contact`、`/workbench` 根页，根页用 `SectionIndex` 两列卡片跳转子页面。
 - 所有嵌套子路由的返回放在页面级 `UiPageHeader`，与通讯录子页一致；section 根页（`/home`、`/contact`、`/workbench`、`/message`）不放 back，不要在 Navbar 放 route back。
 - 企业主页是 `/home`（`/` 只做 redirect），认证信息在 `/home/legal`，从企业详情的“认证”按钮进入；通讯录根页 `SectionIndex` 只有部门、群组、成员三个入口。
-- 手机端 `UiModal` 不再是全屏：宽度 `100vw - 32px`、最大高度 `100dvh - 64px`、圆角居中；不要再改回 `100dvh`。`styles/main.css` 为 Chrome 70 提供 `vh` 回退覆盖，并用应用 z 令牌压过 SDK 在旧浏览器上的内联 `z-index`，防止遮罩盖住弹窗。
+- 手机端 `UiModal` 不再是全屏：宽度 `100vw - 32px`、最大高度 `100dvh - 64px`、圆角居中；不要再改回 `100dvh`。`styles/main.css` 为 Chrome 70 提供 `vh` 回退覆盖，并用应用 z 令牌压过 SDK 在旧浏览器上的内联 `z-index`，防止遮罩盖住弹窗。弹窗底部操作按钮和 `ui-form-item-actions` 提交行统一右对齐，手机端按钮不再拉成整行宽。
 - 表单提交行用 `<UiFormItem class="ui-form-item-actions">` 标记，移动端吸底样式只匹配这个类；`ui-form` 不再使用 `:has()`（Chrome 105+，Chrome 70 会丢弃整条规则）。
 - `UiModal` 不要用 `data-starting-style` 隐藏内容：`ModalTrigger` 用 `v-if` 挂载已打开的 modal 时起始态不会移除；只保留 `data-ending-style` 的退场。
 - 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
 - 消息列表（`packages/ui` 的 `WlMsgList`）：消息行和会话项都必须带 `shrink-0`。Chrome 70 会把滚动容器里的列向 flex 子项压到只有 padding 高度（现代浏览器靠自动最小高度掩盖），表现为气泡重叠、头像堆叠。对方消息的发送者名字在气泡上方常显，头像下移同样的高度、仍与气泡顶部对齐；发送状态在气泡左侧；时间、转发、复制、撤回合成一行放在气泡下方，按钮紧挨时间、不分居两侧。这一行始终占位，隐藏时只变透明、高度不变：`< 768px` 或触屏常显，`>= 768px` 且支持 hover 时默认透明、hover 气泡淡入。滚动到距顶部 80px 内自动加载旧消息，加载前后保持首行位置，不要恢复“加载更多”按钮。
-- 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。
+- 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。卡片操作区在手机端右对齐。
 - 短表单 Modal 高度用 `fit-content`；重置密码等表单用 `UiInputPassword` 和 footer 取消/提交。
 - `UiModal` footer 默认是 `flex justify-end gap-2`，操作按钮直接放 footer 或用 flex wrapper；不要用 `text-right` 依赖内联按钮对齐。
 - 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
@@ -102,6 +102,20 @@ CI 只跑 `compat:static`（web-build job）。`compat:ui` 的浏览器包目前
 SDK 的 `packages/core/rspack.config.mts` 与 `rspack.worklets.config.mts` 把 SWC 目标固定在 `es2019`：网络 Worker 和 AudioWorklet 的源码是以字符串嵌进 bundle 的，网站构建的 `chrome70` 目标不会改写字符串内容，升高 SDK 目标会重新引入 Chrome 70 无法解析的 `?.`/`??`。
 
 新增缺失 API 的流程：先在 `src/compat/chrome70.ts` 实现并加单测，再把名字加入预算 `apis.polyfilled`；无法精确实现的（如弱引用）在预算和本节记录降级语义。
+
+### 兼容性 lint（源级）
+
+`pnpm -C apps/website run lint:compat` 在源码层拦截 Chrome 70 无法执行的写法，每条 finding 都带替代方案。`--fix` 为无回退的 `dvh` 插入上一行 `vh`，`--self-test` 跑 7 个校准样例。规则覆盖 `apps/website/src`、`apps/website/unocss` 和 `packages/ui/src`，并已接入 `pnpm lint` 与 CI 的 web-checks。
+
+| Rule | 拦截 | 替代方式 |
+|------|------|----------|
+| `css-has` | `:has()` | 改用标记类（如 `ui-form-item-actions`）或重构选择器；Chrome 70 会丢弃整条规则 |
+| `css-dvh-no-fallback` | 没有 `vh` 回退的 `dvh` 声明 | 上一行声明同属性的 `vh`；`--fix` 自动插入 |
+| `css-function-no-fallback` | 没有字面量回退的 `min()/max()/clamp()` | 上一行加同属性的字面量回退 |
+| `inline-style-function` | `style`/`body-style`/`width`/`height` 属性里的 `min/max/clamp` | 移到有回退的 CSS 规则，或换成等价的 `vh`/`px` 组合 |
+| `js-api` | Chrome 70 缺失且未登记在 `chrome70-budget.json` 的 API | 在 `src/compat/chrome70.ts` 加 polyfill 和单测，登记到 `apis.polyfilled`；无法精确 polyfill 时记入 `apis.accepted` |
+
+`compat:static` 仍在构建产物层检查语法、API 与 CSS 预算，两者互补。
 
 ## Code Style
 

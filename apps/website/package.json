@@ -24,7 +24,8 @@
     "test:watch": "vitest",
     "compat:static": "node compat/verify.ts",
     "compat:ui": "node compat/run.ts",
-    "compat:visual": "node compat/visual.ts"
+    "compat:visual": "node compat/visual.ts",
+    "lint:compat": "node compat/lint.ts"
   },
   "dependencies": {
     "@antfu/utils": "catalog:",
