@@ -178,7 +178,12 @@ export class AggregateErrorShim extends Error {
 
 type MarginSide = 'marginLeft' | 'marginRight' | 'marginTop' | 'marginBottom'
 
-const gapMargins = new WeakMap<Element, MarginSide[]>()
+interface AppliedMargin {
+  side: MarginSide
+  previous: string
+}
+
+const gapMargins = new WeakMap<Element, AppliedMargin[]>()
 
 function gapPixels(value: string): number {
   return Math.max(0, Number.parseFloat(value) || 0)
@@ -188,19 +193,18 @@ function clearGapMargins(element: Element): void {
   const applied = gapMargins.get(element)
   if (!applied)
     return
-  for (const side of applied)
-    (element as HTMLElement).style[side] = ''
+  for (const margin of applied)
+    (element as HTMLElement).style[margin.side] = margin.previous
   gapMargins.delete(element)
 }
 
 function applyGapMargin(element: Element, side: MarginSide, gap: number): void {
-  const margins = getComputedStyle(element)
-  if (gapPixels(margins[side]) !== 0)
-    return
   const target = element as HTMLElement
-  target.style[side] = `${gap}px`
+  const previous = target.style[side]
+  const base = gapPixels(getComputedStyle(element)[side])
+  target.style[side] = `${base + gap}px`
   const applied = gapMargins.get(element) ?? []
-  applied.push(side)
+  applied.push({ side, previous })
   gapMargins.set(element, applied)
 }
 
