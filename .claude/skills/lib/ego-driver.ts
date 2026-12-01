@@ -83,16 +83,12 @@ export async function setInputValue(
 }
 
 // The login form carries a "remember password" checkbox before the consent
-// one, so read the consent input from its visible label instead of by tag.
+// one, so read the consent control from its visible label instead of by tag.
 export async function consentChecked(page: EgoPage): Promise<boolean> {
   return await page.evaluate(() => {
-    const labels = [...document.querySelectorAll('.ui-checkbox')]
-    const label = labels.find(
-      (l) => l.getClientRects().length > 0 && l.textContent.includes('我已阅读并同意'),
-    )
-    const input = label?.querySelector('input[type="checkbox"]')
-      ?? document.querySelector('input[type="checkbox"]')
-    return input?.checked ?? false
+    const button = [...document.querySelectorAll('button.ui-checkbox')]
+      .find(b => b.getClientRects().length > 0 && b.textContent.includes('我已阅读并同意'))
+    return button?.getAttribute('aria-checked') === 'true'
   })
 }
 
@@ -170,7 +166,7 @@ export async function loginHere(
   await setInputValue(page, 'input[placeholder="用户名/手机号"]', account)
   await setInputValue(page, 'input[placeholder="密码"]', password)
   if (!(await consentChecked(page)))
-    await page.click('text="我已阅读并同意"', { label: 'agree privacy terms' })
+    await page.click('loc=css:button.ui-checkbox:has-text("我已阅读并同意")', { label: 'agree privacy terms' })
   const previous = await readLoginTime(page)
   await page.click('loc=role:button[name="登录"]', { label: 'submit login' })
   await page.waitForFunction(() => !location.hash.includes('#/login'), undefined, {
