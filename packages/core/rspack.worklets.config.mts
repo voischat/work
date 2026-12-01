@@ -38,7 +38,7 @@ export default {
             options: {
               jsc: {
                 parser: { syntax: 'typescript', decorators: true },
-                target: 'esnext',
+                target: 'es2019',
                 transform: { legacyDecorator: true, decoratorMetadata: false },
               },
             },

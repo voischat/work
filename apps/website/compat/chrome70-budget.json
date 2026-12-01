@@ -15,7 +15,17 @@
       "String.prototype.replaceAll",
       "Element.replaceChildren",
       "Element.getAnimations",
-      "AggregateError"
+      "AggregateError",
+      "Blob.prototype.arrayBuffer",
+      "Blob.prototype.text",
+      "Array.prototype.at",
+      "Array.prototype.toSorted",
+      "Array.prototype.toReversed",
+      "Array.prototype.toSpliced",
+      "Array.prototype.with",
+      "Array.prototype.findLast",
+      "Array.prototype.findLastIndex",
+      "String.prototype.at"
     ],
     "accepted": {}
   },

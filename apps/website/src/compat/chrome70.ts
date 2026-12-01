@@ -75,6 +75,80 @@ export function getAnimationsImpl(): Animation[] {
   return []
 }
 
+export function arrayAtImpl<T>(this: ArrayLike<T>, index: number): T | undefined {
+  const length = this.length
+  const relative = Math.trunc(index) || 0
+  const position = relative < 0
+    ? length + relative
+    : relative
+  return position < 0 || position >= length
+    ? undefined
+    : this[position]
+}
+
+export function stringAtImpl(this: string, index: number): string | undefined {
+  const relative = Math.trunc(index) || 0
+  const position = relative < 0
+    ? this.length + relative
+    : relative
+  return position < 0 || position >= this.length
+    ? undefined
+    : this[position]
+}
+
+export function toSortedImpl<T>(this: T[], compareFn?: (a: T, b: T) => number): T[] {
+  return this.slice().sort(compareFn)
+}
+
+export function toReversedImpl<T>(this: T[]): T[] {
+  return this.slice().reverse()
+}
+
+export function toSplicedImpl<T>(this: T[], start: number, deleteCount?: number, ...items: T[]): T[] {
+  const copy = this.slice()
+  if (deleteCount === undefined)
+    copy.splice(start)
+  else
+    copy.splice(start, deleteCount, ...items)
+  return copy
+}
+
+export function arrayWithImpl<T>(this: T[], index: number, value: T): T[] {
+  const copy = this.slice()
+  const relative = Math.trunc(index) || 0
+  const position = relative < 0
+    ? copy.length + relative
+    : relative
+  if (position < 0 || position >= copy.length)
+    throw new RangeError('Invalid index')
+  copy[position] = value
+  return copy
+}
+
+export function findLastImpl<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: unknown): T | undefined {
+  for (let index = this.length - 1; index >= 0; index--) {
+    if (predicate.call(thisArg, this[index]!, index, this))
+      return this[index]
+  }
+  return undefined
+}
+
+export function findLastIndexImpl<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: unknown): number {
+  for (let index = this.length - 1; index >= 0; index--) {
+    if (predicate.call(thisArg, this[index]!, index, this))
+      return index
+  }
+  return -1
+}
+
+export function blobArrayBufferImpl(this: Blob): Promise<ArrayBuffer> {
+  return new Response(this).arrayBuffer()
+}
+
+export function blobTextImpl(this: Blob): Promise<string> {
+  return new Response(this).text()
+}
+
 export class WeakRefShim<T extends object> {
   private readonly target: T
 
@@ -335,6 +409,20 @@ function installChrome70Polyfills(): void {
   defineMissing(String.prototype, 'replaceAll', function (this: string, search: string | RegExp, replacement: string | ((substring: string, ...args: unknown[]) => string)) {
     return replaceAllImpl(String(this), search, replacement)
   })
+
+  defineMissing(Array.prototype, 'at', arrayAtImpl)
+  defineMissing(Array.prototype, 'toSorted', toSortedImpl)
+  defineMissing(Array.prototype, 'toReversed', toReversedImpl)
+  defineMissing(Array.prototype, 'toSpliced', toSplicedImpl)
+  defineMissing(Array.prototype, 'with', arrayWithImpl)
+  defineMissing(Array.prototype, 'findLast', findLastImpl)
+  defineMissing(Array.prototype, 'findLastIndex', findLastIndexImpl)
+  defineMissing(String.prototype, 'at', stringAtImpl)
+
+  if (typeof Blob !== 'undefined') {
+    defineMissing(Blob.prototype, 'arrayBuffer', blobArrayBufferImpl)
+    defineMissing(Blob.prototype, 'text', blobTextImpl)
+  }
 
   if (typeof Element !== 'undefined') {
     for (const constructor of [Element, Document, DocumentFragment]) {
