@@ -61,4 +61,4 @@ __pycache__/
 **/.void/
 
 /.cache/
-/apps/website/compat/artifacts/
+/.claude/skills/verify-chrome70-compat/artifacts/

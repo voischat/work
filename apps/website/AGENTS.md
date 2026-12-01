@@ -85,23 +85,13 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 移动端浏览器基线是 Chrome 70（旧 Android WebView）。兼容分三层，彼此独立：
 
-- **构建层**：`vite.config.ts` 固定 `build.target` 与 `cssTarget` 为 `chrome70`，生产构建不再输出 `?.`、`??`、class fields。`preview` 与 `server` 共用同一份 `/v1`、`/v2`、`/voischat` 代理，`compat:ui` 直接跑构建产物。
+- **构建层**：`vite.config.ts` 固定 `build.target` 与 `cssTarget` 为 `chrome70`，生产构建不再输出 `?.`、`??`、class fields。`preview` 与 `server` 共用同一份 `/v1`、`/v2`、`/voischat` 代理，Chrome 70 验证 skill 直接跑构建产物。
 - **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`、`Blob.prototype.arrayBuffer`、`Blob.prototype.text`、`Array.prototype.at/toSorted/toReversed/toSpliced/with/findLast/findLastIndex`、`String.prototype.at`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。gap 与子项既有 margin 叠加，清除时恢复原内联值；遇到非零 margin 直接跳过会少补一份 gap，消息页 composer 的 `mt-4` 就因此产生了 16px 偏移。`vite.config.ts` 的 `chrome70-polyfills` 插件在构建期把该模块转成 classic 内联脚本插进 `index.html`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
-- **取舍层**：`compat/chrome70-budget.json` 是兼容预算。`dvh`、`min()/max()`、`backdrop-filter`、`:where()`、`:focus-visible`、`:has()`、`@layer`、logical properties 是**已知且接受**的降级；`:has()` 已从 `ui-form` 的吸底提交栏移除，改用 `ui-form-item-actions` 标记类，各带原因和计数上限；登录布局、消息面板和成员选择器的 `dvh` 前面已加 `vh` 回退。新增 CSS 缺口必须先显式进预算。`WeakRef`/`FinalizationRegistry` 是强引用降级，旧浏览器上不回收对应对象。
+- **取舍层**：`.claude/skills/verify-chrome70-compat/chrome70-budget.json` 是兼容预算。`dvh`、`min()/max()`、`backdrop-filter`、`:where()`、`:focus-visible`、`:has()`、`@layer`、logical properties 是**已知且接受**的降级；`:has()` 已从 `ui-form` 的吸底提交栏移除，改用 `ui-form-item-actions` 标记类，各带原因和计数上限；登录布局、消息面板和成员选择器的 `dvh` 前面已加 `vh` 回退。新增 CSS 缺口必须先显式进预算。`WeakRef`/`FinalizationRegistry` 是强引用降级，旧浏览器上不回收对应对象。
 
-门禁：
+验证工具集中在 `.claude/skills/verify-chrome70-compat/`：`verify.ts` 检查构建产物语法、内嵌 Worker/Worklet、API 清单与 CSS 预算；`run.ts` 用固定 Chromium 70 跑手机路由、消息单聊/群聊、应用页与弹窗；`visual.ts` 做现代 Chrome 对照的像素比对。用法和预算见该 skill 的 `SKILL.md`。CI 只跑标准 lint、typecheck 和测试，Chrome 70 验证按需由 skill 驱动。
 
-| Command | What |
-|---------|------|
-| `pnpm -C apps/website run compat:static` | 构建产物形式化检查；先 `pnpm build:web`。语法门禁（ES2019 + dynamic import/import.meta，禁 `?.`、`??`、逻辑赋值、class fields；同时扫描 SDK 内嵌在字符串里的 Worker 与 AudioWorklet 源码）、缺失 API 必须多填充或进预算、CSS 计数棘轮、内联多填充存在性。`--self-test` 先跑 18 个校准样例；`--write` 在修复后收紧 CSS 计数 |
-| `pnpm -C apps/website run compat:ui` | 下载并校验 pin 的 Chromium 70（r587811），自动起 preview，按 `390×844` 登录 stage（读 `WEILA_QA_ACCOUNT`/`WEILA_QA_PASSWORD`），检查五个手机主路由（含工作台消息页的 SDK 初始化）无横向溢出、tabbar 可见、无未捕获异常；随后打开第一个单聊和最后一个群聊，验证消息行高不低于 40px、composer 存在、消息列表可滚动、群聊图片消息渲染；再检查应用管理的删除按钮为 danger 且右对齐、创建弹窗有 max-height 且内容不塌陷，以及成员编辑弹窗高度不超过视口并内部滚动，截图和 `report.json` 写入 `compat/artifacts/`（gitignored） |
-| `pnpm -C apps/website run compat:visual` | 严格前后像素比对：现代 Google Chrome 作参考，Chrome 70 作被测，同账号同视口逐路由截图，`pixelmatch` 出 diff 图和差异比例。预算在 `compat/visual-budget.json`（主页面 0.05%；消息列表 0.49%、会话 0.30%，差额来自字体抗锯齿和默认头像渲染；应用页与两个弹窗单独计量）；超过预算即失败。采集期隐藏 toast、滚动条、关闭动画、移出鼠标并 blur，消息页滚到底部后截图。`--write` 在确认 diff 后收紧预算 |
-
-CI 只跑 `compat:static`（web-build job）。`compat:ui` 的浏览器包目前只 pin 了 macOS，Linux 要在启用 CI 前补上 snapshot revision 与 sha256。
-
-SDK 的 `packages/core/rspack.config.mts` 与 `rspack.worklets.config.mts` 把 SWC 目标固定在 `es2019`：网络 Worker 和 AudioWorklet 的源码是以字符串嵌进 bundle 的，网站构建的 `chrome70` 目标不会改写字符串内容，升高 SDK 目标会重新引入 Chrome 70 无法解析的 `?.`/`??`。
-
-JS API 兼容由标准 `eslint-plugin-compat` 在 `lint:web` 中强制：browsers 为 `chrome 70`，polyfill 列表直接读取 `compat/chrome70-budget.json` 的 `apis.polyfilled` 和 `apis.accepted`。新增 Chrome 70 缺失的 API 时，先在 `src/compat/chrome70.ts` 加实现和单测，再登记到预算，否则 ESLint 报 `compat/compat`；无法精确实现的（如弱引用）记入 `apis.accepted` 并写明降级语义。`packages/ui` 里的 API 由 `compat:static` 对构建产物统一检查。CSS 侧由 `compat:static` 的语法、CSS 预算和 `:has()` 检测兜底；`dvh`、`min()/max()/clamp()` 要手写 `vh`/字面量回退，`compat:visual` 会抓布局回归。
+JS API 兼容由标准 `eslint-plugin-compat` 在 `lint:web` 中强制：browsers 为 `chrome 70`，polyfill 列表直接读取 `src/compat/polyfills.json`。新增 Chrome 70 缺失的 API 时，先在 `src/compat/chrome70.ts` 加实现和单测，再登记清单，否则 ESLint 报 `compat/compat`；无法精确实现的（如弱引用）记入 `accepted` 并写明降级语义。`packages/ui` 里的 API 由 skill 的静态门禁对构建产物统一检查。CSS 侧由同一门禁的语法、CSS 预算和 `:has()` 检测兜底；`dvh`、`min()/max()/clamp()` 要手写 `vh`/字面量回退，像素门禁会抓布局回归。
 
 ## Code Style
 

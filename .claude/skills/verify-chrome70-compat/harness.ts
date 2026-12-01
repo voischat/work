@@ -107,7 +107,7 @@ const CONSOLE_CAPTURE = `(function () {
   });
 })()`
 
-const appDir = path.resolve(import.meta.dirname, '..')
+const appDir = path.resolve(import.meta.dirname, '../../../apps/website')
 
 export const delay = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -120,7 +120,7 @@ export function cliOption(name: string, fallback: string): string {
 
 export function artifactsDir(prefix: string): string {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  return path.resolve(appDir, 'compat', 'artifacts', `${prefix}-${stamp}`)
+  return path.resolve(import.meta.dirname, 'artifacts', `${prefix}-${stamp}`)
 }
 
 function platformArchive(): { url: string, zip: string, binary: string } {
@@ -476,9 +476,7 @@ async function startPreview(port: number): Promise<PreviewServer> {
   if (!await stat(path.join(appDir, 'dist', 'index.html')).catch(() => null))
     throw new Error('dist/index.html is missing; run pnpm build:web first')
 
-  const child = spawn('pnpm', [
-    'exec',
-    'vite',
+  const child = spawn(path.join(appDir, 'node_modules/.bin/vite'), [
     'preview',
     '--port',
     String(port),

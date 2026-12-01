@@ -7,8 +7,8 @@ import compat from 'eslint-plugin-compat'
 import { createAutoInsert } from 'eslint-plugin-unimport'
 import noComments from './tools/lint/no-comments.ts'
 
-const chrome70Budget = JSON.parse(
-  readFileSync(new URL('./apps/website/compat/chrome70-budget.json', import.meta.url), 'utf8'),
+const chrome70Polyfills = JSON.parse(
+  readFileSync(new URL('./apps/website/src/compat/polyfills.json', import.meta.url), 'utf8'),
 )
 
 const ignores = [
@@ -41,13 +41,6 @@ export default antfu(
   {
     // A debug-inspection helper: console output is the utility's entire job.
     files: ['apps/website/src/utils/inspect.ts'],
-    rules: {
-      'no-console': 'off',
-    },
-  },
-  {
-    // Compatibility gates are CLI tools; their output is the report.
-    files: ['apps/website/compat/**'],
     rules: {
       'no-console': 'off',
     },
@@ -102,8 +95,8 @@ export default antfu(
       browsers: ['chrome 70'],
       lintAllEsApis: true,
       polyfills: [
-        ...chrome70Budget.apis.polyfilled,
-        ...Object.keys(chrome70Budget.apis.accepted ?? {}),
+        ...chrome70Polyfills.polyfilled,
+        ...Object.keys(chrome70Polyfills.accepted ?? {}),
       ],
     },
     rules: { 'compat/compat': 'error' },
