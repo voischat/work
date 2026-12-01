@@ -83,6 +83,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
 .dept-member-picker {
   box-sizing: border-box;
   width: 100%;
+  height: 60vh;
   height: min(60vh, 520px);
   min-height: 320px;
   padding: 16px;
