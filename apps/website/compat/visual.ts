@@ -8,6 +8,7 @@ import {
   captureRoutes,
   CHROME70,
   cliOption,
+  delay,
   ensureChrome70,
   installMotionOff,
   launchChrome,
@@ -74,6 +75,38 @@ async function modernChromePath(): Promise<string> {
   throw new Error('modern Chrome not found; set CHROME_MODERN_PATH to a Chrome or Chromium executable')
 }
 
+async function captureMessageSurfaces(chrome: Awaited<ReturnType<typeof launchChrome>>, prefix: string): Promise<SurfaceFile[]> {
+  await chrome.evaluate(`location.hash = '#/workbench/message'`)
+  if (!await chrome.waitFor('document.querySelectorAll(".session-list-item").length > 0', 30000))
+    throw new Error(`${prefix}: message session list did not load`)
+  await delay(1500)
+  await chrome.evaluate('document.activeElement && document.activeElement.blur ? document.activeElement.blur() : null')
+  await chrome.resetPointer()
+  const listFile = path.join(outDir, `${prefix}-workbench-message.png`)
+  await chrome.screenshot(listFile)
+  const surfaces: SurfaceFile[] = [
+    { name: 'workbench-message', route: '#/workbench/message', file: listFile },
+  ]
+
+  const rect = await chrome.rect('document.querySelector(".session-list-item")')
+  if (rect) {
+    await chrome.clickAt(rect)
+    await delay(6000)
+    await chrome.evaluate(`(function () {
+      var row = document.querySelector('[data-msg-id]');
+      var list = row ? row.parentElement : null;
+      if (list) list.scrollTop = list.scrollHeight;
+    })()`)
+    await delay(800)
+    await chrome.evaluate('document.activeElement && document.activeElement.blur ? document.activeElement.blur() : null')
+    await chrome.resetPointer()
+    const chatFile = path.join(outDir, `${prefix}-chat.png`)
+    await chrome.screenshot(chatFile)
+    surfaces.push({ name: 'chat', route: '#/workbench/message (first session)', file: chatFile })
+  }
+  return surfaces
+}
+
 async function captureSurface(executablePath: string, prefix: string, target: string): Promise<SurfaceCapture> {
   const chrome = await launchChrome(executablePath)
   try {
@@ -82,12 +115,14 @@ async function captureSurface(executablePath: string, prefix: string, target: st
       throw new Error(`${prefix}: app did not mount`)
     const surfaces: SurfaceFile[] = []
     const loginFile = path.join(outDir, `${prefix}-login.png`)
+    await chrome.resetPointer()
     await chrome.screenshot(loginFile)
     surfaces.push({ name: 'login', route: '#/login', file: loginFile })
     const result = await login(chrome, account!, password!)
     if (result.status !== 'ok')
       throw new Error(`${prefix}: login failed (${result.hash})`)
     surfaces.push(...await captureRoutes(chrome, outDir, prefix, routes))
+    surfaces.push(...await captureMessageSurfaces(chrome, prefix))
     return { surfaces, userAgent: await chrome.evaluate<string>('navigator.userAgent') }
   }
   finally {

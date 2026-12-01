@@ -20,6 +20,14 @@
     "message": {
       "ratio": 0.0005,
       "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "workbench-message": {
+      "ratio": 0.0049,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "chat": {
+      "ratio": 0.003,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
     }
   }
 }
