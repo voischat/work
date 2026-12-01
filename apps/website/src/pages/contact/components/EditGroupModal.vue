@@ -77,7 +77,7 @@ const submit = handleSubmit(async (values) => {
           </UiRadio>
         </UiRadioGroup>
       </UiFormItem>
-      <UiFormItem>
+      <UiFormItem class="ui-form-item-actions">
         <UiButton mla variant="primary" :loading="isPending" html-type="submit">
           {{ t('button.submit') }}
         </UiButton>

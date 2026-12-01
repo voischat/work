@@ -47,7 +47,7 @@ const submit = handleSubmit(() => {
       <UiFormItem field="name" :label="t('application.name-label')">
         <UiInput v-model="form.name" :maxlength="20" show-word-limit />
       </UiFormItem>
-      <UiFormItem>
+      <UiFormItem class="ui-form-item-actions">
         <UiButton mla html-type="submit" variant="primary" :loading="isPending">
           {{ t('button.submit') }}
         </UiButton>

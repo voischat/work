@@ -216,7 +216,7 @@ const getLocShareTooltip = computed(() => () =>
           </UiRadio>
         </UiRadioGroup>
       </UiFormItem>
-      <UiFormItem>
+      <UiFormItem class="ui-form-item-actions">
         <UiButton mla variant="primary" html-type="submit" :loading="isPending">
           {{ t('button.submit') }}
         </UiButton>

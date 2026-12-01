@@ -14,3 +14,20 @@ html.dark {
 #nprogress {
   pointer-events: none;
 }
+
+.ui-modal[data-slot='dialog-content'] {
+  z-index: var(--ui-z-modal) !important;
+  max-height: calc(100vh - 2.5rem);
+  max-height: calc(100dvh - 2.5rem);
+}
+
+.ui-modal-mask[data-slot='dialog-backdrop'] {
+  z-index: calc(var(--ui-z-modal) - 1) !important;
+}
+
+@media (max-width: 767.98px) {
+  .ui-modal[data-slot='dialog-content'] {
+    max-height: calc(100vh - 4rem);
+    max-height: calc(100dvh - 4rem);
+  }
+}

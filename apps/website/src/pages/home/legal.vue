@@ -250,7 +250,7 @@ function createUploadHandler(assign: (url: string) => void) {
             />
           </UiFormItem>
 
-          <UiFormItem>
+          <UiFormItem class="ui-form-item-actions">
             <UiButton variant="primary" size="large" html-type="submit">
               {{ $t('legal.update-info') }}
             </UiButton>
@@ -297,7 +297,7 @@ function createUploadHandler(assign: (url: string) => void) {
             />
           </UiFormItem>
 
-          <UiFormItem>
+          <UiFormItem class="ui-form-item-actions">
             <UiButton variant="primary" size="large" html-type="submit">
               {{ $t('legal.update-info') }}
             </UiButton>
