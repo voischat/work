@@ -18,8 +18,6 @@ import '~/styles/tokens.css'
 import '~/assets/style/global.less'
 import '~/styles/main.css'
 
-import '@vois/weila-sdk-ui/index.css'
-
 setup(
   App,
   {

@@ -9,6 +9,7 @@ export const install: UserModule = ({ app }) => {
         queries: {
           retry: shouldRetryQuery,
           refetchOnWindowFocus: false,
+          staleTime: 60_000,
         },
       },
     },

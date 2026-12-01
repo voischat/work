@@ -1,3 +1,4 @@
+import type { VipSupports } from '~/utils/vipGate'
 import { useLocalStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, nextTick } from 'vue'
@@ -5,6 +6,8 @@ import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { autoLogin } from '~/shared/states'
 import { needsRefresh } from '~/utils/authRefresh'
 import { clearAuthStorage } from '~/utils/authStorage'
+
+export type { VipFlag, VipSupports } from '~/utils/vipGate'
 
 export interface AuthModel {
   access_token: string
@@ -26,22 +29,6 @@ export interface VipInfo {
   device_group_limit?: number
   supports: VipSupports
 }
-
-export interface VipSupports {
-  api: boolean
-  dept: boolean
-  device: boolean
-  group: boolean
-  location: boolean
-  member: boolean
-  member_batch_create: boolean
-  message: boolean
-  simcard: boolean
-  track: boolean
-  track_quick: boolean
-}
-
-export type VipFlag = keyof VipSupports
 
 export const useAuthStore = defineStore('auth', () => {
   const storageOptions = { writeDefaults: false }

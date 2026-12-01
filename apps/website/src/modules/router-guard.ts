@@ -3,7 +3,7 @@ import { until } from '@vueuse/core'
 import { toast } from '~/components/ui/toast'
 import { i18n } from '~/modules/i18n'
 import { useAuthStore } from '~/stores/auth'
-import { isPathVipGated } from '~/utils/vipGate'
+import { isPathVipGated, mayBeVipGated } from '~/utils/vipGate'
 
 const VIP_QUERY_TIMEOUT = 8000
 
@@ -14,7 +14,7 @@ export const install: UserModule = ({ app, router }) => {
     if (requiresAuth && !localStorage.getItem('token')) {
       next({ name: '/login/', replace: true })
     }
-    else if (!requiresAuth || to.path === '/home') {
+    else if (!requiresAuth || !mayBeVipGated(to.path, to.meta.vip)) {
       next()
     }
     else {

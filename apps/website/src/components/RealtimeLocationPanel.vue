@@ -8,6 +8,7 @@ import { toast } from '~/components/ui/toast'
 import { useRealtimeLocation } from '~/composables/useRealtimeLocation'
 import { useRealtimeMapInteraction } from '~/composables/useRealtimeMapInteraction'
 import { useUserInfoStore } from '~/composables/useUserInfoStore'
+import '~/utils/ensureAMap'
 
 const props = defineProps<{
   type: 'dept' | 'group' | 'individual'

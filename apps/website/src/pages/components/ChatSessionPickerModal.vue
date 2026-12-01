@@ -64,6 +64,10 @@ const {
   refetch: refetchGroups,
 } = useWeilaFetch<GroupListResponse>(
   () => `corp/group/get-my-manage-group-list?page=${groupPage.value}&size=${groupQuerySize.value}`,
+  {},
+  {
+    enabled: computed(() => props.visible),
+  },
 )
 
 const groups = computed(() => {
