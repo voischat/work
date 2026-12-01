@@ -1,16 +1,9 @@
 import { spawnSync } from 'node:child_process'
-import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
 
-const ACTIONLINT_VERSION = '1.7.7'
-const WORKFLOW_DIR = '.github/workflows'
-
-const files = readdirSync(WORKFLOW_DIR)
-  .filter((name) => name.endsWith('.yml') || name.endsWith('.yaml'))
-  .map((name) => join(WORKFLOW_DIR, name))
+const JACTIONLINT_VERSION = '2.7.0'
 
 function run(command: string, args: string[]): number {
-  const result = spawnSync(command, [...args, ...files], { stdio: 'inherit' })
+  const result = spawnSync(command, args, { stdio: 'inherit' })
 
   return result.status ?? 1
 }
@@ -21,7 +14,7 @@ function isAvailable(command: string, args: string[]): boolean {
   return result.status === 0
 }
 
-if (isAvailable('actionlint', ['--version'])) process.exit(run('actionlint', []))
+if (isAvailable('jactionlint', ['--version'])) process.exit(run('jactionlint', []))
 
 if (isAvailable('docker', ['info'])) {
   process.exit(
@@ -32,10 +25,10 @@ if (isAvailable('docker', ['info'])) {
       `${process.cwd()}:/repo`,
       '-w',
       '/repo',
-      `rhysd/actionlint:${ACTIONLINT_VERSION}`,
+      `ghcr.io/jdx/jactionlint:${JACTIONLINT_VERSION}`,
     ]),
   )
 }
 
-console.error('actionlint is not installed and Docker is not running')
+console.error('jactionlint is not installed and Docker is not running')
 process.exit(1)

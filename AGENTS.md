@@ -72,7 +72,7 @@ Run from the repo root.
 | `pnpm typecheck`               | turbo typecheck for every workspace project                     |
 | `pnpm typecheck:sdk`           | turbo typecheck limited to `packages/*`                         |
 | `pnpm lint`                    | `lint:names`, `lint:web`, `lint:sdk` and `lint:comments`        |
-| `pnpm run lint:workflows`      | actionlint over `.github/workflows` (binary or Docker)          |
+| `pnpm run lint:workflows`      | jactionlint over workflows (binary or Docker, SHA-pinned)       |
 | `pnpm test`                    | turbo test for every workspace project (website runs non-watch) |
 | `pnpm test:run`                | turbo test:run for `packages/*`                                 |
 | `pnpm knip`                    | unused files, exports, dependencies (must report zero findings) |
@@ -96,6 +96,8 @@ Run these from the package that owns the tests (`pnpm -C packages/core exec vite
 `.github/workflows/gates.yml` runs, for the SDK track: `fmt:check`, `manifests`, `lint:workflows`, `build:sdk`, `api:snapshot`, `typecheck:sdk`, `typecheck:tsc:sdk`, `typecheck:parity`, `typecheck:strict-budget`, `knip`, `lint:names`, `lint:sdk`, `lint:comments`, `test:scripts`, `test:sdk`, the Playwright dist smoke test, and `build:story`. The `web` job runs `lint:web` and then the website's turbo `typecheck`, `test` and `build`, which pull the SDK builds through the task graph.
 
 `scripts/commit-hooks.spec.ts` asserts the hook wiring, so changing `nano-staged` globs or the hook runner means updating that spec.
+
+`lint:workflows` runs jactionlint's default profile. Action references are pinned to commit SHAs, so bump them with `jactionlint update --apply`; the one accepted finding, `deploy.yml`'s `workflow_run` trigger, is ignored with a reason in `.github/jactionlint.yaml`.
 
 ## Releases
 
