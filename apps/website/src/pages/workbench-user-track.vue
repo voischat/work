@@ -12,6 +12,7 @@ import { toast } from '~/components/ui/toast'
 import { useMapInteraction } from '~/composables/useMapInteraction'
 import { useUserTrack } from '~/composables/useTrackData'
 import { $inspect } from '~/utils/inspect'
+import '~/utils/ensureAMap'
 
 definePage({
   path: '/workbench/user-track',

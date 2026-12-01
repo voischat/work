@@ -18,6 +18,7 @@ import { useSelfInfoStore } from '~/stores/selfInfo'
 import { useWeilaStore } from '~/stores/weila'
 import ChatLauncher from './components/ChatLauncher.vue'
 import ChatSessionPickerModal from './components/ChatSessionPickerModal.vue'
+import '@vois/weila-sdk-ui/index.css'
 
 definePage({
   path: '/workbench/message',

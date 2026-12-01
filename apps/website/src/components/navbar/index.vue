@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
-import { shallowRef } from 'vue'
+import { computed, defineAsyncComponent, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToggleLocales } from '~/composables/useToggleLocales'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
@@ -8,18 +8,18 @@ import { isDev } from '~/shared'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { version } from '../../../package.json'
-import BindingPhone from '../BindingPhone.vue'
-import DeleteAccount from '../DeleteAccount.vue'
 
 withDefaults(defineProps<{
   showMenu?: boolean
 }>(), {
   showMenu: false,
 })
-
 const emit = defineEmits<{
   toggleMenu: []
 }>()
+const LazyResetPasswordModal = defineAsyncComponent(() => import('../ResetSelfPasswordModal.vue'))
+const LazyBindingPhone = defineAsyncComponent(() => import('../BindingPhone.vue'))
+const LazyDeleteAccount = defineAsyncComponent(() => import('../DeleteAccount.vue'))
 
 const { t } = useI18n()
 
@@ -35,17 +35,22 @@ const selfInfoStore = useSelfInfoStore()
 const resetPasswordModalVisible = shallowRef(false)
 const bindingPhoneModalVisible = shallowRef(false)
 const deleteAccountModalVisible = shallowRef(false)
+const guideOpen = shallowRef(false)
 
 const { data: webGuideUrl } = useWeilaFetch<string>('common/guide', {
   body: () => ({
     type: 'corp-web',
   }),
+}, {
+  enabled: computed(() => guideOpen.value),
 })
 
 const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
   body: () => ({
     type: 'corp-app',
   }),
+}, {
+  enabled: computed(() => guideOpen.value),
 })
 
 function tryLogout() {
@@ -91,7 +96,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
             </template>
           </UiTooltip>
         </li>
-        <UiPopover side="bottom" align="end" :side-offset="8">
+        <UiPopover v-model:open="guideOpen" side="bottom" align="end" :side-offset="8">
           <template #trigger="{ props: triggerProps }">
             <UiButton v-bind="triggerProps" class="nav-btn" variant="outline" shape="circle">
               <template #icon>
@@ -178,9 +183,9 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
     </UiSpace>
   </div>
 
-  <ResetSelfPasswordModal v-model:open="resetPasswordModalVisible" />
-  <BindingPhone v-model:open="bindingPhoneModalVisible" />
-  <DeleteAccount v-model:open="deleteAccountModalVisible" />
+  <LazyResetPasswordModal v-if="resetPasswordModalVisible" v-model:open="resetPasswordModalVisible" />
+  <LazyBindingPhone v-if="bindingPhoneModalVisible" v-model:open="bindingPhoneModalVisible" />
+  <LazyDeleteAccount v-if="deleteAccountModalVisible" v-model:open="deleteAccountModalVisible" />
 </template>
 
 <style scoped>

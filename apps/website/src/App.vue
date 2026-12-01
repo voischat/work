@@ -3,10 +3,8 @@ import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
 import { isWeilaRes, v2Query } from '@wl/network'
 import { storeToRefs } from 'pinia'
 import { stringifyQuery } from 'ufo'
-import { onBeforeRouteUpdate } from 'vue-router'
 import { toast } from '~/components/ui/toast'
 import ToastHost from '~/components/ui/ToastHost.vue'
-import { useBundleInfo } from '~/composables/useBundleInfo'
 import { appname, useWeilaApi } from '~/composables/useWeilaApi'
 import { useAuthStore } from '~/stores/auth'
 import { isDefinitiveRefreshFailure, refreshAuth } from '~/utils/authRefresh'
@@ -14,13 +12,7 @@ import { toastError } from '~/utils/errorToast'
 import { getApiBaseUrl } from './composables/useWeilaApi'
 import { appid, appkey } from './shared/const'
 
-const { update } = useBundleInfo()
-
 const authStore = useAuthStore()
-
-onBeforeRouteUpdate(() => {
-  update()
-})
 
 const REFRESH_COOLDOWN_MS = 30_000
 const PUBLIC_PATH_KEYWORDS = [

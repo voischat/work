@@ -8,6 +8,7 @@ import { computed, nextTick, shallowRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useWeilaApi } from '~/composables/useWeilaApi'
+import '~/utils/ensureAMap'
 
 interface RegeoV2 {
   province: string
