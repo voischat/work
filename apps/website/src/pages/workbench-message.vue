@@ -824,9 +824,9 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
         </Resizable>
       </div>
       <UiModal
-        v-model="isLocationPickerOpen" title="发送位置" :footer="false" width="min(960px, 92vw)"
+        v-model="isLocationPickerOpen" title="发送位置" :footer="false" width="92vw"
         :mask-closable="!isSendingLocation" :esc-to-close="!isSendingLocation" :closable="!isSendingLocation"
-        body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
+        body-style="position: relative; height: 78vh; max-height: 680px; padding: 0; overflow: hidden;"
       >
         <MapPicker v-if="isLocationPickerOpen" ref="mapPickerRef" @update:value="handleLocationPicked" />
         <div v-if="isSendingLocation" absolute inset-0 z-10 flex items-center justify-center bg-white:70 backdrop-blur-sm>
@@ -834,8 +834,8 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
         </div>
       </UiModal>
       <UiModal
-        v-model="isLocationModalOpen" title="查看位置" :footer="false" width="min(960px, 92vw)"
-        body-style="position: relative; height: min(680px, 78vh); padding: 0; overflow: hidden;"
+        v-model="isLocationModalOpen" title="查看位置" :footer="false" width="92vw"
+        body-style="position: relative; height: 78vh; max-height: 680px; padding: 0; overflow: hidden;"
       >
         <LocationViewer
           v-if="isLocationModalOpen && displayedLocation" :latitude="displayedLocation.latitude"

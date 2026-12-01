@@ -106,6 +106,7 @@ watch(() => route.fullPath, () => {
   left: 0;
   display: flex;
   flex-direction: column;
+  width: 82vw;
   width: min(280px, 82vw);
   background: var(--ui-color-bg-1);
   box-shadow: 4px 0 16px rgb(0 0 0 / 12%);
