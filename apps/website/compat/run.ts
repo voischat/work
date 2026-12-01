@@ -283,10 +283,19 @@ async function main(): Promise<void> {
           if (!content) return null;
           var contentRect = content.getBoundingClientRect();
           var bodyRect = body ? body.getBoundingClientRect() : null;
+          var control = document.querySelector('.ui-form-item-actions .ui-form-item-control');
+          var submit = control ? control.querySelector('.ui-btn') : null;
+          var controlRect = control ? control.getBoundingClientRect() : null;
+          var submitRect = submit ? submit.getBoundingClientRect() : null;
           return {
             height: Math.round(contentRect.height),
             maxHeight: getComputedStyle(content).maxHeight,
-            bodyHeight: bodyRect ? Math.round(bodyRect.height) : 0
+            bodyHeight: bodyRect ? Math.round(bodyRect.height) : 0,
+            action: controlRect && submitRect ? {
+              rightGap: Math.round(controlRect.right - submitRect.right),
+              submitWidth: Math.round(submitRect.width),
+              controlWidth: Math.round(controlRect.width)
+            } : null
           };
         })()`)
         if (!modal) {
@@ -299,6 +308,12 @@ async function main(): Promise<void> {
             appFailures.push(`modal collapsed to ${modal.height}px`)
           if (modal.bodyHeight < 100)
             appFailures.push(`modal body collapsed to ${modal.bodyHeight}px`)
+          if (modal.action) {
+            if (modal.action.rightGap > 1)
+              appFailures.push('modal action is not right aligned')
+            if (modal.action.submitWidth >= modal.action.controlWidth)
+              appFailures.push('modal action is full width')
+          }
         }
         await chrome.resetPointer()
         const modalFile = path.join(outDir, 'application-modal.png')
@@ -316,6 +331,21 @@ async function main(): Promise<void> {
 
       await chrome.evaluate(`location.hash = '#/contact/member'`)
       await delay(6000)
+      const cardActions = await chrome.evaluate<any>(`(function () {
+        var actions = document.querySelector('.data-table-card-actions');
+        var buttons = actions ? Array.prototype.slice.call(actions.querySelectorAll('button')) : [];
+        var actionsRect = actions ? actions.getBoundingClientRect() : null;
+        var last = buttons[buttons.length - 1];
+        var lastRect = last ? last.getBoundingClientRect() : null;
+        return {
+          justify: actions ? getComputedStyle(actions).justifyContent : null,
+          rightGap: actionsRect && lastRect ? Math.round(actionsRect.right - lastRect.right) : null
+        };
+      })()`)
+      if (cardActions.justify !== 'flex-end')
+        failures.push('table card actions are not right aligned')
+      if (cardActions.rightGap != null && cardActions.rightGap > 1)
+        failures.push('table card actions leave a right gap')
       const editReady = await chrome.evaluate<boolean>('Array.prototype.some.call(document.querySelectorAll("button"), function (button) { return (button.innerText || "").trim() === "编辑" })')
       if (editReady) {
         await chrome.clickByText('button', '编辑')
@@ -405,8 +435,11 @@ async function main(): Promise<void> {
     if (appPage) {
       const modal = appPage.modal as { height: number, bodyHeight: number } | null
       console.log(`  app:     delete ${appPage.deleteText}, danger ${appPage.danger}, right aligned ${appPage.rightAligned}`)
-      if (modal)
-        console.log(`  modal:   ${modal.height}px, body ${modal.bodyHeight}px`)
+      if (modal) {
+        console.log(`  modal:   ${modal.height}px, body ${modal.bodyHeight}px, action ${(modal as any).action
+          ? `${(modal as any).action.submitWidth}/${(modal as any).action.controlWidth}px gap ${(modal as any).action.rightGap}`
+          : 'n/a'}`)
+      }
       for (const failure of appPage.failures as string[]) console.log(`    ${failure}`)
     }
     if (tallModal) {

@@ -148,7 +148,7 @@ function confirmDelete() {
           {{ new Date(record.created * 1000).toLocaleDateString() }}
         </template>
         <template #cell-actions="{ record }">
-          <UiButton class="max-md:ml-auto" intent="danger" @click="selectedForDelete = record; isDeleteModalOpen = true">
+          <UiButton intent="danger" @click="selectedForDelete = record; isDeleteModalOpen = true">
             {{ t('button.delete') }}
           </UiButton>
         </template>
