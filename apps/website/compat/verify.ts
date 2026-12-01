@@ -53,6 +53,9 @@ const MEMBER_APIS: Record<string, string> = {
   getAnimations: 'Element.getAnimations',
   replaceChildren: 'Element.replaceChildren',
   randomUUID: 'crypto.randomUUID',
+  toSorted: 'Array.prototype.toSorted',
+  toReversed: 'Array.prototype.toReversed',
+  toSpliced: 'Array.prototype.toSpliced',
   findLast: 'Array.prototype.findLast',
   findLastIndex: 'Array.prototype.findLastIndex',
   relativeTimeFormat: 'Intl.RelativeTimeFormat',
@@ -141,12 +144,56 @@ function apiFindings(code: string, file = '<memory>'): Finding[] {
 
   const detected = new Set<string>()
   walk(ast, (node) => {
-    if (node.type === 'Identifier' && GLOBAL_APIS.includes(node.name))
+    if (node.type === 'Identifier' && GLOBAL_APIS.includes(node.name)) {
       detected.add(node.name)
-    else if (node.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier' && Object.hasOwn(MEMBER_APIS, node.property.name))
+    }
+    else if (node.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier' && Object.hasOwn(MEMBER_APIS, node.property.name)) {
       detected.add(MEMBER_APIS[node.property.name]!)
+    }
+    else if (node.type === 'CallExpression' && node.callee.type === 'MemberExpression' && !node.callee.computed) {
+      const method = node.callee.property.type === 'Identifier'
+        ? node.callee.property.name
+        : ''
+      const target = node.callee.object
+      if ((method === 'arrayBuffer' || method === 'text') && target.type === 'CallExpression' && target.callee.type === 'MemberExpression' && !target.callee.computed && target.callee.property.type === 'Identifier' && target.callee.property.name === 'slice')
+        detected.add(`Blob.prototype.${method}`)
+    }
   })
   return [...detected].map(api => ({ file, kind: 'missing-api', detail: api }))
+}
+
+const EMBEDDED_MARKERS = ['new WebSocket(', 'registerProcessor(', 'importScripts(']
+
+function embeddedFindings(code: string, file = '<memory>'): Finding[] {
+  let ast: any
+  try {
+    ast = acorn.parse(code, { ecmaVersion: 2020, sourceType: 'module' })
+  }
+  catch {
+    return []
+  }
+
+  const findings: Finding[] = []
+  const seen = new Set<string>()
+  const check = (source: string, label: string): void => {
+    if (!EMBEDDED_MARKERS.some(marker => source.includes(marker)) || seen.has(source))
+      return
+    seen.add(source)
+    findings.push(...syntaxFindings(source, `${file}:${label}`))
+  }
+
+  walk(ast, (node) => {
+    if (node.type === 'TemplateLiteral') {
+      if (node.expressions.length === 0)
+        check(node.quasis[0]?.value.cooked ?? '', 'embedded-script')
+      else if (node.quasis.some((quasi: any) => EMBEDDED_MARKERS.some((marker: string) => (quasi.value.cooked ?? '').includes(marker))))
+        findings.push({ file, kind: 'embedded-script-with-expressions', detail: 'embedded script contains template expressions and cannot be checked statically' })
+    }
+    else if (node.type === 'Literal' && typeof node.value === 'string') {
+      check(node.value, 'embedded-string')
+    }
+  })
+  return findings
 }
 
 function cssFindings(css: string, file = '<memory>'): CssFinding[] {
@@ -176,6 +223,9 @@ function selfTest(): void {
     ['Object.hasOwn(a, "b")', true],
     ['String(o).replaceAll(a, b)', true],
     ['obj.hasOwnProperty("b")', false],
+    ['blob.slice(0, 1).arrayBuffer()', true],
+    ['values.toSorted()', true],
+    ['promise.text()', false],
   ]
   const cssCases: Array<[string, boolean]> = [
     ['a{inset:0}', true],
@@ -196,6 +246,12 @@ function selfTest(): void {
     if ((cssFindings(code).length > 0) !== expected)
       failures.push(`css: ${code}`)
   }
+  const embeddedBad = 'const worker = `new WebSocket(\"wss://x\"); const value = a?.b`'
+  const embeddedGood = 'const worker = `new WebSocket(\"wss://x\"); const value = a.b`'
+  if (embeddedFindings(embeddedBad).length === 0)
+    failures.push('embedded: optional chaining inside a string was not detected')
+  if (embeddedFindings(embeddedGood).length > 0)
+    failures.push('embedded: clean worker source was rejected')
 
   if (failures.length > 0) {
     console.error('self-test FAILED')
@@ -255,6 +311,7 @@ async function main(): Promise<void> {
   ])
 
   const syntax = jsFiles.flatMap(file => syntaxFindings(file.code, file.name))
+  const embedded = jsFiles.flatMap(file => embeddedFindings(file.code, file.name))
   const apis = jsFiles.flatMap(file => apiFindings(file.code, file.name))
   const apiUsage = new Map<string, Usage>()
   for (const finding of apis) {
@@ -283,6 +340,8 @@ async function main(): Promise<void> {
   const violations: string[] = []
   for (const finding of syntax)
     violations.push(`syntax: ${finding.file} ${finding.kind} (${finding.detail})`)
+  for (const finding of embedded)
+    violations.push(`embedded: ${finding.file} ${finding.kind} (${finding.detail})`)
   for (const finding of injection)
     violations.push(`injection: ${finding.kind} (${finding.detail})`)
   for (const api of apiUsage.keys()) {
@@ -330,6 +389,7 @@ async function main(): Promise<void> {
 
   console.log(`chrome 70 compatibility gate (${distDir})`)
   console.log(`  syntax: ${jsFiles.length} scripts, ${syntax.length} violations`)
+  console.log(`  embedded: ${embedded.length} violations in worker and worklet strings`)
   console.log(`  apis:   ${apiUsage.size} detected (${[
     ...apiUsage.keys(),
   ].sort().join(', ') || 'none'})`)

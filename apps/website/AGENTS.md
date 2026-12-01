@@ -85,18 +85,20 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 移动端浏览器基线是 Chrome 70（旧 Android WebView）。兼容分三层，彼此独立：
 
 - **构建层**：`vite.config.ts` 固定 `build.target` 与 `cssTarget` 为 `chrome70`，生产构建不再输出 `?.`、`??`、class fields。`preview` 与 `server` 共用同一份 `/v1`、`/v2`、`/voischat` 代理，`compat:ui` 直接跑构建产物。
-- **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。`vite.config.ts` 的 `chrome70-polyfills` 插件在构建期把该模块转成 classic 内联脚本插进 `index.html`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
+- **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`、`Blob.prototype.arrayBuffer`、`Blob.prototype.text`、`Array.prototype.at/toSorted/toReversed/toSpliced/with/findLast/findLastIndex`、`String.prototype.at`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。`vite.config.ts` 的 `chrome70-polyfills` 插件在构建期把该模块转成 classic 内联脚本插进 `index.html`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
 - **取舍层**：`compat/chrome70-budget.json` 是兼容预算。`dvh`、`min()/max()`、`backdrop-filter`、`:where()`、`:focus-visible`、`@layer`、logical properties 是**已知且接受**的降级，各带原因和计数上限；登录布局、消息面板和成员选择器的 `dvh` 前面已加 `vh` 回退。新增 CSS 缺口必须先显式进预算。`WeakRef`/`FinalizationRegistry` 是强引用降级，旧浏览器上不回收对应对象。
 
 门禁：
 
 | Command | What |
 |---------|------|
-| `pnpm -C apps/website run compat:static` | 构建产物形式化检查；先 `pnpm build:web`。语法门禁（ES2019 + dynamic import/import.meta，禁 `?.`、`??`、逻辑赋值、class fields）、缺失 API 必须多填充或进预算、CSS 计数棘轮、内联多填充存在性。`--self-test` 先跑 14 个校准样例；`--write` 在修复后收紧 CSS 计数 |
-| `pnpm -C apps/website run compat:ui` | 下载并校验 pin 的 Chromium 70（r587811），自动起 preview，按 `390×844` 登录 stage（读 `WEILA_QA_ACCOUNT`/`WEILA_QA_PASSWORD`），检查四个手机主路由无横向溢出、tabbar 可见、无未捕获异常，截图和 `report.json` 写入 `compat/artifacts/`（gitignored） |
+| `pnpm -C apps/website run compat:static` | 构建产物形式化检查；先 `pnpm build:web`。语法门禁（ES2019 + dynamic import/import.meta，禁 `?.`、`??`、逻辑赋值、class fields；同时扫描 SDK 内嵌在字符串里的 Worker 与 AudioWorklet 源码）、缺失 API 必须多填充或进预算、CSS 计数棘轮、内联多填充存在性。`--self-test` 先跑 17 个校准样例；`--write` 在修复后收紧 CSS 计数 |
+| `pnpm -C apps/website run compat:ui` | 下载并校验 pin 的 Chromium 70（r587811），自动起 preview，按 `390×844` 登录 stage（读 `WEILA_QA_ACCOUNT`/`WEILA_QA_PASSWORD`），检查五个手机主路由（含工作台消息页的 SDK 初始化）无横向溢出、tabbar 可见、无未捕获异常，截图和 `report.json` 写入 `compat/artifacts/`（gitignored） |
 | `pnpm -C apps/website run compat:visual` | 严格前后像素比对：现代 Google Chrome 作参考，Chrome 70 作被测，同账号同视口逐路由截图，`pixelmatch` 出 diff 图和差异比例。预算在 `compat/visual-budget.json`（每页 0.05%，实测约 0.008%–0.030%）；超过预算即失败。采集期隐藏 toast、滚动条并关闭动画。`--write` 在确认 diff 后收紧预算 |
 
 CI 只跑 `compat:static`（web-build job）。`compat:ui` 的浏览器包目前只 pin 了 macOS，Linux 要在启用 CI 前补上 snapshot revision 与 sha256。
+
+SDK 的 `packages/core/rspack.config.mts` 与 `rspack.worklets.config.mts` 把 SWC 目标固定在 `es2019`：网络 Worker 和 AudioWorklet 的源码是以字符串嵌进 bundle 的，网站构建的 `chrome70` 目标不会改写字符串内容，升高 SDK 目标会重新引入 Chrome 70 无法解析的 `?.`/`??`。
 
 新增缺失 API 的流程：先在 `src/compat/chrome70.ts` 实现并加单测，再把名字加入预算 `apis.polyfilled`；无法精确实现的（如弱引用）在预算和本节记录降级语义。
 
