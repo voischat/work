@@ -40,6 +40,13 @@ export default antfu(
     },
   },
   {
+    // Compatibility gates are CLI tools; their output is the report.
+    files: ['apps/website/compat/**'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
     files: ['apps/website/**/*.vue'],
     rules: {
       '@intlify/vue-i18n/no-raw-text': [

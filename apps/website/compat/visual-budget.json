@@ -1,0 +1,25 @@
+{
+  "threshold": 0.1,
+  "surfaces": {
+    "login": {
+      "ratio": 0.0005,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "home": {
+      "ratio": 0.0005,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "contact": {
+      "ratio": 0.0005,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "workbench": {
+      "ratio": 0.0005,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    },
+    "message": {
+      "ratio": 0.0005,
+      "note": "Ratchet: lower after each fix; raise only with a reviewed reason."
+    }
+  }
+}
