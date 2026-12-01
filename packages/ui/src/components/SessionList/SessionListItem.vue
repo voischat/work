@@ -135,7 +135,7 @@ function handleDelete() {
 
 <template>
   <div
-    class="session-list-item group flex items-center gap-3 p-3 cursor-pointer rounded-lg transition-colors"
+    class="session-list-item group flex shrink-0 items-center gap-3 p-3 cursor-pointer rounded-lg transition-colors"
     :class="[active ? 'bg-neutral-100' : 'hover:bg-neutral-50']"
     @click="handleClick"
   >
