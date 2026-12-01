@@ -99,11 +99,13 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
   .container {
     display: block;
     height: auto;
+    min-height: 100vh;
     min-height: 100dvh;
     overflow-y: auto;
   }
 
   .container .content {
+    min-height: 100vh;
     min-height: 100dvh;
     box-sizing: border-box;
     align-items: flex-start;
