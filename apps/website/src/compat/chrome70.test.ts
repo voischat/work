@@ -2,13 +2,23 @@ import { describe, expect, it } from 'vitest'
 import {
   AggregateErrorShim,
   allSettledImpl,
+  arrayAtImpl,
+  arrayWithImpl,
+  blobArrayBufferImpl,
+  blobTextImpl,
   FinalizationRegistryShim,
+  findLastImpl,
+  findLastIndexImpl,
   fromEntriesImpl,
   getAnimationsImpl,
   hasOwnImpl,
   queueMicrotaskImpl,
   replaceAllImpl,
   replaceChildrenImpl,
+  stringAtImpl,
+  toReversedImpl,
+  toSortedImpl,
+  toSplicedImpl,
   WeakRefShim,
 } from './chrome70'
 
@@ -141,6 +151,34 @@ describe('chrome70 polyfills', () => {
 
   it('getAnimations reports no running animations', () => {
     expect(getAnimationsImpl()).toEqual([])
+  })
+
+  it('array at, toSorted, toReversed, toSpliced and with match the native implementations', () => {
+    const values = [3, 1, 2]
+    expect(arrayAtImpl.call(values, -1)).toBe(2)
+    expect(arrayAtImpl.call(values, 10)).toBeUndefined()
+    expect(stringAtImpl.call('abc', -1)).toBe('c')
+    expect(toSortedImpl.call(values)).toEqual(values.toSorted())
+    expect(values).toEqual([3, 1, 2])
+    const toSorted = toSortedImpl as unknown as (this: number[], compareFn?: (a: number, b: number) => number) => number[]
+    expect(toSorted.call(values, (a, b) => b - a)).toEqual([3, 2, 1])
+    expect(toReversedImpl.call(values)).toEqual(values.toReversed())
+    expect(toSplicedImpl.call(values, 1, 1, 9)).toEqual([3, 9, 2])
+    expect(arrayWithImpl.call(values, -1, 7)).toEqual([3, 1, 7])
+    expect(() => arrayWithImpl.call(values, 5, 7)).toThrow(RangeError)
+    const last = findLastImpl as unknown as (this: number[], predicate: (value: number) => unknown) => number | undefined
+    const lastIndex = findLastIndexImpl as unknown as (this: number[], predicate: (value: number) => unknown) => number
+    expect(last.call(values, value => value < 3)).toBe(2)
+    expect(lastIndex.call(values, value => value < 3)).toBe(2)
+  })
+
+  it('blob arrayBuffer and text match the native implementations', async () => {
+    const blob = new Blob(['hello ', 'world'])
+
+    const nativeBuffer = new Uint8Array(await blob.arrayBuffer())
+    const fallbackBuffer = new Uint8Array(await blobArrayBufferImpl.call(blob))
+    expect(fallbackBuffer).toEqual(nativeBuffer)
+    expect(await blobTextImpl.call(blob)).toBe('hello world')
   })
 
   it('weakRef and FinalizationRegistry keep the target alive', () => {
