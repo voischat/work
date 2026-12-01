@@ -1,0 +1,56 @@
+{
+  "browser": "chrome 70",
+  "syntax": {
+    "grammar": "ES2019 plus dynamic import and import.meta; optional chaining, nullish coalescing, logical assignment and class fields are rejected"
+  },
+  "apis": {
+    "polyfilled": [
+      "globalThis",
+      "queueMicrotask",
+      "WeakRef",
+      "FinalizationRegistry",
+      "Object.fromEntries",
+      "Object.hasOwn",
+      "Promise.allSettled",
+      "String.prototype.replaceAll",
+      "Element.replaceChildren",
+      "Element.getAnimations",
+      "AggregateError"
+    ],
+    "accepted": {}
+  },
+  "css": {
+    "flex-gap": {
+      "budget": 71,
+      "reason": "Chrome 70 flex containers ignore gap; src/compat/chrome70.ts installs a runtime margin fallback, and compat:visual pins the result. The count tracks utility usage."
+    },
+    "dvh-unit": {
+      "budget": 9,
+      "reason": "Invalid unit drops the declaration; login layout, message panel and member pickers now declare a vh fallback first. Remaining uses are modal max-heights."
+    },
+    "min-max-clamp": {
+      "budget": 3,
+      "reason": "Unsupported min()/max() drop width or height; call sites need literal fallbacks."
+    },
+    "backdrop-filter": {
+      "budget": 7,
+      "reason": "Visual filter only; the background color still renders."
+    },
+    "where-selector": {
+      "budget": 3,
+      "reason": "Unsupported selector drops the rule; rewrite the remaining :where() selectors."
+    },
+    "layer-at-rule": {
+      "budget": 1,
+      "reason": "Chrome 70 drops the layered block; it only wraps the hidden-slot guard, and the hidden attribute still gets UA styling."
+    },
+    "logical-properties": {
+      "budget": 11,
+      "reason": "Inline and block margins/paddings fall back to physical defaults; direction-specific spacing may shift."
+    },
+    "focus-visible": {
+      "budget": 7,
+      "reason": "Keyboard focus rings are absent in Chrome 70; pointer interactions are unaffected."
+    }
+  }
+}

@@ -21,7 +21,10 @@
     "up": "taze -I major",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "compat:static": "node compat/verify.mjs",
+    "compat:ui": "node compat/run.mjs",
+    "compat:visual": "node compat/visual.mjs"
   },
   "dependencies": {
     "@antfu/utils": "catalog:",
@@ -74,9 +77,12 @@
     "@vuemap/unplugin-resolver": "catalog:",
     "@weila/shared": "workspace:*",
     "@wl/network": "catalog:",
+    "acorn": "catalog:",
     "cross-env": "catalog:",
     "eslint": "catalog:",
     "less": "catalog:",
+    "pixelmatch": "catalog:",
+    "pngjs": "catalog:",
     "taze": "catalog:",
     "typescript": "catalog:",
     "unocss": "catalog:",
