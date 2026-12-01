@@ -98,7 +98,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run build --filter=weila-work-web
-      - run: pnpm -C apps/website run compat:static
 
   gates:
     needs: [static, sdk]

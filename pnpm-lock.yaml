@@ -273,9 +273,6 @@ catalogs:
     '@types/nprogress':
       specifier: ^0.2.3
       version: 0.2.3
-    '@types/pngjs':
-      specifier: ^6.0.5
-      version: 6.0.5
     '@ui-sdk/core':
       specifier: 0.1.0-beta.20
       version: 0.1.0-beta.20
@@ -607,6 +604,9 @@ importers:
       '@tanstack/eslint-plugin-query':
         specifier: 'catalog:'
         version: 5.108.4(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      acorn:
+        specifier: 'catalog:'
+        version: 8.19.0
       bumpp:
         specifier: 'catalog:'
         version: 12.3.0
@@ -643,12 +643,18 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.94.0(oxlint-tsgolint@7.0.2008)
+      pixelmatch:
+        specifier: 'catalog:'
+        version: 8.0.0
       pkg-pr-new:
         specifier: 'catalog:'
         version: 0.0.94
       playwright:
         specifier: 'catalog:'
         version: 1.59.1
+      pngjs:
+        specifier: 'catalog:'
+        version: 7.0.0
       simple-git-hooks:
         specifier: 'catalog:'
         version: 2.14.0
@@ -879,9 +885,6 @@ importers:
       '@types/nprogress':
         specifier: 'catalog:'
         version: 0.2.3
-      '@types/pngjs':
-        specifier: 'catalog:'
-        version: 6.0.5
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 6.0.11(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.37.0)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
@@ -900,9 +903,6 @@ importers:
       '@wl/network':
         specifier: npm:@vois/weila-network@^0.0.7
         version: '@vois/weila-network@0.0.7(@netlify/blobs@8.2.0)(aws4fetch@1.0.20)(axios@1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(crypto-js@4.2.0)(db0@0.3.4(better-sqlite3@13.2.0)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261123.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.24.6(@types/node@26.6.6))(pg@8.23.1))(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.6.1(supports-color@10.2.2))(md5@2.3.0)(ofetch@1.5.1)'
-      acorn:
-        specifier: 'catalog:'
-        version: 8.19.0
       cross-env:
         specifier: 'catalog:'
         version: 10.1.0
@@ -912,12 +912,6 @@ importers:
       less:
         specifier: 'catalog:'
         version: 4.9.1(supports-color@10.2.2)
-      pixelmatch:
-        specifier: 'catalog:'
-        version: 8.0.0
-      pngjs:
-        specifier: 'catalog:'
-        version: 7.0.0
       taze:
         specifier: 'catalog:'
         version: 21.3.0
@@ -4430,9 +4424,6 @@ packages:
 
   '@types/nprogress@0.2.3':
     resolution: {integrity: sha512-k7kRA033QNtC+gLc4VPlfnue58CM1iQLgn1IMAU8VPHGOj7oIHPp9UlhedEnD/Gl8evoCjwkZjlBORtZ3JByUA==}
-
-  '@types/pngjs@6.0.5':
-    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
@@ -12418,10 +12409,6 @@ snapshots:
       undici-types: 8.9.0
 
   '@types/nprogress@0.2.3': {}
-
-  '@types/pngjs@6.0.5':
-    dependencies:
-      '@types/node': 26.6.6
 
   '@types/react@19.3.0':
     dependencies:

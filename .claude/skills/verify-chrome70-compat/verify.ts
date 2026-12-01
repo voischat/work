@@ -21,8 +21,12 @@ interface Usage {
 }
 
 interface Budget {
-  apis?: { polyfilled?: string[], accepted?: Record<string, string> }
   css?: Record<string, { budget: number, reason: string }>
+}
+
+interface Polyfills {
+  polyfilled?: string[]
+  accepted?: Record<string, string>
 }
 
 interface Asset {
@@ -39,10 +43,11 @@ interface CssReport {
 }
 
 const here = import.meta.dirname
-const appDir = path.resolve(here, '..')
+const appDir = path.resolve(here, '../../../apps/website')
 const distDir = process.env.WEILA_COMPAT_DIST || path.resolve(appDir, 'dist')
 const assetsDir = path.resolve(distDir, 'assets')
 const budgetPath = path.resolve(here, 'chrome70-budget.json')
+const polyfillsPath = path.resolve(appDir, 'src/compat/polyfills.json')
 
 const MEMBER_APIS: Record<string, string> = {
   fromEntries: 'Object.fromEntries',
@@ -289,10 +294,16 @@ async function loadBudget(): Promise<Budget> {
     return JSON.parse(await readFile(budgetPath, 'utf8')) as Budget
   }
   catch {
-    return {
-      apis: { polyfilled: [], accepted: {} },
-      css: {},
-    }
+    return { css: {} }
+  }
+}
+
+async function loadPolyfills(): Promise<Polyfills> {
+  try {
+    return JSON.parse(await readFile(polyfillsPath, 'utf8')) as Polyfills
+  }
+  catch {
+    return {}
   }
 }
 
@@ -304,8 +315,9 @@ async function main(): Promise<void> {
 
   const writeBudget = process.argv.includes('--write')
   const budget = await loadBudget()
-  const polyfilled = new Set(budget.apis?.polyfilled ?? [])
-  const acceptedApis = new Set(Object.keys(budget.apis?.accepted ?? {}))
+  const polyfills = await loadPolyfills()
+  const polyfilled = new Set(polyfills.polyfilled ?? [])
+  const acceptedApis = new Set(Object.keys(polyfills.accepted ?? {}))
   const [jsFiles, cssFiles, injection] = await Promise.all([
     readAssets('.js'),
     readAssets('.css'),
@@ -348,7 +360,7 @@ async function main(): Promise<void> {
     violations.push(`injection: ${finding.kind} (${finding.detail})`)
   for (const api of apiUsage.keys()) {
     if (!polyfilled.has(api) && !acceptedApis.has(api))
-      violations.push(`api: ${api} is used but neither polyfilled nor accepted in chrome70-budget.json`)
+      violations.push(`api: ${api} is used but neither polyfilled nor accepted in src/compat/polyfills.json`)
   }
 
   const cssReport: CssReport[] = []

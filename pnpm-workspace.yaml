@@ -62,7 +62,6 @@ allowBuilds:
   workerd: true
 catalog:
   eslint-plugin-compat: ^7.0.2
-  '@types/pngjs': ^6.0.5
   pngjs: ^7.0.0
   pixelmatch: ^8.0.0
   acorn: ^8.19.0
