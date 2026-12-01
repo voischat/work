@@ -85,6 +85,7 @@ const CSS_FEATURES: Record<string, RegExp> = {
   'aspect-ratio': /aspect-ratio:/g,
   'is-selector': /:is\(/g,
   'focus-visible': /:focus-visible/g,
+  'has-selector': /:has\(/g,
   'prefers-color-scheme': /prefers-color-scheme/g,
 }
 
@@ -231,6 +232,7 @@ function selfTest(): void {
     ['a{inset:0}', true],
     ['a{gap:4px}', true],
     ['a{color:red}', false],
+    ['a:has(b){color:red}', true],
   ]
 
   const failures: string[] = []
