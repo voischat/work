@@ -22,7 +22,7 @@ setup(
   App,
   {
     history: createWebHashHistory(),
-    routes: setupLayouts(routes),
+    routes: setupLayouts([...routes]),
     scrollBehavior() {
       return { top: 0 }
     },

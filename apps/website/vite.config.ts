@@ -1,43 +1,20 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path, { resolve } from 'node:path'
 import process from 'node:process'
 import ViteYaml from '@modyfi/vite-plugin-yaml'
 import Vue from '@vitejs/plugin-vue'
+import { compatPlugin } from '@vois/vite-plugin-compat'
 import { VueAmapResolver } from '@vuemap/unplugin-resolver'
 import RadixVueResolver from 'radix-vue/resolver'
 import UnoCSS from 'unocss/vite'
 import Unused from 'unplugin-unused/vite'
 import Components from 'unplugin-vue-components/vite'
-import VueRouter from 'unplugin-vue-router/vite'
-import { defineConfig, transformWithEsbuild } from 'vite'
+import { defineConfig } from 'vite'
 import mkcert from 'vite-plugin-mkcert'
-
-import Layouts from 'vite-plugin-vue-layouts'
+import Layouts from 'vite-plugin-vue-layouts-next'
+import VueRouter from 'vue-router/vite'
 
 const now = Date.now()
-
-function chrome70Polyfills() {
-  return {
-    name: 'chrome70-polyfills',
-    transformIndexHtml: {
-      order: 'pre' as const,
-      async handler(html: string) {
-        const source = await readFile(resolve(import.meta.dirname, 'src/compat/chrome70.ts'), 'utf8')
-        const { code } = await transformWithEsbuild(source, 'chrome70.ts', {
-          loader: 'ts',
-          target: 'chrome70',
-          format: 'iife',
-          minify: true,
-        })
-        const inline = `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`
-        return html.replace(
-          '<script type="module" src="/src/main.ts"></script>',
-          () => `${inline}\n    <script type="module" src="/src/main.ts"></script>`,
-        )
-      },
-    },
-  }
-}
 
 export default defineConfig(() => {
   const isDev = process.env.NODE_ENV !== 'production'
@@ -70,8 +47,6 @@ export default defineConfig(() => {
     base: './',
 
     build: {
-      target: 'chrome70',
-      cssTarget: 'chrome70',
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'index.html'),
@@ -121,16 +96,19 @@ export default defineConfig(() => {
     },
 
     plugins: [
-      chrome70Polyfills(),
+      compatPlugin({
+        target: 'chrome70',
+        polyfills: resolve(import.meta.dirname, 'src/compat/chrome70.ts'),
+      }),
 
       ViteYaml(),
 
       UnoCSS(),
 
-      // https://github.com/JohnCampionJr/vite-plugin-vue-layouts
-      Layouts({
-        layoutsDirs: 'src/layout',
-        defaultLayout: 'default',
+      VueRouter({
+        extensions: ['.vue'],
+        exclude: ['**/components/**'],
+        caseSensitive: false,
       }),
 
       // https://github.com/antfu/unplugin-vue-components
@@ -144,12 +122,13 @@ export default defineConfig(() => {
         ],
       }),
 
-      VueRouter({
-        extensions: ['.vue'],
-        exclude: ['**/components/**'],
-      }),
-
       Vue(),
+
+      // https://vue-layouts.loicduong.dev
+      Layouts({
+        layoutsDirs: 'src/layout',
+        defaultLayout: 'default',
+      }),
 
       mkcert(),
 

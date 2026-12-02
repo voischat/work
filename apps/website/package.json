@@ -3,7 +3,7 @@
   "type": "module",
   "version": "3.8.3",
   "private": true,
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.25.1",
   "description": "Weila Work enterprise web console",
   "author": "Kevin Kwong",
   "license": "SEE LICENSE IN LICENSE",
@@ -55,7 +55,7 @@
     "ufo": "catalog:",
     "valibot": "catalog:",
     "video.js": "catalog:",
-    "vue": "catalog:web",
+    "vue": "catalog:",
     "vue-i18n": "catalog:",
     "vue-router": "catalog:"
   },
@@ -69,10 +69,11 @@
     "@types/node": "catalog:",
     "@types/nprogress": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
+    "@vois/shared": "workspace:*",
+    "@vois/vite-plugin-compat": "workspace:*",
     "@vois/weila-sdk-core": "workspace:*",
     "@vois/weila-sdk-ui": "workspace:*",
     "@vuemap/unplugin-resolver": "catalog:",
-    "@weila/shared": "workspace:*",
     "@wl/network": "catalog:",
     "cross-env": "catalog:",
     "eslint": "catalog:",
@@ -83,11 +84,10 @@
     "unocss-preset-extra": "catalog:",
     "unplugin-unused": "catalog:",
     "unplugin-vue-components": "catalog:",
-    "unplugin-vue-router": "catalog:",
     "vite": "catalog:",
     "vite-plugin-mkcert": "catalog:",
-    "vite-plugin-vue-layouts": "catalog:",
+    "vite-plugin-vue-layouts-next": "catalog:",
     "vitest": "catalog:",
-    "vue-tsc": "catalog:web"
+    "vue-tsc": "catalog:"
   }
 }

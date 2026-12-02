@@ -1,5 +1,5 @@
+import { EMOJI_TOKENS } from '@vois/shared'
 import { useLocalStorage, useTimestamp } from '@vueuse/core'
-import { EMOJI_TOKENS } from '@weila/shared'
 import { watchEffect } from 'vue'
 import { useLocalCrypto } from '~/composables/useLocalCrypto'
 

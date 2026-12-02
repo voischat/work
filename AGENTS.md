@@ -13,7 +13,8 @@ You own this codebase and will keep working in it over time. Leave each area bet
 ├── packages/
 │   ├── core/            # @vois/weila-sdk-core, TypeScript SDK (Rspack 2 + SWC)
 │   ├── ui/              # @vois/weila-sdk-ui, Vue 3 components (tsdown)
-│   └── shared/          # @weila/shared, internal source modules, never built or published
+│   ├── shared/          # @vois/shared, internal source modules, never built or published
+│   └── vite-plugin-compat/ # @vois/vite-plugin-compat, internal legacy-browser Vite plugin
 ├── apps/
 │   ├── website/         # Enterprise console, Vue 3 + Ui (was packages/web)
 │   ├── playground-vue3/ # SDK playground, Vue 3 + Vite
@@ -28,12 +29,13 @@ Repository-specific rules:
 - `packages/core/AGENTS.md` covers the SDK internals, aliases and build steps.
 - `apps/website/AGENTS.md` covers the console's stack, commands, testing account and the user-manual screenshot flow.
 - `packages/shared` is internal-only: `private: true`, consumed as TypeScript source, never built and never published.
+- `packages/vite-plugin-compat` follows the same internal-only rule: it pins JS/CSS build targets and, when given a polyfill module, bundles it with Oxc into a classic inline `<head>` script.
 
 ## Toolchain
 
-- Node >= 22.18 (the Oxlint and Oxfmt configs use Node's type stripping), pnpm 12.23.0.
+- Node >= 22.18 (the Oxlint and Oxfmt configs use Node's type stripping), pnpm 12.25.1.
 - Repository scripts are TypeScript and run directly on Node's type stripping (`node scripts/foo.ts`). Relative imports between them spell the `.ts` extension because Node does not resolve extensions, and the files avoid erased-at-runtime constructs Node cannot strip (`enum`, `namespace`, parameter properties). `packages/core/scripts/package.json` marks that directory as ESM so Node does not warn while reparsing the scripts. The Rspack worklet loader is TypeScript too but keeps CommonJS syntax (`require`/`module.exports`) because the loader runner loads it with `require`. Config files whose tool loads them itself keep that tool's format (`eslint.config.mjs`, `packages/ui/postcss.config.js`). The ego-browser skill scripts are `.ts` as well, but the CFG bootstrap piped to `ego-browser nodejs` stays JavaScript: that runtime parses stdin as JS and only the imported modules are type-stripped.
-- One lockfile, one catalog in `pnpm-workspace.yaml`. Dependencies use `catalog:` everywhere and `pnpm run manifests` enforces it: a literal range fails the gate, and a package in both `dependencies` and `devDependencies` fails too. Named catalogs cover the deliberate divergences. `native` holds the TypeScript 7 native compiler that `packages/core` builds with, while `vue-tsc` and `tsdown` stay on the 6.x API. `playground` holds the playground's `vue-router` 5 against the console's 4. Software Composition Analysis: dependency advisories surface through Dependabot alerts, but Dependabot's update and security-PR jobs are disabled because it cannot edit pnpm catalog entries. Bump versions with `pnpm up` or a catalog edit, and pin transitive security floors in the `overrides` block; `pnpm audit` must stay clean. The named `web` catalog pins the website's `vue`/`vue-tsc` pair, because vue-tsc 3.3.x breaks the website template typings (Pinia store unwrap), so the website stays on 3.1.1 while `packages/ui` builds on 3.3.x.
+- One lockfile, one catalog in `pnpm-workspace.yaml`. Dependencies use `catalog:` everywhere and `pnpm run manifests` enforces it: a literal range fails the gate, and a package in both `dependencies` and `devDependencies` fails too. Direct dependencies resolve to a single version; the `native` catalog is the one deliberate divergence, because `packages/core` builds and typechecks with the TypeScript 7 native compiler (`tsrs`) while the vue-tsc/tsdown toolchain runs on the TypeScript 6 JS API. Vue Router 5 provides file-based routing through `vue-router/vite`, and `vite-plugin-vue-layouts-next` supplies the layouts; `unplugin-vue-router` and `vite-plugin-vue-layouts` are gone. Software Composition Analysis: dependency advisories surface through Dependabot alerts, but Dependabot's update and security-PR jobs are disabled because it cannot edit pnpm catalog entries. Bump versions with `pnpm up` or a catalog edit; after an upgrade re-run the full gates and the Chrome 70 static gate (`node .claude/skills/verify-chrome70-compat/verify.ts`). Pin transitive security floors in the `overrides` block; `pnpm audit` must stay clean.
 - A shared `no-comments` rule (`tools/lint/no-comments.ts`) runs in both lint engines: it allows only tool directives, legal headers, `SAFETY:` rationale and bare links, and it autofixes by deleting the comment. `scripts/no-comments.ts` covers the surfaces neither linter parses (Vue templates and style blocks, plain CSS/Less/HTML) and runs as `lint:comments`.
 - Lint and format run as two tracks:
   - File and directory names are checked by `ls-lint` from `.ls-lint.yml` (`pnpm lint:names`). The rules follow each area's style: `snake_case` in core sources, `PascalCase` for Vue component files, kebab-case for route files and scripts.

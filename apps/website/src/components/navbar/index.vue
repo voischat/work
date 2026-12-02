@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
+import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToggleLocales } from '~/composables/useToggleLocales'
@@ -31,6 +32,7 @@ const { isFullscreen, toggle: toggleFullScreen } = useFullscreen()
 const { toggle: toggleLocales } = useToggleLocales()
 
 const selfInfoStore = useSelfInfoStore()
+const { selfInfo } = storeToRefs(selfInfoStore)
 
 const resetPasswordModalVisible = shallowRef(false)
 const bindingPhoneModalVisible = shallowRef(false)
@@ -142,25 +144,25 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
             v-bind="triggerProps"
             type="button"
             class="flex items-center border-0 bg-transparent p-0 cursor-pointer"
-            :aria-label="selfInfoStore.selfInfo?.name ?? 'Account'"
+            :aria-label="selfInfo?.name ?? 'Account'"
           >
-            <UiAvatar hover:op75 :src="selfInfoStore.selfInfo?.avatar">
+            <UiAvatar hover:op75 :src="selfInfo?.avatar">
               <i class="i-carbon-user" />
             </UiAvatar>
           </button>
         </template>
 
         <div class="p4 flex-col gap-[15px] text-center items-center justify-center bg-white border rounded-lg shadow-lg min-w-[220px]" @click="profileOpen = false">
-          <div v-if="selfInfoStore.selfInfo" class="flex flex-col gap-2">
+          <div v-if="selfInfo" class="flex flex-col gap-2">
             <div class="text-lg text-primary font-semibold">
-              {{ selfInfoStore.selfInfo.name }}
+              {{ selfInfo.name }}
             </div>
             <div class="text-secondary text-sm">
-              {{ t('weila-number') }}: {{ selfInfoStore.selfInfo.user_num }}
+              {{ t('weila-number') }}: {{ selfInfo.user_num }}
             </div>
             <div class="flex items-center gap-2">
               <UiTag color="blue" mxa>
-                +{{ selfInfoStore.selfInfo.country_code }} {{ selfInfoStore.selfInfo.bind_phone }}
+                +{{ selfInfo.country_code }} {{ selfInfo.bind_phone }}
               </UiTag>
             </div>
           </div>

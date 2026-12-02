@@ -1,5 +1,5 @@
 {
-  "name": "@weila/shared",
+  "name": "@vois/shared",
   "version": "0.0.0",
   "private": true,
   "description": "Internal-only source modules for the Weila monorepo, never published",

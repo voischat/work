@@ -34,7 +34,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:web
-      - run: pnpm exec turbo run build --filter=@weilasdk/playground-vue3
+      - run: pnpm exec turbo run build --filter=@vois/playground-vue3
       - run: pnpm run build:story
       - run: pnpm run docs:build
       - name: Deploy website

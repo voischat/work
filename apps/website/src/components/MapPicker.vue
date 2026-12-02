@@ -82,13 +82,19 @@ function checkCoordsValue(coords: UnwrapRef<ReturnType<typeof useGeolocation>['c
 const defaultCenter: [number, number] = props.options.center
   ?? [114.057868, 22.543099]
 
-const center = defineModel<[number, number]>('center', {
-  required: false,
+const center = defineModel<[number, number] | null>('center', {
   default: null,
 })
 
 if (!center.value)
   center.value = defaultCenter
+
+const mapCenter = computed<[number, number]>({
+  get: () => center.value ?? defaultCenter,
+  set: (value) => {
+    center.value = value
+  },
+})
 
 const radius = shallowRef(props.options.radius || 300)
 
@@ -107,12 +113,13 @@ const pickedCenter = computed(() => {
 })
 
 const regeoQueryParams = computed(() => {
-  if (!pickedCenter.value)
+  const picked = pickedCenter.value
+  if (!picked)
     return null
 
   return {
-    lon: pickedCenter.value[0],
-    lat: pickedCenter.value[1],
+    lon: picked[0],
+    lat: picked[1],
     radius: radius.value,
   }
 })
@@ -186,10 +193,12 @@ function confirm() {
     return
   }
 
+  const picked = center.value ?? defaultCenter
+
   emit('update:value', {
     ...regeo.value,
-    lon: center.value![0],
-    lat: center.value![1],
+    lon: picked[0],
+    lat: picked[1],
     Address: addr.value,
   })
 }
@@ -224,7 +233,7 @@ defineExpose({
   <div class="flex h-full w-full flex-col bg-white">
     <div relative flex-1 min-h-0>
       <div ref="mapCaptureRef" absolute inset-0>
-        <ElAmap v-model:center="center" v-model:zoom="zoom" @init="handleMapInit" />
+        <ElAmap v-model:center="mapCenter" v-model:zoom="zoom" @init="handleMapInit" />
 
         <div absolute left-4 top-4 rounded-lg bg-white p2 color-black>
           <div flex="items-center ~" space-x-2>

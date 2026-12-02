@@ -17,7 +17,7 @@ const slots = defineSlots<{
   footer: (props: object) => any
 }>()
 
-const open = defineModel('open', { default: false })
+const open = defineModel<boolean>('open', { default: false })
 </script>
 
 <template>

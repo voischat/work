@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { EMOJI_TOKENS } from '@weila/shared'
+import { EMOJI_TOKENS } from '@vois/shared'
 import { computed } from 'vue'
 
 const props = withDefaults(

@@ -2,6 +2,7 @@
 import type { AppItem, AppListResponse } from '~/api/application'
 import type { TableColumn } from '~/utils/tableModel'
 import { useClipboard } from '@vueuse/core'
+import { storeToRefs } from 'pinia'
 
 import { ref as deepRef, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -23,6 +24,7 @@ definePage({
 
 const { t } = useI18n()
 const selfInfoStore = useSelfInfoStore()
+const { isOwner } = storeToRefs(selfInfoStore)
 
 const curPage = shallowRef(0)
 const pageSize = shallowRef(10)
@@ -103,11 +105,11 @@ function confirmDelete() {
   >
     <UiCard>
       <template #title>
-        <CreateApplicationModal v-if="selfInfoStore.isOwner" @success="refetch" />
+        <CreateApplicationModal v-if="isOwner" @success="refetch" />
       </template>
       <template #extra>
         <UiLink
-          v-if="selfInfoStore.isOwner"
+          v-if="isOwner"
           href="https://api.voischat.cn/common/work-exported-docs"
           target="_blank"
           rel="noopener noreferrer"
@@ -117,7 +119,7 @@ function confirmDelete() {
       </template>
 
       <UiResult
-        v-if="!selfInfoStore.isOwner"
+        v-if="!isOwner"
         status="403"
         :subtitle="t('application.no-permission')"
       />
