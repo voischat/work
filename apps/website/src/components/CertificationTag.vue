@@ -16,16 +16,16 @@ const { data: legal } = useWeilaFetch<Legal>('corp/legal/get-legal', {}, {
 </script>
 
 <template>
-  <UiTag v-if="legal?.state === 8" color="orangered">
+  <UiTag v-if="legal?.state === 8" color="green">
     <template #icon>
       <i class="i-carbon-checkmark-filled" />
     </template>
     {{ $t('adt', [legal.category === 0 ? t('org.enterprise') : t('org.personal')]) }}
   </UiTag>
-  <UiTag v-else-if="legal?.state === 9">
+  <UiTag v-else-if="legal?.state === 9" color="orange">
     {{ $t('org.auth-failed') }}
   </UiTag>
-  <UiTag v-else>
+  <UiTag v-else color="orange">
     {{ $t('org.unauth') }}
   </UiTag>
 </template>

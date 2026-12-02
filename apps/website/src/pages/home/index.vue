@@ -41,7 +41,7 @@ const selfInfoStore = useSelfInfoStore()
                   {{ corp.name || 'Organization' }}
                 </h1>
                 <div class="org-badges">
-                  <CertificationTag v-if="selfInfoStore.isOwner" show-full-status />
+                  <CertificationTag v-if="selfInfoStore.isOwner" />
                   <UiTag>
                     {{ vip?.name }} <span v-if="vip?.level">({{ new Date(corp.vip_expired * 1000).toLocaleDateString() }})</span>
                   </UiTag>
