@@ -58,6 +58,11 @@ const columns = computed<TableColumn<GroupModel>[]>(() => [
     title: t('name'),
   },
   {
+    key: 'id',
+    title: t('group-id'),
+    mobileHide: true,
+  },
+  {
     key: 'user_count',
     title: t('user-count'),
   },
