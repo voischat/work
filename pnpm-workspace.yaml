@@ -1,10 +1,8 @@
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - '@intlify/message-compiler@11.4.23'
-  - '@intlify/shared@11.4.23'
-  - '@cloudflare/workers-utils@0.57.0'
   - '@ui-sdk/core@0.1.0-beta.20'
   - '@ui-sdk/vue@0.1.0-beta.20'
+  - tar@8.0.5
 trustPolicy: no-downgrade
 # pnpm rejects these locked versions as trust downgrades on a clean install.
 trustPolicyExclude:
@@ -23,15 +21,17 @@ packages:
   - apps/*
   - packages/*
 overrides:
-  '@intlify/message-compiler': ^11.4.23
+  '@intlify/message-compiler': ^11.4.24
   '@wl/network': npm:@vois/weila-network@^0.0.7
+  # Wrangler's cloudflare package otherwise keeps a second @types/node 18.
+  '@types/node': ^26.6.11
   # Security floors for transitive runtime dependencies (Dependabot alerts; the
   # direct parents pin ranges that still resolve to vulnerable versions).
-  '@intlify/shared': ^11.4.23
-  '@intlify/core-base': ^11.4.23
+  '@intlify/shared': ^11.4.24
+  '@intlify/core-base': ^11.4.24
   'lodash-es': ^4.18.1
-  'source-map-js': ^1.2.4
-  'postcss': ^8.5.33
+  'source-map-js': ^1.3.0
+  'postcss': ^8.5.34
   'defu': ^6.1.7
   'nanoid': ^6.0.2
   'browserslist': ^4.29.6
@@ -47,12 +47,15 @@ overrides:
   'webpack@5': 5.104.1
   'js-yaml@4': 4.3.2
   'katex@<0.18.2': 0.18.2
-  'tar@<7.5.18': 7.5.23
+  'tar': 8.0.5
   'esbuild@<0.28.1': 0.28.2
-  'minimatch@>=9 <11.0.1': 11.0.1
+  'minimatch@>=9 <11.0.8': 11.0.10
   '@vue/server-renderer@<3.5.42': 3.5.42
-  '@intlify/eslint-plugin-vue-i18n>glob': 14.0.2
-  'js-beautify>glob': 14.0.2
+  '@intlify/eslint-plugin-vue-i18n>glob': 14.0.7
+  'js-beautify>glob': 14.0.7
+  'cross-spawn': ^7.1.2
+  'ws@>=8 <8.23.0': 8.23.1
+  'vite-plugin-vue-layouts-next>brace-expansion': 5.1.2
 allowBuilds:
   better-sqlite3: true
   esbuild: true
@@ -75,14 +78,14 @@ catalog:
   '@ls-lint/ls-lint': ^2.3.2
   '@modyfi/vite-plugin-yaml': ^1.1.1
   '@oxlint/plugins': 1.94.0
-  '@pinia/colada': ^1.4.9
+  '@pinia/colada': ^2.0.0
   '@playwright/test': 1.59.1
   '@rspack/cli': ^2.3.4
   '@rspack/core': ^2.3.4
-  '@storybook/addon-a11y': ^10.6.8
-  '@storybook/addon-docs': ^10.6.8
-  '@storybook/addon-onboarding': ^10.6.8
-  '@storybook/addon-vitest': ^10.6.8
+  '@storybook/addon-a11y': ^10.6.9
+  '@storybook/addon-docs': ^10.6.9
+  '@storybook/addon-onboarding': ^10.6.9
+  '@storybook/addon-vitest': ^10.6.9
   '@storybook/vue3': ^10.6.8
   '@storybook/vue3-vite': ^10.6.8
   '@tailwindcss/postcss': ^4.3.5
@@ -90,10 +93,11 @@ catalog:
   '@tanstack/eslint-plugin-query': ^5.108.4
   '@tanstack/vue-query': ^5.108.4
   '@tanstack/vue-query-devtools': ^6.4.7
-  '@types/ali-oss': ^6.23.4
+  '@tsdown/css': 0.23.7
+  '@types/ali-oss': ^6.23.5
   '@types/crypto-js': ^4.2.2
   '@types/md5': ^2.3.6
-  '@types/node': ^26.6.6
+  '@types/node': ^26.6.11
   '@types/nprogress': ^0.2.3
   '@ui-sdk/core': 0.1.0-beta.20
   '@ui-sdk/vue': 0.1.0-beta.20
@@ -112,7 +116,7 @@ catalog:
   '@vueuse/sound': ^2.1.3
   '@wl/network': npm:@vois/weila-network@^0.0.7
   ali-oss: ^6.23.0
-  autoprefixer: ^10.7.0
+  autoprefixer: ^10.7.1
   axios: ^1.21.1
   browser-image-compression: ^2.0.2
   bumpp: ^12.3.0
@@ -122,7 +126,7 @@ catalog:
   crypto-js: ^4.2.0
   dayjs: ^1.11.23
   dexie: ^4.4.7
-  eslint: ^10.15.0
+  eslint: ^10.16.0
   eslint-factory: ^0.1.2
   eslint-plugin-slop: 0.1.3
   eslint-plugin-sonarjs: 4.2.2
@@ -132,8 +136,8 @@ catalog:
   floating-vue: ^5.4.0
   gently-copy: ^3.2.0
   html-to-image: ^1.11.13
-  jsdom: ^29.1.1
-  knip: ^6.48.0
+  jsdom: ^31.0.1
+  knip: ^6.49.0
   less: ^4.9.1
   long: ^5.3.2
   md5: ^2.3.0
@@ -141,24 +145,25 @@ catalog:
   nanoid: ^6.0.2
   nprogress: ^0.2.0
   ofetch: ^1.5.1
-  oxfmt: ^0.80.0
+  oxfmt: ^0.81.0
   # 1.95.0 enables typescript/no-unsafe-class-instance-assignment, which its
   # required oxlint-tsgolint 7.0.2008 does not implement; --type-aware fails.
   oxlint: 1.94.0
   pinia: ^4.1.0
   pkg-pr-new: 0.0.94
   playwright: 1.59.1
-  postcss: ^8.5.33
+  postcss: ^8.5.34
   protobufjs: ^8.8.1
   protobufjs-cli: ^2.7.1
   radix-vue: ^1.9.17
+  rolldown: ~1.3.4
   simple-git-hooks: ^2.14.0
-  storybook: ^10.6.8
+  storybook: ^10.6.9
   tailwindcss: ^4.3.5
   taze: ^21.3.0
   tiny-emitter: ^2.1.0
   tiny-pinyin: ^1.3.2
-  tsdown: 0.20.0-beta.3
+  tsdown: 0.23.7
   tsnapi: 1.6.1
   turbo: ^2.11.13
   typescript: ^6.0.3
@@ -168,32 +173,24 @@ catalog:
   unplugin-unused: ^0.6.0
   unplugin-vue: ^8.0.1
   unplugin-vue-components: ^32.1.0
-  unplugin-vue-router: ^0.15.0
   valibot: ^1.5.0
-  video.js: ^10.6.0
-  vite: ^8.3.8
+  video.js: ^10.7.0
+  vite: ^8.4.0
   vite-plugin-mkcert: ^2.1.0
-  vite-plugin-vue-layouts: ^0.11.0
+  vite-plugin-vue-layouts-next: ^3.3.1
   vitepress: ^2.0.0-alpha.21
-  vitest: ^5.1.1
+  vitest: ^5.1.2
   void: 1.11.0
   vue: ^3.5.46
   vue-i18n: ^11.4.23
-  vue-router: ^4.5.1
-  # 3.3.x builds the UI d.ts (SessionList is kept); 3.1.1 breaks the website template typings (Pinia store unwrap). Pin the website pair in the web catalog.
+  vue-router: ^5.6.0
   vue-tsc: ^3.3.14
   worker-rspack-loader: ^3.1.5
-  wrangler: ^4.168.0
+  wrangler: ^4.169.1
   xstate: ^5.33.4
 catalogs:
-  # core compiles with the TypeScript 7 native compiler; vue-tsc and tsdown
-  # still need the 6.x API, so the two majors live apart.
+  # core compiles with the TypeScript 7 native compiler; the vue-tsc toolchain
+  # still needs the TypeScript 6 JS API, so the two majors live apart.
   native:
     tsrs: 0.25.0-ts7.1.0-beta
     typescript: ^7.0.2
-  # The playground tracks vue-router 5 while the console stays on 4.
-  playground:
-    vue-router: ^5.5.1
-  web:
-    vue: 3.5.35
-    vue-tsc: 3.1.1

@@ -10,7 +10,7 @@ import { useWeilaApi } from '~/composables/useWeilaApi'
 const emits = defineEmits<{
   uploading: [percent: number]
 }>()
-const src = defineModel('src', { default: '' })
+const src = defineModel<string>('src', { default: '' })
 const { t } = useI18n()
 
 const compressedFile = shallowRef<Blob | null>(null)

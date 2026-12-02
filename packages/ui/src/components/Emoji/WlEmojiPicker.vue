@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EMOJI_TOKENS } from '@weila/shared'
+import { EMOJI_TOKENS } from '@vois/shared'
 import { Dropdown } from 'floating-vue'
 import WLEmoji from './WlEmoji.vue'
 

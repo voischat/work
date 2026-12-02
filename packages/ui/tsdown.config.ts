@@ -6,6 +6,7 @@ export default defineConfig({
   entry: ['./src/index.ts', './src/i18n.ts'],
   format: ['esm', 'cjs'],
   platform: 'neutral',
+  css: { fileName: 'index.css' },
   dts: { vue: true },
   plugins: [Vue({ isProduction: true })],
   external: ['vue', '@vois/weila-sdk-core'],

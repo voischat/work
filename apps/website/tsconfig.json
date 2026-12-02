@@ -17,8 +17,7 @@
     "types": [
       "vitest",
       "vite/client",
-      "vite-plugin-vue-layouts/client",
-      "unplugin-vue-router/client"
+      "vite-plugin-vue-layouts-next/client"
     ],
     "allowJs": true,
     "strict": true,

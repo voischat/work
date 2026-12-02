@@ -6,7 +6,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 - **UI**: 自研 `src/components/ui/Ui*` + `src/styles/tokens.css`；UnoCSS 66.1、Less、Iconify (Carbon/Ph)
 - **HTTP**: Axios + ofetch
-- **Router**: Vue Router + auto-routing (unplugin-vue-router)
+- **Router**: Vue Router 5 + auto-routing (`vue-router/vite`) + layouts (`vite-plugin-vue-layouts-next`)
 - **State**: Pinia
 - **Forms**: Valibot
 - **Maps**: Vue AMap (Gaode)
@@ -85,8 +85,8 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 移动端浏览器基线是 Chrome 70（旧 Android WebView）。兼容分三层，彼此独立：
 
-- **构建层**：`vite.config.ts` 固定 `build.target` 与 `cssTarget` 为 `chrome70`，生产构建不再输出 `?.`、`??`、class fields。`preview` 与 `server` 共用同一份 `/v1`、`/v2`、`/voischat` 代理，Chrome 70 验证 skill 直接跑构建产物。
-- **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`、`Blob.prototype.arrayBuffer`、`Blob.prototype.text`、`Array.prototype.at/toSorted/toReversed/toSpliced/with/findLast/findLastIndex`、`String.prototype.at`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。gap 与子项既有 margin 叠加，清除时恢复原内联值；遇到非零 margin 直接跳过会少补一份 gap，消息页 composer 的 `mt-4` 就因此产生了 16px 偏移。`vite.config.ts` 的 `chrome70-polyfills` 插件在构建期把该模块转成 classic 内联脚本插进 `index.html`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
+- **构建层**：`@vois/vite-plugin-compat`（`packages/vite-plugin-compat`）固定 `build.target` 与 `cssTarget` 为 `chrome70`，生产构建不再输出 `?.`、`??`、class fields。`preview` 与 `server` 共用同一份 `/v1`、`/v2`、`/voischat` 代理，Chrome 70 验证 skill 直接跑构建产物。
+- **运行时层**：`src/compat/chrome70.ts` 提供 `globalThis`、`queueMicrotask`、`Object.fromEntries`、`Object.hasOwn`、`Promise.allSettled`、`String.prototype.replaceAll`、`Element.replaceChildren`、`Element.getAnimations`、`WeakRef`、`FinalizationRegistry`、`AggregateError`、`Blob.prototype.arrayBuffer`、`Blob.prototype.text`、`Array.prototype.at/toSorted/toReversed/toSpliced/with/findLast/findLastIndex`、`String.prototype.at`，并用 `installFlexGapFallback` 给 flex 容器按方向和 wrap 行补子项 margin（原生支持 flex gap 的浏览器自动跳过）。gap 与子项既有 margin 叠加，清除时恢复原内联值；遇到非零 margin 直接跳过会少补一份 gap，消息页 composer 的 `mt-4` 就因此产生了 16px 偏移。`@vois/vite-plugin-compat` 在构建期把该模块转成 classic 内联脚本插进 `index.html` 的 `<head>`；classic 脚本在解析期执行，早于 defer 的 module 入口。**不要把多填充改回 `main.ts` 的 import**：共享 chunk 会在入口 body 执行前运行，脚本会晚于使用方。行分组必须用几何区间重叠判断，不能用 `offsetTop` 相等——`align-items:center` 下同行子项高度不同会被误判为多行。
 - **取舍层**：`.claude/skills/verify-chrome70-compat/chrome70-budget.json` 是兼容预算。`dvh`、`min()/max()`、`backdrop-filter`、`:where()`、`:focus-visible`、`:has()`、`@layer`、logical properties 是**已知且接受**的降级；`:has()` 已从 `ui-form` 的吸底提交栏移除，改用 `ui-form-item-actions` 标记类，各带原因和计数上限；登录布局、消息面板和成员选择器的 `dvh` 前面已加 `vh` 回退。新增 CSS 缺口必须先显式进预算。`WeakRef`/`FinalizationRegistry` 是强引用降级，旧浏览器上不回收对应对象。
 
 验证工具集中在 `.claude/skills/verify-chrome70-compat/`：`verify.ts` 检查构建产物语法、内嵌 Worker/Worklet、API 清单与 CSS 预算；`run.ts` 用固定 Chromium 70 跑手机路由、消息单聊/群聊、应用页与弹窗；`visual.ts` 做现代 Chrome 对照的像素比对。用法和预算见该 skill 的 `SKILL.md`。CI 只跑标准 lint、typecheck 和测试，Chrome 70 验证按需由 skill 驱动。

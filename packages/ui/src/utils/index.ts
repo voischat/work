@@ -1,4 +1,4 @@
-import { createEmojiPattern } from '@weila/shared'
+import { createEmojiPattern } from '@vois/shared'
 
 export interface TextEmojiToken {
   type: 'text' | 'emoji'

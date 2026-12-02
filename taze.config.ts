@@ -1,7 +1,7 @@
 import { defineConfig } from 'taze'
 
 export default defineConfig({
-  exclude: ['cropperjs', 'vue-router', 'playwright', '@playwright/test'],
+  exclude: ['cropperjs', 'playwright', '@playwright/test'],
   force: true,
   write: true,
   install: true,

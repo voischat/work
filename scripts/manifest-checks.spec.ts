@@ -11,7 +11,6 @@ const catalogs = catalogNames(readFileSync(join(ROOT, 'pnpm-workspace.yaml'), 'u
 void test('catalog names include the default and named catalogs', () => {
   assert.ok(catalogs.has(''))
   assert.ok(catalogs.has('native'))
-  assert.ok(catalogs.has('web'))
 })
 
 void test('checkManifest accepts catalog and workspace specs', () => {
@@ -20,7 +19,7 @@ void test('checkManifest accepts catalog and workspace specs', () => {
     manifest: {
       name: '@vois/example',
       scripts: { typecheck: 'tsrs --noEmit --fast' },
-      dependencies: { vue: 'catalog:', router: 'catalog:web' },
+      dependencies: { vue: 'catalog:', router: 'catalog:native' },
       devDependencies: { '@vois/weila-sdk-core': 'workspace:*' },
     },
     catalogs,

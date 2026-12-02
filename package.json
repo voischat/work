@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "pnpm -C apps/website run dev",
     "dev:prod": "pnpm -C apps/website run dev:prod",
-    "dev:sdk": "turbo run dev --filter=@vois/weila-sdk-core --filter=@vois/weila-sdk-ui --filter=@weilasdk/playground-vue3",
+    "dev:sdk": "turbo run dev --filter=@vois/weila-sdk-core --filter=@vois/weila-sdk-ui --filter=@vois/playground-vue3",
     "build": "turbo run build",
     "build:web": "turbo run build --filter=weila-work-web",
     "build:staging": "turbo run build:staging --filter=weila-work-web",
@@ -119,5 +119,5 @@
     "node": ">=22.18",
     "pnpm": ">=12"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.25.1"
 }
