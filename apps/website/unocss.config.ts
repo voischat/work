@@ -101,7 +101,7 @@ export default defineConfig({
     ['mobile-tabbar-icon', 'text-xl'],
     ['table-toolbar', 'flex gap-2 items-center w-full max-md:flex-col max-md:items-stretch'],
     ['table-toolbar-actions', 'flex flex-none gap-2 max-md:w-full max-md:[&>*]:flex-1 max-md:[&_.ui-btn]:w-full'],
-    ['table-toolbar-search', 'flex-1 min-w-0 max-w-90 ml-auto max-md:flex-none max-md:w-full max-md:max-w-none max-md:ml-0 max-md:h-9'],
+    ['table-toolbar-search', 'flex-1 min-w-0 max-w-90 max-md:flex-none max-md:w-full max-md:max-w-none max-md:h-9'],
     ['table-actions-desktop', 'block max-md:hidden'],
     ['table-actions-mobile', 'hidden max-md:flex max-md:flex-wrap max-md:gap-2'],
     ['section-index', 'grid grid-cols-2 gap-3 max-w-160'],
