@@ -216,6 +216,7 @@ group:
     members-count: 'Members ({count})'
     title: Group Settings
 group-count: Number of groups
+group-id: Group ID
 group-list: Group list
 hint:
   please-select: Please select...

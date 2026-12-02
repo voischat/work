@@ -211,6 +211,7 @@ group:
     members-count: '成员（{count}）'
     title: 群组设置
 group-count: 群组数量
+group-id: 群ID
 group-list: 群列表
 hint:
   please-select: 请选择...
