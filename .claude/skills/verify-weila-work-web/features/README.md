@@ -24,5 +24,6 @@ await task.finish({ keep: [] })
 | Org tree department multi-select | `org-tree-multi-select.md`   | mapped, driven 2026-11-17         |
 | Member edit permissions          | `member-edit-permissions.md` | mapped, driven 2026-11-18         |
 | Member table filters             | `member-table-filters.md`    | mapped, driven 2026-11-27         |
+| SIM card renewal                 | `simcard-renewal.md`         | mapped, driven 2026-12-02         |
 
 Add a row here when you map a feature. Keep journeys honest: if seed data lacks a precondition, record the failure in Gotchas instead of weakening the journey.

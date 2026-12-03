@@ -136,6 +136,7 @@ Proxy targets live in `apps/website/vite.config.ts`, keyed on `NODE_ENV`. `pnpm 
 - **stage** (`pnpm dev:prod`, `https://api.voischat.cn`) is where the QA account (`$WEILA_QA_ACCOUNT`) verifies features.
 - **dev** (`pnpm dev`, `https://192.168.0.106`) is where the four tiered pool accounts (`$WEILA_POOL_PASSWORD`, see [verify-account-pool](../verify-account-pool/SKILL.md)) verify edition gating.
 - **prod** is the deployed build on the same backend as stage.
+- **SIM card mock** (`WEILA_SIMCARD_MOCK=1 pnpm -C apps/website exec vite --port 5194 --strictPort`) is a dev server where only the four SIM card routes come from `apps/website/mock/simcard-mock.ts`. Login and every other request still hit the backend. Use it to drive the populated 流量卡 page; see [features/simcard-renewal.md](features/simcard-renewal.md) and `simcard-flow.sh`.
 
 Mine the ego profile instead of asking the human for accounts and hosts:
 
@@ -194,4 +195,4 @@ The drive stays on thin ego-browser primitives (goto/snapshot, fill/click with t
 
 ## Feature map
 
-See `features/README.md`. Current entries: group list pagination, member list pagination, picker modal pager, dept list (pager missing — known gap, being fixed). Extend the map when you verify a feature it does not cover.
+See `features/README.md`. Current entries: group list pagination, member list pagination, picker modal pager, dept list (pager missing — known gap, being fixed), SIM card renewal. Extend the map when you verify a feature it does not cover.
