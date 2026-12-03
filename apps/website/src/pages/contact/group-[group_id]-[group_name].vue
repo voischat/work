@@ -209,7 +209,7 @@ function openMember(member: Member) {
               {{ t('button.send-message') }}
             </UiButton>
             <DeleteGroupMemberModal
-              :group-id="groupId" :member="selectedItem"
+              :group-id="groupId" :member="record"
             >
               <UiButton intent="danger">
                 {{ t('button.delete') }}
