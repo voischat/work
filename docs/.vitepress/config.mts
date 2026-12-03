@@ -33,6 +33,7 @@ export default defineConfig({
               { text: '聊天频道', link: '/workspace/chat' },
               { text: '实时位置', link: '/workspace/realtime-location' },
               { text: '成员轨迹', link: '/workspace/track' },
+              { text: '流量卡', link: '/workspace/simcard' },
             ],
           },
           {
