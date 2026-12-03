@@ -230,7 +230,7 @@ function onRowSelect(row: Row, checked: boolean): void {
         {{ t('table.select-page') }}
       </UiCheckbox>
     </div>
-    <div v-if="isMobile" class="data-table-cards">
+    <div v-if="isMobile" class="data-table-cards" :class="loading && visibleRows.length ? 'opacity-60' : ''">
       <template v-if="showSkeleton">
         <div v-for="index in pageSize" :key="`skeleton-${index}`" class="data-table-card" aria-hidden="true">
           <div class="data-table-card-head">
@@ -295,7 +295,7 @@ function onRowSelect(row: Row, checked: boolean): void {
       </div>
     </div>
 
-    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-[#e5e6eb]" @scroll.passive="closeFilter">
+    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-[#e5e6eb]" :class="loading && visibleRows.length ? 'opacity-60' : ''" @scroll.passive="closeFilter">
       <table
         class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-[#1d2129]"
         :class="fixedLayout ? 'table-fixed' : 'table-auto'"

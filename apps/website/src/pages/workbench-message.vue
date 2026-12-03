@@ -8,7 +8,7 @@ import { Resizable, ResizableHandle, ResizablePanel } from '@ui-sdk/vue/resizabl
 import { isGroupSessionType, isIndividualSessionType, WL_IDbMsgDataType } from '@vois/weila-sdk-core'
 import { WlChatPanel } from '@vois/weila-sdk-ui'
 import { storeToRefs } from 'pinia'
-import { computed, h, onMounted, reactive, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, h, onMounted, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from '~/components/ui/toast'
@@ -19,6 +19,10 @@ import { useWeilaStore } from '~/stores/weila'
 import ChatLauncher from './components/ChatLauncher.vue'
 import ChatSessionPickerModal from './components/ChatSessionPickerModal.vue'
 import '@vois/weila-sdk-ui/index.css'
+
+const MapPicker = defineAsyncComponent(() => import('~/components/MapPicker.vue'))
+const LocationViewer = defineAsyncComponent(() => import('~/components/LocationViewer.vue'))
+const RealtimeLocationPanel = defineAsyncComponent(() => import('~/components/RealtimeLocationPanel.vue'))
 
 definePage({
   path: '/workbench/message',
