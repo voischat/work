@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 
 const props = defineProps<{
   deptId: number
@@ -40,15 +41,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
   onSuccess() {
     toast.success(t('message.success'))
     open.value = false
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-dept-member-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-dept-all-member'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-my-manage-all-dept'],
-    })
+    invalidateOrgData(qc)
   },
 })
 </script>

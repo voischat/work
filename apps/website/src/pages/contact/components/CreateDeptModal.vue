@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 
 const { t } = useI18n()
 
@@ -23,12 +24,7 @@ const { mutate, isPending } = useWeilaMutation('corp/address/create-dept', {
   onSuccess() {
     open.value = false
     toast.success(t('message.success'))
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-my-manage-all-dept'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-my-manage-dept-list'],
-    })
+    invalidateOrgData(qc)
   },
 })
 

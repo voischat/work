@@ -5,6 +5,7 @@ import { computed, useSlots } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 
 defineProps<{
   groupId?: number
@@ -27,15 +28,7 @@ const { mutateAsync, isPending } = useWeilaMutation<{
   onSuccess() {
     open.value = false
     toast.success(t('message.success'))
-    qc.invalidateQueries({
-      queryKey: ['corp/group/get-group-member-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/group/get-group-all-member'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/group/get-group-all-member/self-membership'],
-    })
+    invalidateOrgData(qc)
     emits('success')
   },
 })

@@ -2,7 +2,7 @@
 import type { Member } from '~/types/api'
 import type { TableColumn, TableFilters } from '~/utils/tableModel'
 import { useQueryClient } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { TrackType } from '~/api/contact'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
@@ -163,24 +163,46 @@ const { mutateAsync: changeMemberState } = useWeilaMutation<{ state: 0 | 1 }, {
   state: 0 | 1
 }>('corp/address/change-member-state')
 
-async function toggleMemberState(targetId: number, state: 0 | 1) {
-  const newState = state ? 0 : 1
-  return changeMemberState({
-    user_id: targetId,
-    state: newState,
-  })
-    .then(({ state }) => {
-      if (state === newState) {
+const stateOverrides = shallowRef<Record<number, 0 | 1>>({})
+
+function switchValue(record: Member): 0 | 1 {
+  return stateOverrides.value[record.user_id] ?? (record.state ? 1 : 0)
+}
+
+async function toggleMemberState(record: Member, value: string | number | boolean) {
+  const userId = record.user_id
+  const next = (Number(value)
+    ? 1
+    : 0) as 0 | 1
+
+  stateOverrides.value = { ...stateOverrides.value, [userId]: next }
+
+  try {
+    const { state } = await changeMemberState({
+      user_id: userId,
+      state: next,
+    })
+
+    if (state === next) {
+      await Promise.all([
         qc.invalidateQueries({
           queryKey: ['corp/address/get-member-list'],
-        })
+        }),
         qc.invalidateQueries({
           queryKey: ['corp/address/get-dept-member-list'],
-        })
-      }
-      return state === newState
-    })
-    .catch(() => false)
+        }),
+      ])
+    }
+
+    const rest = { ...stateOverrides.value }
+    delete rest[userId]
+    stateOverrides.value = rest
+  }
+  catch {
+    const rest = { ...stateOverrides.value }
+    delete rest[userId]
+    stateOverrides.value = rest
+  }
 }
 </script>
 
@@ -196,14 +218,14 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
   >
     <template #cell-state="{ record }">
       <UiSwitch
+        :model-value="switchValue(record)"
         :disabled="record.type === 255"
-        :default-checked="Boolean(!record.state)"
         :checked-value="0"
         :unchecked-value="1"
         :checked-color="themeColor"
         unchecked-color="#ddd"
-        :aria-label="record.state ? t('member-state.paused') : t('member-state.enabled')"
-        :before-change="value => toggleMemberState(record.user_id, Number(value) ? 0 : 1)"
+        :aria-label="switchValue(record) === 1 ? t('member-state.paused') : t('member-state.enabled')"
+        @change="value => toggleMemberState(record, value)"
       />
     </template>
 

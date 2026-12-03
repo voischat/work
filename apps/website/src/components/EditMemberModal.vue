@@ -16,6 +16,7 @@ import { useAppStore } from '~/stores/app'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { useWeilaStore } from '~/stores/weila'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
 
 interface Props {
@@ -71,18 +72,8 @@ const { mutate: edit, isPending } = useWeilaMutation('corp/address/change-member
     open.value = false
     toast.success(t('message.success'))
 
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-member-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-dept-member-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-my-manage-dept-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/group/get-group-all-member'],
-    })
+    invalidateOrgData(qc)
+
     if (selfInfoStore.isCurrentUser(Number(form.value.user_id))) {
       qc.invalidateQueries({
         queryKey: ['corp/user/get-selfinfo'],
