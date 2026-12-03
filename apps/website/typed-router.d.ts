@@ -204,6 +204,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/workbench/simcard': RouteRecordInfo<
+      '/workbench/simcard',
+      '/workbench/simcard',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/workbench/user-track': RouteRecordInfo<
       '/workbench/user-track',
       '/workbench/user-track',
@@ -422,6 +429,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/workbench-realtime-location.vue': {
       routes:
         | '/workbench/realtime-location'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/workbench-simcard.vue': {
+      routes:
+        | '/workbench/simcard'
       views:
         | never
       pathParamNames:

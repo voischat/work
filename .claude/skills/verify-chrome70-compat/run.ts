@@ -254,6 +254,7 @@ async function main(): Promise<void> {
         failures.push('application: create button not found')
       }
       else {
+        await chrome.waitFor('!!document.querySelector(".data-table-card-actions button")', 20000)
         const appState = await chrome.evaluate<any>(`(function () {
           var actions = document.querySelector('.data-table-card-actions');
           var button = actions ? actions.querySelector('button') : null;

@@ -105,18 +105,12 @@ export default defineConfig(() => {
     },
 
     plugins: [
-<<<<<<< HEAD
+      simcardMock && simcardMockPlugin(),
+
       compatPlugin({
         target: 'chrome70',
         polyfills: resolve(import.meta.dirname, 'src/compat/chrome70.ts'),
       }),
-||||||| parent of c7ecc9d (test(simcard): add a dev mock and a browser flow for the renewal page)
-      chrome70Polyfills(),
-=======
-      simcardMock && simcardMockPlugin(),
-
-      chrome70Polyfills(),
->>>>>>> c7ecc9d (test(simcard): add a dev mock and a browser flow for the renewal page)
 
       ViteYaml(),
 
