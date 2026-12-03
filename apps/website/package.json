@@ -57,7 +57,8 @@
     "video.js": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "write-excel-file": "catalog:"
   },
   "devDependencies": {
     "@iconify-json/carbon": "catalog:",

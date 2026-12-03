@@ -496,6 +496,80 @@ settings:
     screen:
       toFull: 点击切换全屏模式
       toExit: 点击退出全屏模式
+simcard:
+  no-permission: 仅企业主可以管理流量卡
+  export:
+    action: 导出
+    cards-file: 流量卡
+    orders-file: 续费订单
+    failed: 导出失败
+    all-title: 导出全部
+    all-hint: 当前未选中任何行，是否导出全部 {count} 行？
+    all-confirm: 导出全部
+  search:
+    placeholder: ICCID / IMEI / IMSI
+    empty: 没有匹配的流量卡
+    file: 搜索结果
+  selection:
+    selected: 已选 {count} 行
+    all: 全选
+    clear: 取消全选
+    failed: 选择失败
+  tabs:
+    cards: 待续费卡片
+    orders: 续费订单
+  tiles:
+    all: 待续费
+    month: 本月到期
+    expired: 已过期
+  cards:
+    empty: 没有需要续费的流量卡
+  columns:
+    iccid: ICCID
+    expiry-date: 到期日
+    product: 设备型号
+    imei: IMEI
+    user-num: 微喇号
+    user-nick: 昵称
+    order-no: 订单号
+    amount: 金额（元）
+    pay-status: 支付状态
+    charge-status: 充值状态
+    order-desc: 订单描述
+    created: 下单时间
+  tags:
+    expired: 已过期
+  pay-status:
+    unpaid: 未支付
+    paid: 已支付
+    closed: 已关闭
+    expired: 交易单过期
+    timeout: 支付超时
+    error: 订单异常
+    unknown: 未知状态
+  charge-status:
+    uncharged: 未充值
+    charged: 已充值
+    unknown: 未知状态
+  currency:
+    cny: 元
+  renew:
+    action: 续费
+    title: 流量卡续费
+    creating: 正在创建续费订单
+    paying: 正在获取支付二维码
+    qr-alt: 微信支付二维码
+    scan-hint: 请使用微信扫码支付
+    product: 商品
+    amount: 金额
+    order-no: 订单号
+    paid-processing: 支付成功，充值处理中
+    paid-done: 支付成功，流量卡已续费
+    closed: 订单已关闭，请重新发起续费
+    timed-out: 暂未查到支付结果。已付款请稍后在「续费订单」中刷新查看，请勿重复支付
+    failed: 续费下单失败
+    order-inconsistent: 订单状态异常，请稍后刷新订单列表
+    close: 关闭
 sendSMS:
   success:
     hint: 发送成功，请注意查看短信消息
@@ -513,6 +587,7 @@ submenu:
   group-manage: 群组管理
   member-manage: 成员管理
   realtime-location: 实时位置
+  simcard: 流量卡
   user-track: 轨迹
 time: 时间
 track: 轨迹
@@ -575,3 +650,4 @@ tooltips:
 table:
   ok: 确定
   reset: 重置
+  select-page: 全选本页

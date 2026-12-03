@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="Row">
-import type { TableColumn, TableFilters, TableFilterValue } from '~/utils/tableModel'
+import type { TableColumn, TableFilters, TableFilterValue, TableKey } from '~/utils/tableModel'
 import { onClickOutside, onKeyStroke, useEventListener, useMediaQuery } from '@vueuse/core'
 import { computed, reactive, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { filterRows, pageItems } from '~/utils/tableModel'
+import { includesAll, toggleKey, toggleKeys } from '~/utils/tableSelection'
 
 const props = withDefaults(defineProps<{
   columns: TableColumn<Row>[]
@@ -12,15 +13,22 @@ const props = withDefaults(defineProps<{
   pageSize?: number
   size?: 'medium' | 'large'
   fixedLayout?: boolean
+  selectable?: boolean
+  rowKey?: string
+  selected?: TableKey[]
 }>(), {
   pageSize: 10,
   size: 'medium',
   fixedLayout: false,
+  selectable: false,
+  rowKey: '',
+  selected: () => [],
 })
 
 const emit = defineEmits<{
   (e: 'rowClick', row: Row, event: MouseEvent): void
   (e: 'filterChange', filters: TableFilters): void
+  (e: 'update:selected', keys: TableKey[]): void
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -61,6 +69,13 @@ const activeFilter = computed(() => {
 const paddingClass = computed(() => props.size === 'large'
   ? 'py-[9px]'
   : 'py-[7px]')
+
+const selectionActive = computed(() => props.selectable && Boolean(props.rowKey))
+const pageKeys = computed<TableKey[]>(() => selectionActive.value
+  ? visibleRows.value.map(row => rowKeyOf(row))
+  : [])
+const pageAllSelected = computed(() => includesAll(props.selected, pageKeys.value))
+const pageSomeSelected = computed(() => pageKeys.value.some(key => props.selected.includes(key)))
 
 onClickOutside(popupElement, (event) => {
   const target = event.target
@@ -159,6 +174,25 @@ function onCardClick(row: Row, event: MouseEvent): void {
 
   emit('rowClick', row, event)
 }
+
+function rowKeyOf(row: Row): TableKey {
+  const key = cellValue(row, props.rowKey)
+  return typeof key === 'number'
+    ? key
+    : String(key)
+}
+
+function isRowSelected(row: Row): boolean {
+  return props.selected.includes(rowKeyOf(row))
+}
+
+function onPageSelect(checked: boolean): void {
+  emit('update:selected', toggleKeys(props.selected, pageKeys.value, checked))
+}
+
+function onRowSelect(row: Row, checked: boolean): void {
+  emit('update:selected', toggleKey(props.selected, rowKeyOf(row), checked))
+}
 </script>
 
 <template>
@@ -178,6 +212,15 @@ function onCardClick(row: Row, event: MouseEvent): void {
         <i v-if="isFilterActive(column.key)" class="i-carbon-checkmark" />
       </button>
     </div>
+    <div v-if="selectionActive && isMobile" class="data-table-select-page mb-[10px] flex items-center">
+      <UiCheckbox
+        :model-value="pageAllSelected"
+        :indeterminate="pageSomeSelected && !pageAllSelected"
+        @change="onPageSelect"
+      >
+        {{ t('table.select-page') }}
+      </UiCheckbox>
+    </div>
     <div v-if="isMobile" class="data-table-cards">
       <div v-if="!visibleRows.length" class="data-table-card-empty">
         <i class="i-carbon-data-table" />
@@ -188,6 +231,12 @@ function onCardClick(row: Row, event: MouseEvent): void {
         class="data-table-card"
         @click="onCardClick(row, $event)"
       >
+        <div v-if="selectionActive" class="mb-[8px] flex items-center" @click.stop>
+          <UiCheckbox
+            :model-value="isRowSelected(row)"
+            @change="onRowSelect(row, $event)"
+          />
+        </div>
         <div v-if="primaryColumn || avatarColumn || stateColumn" class="data-table-card-head">
           <div v-if="avatarColumn" class="data-table-card-avatar">
             <slot :name="`cell-${avatarColumn.key}`" :record="row" :index="index" />
@@ -229,6 +278,7 @@ function onCardClick(row: Row, event: MouseEvent): void {
         :class="fixedLayout ? 'table-fixed' : 'table-auto'"
       >
         <colgroup>
+          <col v-if="selectionActive" style="width: 44px">
           <col
             v-for="column in columns"
             :key="column.key"
@@ -237,6 +287,18 @@ function onCardClick(row: Row, event: MouseEvent): void {
         </colgroup>
         <thead>
           <tr>
+            <th
+              v-if="selectionActive"
+              class="data-table-th data-table-select-head relative border-b border-[#e5e6eb] bg-[#f2f3f5] p-0 text-left font-medium"
+            >
+              <div class="flex items-center px-[12px]" :class="paddingClass" @click.stop>
+                <UiCheckbox
+                  :model-value="pageAllSelected"
+                  :indeterminate="pageSomeSelected && !pageAllSelected"
+                  @change="onPageSelect"
+                />
+              </div>
+            </th>
             <th
               v-for="column in columns"
               :key="column.key"
@@ -263,7 +325,7 @@ function onCardClick(row: Row, event: MouseEvent): void {
         </thead>
         <tbody>
           <tr v-if="!visibleRows.length">
-            <td :colspan="columns.length" class="data-table-empty border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
+            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
               <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
                 <i class="i-carbon-data-table text-[42px] text-[#c9cdd4]" />
                 <span>{{ t('no-data') }}</span>
@@ -276,6 +338,17 @@ function onCardClick(row: Row, event: MouseEvent): void {
             class="group"
             @click="onRowClick(row, $event)"
           >
+            <td
+              v-if="selectionActive"
+              class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle group-hover:bg-[#f7f8fa]"
+            >
+              <div class="flex items-center px-[12px]" :class="paddingClass" @click.stop>
+                <UiCheckbox
+                  :model-value="isRowSelected(row)"
+                  @change="onRowSelect(row, $event)"
+                />
+              </div>
+            </td>
             <td
               v-for="column in columns"
               :key="column.key"

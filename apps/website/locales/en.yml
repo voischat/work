@@ -502,6 +502,80 @@ settings:
     screen:
       toFull: Click to switch to full screen mode
       toExit: Click to exit the full screen mode
+simcard:
+  no-permission: Only the business owner can manage SIM cards
+  export:
+    action: Export
+    cards-file: SIM Cards
+    orders-file: Renewal Orders
+    failed: Export failed
+    all-title: Export all
+    all-hint: Nothing is selected. Export all {count} rows?
+    all-confirm: Export all
+  search:
+    placeholder: ICCID / IMEI / IMSI
+    empty: No matching SIM cards
+    file: Search results
+  selection:
+    selected: '{count} selected'
+    all: Select all
+    clear: Clear selection
+    failed: Selection failed
+  tabs:
+    cards: Cards to Renew
+    orders: Renewal Orders
+  tiles:
+    all: To Renew
+    month: Due This Month
+    expired: Expired
+  cards:
+    empty: No SIM cards need renewal
+  columns:
+    iccid: ICCID
+    expiry-date: Expiry Date
+    product: Device Model
+    imei: IMEI
+    user-num: Weila ID
+    user-nick: Nickname
+    order-no: Order No.
+    amount: Amount (CNY)
+    pay-status: Payment Status
+    charge-status: Recharge Status
+    order-desc: Description
+    created: Created At
+  tags:
+    expired: Expired
+  pay-status:
+    unpaid: Unpaid
+    paid: Paid
+    closed: Closed
+    expired: Transaction Expired
+    timeout: Payment Timed Out
+    error: Order Error
+    unknown: Unknown Status
+  charge-status:
+    uncharged: Not Recharged
+    charged: Recharged
+    unknown: Unknown Status
+  currency:
+    cny: CNY
+  renew:
+    action: Renew
+    title: Renew SIM Card
+    creating: Creating renewal order
+    paying: Fetching payment QR code
+    qr-alt: WeChat Pay QR code
+    scan-hint: Scan with WeChat to pay
+    product: Product
+    amount: Amount
+    order-no: Order No.
+    paid-processing: Payment received, recharging in progress
+    paid-done: Payment received, SIM card renewed
+    closed: The order was closed. Please start the renewal again
+    timed-out: Payment is not confirmed yet. If you have paid, refresh Renewal Orders later and do not pay again
+    failed: Failed to create the renewal order
+    order-inconsistent: The order status is inconsistent. Refresh the order list later
+    close: Close
 sendSMS:
   success:
     hint: Sent successfully, please pay attention to your message
@@ -518,6 +592,7 @@ submenu:
   dept-manage: Dept Management
   group-manage: Group Management
   member-manage: Member Management
+  simcard: SIM Cards
   user-track: Track
 time: Time
 track: Track
@@ -578,3 +653,4 @@ tooltips:
 table:
   ok: OK
   reset: Reset
+  select-page: Select page

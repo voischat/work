@@ -1,5 +1,7 @@
 export type TableFilterValue = string | number
 
+export type TableKey = string | number
+
 interface TableFilterOption {
   label: string
   value: TableFilterValue
