@@ -32,6 +32,7 @@ jobs:
       - run: pnpm run lint:workflows
       - run: pnpm knip
       - run: pnpm run lint:names
+      - run: pnpm run lint:tests
       - run: pnpm run lint:sdk
       - run: pnpm run lint:comments
       - run: pnpm run test:scripts
@@ -50,7 +51,7 @@ jobs:
       - run: pnpm run build:sdk
       - run: pnpm run api:snapshot
       - run: pnpm run typecheck:sdk
-      - run: pnpm run typecheck:tsc:sdk
+      - run: pnpm run typecheck:tsc
       - run: pnpm run typecheck:parity
       - run: pnpm run typecheck:strict-budget
       - run: pnpm run test:sdk
@@ -62,6 +63,19 @@ jobs:
       - run: pnpm -C packages/core exec playwright install --with-deps chromium
       - run: pnpm -C packages/core run test:dist
       - run: pnpm run build:story
+
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -C packages/core run mutation
 
   web-checks:
     runs-on: ubuntu-24.04
@@ -92,7 +106,7 @@ jobs:
       - run: pnpm exec turbo run build --filter=weila-work-web
 
   gates:
-    needs: [static, sdk]
+    needs: [static, sdk, mutation]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

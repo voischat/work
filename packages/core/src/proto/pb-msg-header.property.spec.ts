@@ -67,6 +67,39 @@ describe('message header invariants', () => {
     )
   })
 
+  it('starts from an all-zero header', () => {
+    expect(new WeilaMsgHeader().getValue()).toEqual({
+      length: 0,
+      version: 0,
+      flag: 0,
+      serviceID: 0,
+      commandID: 0,
+      seqNum: 0,
+      reserved: 0,
+    })
+  })
+
+  it('wraps the sequence at the signed 16-bit boundary', () => {
+    try {
+      WeilaMsgHeader.globalSeqNum = WeilaMsgHeader.maxSeqNum
+
+      const first = WeilaMsgHeader.buildWeilaMsgHeader(3, 7, 0)
+      const second = WeilaMsgHeader.buildWeilaMsgHeader(3, 7, 0)
+
+      expect(first.value.seqNum).toBe(WeilaMsgHeader.maxSeqNum)
+      expect(second.value.seqNum).toBe(0)
+    } finally {
+      WeilaMsgHeader.globalSeqNum = 0
+    }
+  })
+
+  it('always writes a zero reserved field', () => {
+    const header = new WeilaMsgHeader()
+    header.value.reserved = 7
+
+    expect(new DataView(header.serializeToBuffer().buffer).getInt16(14)).toBe(0)
+  })
+
   it('keeps every allocated sequence inside the signed 16-bit wire field', () => {
     assert(
       property(integer({ min: 0, max: 999_999_999 }), (start) => {

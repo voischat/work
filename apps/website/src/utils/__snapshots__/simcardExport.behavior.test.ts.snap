@@ -1,0 +1,82 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildSheet > matches the sheet snapshot with data rows 1`] = `
+[
+  [
+    {
+      "fontWeight": "bold",
+      "type": "String",
+      "value": "ICCID",
+    },
+    {
+      "fontWeight": "bold",
+      "type": "String",
+      "value": "IMEI",
+    },
+  ],
+  [
+    {
+      "type": "String",
+      "value": "89860000000000000001",
+    },
+    {
+      "format": "0.00",
+      "type": "Number",
+      "value": 36,
+    },
+  ],
+]
+`;
+
+exports[`buildSheet > returns only the header row when there are no data rows 1`] = `
+[
+  [
+    {
+      "fontWeight": "bold",
+      "type": [Function],
+      "value": "ICCID",
+    },
+    {
+      "fontWeight": "bold",
+      "type": [Function],
+      "value": "IMEI",
+    },
+  ],
+]
+`;
+
+exports[`cardRows > matches the card row snapshot 1`] = `
+[
+  [
+    "89860000000000000001",
+    "2027-01-01",
+    "CF03",
+    "860000000000001",
+    "70015888",
+    "tester",
+  ],
+]
+`;
+
+exports[`orderRows > matches the order row snapshot 1`] = `
+[
+  [
+    "RENEW-1",
+    "89860000000000000001",
+    36,
+    "已支付",
+    "已充值",
+    "流量卡续费",
+    "2026-12-02 10:00:00",
+  ],
+  [
+    "RENEW-2",
+    "89860000000000000001",
+    0.01,
+    "已支付",
+    "已充值",
+    "流量卡续费",
+    "2026-12-02 10:00:00",
+  ],
+]
+`;

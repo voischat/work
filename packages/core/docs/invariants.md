@@ -7,7 +7,7 @@ Every invariant below was either proven on a finite domain, exercised by a prope
 - Property tests use fast-check 4.11 and live next to the module as `*.property.spec.ts`.
 - Finite domains are enumerated completely: every ring-buffer operation sequence of depth 5, every defined session type, every frame-header field range boundary.
 - Stateful modules use a reference model: a plain queue, map, or set advances beside the real object and the two are compared after every step.
-- The two FSMs keep their existing replay-based exhaustive model check in `src/fsm/machine-model.spec.ts`.
+- The two FSMs keep their existing replay-based exhaustive model check in `src/fsm/machine-model.property.spec.ts`.
 
 Run everything with `pnpm -C packages/core exec vitest run`. Run one family by path, for example `vitest run src/audio/ring-buffer.property.spec.ts`.
 
@@ -34,7 +34,9 @@ Run everything with `pnpm -C packages/core exec vitest run`. Run one family by p
 | SESSION-UNREAD  | The unread badge equals the number of distinct incoming messages newer than the read cursor, including after redelivery and after a server refresh | 30 generated operation sequences plus a refresh scenario                             | COUNTEREXAMPLE FIXED four times |
 | SESSION-PROFILE | A refresh that omits display fields keeps the resolved name and avatar, and never replaces the incoming `extra`                                    | 200 generated profile combinations                                                   | COUNTEREXAMPLE FIXED            |
 | SESSION-TYPE    | The three session-type helpers are mutually exclusive and classify exactly the six persisted group, individual and service types                   | exhaustive over defined values, 2,001 generated integers                             | TESTED                          |
-| FSM             | Well-formedness, no dead states, no traps, complete event handling                                                                                 | exhaustive replay in `machine-model.spec.ts`                                         | PROVEN                          |
+| FSM             | Well-formedness, no dead states, no traps, complete event handling                                                                                 | exhaustive replay in `machine-model.property.spec.ts`                                | PROVEN                          |
+| UTIL-DURATION   | Audio duration is the 20ms frame duration rounded to whole seconds, and zero for non-positive counts                                               | exhaustive over -100..2000 in `utils.property.spec.ts`                               | TESTED                          |
+| PTT-PACK        | Packing a generated burst and parsing it returns exactly the original frames, for every frame count, flag and payload length                       | 200 generated bursts in `utils.property.spec.ts`                                     | TESTED                          |
 
 ## Counterexamples
 

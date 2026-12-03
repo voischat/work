@@ -16,7 +16,6 @@
     "build:staging": "vite build --mode staging",
     "build": "vite build",
     "preview": "vite preview --host",
-    "preview-https": "vite preview --host",
     "typecheck": "vue-tsc --noEmit --skipLibCheck",
     "up": "taze -I major",
     "lint": "eslint .",

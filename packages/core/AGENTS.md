@@ -41,7 +41,9 @@ pnpm run typecheck:tsc
 
 Invariants live beside their module as `*.property.spec.ts` and use fast-check's named exports. `docs/bug-property-map.md` maps every historical fix to its invariant and test; `docs/invariants.md` records what is proven, tested, or refuted. Add a property test when a change fixes a bug that can be stated as a general rule.
 
-Unit tests run with Vitest (`pnpm test`). The built bundle is smoke-tested in Chromium with Playwright (`pnpm test:dist`). The real-backend suite under `tests/integration` runs with `pnpm test:integration` and skips when `.env.integration` is absent.
+Behavior tests drive one public interface and assert observable results; they live beside the module as `*.behavior.spec.ts`. Functional tests drive a complete flow through real modules with fakes only at system boundaries and use `*.functional.spec.ts`. The repo-level `TESTING.md` is the contract; project modules are never mocked, and `pnpm lint:tests` rejects an unclassified test file.
+
+The built bundle is smoke-tested in Chromium with Playwright (`pnpm test:dist`). The real-backend suite under `tests/integration` runs with `pnpm test:integration` and skips when `.env.integration` is absent. `pnpm run mutation` runs Stryker over the audio and proto helpers with a 90 percent break threshold; add a test before adding a branch to those files.
 
 ---
 
@@ -264,7 +266,7 @@ Required API endpoints:
 
 Before committing changes, run these from the repo root:
 
-- [ ] `pnpm run typecheck:sdk` and `pnpm run typecheck:tsc:sdk` pass
+- [ ] `pnpm run typecheck:sdk` and `pnpm run typecheck:tsc` pass
 - [ ] `pnpm run lint:sdk` reports 0 errors and stays within the warning budget
 - [ ] `pnpm run test:sdk` passes
 - [ ] `pnpm run build:sdk` succeeds

@@ -48,6 +48,9 @@ storybook-static
 # Turborepo
 .turbo
 
+# Stryker mutation testing
+**/.stryker-tmp
+
 test-results/
 playwright-report/
 __pycache__/

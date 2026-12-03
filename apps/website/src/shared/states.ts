@@ -1,4 +1,3 @@
-import { EMOJI_TOKENS } from '@vois/shared'
 import { useLocalStorage, useTimestamp } from '@vueuse/core'
 import { watchEffect } from 'vue'
 import { useLocalCrypto } from '~/composables/useLocalCrypto'
@@ -9,15 +8,6 @@ export const timestamp = useTimestamp({ offset: 0 })
 watchEffect(() => {
   document.body.removeAttribute('arco-theme')
 })
-
-const emojiIdMap = Object.fromEntries(
-  Object.entries(import.meta.glob('~/assets/emoji/**/*.png', { eager: true }))
-    .map(([path, loadEmoji]) => [path.match(/([\w-]*)\.png$/)?.[1], loadEmoji]),
-) as Record<string, { default: string }>
-
-export const emojiMap = Object.fromEntries(
-  EMOJI_TOKENS.map((token, idx) => [token, emojiIdMap[`face${idx + 1}`]]),
-)
 
 export const fileIconsMap = Object.fromEntries(
   Object.entries(import.meta.glob('~/assets/file/**/*.png', { eager: true }))

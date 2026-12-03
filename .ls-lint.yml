@@ -53,5 +53,6 @@ ignore:
   - .git
   - '**/dist'
   - '**/assets'
+  - '**/__snapshots__'
   - '**/.env*'
   - apps/website/src/pages/**/components

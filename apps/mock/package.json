@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "test": "node --test *.spec.ts",
     "typecheck": "void prepare && tsc --noEmit"
   },
   "devDependencies": {

@@ -1,0 +1,110 @@
+import { describe, expect, it, vi } from 'vitest'
+import { WL } from 'proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
+import { createUserModule } from 'main/user'
+
+function makeUserModule() {
+  const rspPbMsg = vi.fn()
+  const handlers = new Map<number, WL_PbMsgHandler>()
+
+  const coreInterface: WL_CoreInterface = {
+    sendExtEvent: vi.fn(),
+    sendPbMsg: vi.fn(),
+    rspPbMsg,
+    registerPbMsgHandler: (serviceId: number, handler: WL_PbMsgHandler) => {
+      handlers.set(serviceId, handler)
+    },
+    executeCoreFunc: vi.fn(),
+    getLoginUserInfo: vi.fn(),
+  }
+
+  createUserModule(coreInterface)
+
+  const handler = handlers.get(WL.Service.ServiceID.SERVICE_USER)
+
+  if (!handler) throw new Error('user module did not register its handler')
+
+  return { rspPbMsg, handler }
+}
+
+function buildResponse(
+  commandId: WL.User.UserCommandId,
+  userMessage?: WL.User.UserMessage,
+  resultCode = 0,
+) {
+  return new WL.Service.ServiceMessage({
+    serviceHead: new WL.Service.ServiceHead({
+      seq: 42,
+      serviceId: WL.Service.ServiceID.SERVICE_USER,
+      commandType: WL.Service.CommandType.COMMAND_RESPONSE,
+      commandId,
+      resultCode,
+    }),
+    userMessage,
+  })
+}
+
+describe('createUserModule response routing', () => {
+  it('routes GET_USERINFO responses so searchUserByNumber() can resolve', () => {
+    const { rspPbMsg, handler } = makeUserModule()
+
+    const rspGetUserInfo = new WL.User.RspGetUserInfo()
+
+    const message = buildResponse(
+      WL.User.UserCommandId.USER_COMMAND_GET_USERINFO,
+      new WL.User.UserMessage({ rspGetUserInfo }),
+    )
+
+    handler(message)
+
+    expect(rspPbMsg).toHaveBeenCalledTimes(1)
+    expect(rspPbMsg).toHaveBeenCalledWith(42, 0, rspGetUserInfo)
+  })
+
+  it('forwards a null payload when the userMessage container is absent', () => {
+    const { rspPbMsg, handler } = makeUserModule()
+
+    handler(buildResponse(WL.User.UserCommandId.USER_COMMAND_SET_CONFIG))
+
+    expect(rspPbMsg).toHaveBeenCalledWith(42, 0, null)
+  })
+
+  it('leaves unrouted commands silent instead of acking with a wrong payload', () => {
+    const { rspPbMsg, handler } = makeUserModule()
+
+    handler(buildResponse(WL.User.UserCommandId.USER_COMMAND_GET_CONFIG))
+
+    expect(rspPbMsg).not.toHaveBeenCalled()
+  })
+
+  const USER_BUILDER_COMMANDS = {
+    buildGetUserInfoReq: WL.User.UserCommandId.USER_COMMAND_GET_USERINFO,
+    buildChangeUserInfoReq: WL.User.UserCommandId.USER_COMMAND_CHANGE_USERINFO,
+    buildGetConfigReq: WL.User.UserCommandId.USER_COMMAND_GET_CONFIG,
+    buildSetConfigReq: WL.User.UserCommandId.USER_COMMAND_SET_CONFIG,
+  } satisfies Record<string, WL.User.UserCommandId>
+
+  const NOT_AWAITED = new Set<number>([
+    WL.User.UserCommandId.USER_COMMAND_CHANGE_USERINFO,
+    WL.User.UserCommandId.USER_COMMAND_GET_CONFIG,
+  ])
+
+  it('routes every awaited user command and only those', () => {
+    const { rspPbMsg, handler } = makeUserModule()
+
+    for (const commandId of Object.values(USER_BUILDER_COMMANDS)) {
+      handler(buildResponse(commandId))
+
+      if (NOT_AWAITED.has(commandId)) {
+        expect(
+          rspPbMsg,
+          `${WL.User.UserCommandId[commandId]} should stay unrouted`,
+        ).not.toHaveBeenCalled()
+      } else {
+        expect(rspPbMsg, `${WL.User.UserCommandId[commandId]} must route`).toHaveBeenCalledTimes(1)
+      }
+
+      rspPbMsg.mockClear()
+    }
+  })
+})

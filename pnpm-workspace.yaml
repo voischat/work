@@ -88,6 +88,8 @@ catalog:
   '@storybook/addon-vitest': ^10.6.9
   '@storybook/vue3': ^10.6.8
   '@storybook/vue3-vite': ^10.6.8
+  '@stryker-mutator/core': ^10.1.1
+  '@stryker-mutator/vitest-runner': ^10.1.1
   '@tailwindcss/postcss': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
   '@tanstack/eslint-plugin-query': ^5.108.4

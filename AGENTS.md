@@ -62,31 +62,41 @@ Repository-specific rules:
 
 Run from the repo root.
 
-| Command                        | What                                                            |
-| ------------------------------ | --------------------------------------------------------------- |
-| `pnpm dev`                     | website dev server                                              |
-| `pnpm dev:prod`                | website dev server, production profile                          |
-| `pnpm dev:sdk`                 | SDK packages and playground in dev/watch mode                   |
-| `pnpm mock`                    | Void mock server for website API fixtures                       |
-| `pnpm build`                   | turbo build for every workspace project                         |
-| `pnpm build:sdk`               | turbo build limited to `packages/*`                             |
-| `pnpm build:web`               | turbo build for the website and its workspace dependencies      |
-| `pnpm typecheck`               | turbo typecheck for every workspace project                     |
-| `pnpm typecheck:sdk`           | turbo typecheck limited to `packages/*`                         |
-| `pnpm lint`                    | `lint:names`, `lint:web`, `lint:sdk` and `lint:comments`        |
-| `pnpm run lint:workflows`      | jactionlint over workflows (binary or Docker, SHA-pinned)       |
-| `pnpm test`                    | turbo test for every workspace project (website runs non-watch) |
-| `pnpm test:run`                | turbo test:run for `packages/*`                                 |
-| `pnpm knip`                    | unused files, exports, dependencies (must report zero findings) |
-| `pnpm arco:usage`              | Arco tag/import burn-down report; `--gate` fails on any use     |
-| `pnpm fmt` / `pnpm fmt:check`  | Oxfmt over everything except `apps/website`                     |
-| `pnpm env:setup`               | render the ignored env files from 1Password                     |
-| `pnpm release`                 | bump `apps/website`, commit and tag `vX.Y.Z`                    |
-| `pnpm release:core`            | bump core, commit and tag `@vois/weila-sdk-core@X.Y.Z`          |
-| `pnpm release:ui`              | bump UI, commit and tag `@vois/weila-sdk-ui@X.Y.Z`              |
-| `pnpm docs:dev` / `docs:build` | VitePress user manual                                           |
+| Command                              | What                                                            |
+| ------------------------------------ | --------------------------------------------------------------- |
+| `pnpm dev`                           | website dev server                                              |
+| `pnpm dev:prod`                      | website dev server, production profile                          |
+| `pnpm dev:sdk`                       | SDK packages and playground in dev/watch mode                   |
+| `pnpm mock`                          | Void mock server for website API fixtures                       |
+| `pnpm build`                         | turbo build for every workspace project                         |
+| `pnpm build:sdk`                     | turbo build limited to `packages/*`                             |
+| `pnpm build:web`                     | turbo build for the website and its workspace dependencies      |
+| `pnpm typecheck`                     | turbo typecheck for every workspace project                     |
+| `pnpm typecheck:sdk`                 | turbo typecheck limited to `packages/*`                         |
+| `pnpm lint`                          | `lint:names`, `lint:web`, `lint:sdk` and `lint:comments`        |
+| `pnpm run lint:workflows`            | jactionlint over workflows (binary or Docker, SHA-pinned)       |
+| `pnpm test`                          | turbo test for every workspace project                          |
+| `pnpm test:sdk`                      | turbo test limited to `packages/*`                              |
+| `pnpm -C packages/core run mutation` | Stryker mutation score over the audio and proto helpers         |
+| `pnpm knip`                          | unused files, exports, dependencies (must report zero findings) |
+| `pnpm arco:usage`                    | Arco tag/import burn-down report; `--gate` fails on any use     |
+| `pnpm fmt` / `pnpm fmt:check`        | Oxfmt over everything except `apps/website`                     |
+| `pnpm env:setup`                     | render the ignored env files from 1Password                     |
+| `pnpm release`                       | bump `apps/website`, commit and tag `vX.Y.Z`                    |
+| `pnpm release:core`                  | bump core, commit and tag `@vois/weila-sdk-core@X.Y.Z`          |
+| `pnpm release:ui`                    | bump UI, commit and tag `@vois/weila-sdk-ui@X.Y.Z`              |
+| `pnpm docs:dev` / `docs:build`       | VitePress user manual                                           |
 
 ### Testing
+
+`TESTING.md` is the test contract. Product tests carry a tier suffix:
+`*.behavior.spec.ts` (or `.test.ts` in the website), `*.functional.spec.ts`,
+`*.property.spec.ts`; `pnpm lint:tests` rejects anything else. Behavior tests
+drive a public interface and assert observable results, functional tests drive a
+complete flow through real modules, and property tests state a general rule over
+generated or enumerated input. Project modules are never mocked. The Playwright
+`tests/dist-smoke.spec.ts` and `tests/integration` suites are the functional
+tier for the SDK.
 
 Run these from the package that owns the tests (`pnpm -C packages/core exec vitest run ...`); the root has no vitest binary.
 
@@ -95,7 +105,7 @@ Run these from the package that owns the tests (`pnpm -C packages/core exec vite
 
 ## Gates
 
-`.github/workflows/gates.yml` runs, for the SDK track: `fmt:check`, `manifests`, `lint:workflows`, `build:sdk`, `api:snapshot`, `typecheck:sdk`, `typecheck:tsc:sdk`, `typecheck:parity`, `typecheck:strict-budget`, `knip`, `lint:names`, `lint:sdk`, `lint:comments`, `test:scripts`, `test:sdk`, the Playwright dist smoke test, and `build:story`. The `web` job runs `lint:web` and then the website's turbo `typecheck`, `test` and `build`, which pull the SDK builds through the task graph.
+`.github/workflows/gates.yml` runs, for the SDK track: `fmt:check`, `manifests`, `lint:workflows`, `build:sdk`, `api:snapshot`, `typecheck:sdk`, `typecheck:tsc`, `typecheck:parity`, `typecheck:strict-budget`, `knip`, `lint:names`, `lint:tests`, `lint:sdk`, `lint:comments`, `test:scripts`, `test:sdk`, the scoped Stryker mutation run (`mutation`), the Playwright dist smoke test, and `build:story`. The `web` job runs `lint:web` and then the website's turbo `typecheck`, `test` and `build`, which pull the SDK builds through the task graph.
 
 `scripts/commit-hooks.spec.ts` asserts the hook wiring, so changing `nano-staged` globs or the hook runner means updating that spec.
 
