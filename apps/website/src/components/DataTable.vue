@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<{
   selectable?: boolean
   rowKey?: string
   selected?: TableKey[]
+  loading?: boolean
 }>(), {
   pageSize: 10,
   size: 'medium',
@@ -23,6 +24,7 @@ const props = withDefaults(defineProps<{
   selectable: false,
   rowKey: '',
   selected: () => [],
+  loading: false,
 })
 
 const emit = defineEmits<{
@@ -57,6 +59,7 @@ const popup = shallowRef<{ key: string, left: number, top: number }>()
 const popupElement = shallowRef<HTMLElement>()
 
 const visibleRows = computed(() => filterRows(props.data, props.columns, filters.value))
+const showSkeleton = computed(() => props.loading && visibleRows.value.length === 0)
 const pageCount = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
 const pagerItems = computed(() => pageItems(page.value + 1, pageCount.value))
 const activeFilter = computed(() => {
@@ -175,6 +178,12 @@ function onCardClick(row: Row, event: MouseEvent): void {
   emit('rowClick', row, event)
 }
 
+const SKELETON_WIDTHS = ['72%', '48%', '60%', '40%', '64%']
+
+function skeletonWidth(index: number): string {
+  return SKELETON_WIDTHS[index % SKELETON_WIDTHS.length]!
+}
+
 function rowKeyOf(row: Row): TableKey {
   const key = cellValue(row, props.rowKey)
   return typeof key === 'number'
@@ -196,7 +205,7 @@ function onRowSelect(row: Row, checked: boolean): void {
 </script>
 
 <template>
-  <div class="data-table w-full">
+  <div class="data-table w-full" :aria-busy="loading ? 'true' : undefined">
     <div v-if="isMobile && filterColumns.length" class="data-table-mobile-filters">
       <button
         v-for="column in filterColumns" :key="column.key"
@@ -222,7 +231,21 @@ function onRowSelect(row: Row, checked: boolean): void {
       </UiCheckbox>
     </div>
     <div v-if="isMobile" class="data-table-cards">
-      <div v-if="!visibleRows.length" class="data-table-card-empty">
+      <template v-if="showSkeleton">
+        <div v-for="index in pageSize" :key="`skeleton-${index}`" class="data-table-card" aria-hidden="true">
+          <div class="data-table-card-head">
+            <div class="data-table-card-primary">
+              <UiSkeletonLine :rows="1" :widths="['56%']" />
+            </div>
+          </div>
+          <div class="data-table-card-grid">
+            <div v-for="field in 3" :key="field" class="data-table-card-field">
+              <UiSkeletonLine :rows="2" :widths="['36%', '64%']" />
+            </div>
+          </div>
+        </div>
+      </template>
+      <div v-else-if="!visibleRows.length" class="data-table-card-empty">
         <i class="i-carbon-data-table" />
         <span>{{ t('no-data') }}</span>
       </div>
@@ -324,7 +347,28 @@ function onRowSelect(row: Row, checked: boolean): void {
           </tr>
         </thead>
         <tbody>
-          <tr v-if="!visibleRows.length">
+          <template v-if="showSkeleton">
+            <tr v-for="index in pageSize" :key="`skeleton-${index}`" aria-hidden="true">
+              <td
+                v-if="selectionActive"
+                class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle"
+              >
+                <div class="flex items-center px-[12px]" :class="paddingClass">
+                  <UiSkeletonLine :rows="1" :widths="['16px']" />
+                </div>
+              </td>
+              <td
+                v-for="(column, columnIndex) in columns"
+                :key="column.key"
+                class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle"
+              >
+                <div class="data-table-cell flex items-center px-[16px]" :class="paddingClass">
+                  <UiSkeletonLine :rows="1" :widths="[skeletonWidth(columnIndex)]" />
+                </div>
+              </td>
+            </tr>
+          </template>
+          <tr v-else-if="!visibleRows.length">
             <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
               <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
                 <i class="i-carbon-data-table text-[42px] text-[#c9cdd4]" />

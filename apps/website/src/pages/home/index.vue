@@ -15,7 +15,7 @@ definePage({
 
 const router = useRouter()
 
-const { data: corp, isSuccess } = useWeilaFetch<Corp>('corp/org/get-my-org')
+const { data: corp, isSuccess, isLoading } = useWeilaFetch<Corp>('corp/org/get-my-org')
 
 const { data: vip } = useWeilaFetch<VipInfo>('corp/org/get-vip-membership')
 
@@ -30,7 +30,24 @@ const selfInfoStore = useSelfInfoStore()
 <template>
   <UiPageHeader :show-back="false" :title="$t('corp-info')">
     <div>
-      <UiEmpty v-if="!corp" />
+      <UiSkeleton v-if="isLoading" :animation="true" class="w-full overflow-hidden rounded-lg bg-base">
+        <div class="border p-6 max-md:p-4">
+          <div class="flex items-center gap-4">
+            <div class="h-[70px] w-[70px] flex-none rounded-xl bg-[var(--ui-color-fill-2)] max-md:h-[56px] max-md:w-[56px]" />
+            <div class="min-w-0 flex-1">
+              <UiSkeletonLine :rows="1" :widths="['45%']" />
+              <UiSkeletonLine :rows="1" :widths="['28%']" />
+            </div>
+          </div>
+        </div>
+        <div class="org-stats" my4 gap-2>
+          <div v-for="index in 4" :key="index" class="border rounded-lg p4">
+            <UiSkeletonLine :rows="1" :widths="['42%']" />
+            <UiSkeletonLine :rows="1" :widths="['68%']" />
+          </div>
+        </div>
+      </UiSkeleton>
+      <UiEmpty v-else-if="!corp" />
       <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
         <div class="border p-6 max-md:p-4">
           <header class="org-header">
