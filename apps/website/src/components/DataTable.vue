@@ -460,12 +460,27 @@ function onRowSelect(row: Row, checked: boolean): void {
 </template>
 
 <style scoped>
-.data-table-scroll {
-  scrollbar-width: none;
+.data-table-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
-.data-table-scroll::-webkit-scrollbar {
-  display: none;
+.data-table-scroll::-webkit-scrollbar-track {
+  background: #f7f8fa;
+}
+
+.data-table-scroll::-webkit-scrollbar-thumb {
+  background: #c9cdd4;
+  border: 2px solid #f7f8fa;
+  border-radius: 6px;
+}
+
+.data-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #86909c;
+}
+
+.data-table-scroll::-webkit-scrollbar-corner {
+  background: #f7f8fa;
 }
 
 .data-table-mobile-filters {
