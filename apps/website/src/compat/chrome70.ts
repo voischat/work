@@ -107,7 +107,7 @@ export function toReversedImpl<T>(this: T[]): T[] {
 export function toSplicedImpl<T>(this: T[], start: number, deleteCount?: number, ...items: T[]): T[] {
   const copy = this.slice()
   if (deleteCount === undefined)
-    copy.splice(start)
+    copy.splice(start, 0, ...items)
   else
     copy.splice(start, deleteCount, ...items)
   return copy

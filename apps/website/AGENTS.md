@@ -106,6 +106,8 @@ JS API 兼容由标准 `eslint-plugin-compat` 在 `lint:web` 中强制：browser
 
 ## Testing
 
+Product tests are behavior or property tests: `*.behavior.test.ts` or `*.property.test.ts`. Drive a public interface and assert what a user can observe; never `vi.mock` a project module, and let `pnpm lint:tests` reject an unclassified name. `TESTING.md` at the repository root is the contract.
+
 Two profiles share the Vite HMR server. `pnpm dev` is the dev environment: `/v1`, `/v2` and the `/voischat` WebSocket proxy default to the LAN backend `https://192.168.0.106`, where the tiered pool accounts log in (`.claude/skills/verify-account-pool/SKILL.md`). `pnpm dev:prod` is stage: the same server with the production profile, talking to `https://api.voischat.cn`.
 
 log in with `ego-browser` (ego lite). The shared helpers in `.claude/skills/lib/ego-driver.ts` cover login, CDP network capture, and route mocking; the drive recipes live in `.claude/skills/verify-weila-work-web/SKILL.md`.

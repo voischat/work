@@ -1,4 +1,4 @@
-import { emojiMap } from '../shared/states'
+import { emojiMap } from '../shared/emoji'
 import { escapeHtml } from './escapeHtml'
 
 export function emojify(text: string) {

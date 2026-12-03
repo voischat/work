@@ -41,8 +41,8 @@
     "./dist/index.css": "./dist/index.css"
   },
   "scripts": {
-    "test": "vitest",
-    "test:run": "vitest run",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "build": "tsdown",
     "dev": "tsdown --watch",

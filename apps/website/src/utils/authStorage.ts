@@ -1,4 +1,4 @@
-export const AUTH_STORAGE_KEYS = [
+const AUTH_STORAGE_KEYS = [
   'token',
   'refresh_token',
   'expires_in',

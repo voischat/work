@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from 'vitest'
+import { WL } from 'proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
+import { createLoginModule } from 'main/login'
+
+function makeLoginModule() {
+  const rspPbMsg = vi.fn()
+  const handlers = new Map<number, WL_PbMsgHandler>()
+
+  const coreInterface: WL_CoreInterface = {
+    sendExtEvent: vi.fn(),
+    sendPbMsg: vi.fn(),
+    rspPbMsg,
+    registerPbMsgHandler: (serviceId: number, handler: WL_PbMsgHandler) => {
+      handlers.set(serviceId, handler)
+    },
+    executeCoreFunc: vi.fn(),
+    getLoginUserInfo: vi.fn(),
+  }
+
+  createLoginModule(coreInterface)
+
+  const handler = handlers.get(WL.Service.ServiceID.SERVICE_LOGIN)
+
+  if (!handler) throw new Error('login module did not register its handler')
+
+  return { rspPbMsg, handler }
+}
+
+function buildResponse(
+  commandId: WL.Login.LoginCommandId,
+  loginMessage?: WL.Login.LoginMessage,
+  resultCode = 0,
+) {
+  return new WL.Service.ServiceMessage({
+    serviceHead: new WL.Service.ServiceHead({
+      seq: 42,
+      serviceId: WL.Service.ServiceID.SERVICE_LOGIN,
+      commandType: WL.Service.CommandType.COMMAND_RESPONSE,
+      commandId,
+      resultCode,
+    }),
+    loginMessage,
+  })
+}
+
+describe('createLoginModule response routing', () => {
+  it('routes REFRESH_ACCESS_TOKEN responses so refreshToken() can resolve', () => {
+    const { rspPbMsg, handler } = makeLoginModule()
+
+    const rspRefreshAccessToken = new WL.Login.RspRefreshAccessToken({ accessToken: 'next-token' })
+
+    const message = buildResponse(
+      WL.Login.LoginCommandId.LOGIN_COMMAND_REFRESH_ACCESS_TOKEN,
+      new WL.Login.LoginMessage({ rspRefreshAccessToken }),
+    )
+
+    handler(message)
+
+    expect(rspPbMsg).toHaveBeenCalledTimes(1)
+    expect(rspPbMsg).toHaveBeenCalledWith(42, 0, rspRefreshAccessToken)
+  })
+
+  it('forwards a null payload when the loginMessage container is absent', () => {
+    const { rspPbMsg, handler } = makeLoginModule()
+
+    handler(buildResponse(WL.Login.LoginCommandId.LOGIN_COMMAND_REFRESH_ACCESS_TOKEN))
+
+    expect(rspPbMsg).toHaveBeenCalledWith(42, 0, null)
+  })
+
+  it('leaves unrouted commands silent instead of acking with a wrong payload', () => {
+    const { rspPbMsg, handler } = makeLoginModule()
+
+    handler(buildResponse(WL.Login.LoginCommandId.LOGIN_COMMAND_TOKEN))
+
+    expect(rspPbMsg).not.toHaveBeenCalled()
+  })
+
+  const LOGIN_BUILDER_COMMANDS = {
+    buildLoginAppReq: WL.Login.LoginCommandId.LOGIN_COMMAND_LOGIN_APP,
+    buildLogoutReq: WL.Login.LoginCommandId.LOGIN_COMMAND_LOGOUT,
+    buildHeartbeatReq: WL.Login.LoginCommandId.LOGIN_COMMAND_HEARTBEAT,
+    buildBindExtensionReq: WL.Login.LoginCommandId.LOGIN_COMMAND_BIND_EXTENSION,
+    buildUnbindExtensionReq: WL.Login.LoginCommandId.LOGIN_COMMAND_UNBIND_EXTENSION,
+    buildGetExtensionInfoReq: WL.Login.LoginCommandId.LOGIN_COMMAND_GET_EXTENSIONINFO,
+    buildGetExtensionListReq: WL.Login.LoginCommandId.LOGIN_COMMAND_GET_EXTENSIONLIST,
+    buildSetExtensionConfig: WL.Login.LoginCommandId.LOGIN_COMMAND_SET_EXTENSION_CONFIG,
+    buildShutdownExtensionReq: WL.Login.LoginCommandId.LOGIN_COMMAND_SHUTDOWN_EXTENSION,
+    buildLockExtensionReq: WL.Login.LoginCommandId.LOGIN_COMMAND_LOCK_EXTENSION,
+    buildUnlockExtensionReq: WL.Login.LoginCommandId.LOGIN_COMMAND_UNLOCK_EXTENSION,
+    buildGetTokenReq: WL.Login.LoginCommandId.LOGIN_COMMAND_TOKEN,
+    buildRefreshTokenReq: WL.Login.LoginCommandId.LOGIN_COMMAND_REFRESH_ACCESS_TOKEN,
+  } satisfies Record<string, WL.Login.LoginCommandId>
+
+  const NOT_AWAITED = new Set<number>([
+    WL.Login.LoginCommandId.LOGIN_COMMAND_GET_EXTENSIONINFO,
+    WL.Login.LoginCommandId.LOGIN_COMMAND_SHUTDOWN_EXTENSION,
+    WL.Login.LoginCommandId.LOGIN_COMMAND_LOCK_EXTENSION,
+    WL.Login.LoginCommandId.LOGIN_COMMAND_UNLOCK_EXTENSION,
+    WL.Login.LoginCommandId.LOGIN_COMMAND_TOKEN,
+  ])
+
+  it('routes every awaited login command and only those', () => {
+    const { rspPbMsg, handler } = makeLoginModule()
+
+    for (const commandId of Object.values(LOGIN_BUILDER_COMMANDS)) {
+      handler(buildResponse(commandId, undefined, 1))
+
+      if (NOT_AWAITED.has(commandId)) {
+        expect(
+          rspPbMsg,
+          `${WL.Login.LoginCommandId[commandId]} should stay unrouted`,
+        ).not.toHaveBeenCalled()
+      } else {
+        expect(rspPbMsg, `${WL.Login.LoginCommandId[commandId]} must route`).toHaveBeenCalledTimes(
+          1,
+        )
+      }
+
+      rspPbMsg.mockClear()
+    }
+  })
+})

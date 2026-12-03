@@ -123,27 +123,27 @@ Root cause: `FSM_LOGOUT_EVT` was handled inside `ready` only; `onDataPrepareFail
 
 Diff facts: `FSM_LOGOUT_EVT` moves to the machine root with `assign({ loginParam: null })`; data-prepare failure targets `inited`; `weila_init` resolves when the snapshot is already past `uninit` and rejects in `exception`; `weila_login` rejects unless `inited`; `rejectAll('logout')` and `WeilaDB.close()` run on logout; `rejectAll('core inited')` on init; `startTalk` re-checks `isPlaybackFamilyActive` after player open, after `startPlay`, and after the playback delay; `talkStop` and `talking` reject a `FSM_REQ_TALK_EVT` with `rejectTalkRequest`.
 
-Coverage detail: `src/fsm/machines.spec.ts` asserts "returns to inited when data prepare fails" and "logs out from the login procedure". `src/main/ptt-fsm.spec.ts` asserts the release, concurrent-talk and late-open cases. `src/fsm/machine-model.spec.ts` proves "can return to inited from every non-exception state". Missing: the idempotent `weila_init`/`weila_login` snapshot guards and `rejectAll` on logout have no direct spec, hence PARTIAL.
+Coverage detail: `src/fsm/machines.behavior.spec.ts` asserts "returns to inited when data prepare fails" and "logs out from the login procedure". `src/main/ptt-fsm.behavior.spec.ts` asserts the release, concurrent-talk and late-open cases. `src/fsm/machine-model.property.spec.ts` proves "can return to inited from every non-exception state". Missing: the idempotent `weila_init`/`weila_login` snapshot guards and `rejectAll` on logout have no direct spec, hence PARTIAL.
 
 ### FSM-02 `f770678e1`
 
 Root cause: xstate 5 calls actions with one params object, but `onLoginTryEntry`, `onLoginRetryFail` and `onConnecting` still took `(context, event)`, so `event` was always undefined. Any login failure then crashed on `event.data`, lost the transition, and left the actor in `error` with the UI on "Logging in...".
 
-The fix destructures `{ context, event }` and guards `context.loginParam` before rejecting. `src/fsm/machines.spec.ts` covers retry pass and retry exhaustion; `src/main/main-fsm-host.spec.ts` covers "rejects the callback after exhausting login retries".
+The fix destructures `{ context, event }` and guards `context.loginParam` before rejecting. `src/fsm/machines.behavior.spec.ts` covers retry pass and retry exhaustion; `src/main/main-fsm-host.behavior.spec.ts` covers "rejects the callback after exhausting login retries".
 
 ### FSM-03 `986261b2a`
 
 Root cause: `stopPlay` read the player type from a `latestState` cache keyed by the parent playing state, whose `meta` never carried `playType`. Subscribers update after entry actions, so the read was stale and threw a `TypeError`; the transition was lost and every later PTT event no-oped.
 
-The fix makes `activePlayerType` machine context, assigned on entry to each playing parent, and deletes the cache, `pttPlayType`, and the `meta.playType` blocks. `src/main/ptt-fsm.spec.ts` covers the three playback-start chains and the stop paths through injected audio and ring fakes.
+The fix makes `activePlayerType` machine context, assigned on entry to each playing parent, and deletes the cache, `pttPlayType`, and the `meta.playType` blocks. `src/main/ptt-fsm.behavior.spec.ts` covers the three playback-start chains and the stop paths through injected audio and ring fakes.
 
 ### DB-01 `54505628d`
 
-Dexie 4 raises the native version by one when it patches a same-version schema extension. Comparing the raw ratio `native / 10` therefore refused a legitimate open. The fix compares `Math.floor(native / 10)` against the declared version. `db.spec.ts` "allows Dexie to patch a same-version schema extension" pins `native = declared * 10 + 1`.
+Dexie 4 raises the native version by one when it patches a same-version schema extension. Comparing the raw ratio `native / 10` therefore refused a legitimate open. The fix compares `Math.floor(native / 10)` against the declared version. `db.behavior.spec.ts` "allows Dexie to patch a same-version schema extension" pins `native = declared * 10 + 1`.
 
 ### DB-02 `e4591345c`
 
-Two changes. `delSessions` now returns its read-write transaction so callers observe commit; the old code returned `true` inside the callback and dropped the transaction promise. `open()` initially detected a newer native version and threw `Dexie.VersionError` after opening, but this is superseded by DB-03, which refuses before Dexie touches the database. `db.spec.ts` covers the transaction and the downgrade refusal.
+Two changes. `delSessions` now returns its read-write transaction so callers observe commit; the old code returned `true` inside the callback and dropped the transaction promise. `open()` initially detected a newer native version and threw `Dexie.VersionError` after opening, but this is superseded by DB-03, which refuses before Dexie touches the database. `db.behavior.spec.ts` covers the transaction and the downgrade refusal.
 
 ### DB-03 `c8f0b47bf`
 
@@ -151,7 +151,7 @@ The earlier guard ran inside `WeilaDB.open()`, so Dexie 4 could silently reopen 
 
 ### DB-04 `a97f807e4`
 
-The probe treated any upward error as "version 0" when a database was being created, ignored that a `blocked` rejection may still deliver a late `success`, and did not floor a patched native version. The fix resolves `0` only when `creating && error.name === 'AbortError'`, marks `settled` and closes a late success handle, and floors `native / 10`. `db.spec.ts` reopens a patched database and verifies the stored session survives, which exercises the `$meta`-less patched path. The `AbortError` guard and the late-success close are defensive and untested.
+The probe treated any upward error as "version 0" when a database was being created, ignored that a `blocked` rejection may still deliver a late `success`, and did not floor a patched native version. The fix resolves `0` only when `creating && error.name === 'AbortError'`, marks `settled` and closes a late success handle, and floors `native / 10`. `db.behavior.spec.ts` reopens a patched database and verifies the stored session survives, which exercises the `$meta`-less patched path. The `AbortError` guard and the late-success close are defensive and untested.
 
 ### DB-05 `662d600a7`
 
@@ -161,15 +161,15 @@ Coverage: `src/database/db.property.spec.ts` compares `getMsgDatasWithRange` aga
 
 ### DB-06 `7c79a5902` (+3)
 
-Server image messages arrive as `MSG_TYPE_SERVICE` with `serviceData` JSON `{"service_type":"image","content":{"url":...}}`. They were stored as service messages and rendered as unknown. The fix adds `pb-service-msg-parser.ts` with an `image` parser that accepts only `http:` or `https:` string URLs, normalizes new messages at convert time, and repairs legacy rows on `init`. `repairLegacyServiceMsgDatas` returns the number repaired and is idempotent on a second pass. Coverage is split between `db.spec.ts` and `pb-service-msg-parser.spec.ts`. Note: the current parser also handles video, file, location and qrcode payloads; those are later work, not part of this fix.
+Server image messages arrive as `MSG_TYPE_SERVICE` with `serviceData` JSON `{"service_type":"image","content":{"url":...}}`. They were stored as service messages and rendered as unknown. The fix adds `pb-service-msg-parser.ts` with an `image` parser that accepts only `http:` or `https:` string URLs, normalizes new messages at convert time, and repairs legacy rows on `init`. `repairLegacyServiceMsgDatas` returns the number repaired and is idempotent on a second pass. Coverage is split between `db.behavior.spec.ts` and `pb-service-msg-parser.behavior.spec.ts`. Note: the current parser also handles video, file, location and qrcode payloads; those are later work, not part of this fix.
 
 ### DB-07 `c9be6df48` (+2)
 
-Root cause: the extend parser split on `?` and then used a regex over key/value pairs, assuming fixed field order and non-encoded values. Two defects followed: a file field before `serviceType` dereferenced `fileInfo` before it existed, and a `serviceType` before the file fields lost the URL. The rewrite finds the last `?`, splits on `&` and `=` with `indexOf`, uses `ensureFileInfo` and `ensureLocation` to create targets on demand, decodes percent-encoded values, and parses numbers with `Number.parseFloat(value) || 0`. `db.ts` wraps each message decode in `try/catch` so one bad payload is logged and skipped. `pb-textmsg-parser.spec.ts` covers serviceType-first, serviceType-last and missing-serviceType; `db.spec.ts` covers the sibling-survival case.
+Root cause: the extend parser split on `?` and then used a regex over key/value pairs, assuming fixed field order and non-encoded values. Two defects followed: a file field before `serviceType` dereferenced `fileInfo` before it existed, and a `serviceType` before the file fields lost the URL. The rewrite finds the last `?`, splits on `&` and `=` with `indexOf`, uses `ensureFileInfo` and `ensureLocation` to create targets on demand, decodes percent-encoded values, and parses numbers with `Number.parseFloat(value) || 0`. `db.ts` wraps each message decode in `try/catch` so one bad payload is logged and skipped. `pb-textmsg-parser.behavior.spec.ts` covers serviceType-first, serviceType-last and missing-serviceType; `db.behavior.spec.ts` covers the sibling-survival case.
 
 ### MSG-01 `aac9e638f`, `1401e190d`
 
-`updateSessionProfile` now writes `profile.memberCount` into `session.extra` and compares with `isDeepEqual` before marking the session changed. `1401e190d` is the same change on another branch. `session.spec.ts` covers member count, preserved extra keys, profile-extra merge and override.
+`updateSessionProfile` now writes `profile.memberCount` into `session.extra` and compares with `isDeepEqual` before marking the session changed. `1401e190d` is the same change on another branch. `session.behavior.spec.ts` covers member count, preserved extra keys, profile-extra merge and override.
 
 ### MSG-02 `7af981829`
 
@@ -177,7 +177,7 @@ The resolver path used to drop `memberCount` and `extra`. The fix spreads them i
 
 Discrepancy: the subject says "and expose refresh API", but the diff adds no refresh API. The refresh API arrives in `284406e83` (MSG-11). Treat this row as the merge only.
 
-Coverage: `session.spec.ts` exercises persistence through `updateSessionProfile`; the core resolver merge in `core.ts` has no direct spec, hence PARTIAL.
+Coverage: `session.behavior.spec.ts` exercises persistence through `updateSessionProfile`; the core resolver merge in `core.ts` has no direct spec, hence PARTIAL.
 
 ### MSG-03 `8e10dbf3c`
 
@@ -207,7 +207,7 @@ Invariant wording note: this is best stated as a partition. A test should assert
 
 ### MSG-09 `351a8ce9e`
 
-Selecting a session looped because `updateSessionProfile` rebuilt `extra` on every call and treated the new object reference as a change; the UI then reloaded history, which refreshed the session, which rebuilt `extra` again. The core fix adds `isDeepEqual` and only assigns and marks changed when the deep value differs. The UI fix watches `sessionId_sessionType` instead of the session object. Coverage is PARTIAL: `session.spec.ts` covers the merge, but no test asserts that a deep-equal extra produces no change.
+Selecting a session looped because `updateSessionProfile` rebuilt `extra` on every call and treated the new object reference as a change; the UI then reloaded history, which refreshed the session, which rebuilt `extra` again. The core fix adds `isDeepEqual` and only assigns and marks changed when the deep value differs. The UI fix watches `sessionId_sessionType` instead of the session object. Coverage is PARTIAL: `session.behavior.spec.ts` covers the merge, but no test asserts that a deep-equal extra produces no change.
 
 ### MSG-10 `90388d394`
 
@@ -234,7 +234,7 @@ if (!groupInfo) {
 }
 ```
 
-The old code returned `false` there. The diff supports the invariant "a missing group cache does not block a talk request", but the `return true` is a deliberate tradeoff rather than a derived truth. Flag it as a behavior decision, not a pure bug fix. Coverage is PARTIAL: `group.spec.ts` has the generic null-container test; the missing-`groupAttribute` and talk-gate paths are untested.
+The old code returned `false` there. The diff supports the invariant "a missing group cache does not block a talk request", but the `return true` is a deliberate tradeoff rather than a derived truth. Flag it as a behavior decision, not a pure bug fix. Coverage is PARTIAL: `group.behavior.spec.ts` has the generic null-container test; the missing-`groupAttribute` and talk-gate paths are untested.
 
 ### MSG-13 `d38e69fbe`
 
@@ -248,11 +248,11 @@ The old code returned `false` there. The diff supports the invariant "a missing 
 
 Root cause: `processSending` shifted the next frame off the queue before checking socket state. A frame that arrived while the socket was `CONNECTING` or reconnecting was removed and never sent, with no error, until the next send rescheduled the queue.
 
-The fix checks the socket before dequeuing, schedules `processSending` on `open`, and clears the queue on an explicit disconnect so old-session frames cannot leak into the next session. Unexpected close keeps the queue for the reconnect. `network.worker.spec.ts` covers keep-and-flush, FIFO order, and drop-on-disconnect with a fake `WebSocket`.
+The fix checks the socket before dequeuing, schedules `processSending` on `open`, and clears the queue on an explicit disconnect so old-session frames cannot leak into the next session. Unexpected close keeps the queue for the reconnect. `network.worker.behavior.spec.ts` covers keep-and-flush, FIFO order, and drop-on-disconnect with a fake `WebSocket`.
 
 ### NET-02 `0d2cf70df`
 
-Root cause: the login response switch had no `LOGIN_COMMAND_REFRESH_ACCESS_TOKEN` case, so the response callback was never invoked and `refreshToken()` always died on the six-second watchdog. Token refresh had silently failed. The fix adds the route and null-forwards the payload when `loginMessage` is absent. `login.spec.ts` also asserts the "stay silent" contract for unrouted commands, which is the failure mode that hid this bug.
+Root cause: the login response switch had no `LOGIN_COMMAND_REFRESH_ACCESS_TOKEN` case, so the response callback was never invoked and `refreshToken()` always died on the six-second watchdog. Token refresh had silently failed. The fix adds the route and null-forwards the payload when `loginMessage` is absent. `login.behavior.spec.ts` also asserts the "stay silent" contract for unrouted commands, which is the failure mode that hid this bug.
 
 ### GRP-01 `42768fc44`, `6f99f691e`
 
@@ -260,11 +260,11 @@ Two changes. The friend cursor was written as `new Date().getUTCSeconds() / 1000
 
 Discrepancy: the commit body says the cursor came from the server timestamp and a client clock behind the server could skip changes. The diff reads the local clock on both sides of the change, so the invariant that the diff proves is "the cursor is epoch seconds from the local clock", not a server-clock argument.
 
-`changeMemberType` updated the cached member before the server answered and never sent the request. The fix builds `buildChangeGroupMemberInfoReq`, awaits the server boolean, and only then writes the new `memberType`. `friend.spec.ts` pins the cursor; `group.spec.ts` pins the send-then-update ordering.
+`changeMemberType` updated the cached member before the server answered and never sent the request. The fix builds `buildChangeGroupMemberInfoReq`, awaits the server boolean, and only then writes the new `memberType`. `friend.behavior.spec.ts` pins the cursor; `group.behavior.spec.ts` pins the send-then-update ordering.
 
 ### GRP-02 `36cc9d2d1`, `ab26cf0ab`
 
-The invite, join, answer-join and answer-invite notification handlers started async DB or network work on a discarded promise, so a failure became an unhandled rejection. The fix appends `.catch` with the module logger. `group.spec.ts` injects a failure per handler, asserts the error is logged, and counts `process.on('unhandledRejection')` events.
+The invite, join, answer-join and answer-invite notification handlers started async DB or network work on a discarded promise, so a failure became an unhandled rejection. The fix appends `.catch` with the module logger. `group.behavior.spec.ts` injects a failure per handler, asserts the error is logged, and counts `process.on('unhandledRejection')` events.
 
 ### GRP-03 `06e908543`
 
@@ -287,7 +287,7 @@ Several related defects:
 - `init` resumes a suspended context and recreates a closed one.
 - Missing or non-audio ring resources now fail instead of being cached as a tone.
 
-Coverage: `audio-manager.spec.ts` covers concurrent players, suspended resume, recorder track stop and the late-stream stop. `audio-init-controller.spec.ts` covers the state recheck. `ring-player.spec.ts` covers the failure path. No spec covers a player-open timeout dropping its pending entry, or the worklet decoder or encoder reinit on reopen, so this row is PARTIAL.
+Coverage: `audio-manager.behavior.spec.ts` covers concurrent players, suspended resume, recorder track stop and the late-stream stop. `audio-init-controller.behavior.spec.ts` covers the state recheck. `ring-player.behavior.spec.ts` covers the failure path. No spec covers a player-open timeout dropping its pending entry, or the worklet decoder or encoder reinit on reopen, so this row is PARTIAL.
 
 ### AUD-02 `e381f874f`
 
@@ -297,7 +297,7 @@ Root cause: `playedFrames += output.length` added the channel count (2) per rend
 
 Root cause: all four Opus frame parsers read the two-byte length of a long frame (`flag & 0x80`) at absolute bytes 1-2 instead of the current frame's offset, so any long frame after the first skipped or truncated the rest of the buffer. The fix builds `new DataView(buffer, byteOffset)` and reads `getUint16(offset)`. A mixed short/long/short buffer is the canonical regression; a fast-check generator over frame lengths is the natural generalization.
 
-The same commit reuses one ring `HTMLAudioElement` and pauses the previous ring before playing the next. `utils.spec.ts` covers the parser; `ring-player.spec.ts` covers only the failure path, so the reuse invariant is untested.
+The same commit reuses one ring `HTMLAudioElement` and pauses the previous ring before playing the next. `utils.behavior.spec.ts` covers the parser; `ring-player.behavior.spec.ts` covers only the failure path, so the reuse invariant is untested.
 
 ### AUD-04 `8ce813a3f`
 
@@ -311,7 +311,7 @@ A voice message whose file returns 404 made `weila_playSingle` return false with
 
 Root cause: `openRecorder` used the legacy callback `navigator.getUserMedia`, removed in current browsers and never called back in some embedded or automated contexts. The `startTalking` actor never settled, so the PTT machine sat in `startTalk` with no timeout. The fix uses `navigator.mediaDevices.getUserMedia` raced against a ten-second timeout and keeps the five-second worklet reply timeout.
 
-Coverage is PARTIAL: `audio-manager.spec.ts` covers the timeout and a stream that resolves after it. No test asserts the legacy API is gone (the stubbed `navigator.mediaDevices` in every recorder test exercises the new path implicitly).
+Coverage is PARTIAL: `audio-manager.behavior.spec.ts` covers the timeout and a stream that resolves after it. No test asserts the legacy API is gone (the stubbed `navigator.mediaDevices` in every recorder test exercises the new path implicitly).
 
 ### AUD-07 `e4d009548`
 
@@ -321,13 +321,13 @@ Coverage is PARTIAL: `audio-manager.spec.ts` covers the timeout and a stream tha
 
 Core part: `pausePlay` accepted `STARTED` or `STARTING`, and `resumePlay` accepted `PAUSED` or `PAUSING`. A pause landing during `STARTING` replaced the worklet's starting state, swallowed `START_RSP`, and left the playback-start chain waiting forever. The fix requires the settled state only. UI parts fix the paused bubble target, tenths-of-a-second progress, and the swallowed progress-rejection.
 
-Coverage is PARTIAL: `ptt-fsm.spec.ts` covers pause/resume and stop-after-pause. The UI formatting and the progress-rejection swallow are untested in core.
+Coverage is PARTIAL: `ptt-fsm.behavior.spec.ts` covers pause/resume and stop-after-pause. The UI formatting and the progress-rejection swallow are untested in core.
 
 ### AUD-09 `fbd83964e`, `e74127545`
 
 Root cause: `AudioWorkletNode` ports subscribed with `addEventListener` stay closed until `start()` is called, and the spec has no auto-start for that path. The open response was never delivered, so `openPlayer` rejected after five seconds.
 
-The fix calls `start()` on both the player and recorder ports and removes the public worklet workaround (`installWeilaAudioRuntimePatch`, `WL_AudioRuntimePatchOptions`, every public worklet copy, the playground opus copy and sync script). Regression is the right strategy: the test uses a fake port that delivers only after `start()`. `audio-manager.spec.ts` "starts the player port so the open response reaches the SDK" covers it.
+The fix calls `start()` on both the player and recorder ports and removes the public worklet workaround (`installWeilaAudioRuntimePatch`, `WL_AudioRuntimePatchOptions`, every public worklet copy, the playground opus copy and sync script). Regression is the right strategy: the test uses a fake port that delivers only after `start()`. `audio-manager.behavior.spec.ts` "starts the player port so the open response reaches the SDK" covers it.
 
 ### AUD-10 `39321f5f0`
 
@@ -337,13 +337,13 @@ The commit extracts shared browser audio setup into `createWeilaAudioInitControl
 - A failed init re-arms a one-shot gesture listener (`pointerdown`, `keydown`, `touchstart`).
 - `validateWasmData` rejects an Opus resource whose first four bytes are not `00 61 73 6d`.
 
-Coverage is PARTIAL. The current controller deliberately rechecks the real state on every call, and `audio-init-controller.spec.ts` pins that. The concurrent-promise dedupe, gesture re-arm and WASM magic check are untested. `config.spec.ts` covers WAV magic, not WASM.
+Coverage is PARTIAL. The current controller deliberately rechecks the real state on every call, and `audio-init-controller.behavior.spec.ts` pins that. The concurrent-promise dedupe, gesture re-arm and WASM magic check are untested. `config.behavior.spec.ts` covers WAV magic, not WASM.
 
 ### AUD-11 `e92a01dc3`
 
 Two core changes. The player worklet's close handler set `this.state = PLAY_CLOSING` and then tested `this.state !== PLAY_STARTED`, which was always true; the fix snapshots `prevState` first. `playHistory` now awaits `initAudio()` before building and dispatching items. The playground also initializes audio after login and on session select.
 
-Regression is right: the first bug is a one-line state-capture fix and the second is a call-order fix. Coverage is PARTIAL: `ptt-fsm.spec.ts` covers the realtime chain, but neither the worklet `prevState` nor the history init ordering has a direct spec.
+Regression is right: the first bug is a one-line state-capture fix and the second is a call-order fix. Coverage is PARTIAL: `ptt-fsm.behavior.spec.ts` covers the realtime chain, but neither the worklet `prevState` nor the history init ordering has a direct spec.
 
 ### AUD-12 `16b2a76ea`
 
@@ -351,7 +351,7 @@ The prefetch hung off the server-storage path, so it only healed messages fetche
 
 ### AUD-13 `ba27904d0`
 
-`weila_stopSingle` returned the internal `stopPlayAudio()` result without waiting for the PTT stop chain. The fix returns a `Promise<void>` that polls the PTT machine every 50 ms and resolves when it is `idle` or rejects after 5000 ms. `ptt-fsm.spec.ts` covers resolve-on-idle, resolve-when-already-idle and reject-on-timeout.
+`weila_stopSingle` returned the internal `stopPlayAudio()` result without waiting for the PTT stop chain. The fix returns a `Promise<void>` that polls the PTT machine every 50 ms and resolves when it is `idle` or rejects after 5000 ms. `ptt-fsm.behavior.spec.ts` covers resolve-on-idle, resolve-when-already-idle and reject-on-timeout.
 
 ### AUD-14 `cfc439c13`
 
@@ -359,7 +359,7 @@ The prefetch hung off the server-storage path, so it only healed messages fetche
 
 ### AUD-15 `96baabf39`
 
-Adds `calculateAudioDuration(frameCount)`: `0` for non-positive input, else `Math.max(1, Math.round(frameCount * 0.02))`, with a 20 ms Opus frame. A pure function, property-shaped, and covered by `utils.spec.ts` "rounds 20ms frames to whole seconds".
+Adds `calculateAudioDuration(frameCount)`: `0` for non-positive input, else `Math.max(1, Math.round(frameCount * 0.02))`, with a 20 ms Opus frame. A pure function, property-shaped, and covered by `utils.behavior.spec.ts` "rounds 20ms frames to whole seconds".
 
 ### BLD-01 `578f51955`
 

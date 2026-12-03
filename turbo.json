@@ -19,9 +19,6 @@
     "test": {
       "dependsOn": ["^build"]
     },
-    "test:run": {
-      "dependsOn": ["^build"]
-    },
     "dev": {
       "dependsOn": ["^dev"],
       "cache": false,
