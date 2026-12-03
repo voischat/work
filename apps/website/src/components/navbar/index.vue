@@ -152,7 +152,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
           </button>
         </template>
 
-        <div class="p4 flex-col gap-[15px] text-center items-center justify-center bg-white border rounded-lg shadow-lg min-w-[220px]" @click="profileOpen = false">
+        <div class="p4 flex-col gap-[15px] text-center items-center justify-center bg-white border rounded-lg shadow-lg min-w-[220px]">
           <div v-if="selfInfo" class="flex flex-col gap-2">
             <div class="text-lg text-primary font-semibold">
               {{ selfInfo.name }}
