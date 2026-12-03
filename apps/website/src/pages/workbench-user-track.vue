@@ -12,6 +12,7 @@ import { toast } from '~/components/ui/toast'
 import { useMapInteraction } from '~/composables/useMapInteraction'
 import { useUserTrack } from '~/composables/useTrackData'
 import { $inspect } from '~/utils/inspect'
+import { requestErrorMessage } from '~/utils/requestError'
 import '~/utils/ensureAMap'
 
 definePage({
@@ -47,6 +48,15 @@ const {
   isError,
   error,
 } = useUserTrack(selectedUserKeys, selectedDate)
+const errorMessage = computed(() => error.value
+  ? requestErrorMessage(error.value)
+  : undefined)
+
+async function refreshTracks() {
+  const result = await refetch()
+  if (!result.isError)
+    toast.success(t('message.refresh-success'))
+}
 const {
   trackVisible,
   zoom,
@@ -147,12 +157,12 @@ watch(map, (m) => {
           ref="capsuleRef"
           :state="fetchState"
           :date="latestDate"
-          :error-message="error?.message"
+          :error-message="errorMessage"
           :items="tracks"
           :fields="trackFields"
           :can-fetch="canFetch"
           @focus="onFocusAllMarkers"
-          @refresh="() => refetch().then(() => toast.success(t('message.refresh-success')))"
+          @refresh="refreshTracks"
           @item-click="handleTrackClick"
         />
 

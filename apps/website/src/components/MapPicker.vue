@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import type { UnwrapRef } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
 import { ElAmap } from '@vuemap/vue-amap'
 import { useGeolocation } from '@vueuse/core'
 import { toBlob } from 'html-to-image'
 import { computed, nextTick, shallowRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import '~/utils/ensureAMap'
 
 interface RegeoV2 {
@@ -42,7 +41,6 @@ const emit = defineEmits<{
 
 const UNKOWN_ADDRESS = '[未知的地理位置]'
 const { t } = useI18n()
-const weilaApi = useWeilaApi()
 
 const zoom = shallowRef(props.options.zoom || 15)
 const { coords, isSupported, error: coordsError } = useGeolocation({
@@ -124,17 +122,10 @@ const regeoQueryParams = computed(() => {
   }
 })
 
-const { data: regeo } = useQuery({
-  enabled: computed(() => !!regeoQueryParams.value),
-  queryKey: computed(() => ['regeo', regeoQueryParams.value]),
-  queryFn: async () => {
-    if (!regeoQueryParams.value)
-      throw new Error('Missing picked center')
-
-    return weilaApi.value.v2.fetch<RegeoV2>('loc/regeo', {
-      body: regeoQueryParams.value,
-    })
-  },
+const { data: regeo } = useWeilaFetch<RegeoV2>('loc/regeo', {
+  body: () => regeoQueryParams.value ?? {},
+}, {
+  enabled: computed(() => Boolean(regeoQueryParams.value)),
 })
 
 const address = computed(() => {

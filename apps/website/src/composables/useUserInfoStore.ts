@@ -1,15 +1,13 @@
 import type { Member } from '~/types/api'
 import { useSessionStorage } from '@vueuse/core'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { fetchWeilaQuery } from '~/composables/useWeilaFetch'
 
 export function useUserInfoStore() {
   const membersMap = useSessionStorage<Map<number, Member>>('realtime-location-members', new Map())
 
   async function fetchDeptMembers(deptId: number): Promise<Member[]> {
-    const weilaApi = useWeilaApi()
-
     try {
-      const members = await weilaApi.value.v2.fetch<Member[]>('corp/address/get-dept-all-member', {
+      const members = await fetchWeilaQuery<Member[]>('corp/address/get-dept-all-member', {
         body: { dept_id: deptId },
       })
 
@@ -26,9 +24,8 @@ export function useUserInfoStore() {
   }
 
   async function fetchGroupMembers(groupId: number): Promise<Member[]> {
-    const weilaApi = useWeilaApi()
     try {
-      const members = await weilaApi.value.v2.fetch<Member[]>('corp/group/get-group-all-member', {
+      const members = await fetchWeilaQuery<Member[]>('corp/group/get-group-all-member', {
         body: { group_id: groupId },
       })
 
@@ -44,9 +41,8 @@ export function useUserInfoStore() {
   }
 
   async function fetchMember(memberId: number): Promise<Member | null> {
-    const weilaApi = useWeilaApi()
     try {
-      const member = await weilaApi.value.v2.fetch<Member>('corp/address/get-member', {
+      const member = await fetchWeilaQuery<Member>('corp/address/get-member', {
         body: { member_id: memberId },
       })
 

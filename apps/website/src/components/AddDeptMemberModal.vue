@@ -21,7 +21,7 @@ const selectedMembers = shallowRef<OrgTreeSelectedItem[]>([])
 const selectedUserIds = computed(() => selectedMembers.value.map(item => item.id))
 
 const { data: deptMembers, isPending: isDeptMembersPending } = useWeilaFetch<Member[]>('corp/address/get-dept-all-member', {
-  body: { dept_id: props.deptId },
+  body: () => ({ dept_id: props.deptId }),
 }, {
   enabled: open,
 })

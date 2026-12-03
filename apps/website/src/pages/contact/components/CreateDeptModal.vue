@@ -29,9 +29,6 @@ const { mutate, isPending } = useWeilaMutation('corp/address/create-dept', {
     qc.invalidateQueries({
       queryKey: ['corp/address/get-my-manage-dept-list'],
     })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-dept-list'],
-    })
   },
 })
 

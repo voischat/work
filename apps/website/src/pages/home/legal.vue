@@ -7,11 +7,10 @@ import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
-import { useWeilaApi } from '~/composables/useWeilaApi'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
+import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useSelfInfoStore } from '~/stores/selfInfo'
-
-const weilaApi = useWeilaApi()
+import { uploadFile } from '~/utils/upload'
 
 const isNarrow = useMediaQuery('(max-width: 1023.98px)')
 
@@ -63,53 +62,48 @@ const { form: corpForm, rules: corpRules, handleSubmit: handleCorpSubmit } = use
   watch: [category, data],
 })
 
+const { mutateAsync: submitUserLegal, isPending: isUserSubmitting } = useWeilaMutation(
+  () => `corp/legal/${data.value ? 'change' : 'add'}-user-legal`,
+)
+const { mutateAsync: submitCorpLegal, isPending: isCorpSubmitting } = useWeilaMutation(
+  () => `corp/legal/${data.value ? 'change' : 'add'}-corp-legal`,
+)
+
 const submitUser = handleUserSubmit(async (value) => {
-  const url = `corp/legal/${data.value ? 'change' : 'add'}-user-legal`
-  await weilaApi.value.v2.fetch(url, {
-    body: value,
-  })
+  await submitUserLegal(value)
 
   toast.success(t('message.success'))
   refetch()
 })
 
 const submitCorp = handleCorpSubmit(async (value) => {
-  const url = `corp/legal/${data.value ? 'change' : 'add'}-corp-legal`
-  await weilaApi.value.v2.fetch(url, {
-    body: value,
-  })
+  await submitCorpLegal(value)
 
   toast.success(t('message.success'))
   refetch()
 })
 
-async function uploadFile(option: any) {
+async function uploadLegalFile(option: any) {
   const { onProgress, onError, onSuccess, fileItem } = option
 
-  const formData = new FormData()
-  formData.append('file', fileItem.file)
-
-  return weilaApi.value.v2.request!
-    .post<string>('common/upload-file', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      onUploadProgress: (e) => {
-        if (e.total) {
-          onProgress?.(e.loaded / e.total, e)
-        }
-      },
+  try {
+    const url = await uploadFile(fileItem.file, {
+      onProgress: percent => onProgress?.(percent / 100, undefined),
     })
-    .then((url) => {
-      onSuccess?.(url)
-      return url
-    })
-    .catch(err => onError?.(err))
+    onSuccess?.(url)
+    return url
+  }
+  catch (error) {
+    onError?.(error)
+  }
 }
 
 function createUploadHandler(assign: (url: string) => void) {
   return (options: any) => {
-    uploadFile(options).then(assign)
+    uploadLegalFile(options).then((url) => {
+      if (url)
+        assign(url)
+    })
     return {
       abort() {},
     }
@@ -251,7 +245,7 @@ function createUploadHandler(assign: (url: string) => void) {
           </UiFormItem>
 
           <UiFormItem class="ui-form-item-actions">
-            <UiButton variant="primary" size="large" html-type="submit">
+            <UiButton variant="primary" size="large" html-type="submit" :loading="isUserSubmitting">
               {{ $t('legal.update-info') }}
             </UiButton>
           </UiFormItem>
@@ -298,7 +292,7 @@ function createUploadHandler(assign: (url: string) => void) {
           </UiFormItem>
 
           <UiFormItem class="ui-form-item-actions">
-            <UiButton variant="primary" size="large" html-type="submit">
+            <UiButton variant="primary" size="large" html-type="submit" :loading="isCorpSubmitting">
               {{ $t('legal.update-info') }}
             </UiButton>
           </UiFormItem>

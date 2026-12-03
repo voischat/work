@@ -4,17 +4,11 @@ import type { RenewOrder } from '~/utils/simcard.model'
 import type { TableKey } from '~/utils/tableModel'
 import { keepPreviousData } from '@tanstack/vue-query'
 import { computed, shallowRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { toast } from '~/components/ui/toast'
 import { renewOrderListUrl, toRenewOrder } from '~/utils/simcard'
 import { PAGE_SIZE, SIMCARD_ENDPOINTS } from '~/utils/simcard.model'
-import { useWeilaApi } from './useWeilaApi'
-import { useWeilaFetch } from './useWeilaFetch'
+import { fetchWeilaQuery, useWeilaFetch } from './useWeilaFetch'
 
 export function useSimcardOrders(enabled: Readonly<Ref<boolean>>) {
-  const { t } = useI18n()
-  const api = useWeilaApi()
-
   const orderPage = shallowRef(0)
 
   const { data, isFetching, refetch } = useWeilaFetch<RenewOrderPageDto>(
@@ -50,7 +44,7 @@ export function useSimcardOrders(enabled: Readonly<Ref<boolean>>) {
   const allSelected = computed(() => total.value > 0 && selectedKeys.value.length >= total.value)
 
   async function loadAllOrders(): Promise<RenewOrder[]> {
-    const dtos = await api.value.v2.fetch<RenewOrderDto[]>(SIMCARD_ENDPOINTS.allRenewOrders)
+    const dtos = await fetchWeilaQuery<RenewOrderDto[]>(SIMCARD_ENDPOINTS.allRenewOrders)
     const list = dtos.map(toRenewOrder)
 
     for (const order of list)
@@ -75,8 +69,8 @@ export function useSimcardOrders(enabled: Readonly<Ref<boolean>>) {
 
       selectedKeys.value = list.map(order => order.orderNo)
     }
-    catch {
-      toast.error(t('simcard.selection.failed'))
+    catch (error) {
+      console.error('[Simcard] Failed to select all orders:', error)
     }
     finally {
       selecting.value = false

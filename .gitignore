@@ -65,3 +65,6 @@ __pycache__/
 
 /.cache/
 /.claude/skills/verify-chrome70-compat/artifacts/
+
+# Agent audit logs
+.audit/

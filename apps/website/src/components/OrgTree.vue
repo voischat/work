@@ -4,9 +4,7 @@ import type { DeptModel } from '~/api/contact'
 import type { Member } from '~/types/api'
 import { computed, nextTick, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from '~/components/ui/toast'
-import { useWeilaApi } from '~/composables/useWeilaApi'
-import { useWeilaFetch } from '~/composables/useWeilaFetch'
+import { fetchWeilaQuery, useWeilaFetch } from '~/composables/useWeilaFetch'
 import {
   addDeptToSelection,
   computeDeptCheckState,
@@ -51,7 +49,6 @@ const { t } = useI18n()
 
 const { data: deptData, isPending: isDeptPending } = useWeilaFetch<DeptModel[]>('corp/address/get-my-manage-all-dept')
 
-const weilaApi = useWeilaApi()
 const deptStates = shallowRef<DeptState[]>([])
 const selectedMemberIds = computed(() => new Set(props.selected.map(item => item.id)))
 const disabledIdSet = computed(() => new Set(props.disabledMemberIds))
@@ -127,7 +124,7 @@ async function loadDeptMembers(item: DeptState) {
   deptStates.value = [...deptStates.value]
 
   try {
-    const members = await weilaApi.value.v2.fetch<Member[]>('corp/address/get-dept-all-member', {
+    const members = await fetchWeilaQuery<Member[]>('corp/address/get-dept-all-member', {
       body: { dept_id: item.dept.id },
     })
     item.members = members
@@ -136,7 +133,6 @@ async function loadDeptMembers(item: DeptState) {
   }
   catch (error) {
     console.error('[OrgTree] Failed to load dept members:', error)
-    toast.error(t('org-tree.load-error'))
     return false
   }
   finally {

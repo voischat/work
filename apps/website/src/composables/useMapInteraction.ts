@@ -4,7 +4,7 @@ import { isNull, isNumber, isUndefined } from '@antfu/utils'
 import { nanoid } from 'nanoid'
 import { ref as deepRef, nextTick, shallowRef, triggerRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { fetchWeilaQuery } from '~/composables/useWeilaFetch'
 
 export function useMapInteraction(tracks: Ref<UserTrackModel[] | undefined>) {
   const { t } = useI18n()
@@ -17,7 +17,6 @@ export function useMapInteraction(tracks: Ref<UserTrackModel[] | undefined>) {
   const infoWindow = shallowRef<AMap.InfoWindow | undefined>(undefined)
   const selectedMarker = shallowRef<AMap.Marker | null>(null)
 
-  const weilaApi = useWeilaApi()
   const regeoInfo = shallowRef<RegeoModel | undefined>(undefined)
 
   const layerStyle = deepRef({
@@ -49,7 +48,7 @@ export function useMapInteraction(tracks: Ref<UserTrackModel[] | undefined>) {
     if (!pos)
       throw new Error('No position')
 
-    return await weilaApi.value.v2.fetch<RegeoModel>('loc/regeo', {
+    return await fetchWeilaQuery<RegeoModel>('loc/regeo', {
       body: {
         lon: pos?.getLng(),
         lat: pos?.getLat(),

@@ -5,7 +5,7 @@ import { useFileDialog } from '@vueuse/core'
 import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TheCropper from '~/components/TheCropper.vue'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { uploadFile } from '~/utils/upload'
 
 const emits = defineEmits<{
   uploading: [percent: number]
@@ -28,26 +28,13 @@ onChange(() => {
   isCropperModalVisible.value = true
 })
 
-const weilaApi = useWeilaApi()
-
 async function upload(): Promise<boolean> {
   if (!compressedFile.value)
     return true
 
-  const formData = new FormData()
-  formData.append('file', compressedFile.value)
-
   try {
-    const url = await weilaApi.value.v2.request.post<string>('common/upload-file', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      onUploadProgress: (progressEvent: any) => {
-        if (progressEvent.total) {
-          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-          emits('uploading', percent)
-        }
-      },
+    const url = await uploadFile(compressedFile.value, {
+      onProgress: percent => emits('uploading', percent),
     })
 
     src.value = url

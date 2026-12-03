@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
-import { isWeilaRes, v2Query } from '@wl/network'
+import { v2Query } from '@wl/network'
 import { storeToRefs } from 'pinia'
 import { stringifyQuery } from 'ufo'
 import { toast } from '~/components/ui/toast'
@@ -8,7 +8,7 @@ import ToastHost from '~/components/ui/ToastHost.vue'
 import { appname, useWeilaApi } from '~/composables/useWeilaApi'
 import { useAuthStore } from '~/stores/auth'
 import { isDefinitiveRefreshFailure, refreshAuth } from '~/utils/authRefresh'
-import { toastError } from '~/utils/errorToast'
+import { reportRequestError } from '~/utils/requestError'
 import { getApiBaseUrl } from './composables/useWeilaApi'
 import { appid, appkey } from './shared/const'
 
@@ -101,40 +101,13 @@ weilaApi.value.hook('request:prepare', async (ctx) => {
     await failAuth(error)
   }
 })
-weilaApi.value.hook('request:error', onError)
-weilaApi.value.hook('response:error', onError)
+weilaApi.value.hook('request:error', reportRequestError)
+weilaApi.value.hook('response:error', reportRequestError)
 
 weilaApi.value.hook('auth:error', async () => {
   await authStore.clearAuth()
   window.location.reload()
 })
-
-function onError(error: any) {
-  console.error('error', error)
-
-  if (isWeilaRes(error)) {
-    toastError(`${error.errcode}${error.errmsg}`)
-    return
-  }
-
-  if (error?.error) {
-    toastError(String(error.error))
-    return
-  }
-
-  if (typeof error?.response?.status === 'number') {
-    const statusText = error.response.statusText
-      ? `: ${error.response.statusText}`
-      : ''
-    toastError(`${error.response.status}${statusText}`)
-    return
-  }
-
-  if (error?.name === 'TimeoutError' || error?.name === 'AbortError')
-    toastError('请求超时')
-  else
-    toastError('网络请求失败')
-}
 </script>
 
 <template>

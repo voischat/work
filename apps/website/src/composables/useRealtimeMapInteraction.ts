@@ -6,7 +6,7 @@ import { nanoid } from 'nanoid'
 import { nextTick, shallowRef, triggerRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUserInfoStore } from '~/composables/useUserInfoStore'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { fetchWeilaQuery } from '~/composables/useWeilaFetch'
 import { escapeHtml, safeImageUrl } from '~/utils/escapeHtml'
 
 export function useRealtimeMapInteraction(
@@ -23,7 +23,6 @@ export function useRealtimeMapInteraction(
   const selectedMarker = shallowRef<AMap.Marker | null>(null)
   const boundsFitted = shallowRef(false)
 
-  const weilaApi = useWeilaApi()
   const regeoInfo = shallowRef<RegeoModel | undefined>(undefined)
 
   watch(selectedMarker, onMarkerSelected)
@@ -49,7 +48,7 @@ export function useRealtimeMapInteraction(
     if (!pos)
       throw new Error('No position')
 
-    return await weilaApi.value.v2.fetch<RegeoModel>('loc/regeo', {
+    return await fetchWeilaQuery<RegeoModel>('loc/regeo', {
       body: {
         lon: pos?.getLng(),
         lat: pos?.getLat(),

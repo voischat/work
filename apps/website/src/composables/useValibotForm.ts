@@ -42,7 +42,9 @@ export function useValibotForm<TSchema extends AnySchema>(
         options?.onError?.({ _: output.issues[0].message })
         return
       }
-      handler(values)
+      Promise.resolve(handler(values)).catch((error) => {
+        console.error('form submit failed', error)
+      })
       options?.onSuccess?.(values)
     }
   }

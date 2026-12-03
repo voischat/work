@@ -8,8 +8,8 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { TrackType } from '~/api/contact'
 import { useMemberSession } from '~/composables/useMemberSession'
-import { useWeilaApi } from '~/composables/useWeilaApi'
-import { useWeilaFetch } from '~/composables/useWeilaFetch'
+import { fetchWeilaQuery, useWeilaFetch } from '~/composables/useWeilaFetch'
+
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import AddGroupMemberModal from './components/AddGroupMemberModal.vue'
 import DeleteGroupMemberModal from './components/DeleteGroupMemberModal.vue'
@@ -29,7 +29,6 @@ const { data: depts } = useWeilaFetch<{
 
 const selfInfoStore = useSelfInfoStore()
 const isDeptAdmin = computed(() => selfInfoStore.isDeptAdmin)
-const weilaApi = useWeilaApi()
 const groupId = computed(() => Number(route.params.group_id))
 const selfUserId = computed(() => Number(selfInfoStore.selfInfo?.user_id))
 
@@ -108,7 +107,7 @@ const { data: canSendGroupMessage } = useQuery<boolean>({
   enabled: computed(() => Boolean(selfUserId.value && groupId.value)),
   queryKey: ['corp/group/get-group-all-member/self-membership', groupId, selfUserId],
   queryFn: async () => {
-    const members = await weilaApi.value.v2.fetch<Member[]>('corp/group/get-group-all-member', {
+    const members = await fetchWeilaQuery<Member[]>('corp/group/get-group-all-member', {
       body: { group_id: groupId.value },
     })
 

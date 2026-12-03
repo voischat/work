@@ -23,7 +23,7 @@ const selectedMembers = shallowRef<OrgTreeSelectedItem[]>([])
 const selectedUserIds = computed(() => selectedMembers.value.map(item => item.id))
 
 const { data: groupMembers, refetch, isPending: isGroupMembersPending } = useWeilaFetch<Member[]>('corp/group/get-group-all-member', {
-  body: { group_id: props.groupId },
+  body: () => ({ group_id: props.groupId }),
 })
 
 const disabledMemberIds = computed(() => groupMembers.value?.map(i => i.user_id))

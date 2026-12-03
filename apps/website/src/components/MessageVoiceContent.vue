@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
 import { useInterval } from '@vueuse/core'
 
 import { useSound } from '@vueuse/sound'
 import { computed, watch } from 'vue'
 import { useSpeakerIcon } from '~/composables/useSpeakerIcon'
-import { weilaFetch } from '~/utils/api'
+import { useWeilaFetch } from '~/composables/useWeilaFetch'
 
 const props = defineProps<{
   content: {
@@ -21,16 +20,16 @@ const displayDurationText = computed(() => displayDuration.value
   ? `${displayDuration.value}"`
   : '')
 
-const { data: mp3Url } = useQuery({
-  queryKey: computed(() => ['/corp/web/ptturl-to-mp3url', voiceUrl.value]),
+const { data: mp3Url } = useWeilaFetch<string>('/corp/web/ptturl-to-mp3url', {
+  body: () => ({
+    ptturl: voiceUrl.value,
+  }),
+  version: 'v1',
+  pick: ['url'],
+}, {
   enabled: computed(() => Boolean(voiceUrl.value)),
   staleTime: 5 * 60_000,
   refetchOnWindowFocus: false,
-  queryFn: () => weilaFetch('/corp/web/ptturl-to-mp3url', {
-    body: {
-      ptturl: voiceUrl.value,
-    },
-  }).then((i: any) => i.url as string),
 })
 
 const { play: playVoice, isPlaying: isVoicePlaying, pause: pauseVoice } = useSound(computed(() => mp3Url.value || ''))
