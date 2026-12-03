@@ -5,7 +5,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 ## Tech
 
 - **UI**: 自研 `src/components/ui/Ui*` + `src/styles/tokens.css`；UnoCSS 66.1、Less、Iconify (Carbon/Ph)
-- **HTTP**: Axios + ofetch
+- **HTTP**: `@wl/network` client (`.fetch` is ofetch, `.request` is axios). Reads go through `useWeilaFetch` or `fetchWeilaQuery`/`fetchWeilaV1Query`, writes through `useWeilaMutation`, uploads through `utils/upload.ts`; do not call `v2.fetch` raw outside the documented exceptions (auth refresh, CDN blob download, the simcard renewal state machine). Org mutations invalidate with `invalidateOrgData(qc)` so member/dept/group caches and counters move together.
 - **Router**: Vue Router 5 + auto-routing (`vue-router/vite`) + layouts (`vite-plugin-vue-layouts-next`)
 - **State**: Pinia
 - **Forms**: Valibot
