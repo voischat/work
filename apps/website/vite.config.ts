@@ -5,7 +5,6 @@ import ViteYaml from '@modyfi/vite-plugin-yaml'
 import Vue from '@vitejs/plugin-vue'
 import { compatPlugin } from '@vois/vite-plugin-compat'
 import { VueAmapResolver } from '@vuemap/unplugin-resolver'
-import RadixVueResolver from 'radix-vue/resolver'
 import UnoCSS from 'unocss/vite'
 import Unused from 'unplugin-unused/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -128,7 +127,6 @@ export default defineConfig(() => {
         include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
         dts: 'src/components.d.ts',
         resolvers: [
-          RadixVueResolver(),
           VueAmapResolver(),
         ],
       }),

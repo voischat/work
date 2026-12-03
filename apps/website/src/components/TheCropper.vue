@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/vue/toolbar'
 import { computedAsync } from '@vueuse/core'
 import imageCompression from 'browser-image-compression'
 import Cropper from 'cropperjs'
-import { ToolbarButton, ToolbarLink, ToolbarRoot, ToolbarSeparator } from 'radix-vue'
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
@@ -22,6 +22,11 @@ const imgRef = useTemplateRef<HTMLImageElement>('imgRef')
 const cropper = shallowRef<Cropper | undefined>(undefined)
 const state = shallowRef<'init' | 'idle' | 'cropping' | 'error'>('init')
 const isLoading = computed(() => state.value === 'cropping')
+const fileName = computed(() =>
+  props.file instanceof File
+    ? props.file.name
+    : '',
+)
 
 const src = computedAsync<string>(async () => {
   return props.file
@@ -81,24 +86,21 @@ function save() {
 <template>
   <div relative h800px w-full>
     <img ref="imgRef" :src="src" block h-full w-full object-contain @load="onImageLoad">
-    <ToolbarRoot
-      class="shadow-blackA7 absolute bottom-4 position-x-center max-w-[610px] w-fit flex rounded-md p-[10px] shadow-[0_2px_10px] !min-w-max bg-base"
-      aria-label="Formatting options"
+    <Toolbar
+      class="absolute bottom-4 left-1/2 -translate-x-1/2 max-w-[610px] w-fit flex rounded-md p-[10px] shadow-[0_2px_10px] bg-base"
+      aria-label="Image actions"
     >
-      <ToolbarLink
-        class="my-auto ml-0.5 h-[25px] inline-flex flex-shrink-0 flex-grow-0 basis-auto items-center justify-center rounded bg-transparent px-[5px] text-[13px] leading-none outline-none focus:relative first:ml-0 hover:cursor-pointer bg-base data-[state=on]:bg-green5 hover:bg-green3 hover:bg-transparent data-[state=on]:text-primary !font-normal focus:shadow-[0_0_0_2px] focus:shadow-primary"
-        target="_blank" style="margin-right: 10"
-      >
-        <!-- @vue-expect-error type error -->
-        {{ file?.name || '' }}
-      </ToolbarLink>
-      <ToolbarSeparator class="mx-[10px] w-[1px] bg-gray dark:bg-black/50" />
-
-      <ToolbarButton style="margin-left: auto">
-        <UiButton variant="primary" rounded :loading="isLoading" @click="() => save()">
-          {{ t('button.save') }}
-        </UiButton>
+      <span class="my-auto ml-0.5 mr-[10px] inline-flex h-[25px] items-center truncate rounded px-[5px] text-[13px] leading-none text-primary">
+        {{ fileName }}
+      </span>
+      <ToolbarSeparator class="mx-[10px] w-[1px] bg-gray" />
+      <ToolbarButton>
+        <template #render="{ props: toolbarProps }">
+          <UiButton v-bind="toolbarProps" class="ml-auto" variant="primary" rounded :loading="isLoading" @click="save">
+            {{ t('button.save') }}
+          </UiButton>
+        </template>
       </ToolbarButton>
-    </ToolbarRoot>
+    </Toolbar>
   </div>
 </template>

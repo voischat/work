@@ -99,7 +99,7 @@ JS API 兼容由标准 `eslint-plugin-compat` 在 `lint:web` 中强制：browser
 - ESLint: `@antfu/eslint-config` with Vue i18n plugin + TanStack Query rules。本目录由 ESLint 与 `eslint --fix` 管理，SDK 侧由 Oxlint/Oxfmt 管理。
 - **No `ref()`**，使用 `shallowRef()` 或 `deepRef()`。
 - Explicit imports only: Vue/VueUse/Pinia/Router APIs and project composables/stores/utils are imported where used
-- Components auto-imported from `src/components/`, Ui/Radix/AMap resolved automatically
+- Components auto-imported from `src/components/`, Ui/AMap resolved automatically
 - Naming: components PascalCase, composables `use*` camelCase, utils camelCase
 - **密码持久化是有意保留的**：`temp-account` 和 `account-history-record` 继续把密码加密后存进 localStorage，密钥在包内可见；刷新后的自动登录依赖它。负责人在 2026-11-28 明确选择了这个取舍，不要把它当漏洞再改掉，要改先找产品决策。对应的缓解是堵住 XSS 入口：不可信文本进 HTML 前用 `~/utils/escapeHtml` 的 `escapeHtml`，头像一类的 URL 用 `safeImageUrl`。
 - **列表必须在页签打开时刷新的，给自己的查询设 `staleTime: 0`**：全局 `staleTime` 是 60 秒（`src/modules/vue-query.ts`），`UiTabPane` 又常驻所有页签，页签切换不会重新挂载组件。TanStack 只在 `enabled` 重新变为 true 且数据已过期时才请求。`useSimcardOrders` 的订单查询是这样做的。禁用状态的查询调用 `refetch()` 仍会发请求，刷新时只刷当前生效的那个查询。
