@@ -97,7 +97,7 @@ function deptName(deptId: number): string {
 
 const { startingSessionUserId, startSession } = useMemberSession()
 
-const { data, isLoading } = useWeilaFetch<{ count: number, members: Member[] }>(() => `corp/group/get-group-member-list?page=${curPage.value}&size=${pageSize.value}`, {
+const { data, isLoading, isError, refetch } = useWeilaFetch<{ count: number, members: Member[] }>(() => `corp/group/get-group-member-list?page=${curPage.value}&size=${pageSize.value}`, {
   body: () => ({
     group_id: groupId.value,
   }),
@@ -172,8 +172,10 @@ function openMember(member: Member) {
         :data="data?.members ?? []"
         :total="data?.count || 0"
         :loading="isLoading"
+        :error="isError"
         fixed-layout
         @row-click="openMember"
+        @retry="refetch"
       >
         <template #cell-avatar="{ record }">
           <UiAvatar :src="record.avatar?.replace(/^https?:/, '')">

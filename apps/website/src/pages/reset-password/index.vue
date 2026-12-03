@@ -70,7 +70,11 @@ function handleSendSmsCode() {
   if (data.value) {
     imageCodeModalVisible.value = true
     imageCode.value = ''
+    return
   }
+
+  toast.error(t('message.verify-code-error'))
+  refreshImageCode()
 }
 
 function handleImageCodeConfirm() {

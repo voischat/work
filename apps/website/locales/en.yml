@@ -228,6 +228,7 @@ user-id: User ID
 latitude: latitude
 legal:
   enterprise: Enterprise Certification
+  no-permission: Only the enterprise owner can view certification information
   identify-number: Document number
   label:
     audit-category: Certification Category
@@ -275,6 +276,8 @@ legal-form:
     success: Certification completed.
     waiting-verify: Waiting for review.
 loading: Loading...
+load-error: Failed to load
+retry: Retry
 loc_share: location share
 location-detail: Location information
 location-status:

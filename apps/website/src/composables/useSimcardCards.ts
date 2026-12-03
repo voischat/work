@@ -68,6 +68,10 @@ export function useSimcardCards(enabled: Readonly<Ref<boolean>>) {
     ? searchQuery.isFetching.value
     : pageQuery.isFetching.value)
 
+  const isError = computed(() => searching.value
+    ? searchQuery.isError.value
+    : pageQuery.isError.value)
+
   const tiles = computed(() => SIMCARD_TYPES.map((type, index) => ({
     type,
     label: TILE_LABELS[index],
@@ -169,6 +173,7 @@ export function useSimcardCards(enabled: Readonly<Ref<boolean>>) {
     total,
     isPending,
     isFetching,
+    isError,
     tiles,
     selectedKeys,
     selecting,

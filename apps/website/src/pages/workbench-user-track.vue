@@ -45,6 +45,8 @@ const {
   tracks,
   trackFeatureCollection,
   refetch,
+  isPending,
+  isFetching,
   isError,
   error,
 } = useUserTrack(selectedUserKeys, selectedDate)
@@ -98,6 +100,8 @@ const fetchState = computed(() => {
     return 'idle'
   if (isError.value)
     return 'error'
+  if (isPending.value || isFetching.value)
+    return 'loading'
   if (!tracks.value?.length)
     return 'empty'
   return 'success'

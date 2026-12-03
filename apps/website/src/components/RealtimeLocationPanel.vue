@@ -31,6 +31,8 @@ watch(() => props.id, (newId) => {
 const {
   locations,
   refetch,
+  isPending,
+  isFetching,
   isError,
   error,
 } = useRealtimeLocation(selectedType, selectedId)
@@ -115,6 +117,8 @@ const fetchState = computed(() => {
     return 'idle'
   if (isError.value)
     return 'error'
+  if (isPending.value || isFetching.value)
+    return 'loading'
   if (!locations.value?.length)
     return 'empty'
   return 'success'

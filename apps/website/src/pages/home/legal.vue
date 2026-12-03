@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { CorpLegal, Legal, UserLegal } from '~/types/api'
 import { useMediaQuery } from '@vueuse/core'
-import { storeToRefs } from 'pinia'
 import * as v from 'valibot'
 import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -13,9 +12,11 @@ import { useSelfInfoStore } from '~/stores/selfInfo'
 import { uploadFile } from '~/utils/upload'
 
 const isNarrow = useMediaQuery('(max-width: 1023.98px)')
+const selfInfoStore = useSelfInfoStore()
+const isOwner = computed(() => selfInfoStore.isOwner)
 
-const { data, isFetched, refetch } = useWeilaFetch<Legal>('corp/legal/get-legal', {}, {
-  enabled: computed(() => storeToRefs(useSelfInfoStore()).isOwner.value),
+const { data, isLoading, isError, refetch } = useWeilaFetch<Legal>('corp/legal/get-legal', {}, {
+  enabled: isOwner,
 })
 
 const { t } = useI18n()
@@ -116,7 +117,8 @@ function createUploadHandler(assign: (url: string) => void) {
     :title="$t('adt-message')"
     @back="$router.back"
   >
-    <UiSkeleton v-if="!isFetched" :animation="true">
+    <UiResult v-if="!isOwner" status="403" :subtitle="$t('legal.no-permission')" />
+    <UiSkeleton v-else-if="isLoading" :animation="true">
       <div p4 space-y-4>
         <UiSkeletonLine :rows="1" :widths="[120]" />
         <UiSkeletonLine :rows="1" :widths="['100%']" />
@@ -124,6 +126,11 @@ function createUploadHandler(assign: (url: string) => void) {
         <UiSkeletonLine :rows="1" :widths="[200]" />
       </div>
     </UiSkeleton>
+    <UiResult v-else-if="isError" status="error" :subtitle="$t('load-error')">
+      <UiButton @click="() => refetch()">
+        {{ $t('retry') }}
+      </UiButton>
+    </UiResult>
     <div v-else>
       <div p8 border-b>
         <UiSteps

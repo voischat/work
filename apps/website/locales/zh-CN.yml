@@ -223,6 +223,7 @@ user-id: 用户ID
 latitude: 纬度
 legal:
   enterprise: 企业认证
+  no-permission: 仅企业主可查看认证信息
   identify-number: 证件号码
   label:
     audit-category: 认证类别
@@ -270,6 +271,8 @@ legal-form:
     success: 认证完成
     waiting-verify: 等待审核
 loading: 加载中...
+load-error: 加载失败
+retry: 重试
 loc_share: 位置共享
 location-detail: 位置信息
 location-status:

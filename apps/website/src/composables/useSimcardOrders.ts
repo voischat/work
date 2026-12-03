@@ -11,7 +11,7 @@ import { fetchWeilaQuery, useWeilaFetch } from './useWeilaFetch'
 export function useSimcardOrders(enabled: Readonly<Ref<boolean>>) {
   const orderPage = shallowRef(0)
 
-  const { data, isFetching, refetch } = useWeilaFetch<RenewOrderPageDto>(
+  const { data, isFetching, isError, refetch } = useWeilaFetch<RenewOrderPageDto>(
     () => renewOrderListUrl(orderPage.value, PAGE_SIZE),
     undefined,
     {
@@ -101,6 +101,7 @@ export function useSimcardOrders(enabled: Readonly<Ref<boolean>>) {
     rows,
     total,
     isFetching,
+    isError,
     selectedKeys,
     selecting,
     selectedCount,
