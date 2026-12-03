@@ -1,5 +1,4 @@
 import type { Member } from '~/types/api'
-import { WL_IDbSessionType } from '@vois/weila-sdk-core'
 import { storeToRefs } from 'pinia'
 import { shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
@@ -41,6 +40,7 @@ export function useMemberSession() {
         return
       }
 
+      const { WL_IDbSessionType } = await import('@vois/weila-sdk-core')
       const session = await core.weila_startNewSession(
         String(member.user_id),
         WL_IDbSessionType.SESSION_CORP_INDIVIDUAL_TYPE,

@@ -5,7 +5,7 @@ import { i18n } from '~/modules/i18n'
 import { useAuthStore } from '~/stores/auth'
 import { isPathVipGated, mayBeVipGated } from '~/utils/vipGate'
 
-const VIP_QUERY_TIMEOUT = 8000
+const VIP_QUERY_TIMEOUT = 3000
 
 export const install: UserModule = ({ app, router }) => {
   router.beforeEach(async (to, _, next) => {
@@ -13,25 +13,38 @@ export const install: UserModule = ({ app, router }) => {
 
     if (requiresAuth && !localStorage.getItem('token')) {
       next({ name: '/login/', replace: true })
+      return
     }
-    else if (!requiresAuth || !mayBeVipGated(to.path, to.meta.vip)) {
+
+    if (!requiresAuth) {
       next()
+      return
     }
-    else {
-      const authStore = app.runWithContext(() => useAuthStore())
+
+    const authStore = app.runWithContext(() => useAuthStore())
+    const flag = to.meta.vip
+
+    if (flag)
       await until(() => authStore.vip !== undefined).toBeTruthy({ timeout: VIP_QUERY_TIMEOUT })
-      if (isPathVipGated(to.path, authStore.vip, to.meta.vip)) {
-        toast.warning(
-          i18n.global.t(
-            authStore.vip === undefined
-              ? 'tooltips.vip-load-failed'
-              : 'tooltips.vip-unsupported',
-          ),
-        )
-        next({ path: '/home', replace: true })
-        return
-      }
+
+    if (flag && authStore.vip === undefined) {
+      toast.warning(i18n.global.t('tooltips.vip-load-failed'))
       next()
+      return
     }
+
+    if (mayBeVipGated(to.path, flag) && isPathVipGated(to.path, authStore.vip, flag)) {
+      toast.warning(
+        i18n.global.t(
+          authStore.vip === undefined
+            ? 'tooltips.vip-load-failed'
+            : 'tooltips.vip-unsupported',
+        ),
+      )
+      next({ path: '/home', replace: true })
+      return
+    }
+
+    next()
   })
 }
