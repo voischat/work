@@ -14,13 +14,16 @@ const props = withDefaults(defineProps<{
   count: number
   deptFilter?: boolean
   loading?: boolean
+  error?: boolean
 }>(), {
   deptFilter: false,
   loading: false,
+  error: false,
 })
 
 const emit = defineEmits<{
   (e: 'filterChange', filters: TableFilters): void
+  (e: 'retry'): void
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -213,8 +216,10 @@ async function toggleMemberState(record: Member, value: string | number | boolea
     :data="members"
     :total="count"
     :loading="loading"
+    :error="error"
     size="large"
     @filter-change="filters => emit('filterChange', filters)"
+    @retry="emit('retry')"
   >
     <template #cell-state="{ record }">
       <UiSwitch

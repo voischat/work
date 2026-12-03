@@ -23,7 +23,7 @@ const { t } = useI18n()
 const curPage = shallowRef(0)
 const pageSize = shallowRef(10)
 
-const { data, refetch, isLoading } = useWeilaFetch<{
+const { data, refetch, isLoading, isError } = useWeilaFetch<{
   count: number
   depts: DeptModel[]
 }>(() => `corp/address/get-my-manage-dept-list?page=${curPage.value}&size=${pageSize.value}`)
@@ -68,8 +68,10 @@ function openDept(dept: DeptModel) {
         :data="data?.depts ?? []"
         :total="data?.count || 0"
         :loading="isLoading"
+        :error="isError"
         fixed-layout
         @row-click="openDept"
+        @retry="refetch"
       >
         <template #cell-user_count="{ record }">
           {{ record.user_count || 0 }}

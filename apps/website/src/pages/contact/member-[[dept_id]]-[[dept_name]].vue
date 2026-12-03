@@ -15,7 +15,7 @@ definePage({
 
 const { t } = useI18n()
 
-const { filterInput, curPage, filters, data, members, isLoading } = useMemberList(
+const { filterInput, curPage, filters, data, members, isLoading, isError, refetch } = useMemberList(
   () => 'corp/address/get-member-list',
   () => ({}),
 )
@@ -62,7 +62,8 @@ function openDelete(member: Member) {
       </template>
 
       <MemberTable
-        v-model:page="curPage" :members :count="data?.count || 0" dept-filter :loading="isLoading"
+        v-model:page="curPage" :members :count="data?.count || 0" dept-filter :loading="isLoading" :error="isError"
+        @retry="refetch"
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">

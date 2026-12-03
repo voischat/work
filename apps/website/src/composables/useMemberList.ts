@@ -16,7 +16,7 @@ export function useMemberList(url: () => string, body: () => Record<string, unkn
     curPage.value = 0
   })
 
-  const { data, isLoading, refetch } = useWeilaFetch<{ count: number, members: Member[] }>(
+  const { data, isLoading, isError, refetch } = useWeilaFetch<{ count: number, members: Member[] }>(
     () => `${url()}?page=${curPage.value}&size=${pageSize.value}`,
     {
       body: () => ({
@@ -36,6 +36,7 @@ export function useMemberList(url: () => string, body: () => Record<string, unkn
     filters,
     data,
     isLoading,
+    isError,
     members,
     refetch,
   }

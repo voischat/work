@@ -50,6 +50,7 @@ const {
   total: cardsTotal,
   isPending: cardsPending,
   isFetching: cardsFetching,
+  isError: cardsError,
   tiles,
   selectedKeys: selectedCardKeys,
   selecting: cardsSelecting,
@@ -67,6 +68,7 @@ const {
   rows: orderList,
   total: ordersTotal,
   isFetching: ordersFetching,
+  isError: ordersError,
   selectedKeys: selectedOrderKeys,
   selecting: ordersSelecting,
   selectedCount: ordersSelectedCount,
@@ -431,7 +433,7 @@ watch(() => renewalState.value.kind, (kind) => {
           </TableToolbar>
 
           <UiEmpty
-            v-if="!cardsPending && !cardsFetching && cardsTotal === 0"
+            v-if="!cardsPending && !cardsFetching && !cardsError && cardsTotal === 0"
             :description="searching ? t('simcard.search.empty') : t('simcard.cards.empty')"
           />
           <DataTable
@@ -445,6 +447,8 @@ watch(() => renewalState.value.kind, (kind) => {
             :total="cardsTotal"
             :page-size="PAGE_SIZE"
             :loading="cardsPending || cardsFetching"
+            :error="cardsError"
+            @retry="refreshCards"
           >
             <template #cell-expiryDate="{ record }">
               <div class="flex items-center gap-2">
@@ -513,6 +517,8 @@ watch(() => renewalState.value.kind, (kind) => {
             :total="ordersTotal"
             :page-size="PAGE_SIZE"
             :loading="ordersFetching"
+            :error="ordersError"
+            @retry="refreshOrders"
           >
             <template #cell-amount="{ record }">
               {{ formatFen(record.amountFen) }}

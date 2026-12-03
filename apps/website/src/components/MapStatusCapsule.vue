@@ -8,7 +8,7 @@ interface ListField<T = any> {
   formatter?: (value: any, item: T) => string
 }
 
-type MapStatusState = 'idle' | 'success' | 'empty' | 'error'
+type MapStatusState = 'idle' | 'loading' | 'success' | 'empty' | 'error'
 
 const props = withDefaults(defineProps<{
   state: MapStatusState
@@ -40,6 +40,8 @@ const message = computed(() => {
   switch (props.state) {
     case 'idle':
       return t('location-status.idle')
+    case 'loading':
+      return t('location-status.loading')
     case 'empty':
       return t('location-status.empty')
     case 'error':
@@ -55,12 +57,14 @@ const wrapperClass = computed(() => {
   switch (props.state) {
     case 'success':
       return 'bg-green-50 text-green-700'
+    case 'loading':
+      return 'bg-blue-50 text-blue-600'
     case 'empty':
       return 'bg-orange-50 text-orange-600'
     case 'error':
       return 'bg-red-50 text-red-600'
     default:
-      return 'bg-red-50 text-red-500'
+      return 'bg-gray-50 text-gray-600'
   }
 })
 

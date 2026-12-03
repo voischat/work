@@ -29,11 +29,11 @@ watch(isDeleteModalOpen, (open) => {
     memberToDelete.value = undefined
 })
 
-const { data: group, refetch: refetchGroup } = useWeilaFetch<GroupModel>('corp/group/get-group', {
+const { data: group, refetch: refetchGroup, isError: groupError } = useWeilaFetch<GroupModel>('corp/group/get-group', {
   body: () => ({ group_id: props.groupId }),
 })
 
-const { data: members, refetch: refetchMembers } = useWeilaFetch<Member[]>('corp/group/get-group-all-member', {
+const { data: members, refetch: refetchMembers, isError: membersError } = useWeilaFetch<Member[]>('corp/group/get-group-all-member', {
   body: () => ({ group_id: props.groupId }),
 })
 
@@ -122,7 +122,13 @@ function getBurstModeLabel(mode?: number) {
     </div>
 
     <div flex-1 min-h-0 of-y-auto p-4>
-      <UiSpin :loading="!group" class="w-full">
+      <div v-if="groupError" class="flex items-center gap-3 py-4 text-sm text-neutral-500">
+        <span>{{ t('load-error') }}</span>
+        <UiButton size="small" @click="() => refetchGroup()">
+          {{ t('retry') }}
+        </UiButton>
+      </div>
+      <UiSpin v-else :loading="!group" class="w-full">
         <div class="flex items-start gap-4 pb-4 border-b border-neutral-200">
           <ChannelAvatar :src="group?.avatar" :name="group?.name" size="lg" />
           <div flex-1 min-w-0>
@@ -166,7 +172,13 @@ function getBurstModeLabel(mode?: number) {
           {{ t('group.settings.members-count', { count: filteredMembers.length }) }}
         </div>
 
-        <UiSpin :loading="!members" class="w-full">
+        <div v-if="membersError" class="flex items-center gap-3 py-4 text-sm text-neutral-500">
+          <span>{{ t('load-error') }}</span>
+          <UiButton size="small" @click="() => refetchMembers()">
+            {{ t('retry') }}
+          </UiButton>
+        </div>
+        <UiSpin v-else :loading="!members" class="w-full">
           <div v-if="filteredMembers.length" class="flex flex-col">
             <OrgTreeMemberItem
               v-for="member in filteredMembers"

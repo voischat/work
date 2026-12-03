@@ -15,7 +15,7 @@ definePage({
 
 const router = useRouter()
 
-const { data: corp, isSuccess, isLoading } = useWeilaFetch<Corp>('corp/org/get-my-org')
+const { data: corp, isSuccess, isLoading, isError, refetch } = useWeilaFetch<Corp>('corp/org/get-my-org')
 
 const { data: vip } = useWeilaFetch<VipInfo>('corp/org/get-vip-membership')
 
@@ -47,6 +47,11 @@ const selfInfoStore = useSelfInfoStore()
           </div>
         </div>
       </UiSkeleton>
+      <UiResult v-else-if="isError" status="error" :subtitle="$t('load-error')">
+        <UiButton @click="() => refetch()">
+          {{ $t('retry') }}
+        </UiButton>
+      </UiResult>
       <UiEmpty v-else-if="!corp" />
       <div v-else w-full overflow-hidden rounded-lg duration-300 bg-base>
         <div class="border p-6 max-md:p-4">

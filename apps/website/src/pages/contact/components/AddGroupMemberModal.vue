@@ -23,7 +23,7 @@ const open = shallowRef(false)
 const selectedMembers = shallowRef<OrgTreeSelectedItem[]>([])
 const selectedUserIds = computed(() => selectedMembers.value.map(item => item.id))
 
-const { data: groupMembers, refetch, isPending: isGroupMembersPending } = useWeilaFetch<Member[]>('corp/group/get-group-all-member', {
+const { data: groupMembers, refetch, isPending: isGroupMembersPending, isError: isGroupMembersError } = useWeilaFetch<Member[]>('corp/group/get-group-all-member', {
   body: () => ({ group_id: props.groupId }),
 })
 
@@ -52,7 +52,14 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
   <ModalTrigger v-model:open="open" :trigger="{ variant: 'primary' }" :title=" t('button.add-group-member') ">
     <template #content>
       <div class="group-member-picker">
+        <div v-if="isGroupMembersError" class="flex flex-col items-center justify-center gap-3 py-10 text-sm text-neutral-500">
+          <span>{{ t('load-error') }}</span>
+          <UiButton size="small" @click="() => refetch()">
+            {{ t('retry') }}
+          </UiButton>
+        </div>
         <OrgTree
+          v-else
           v-model:selected="selectedMembers"
           class="rounded border border-neutral-200"
           select-mode="multi"
@@ -65,7 +72,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
     </template>
     <template #footer>
       <UiButton
-        variant="primary" :disabled="!selectedUserIds.length" :loading="isPending" @click="() => mutate({
+        variant="primary" :disabled="!selectedUserIds.length || isGroupMembersError" :loading="isPending" @click="() => mutate({
           group_id: Number(props.groupId),
           user_ids: selectedUserIds,
         })"

@@ -17,6 +17,7 @@ const props = withDefaults(defineProps<{
   rowKey?: string
   selected?: TableKey[]
   loading?: boolean
+  error?: boolean
 }>(), {
   pageSize: 10,
   size: 'medium',
@@ -25,12 +26,14 @@ const props = withDefaults(defineProps<{
   rowKey: '',
   selected: () => [],
   loading: false,
+  error: false,
 })
 
 const emit = defineEmits<{
   (e: 'rowClick', row: Row, event: MouseEvent): void
   (e: 'filterChange', filters: TableFilters): void
   (e: 'update:selected', keys: TableKey[]): void
+  (e: 'retry'): void
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -60,6 +63,7 @@ const popupElement = shallowRef<HTMLElement>()
 
 const visibleRows = computed(() => filterRows(props.data, props.columns, filters.value))
 const showSkeleton = computed(() => props.loading && visibleRows.value.length === 0)
+const showError = computed(() => Boolean(props.error) && visibleRows.value.length === 0)
 const pageCount = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
 const pagerItems = computed(() => pageItems(page.value + 1, pageCount.value))
 const activeFilter = computed(() => {
@@ -245,6 +249,13 @@ function onRowSelect(row: Row, checked: boolean): void {
           </div>
         </div>
       </template>
+      <div v-else-if="showError" class="data-table-card-empty">
+        <i class="i-carbon-warning-alt" />
+        <span>{{ t('load-error') }}</span>
+        <UiButton size="small" @click="emit('retry')">
+          {{ t('retry') }}
+        </UiButton>
+      </div>
       <div v-else-if="!visibleRows.length" class="data-table-card-empty">
         <i class="i-carbon-data-table" />
         <span>{{ t('no-data') }}</span>
@@ -368,6 +379,17 @@ function onRowSelect(row: Row, checked: boolean): void {
               </td>
             </tr>
           </template>
+          <tr v-else-if="showError">
+            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
+              <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
+                <i class="i-carbon-warning-alt text-[42px] text-[#f53f3f]" />
+                <span>{{ t('load-error') }}</span>
+                <UiButton size="small" @click="emit('retry')">
+                  {{ t('retry') }}
+                </UiButton>
+              </div>
+            </td>
+          </tr>
           <tr v-else-if="!visibleRows.length">
             <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
               <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
