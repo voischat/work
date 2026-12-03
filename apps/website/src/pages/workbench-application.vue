@@ -29,7 +29,7 @@ const { isOwner } = storeToRefs(selfInfoStore)
 const curPage = shallowRef(0)
 const pageSize = shallowRef(10)
 
-const { data, refetch } = useWeilaFetch<AppListResponse>(() => `corp/api/manage/get-app-list?page=${curPage.value}&size=${pageSize.value}`)
+const { data, refetch, isLoading } = useWeilaFetch<AppListResponse>(() => `corp/api/manage/get-app-list?page=${curPage.value}&size=${pageSize.value}`)
 
 const columns: TableColumn<AppItem>[] = [
   {
@@ -129,6 +129,7 @@ function confirmDelete() {
         :columns="columns"
         :data="data?.apps ?? []"
         :total="data?.count ?? 0"
+        :loading="isLoading"
         size="large"
       >
         <template #cell-app_key="{ record }">

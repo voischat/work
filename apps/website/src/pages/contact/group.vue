@@ -42,7 +42,7 @@ const { data: depts } = useWeilaFetch<{
 const selfInfoStore = useSelfInfoStore()
 const isDeptAdmin = computed(() => selfInfoStore.isDeptAdmin)
 
-const { data, refetch } = useWeilaFetch<GroupListResponse>(() => `corp/group/get-my-manage-group-list?page=${curPage.value}&size=${pageSize.value}`)
+const { data, refetch, isLoading } = useWeilaFetch<GroupListResponse>(() => `corp/group/get-my-manage-group-list?page=${curPage.value}&size=${pageSize.value}`)
 const weilaApi = useWeilaApi()
 const selfUserId = computed(() => Number(selfInfoStore.selfInfo?.user_id))
 const groupMembership = shallowRef<Record<number, boolean>>({})
@@ -202,6 +202,7 @@ function openGroupChat(group: GroupModel) {
         :columns="columns"
         :data="data?.groups ?? []"
         :total="data?.count || 0"
+        :loading="isLoading"
         fixed-layout
         @row-click="openGroup"
       >

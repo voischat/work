@@ -12,8 +12,10 @@ const props = withDefaults(defineProps<{
   members: Member[]
   count: number
   deptFilter?: boolean
+  loading?: boolean
 }>(), {
   deptFilter: false,
+  loading: false,
 })
 
 const emit = defineEmits<{
@@ -176,6 +178,7 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
     :columns="columns"
     :data="members"
     :total="count"
+    :loading="loading"
     size="large"
     @filter-change="filters => emit('filterChange', filters)"
   >

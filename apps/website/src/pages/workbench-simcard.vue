@@ -444,6 +444,7 @@ watch(() => renewalState.value.kind, (kind) => {
             :data="cardList"
             :total="cardsTotal"
             :page-size="PAGE_SIZE"
+            :loading="cardsPending || cardsFetching"
           >
             <template #cell-expiryDate="{ record }">
               <div class="flex items-center gap-2">
@@ -511,6 +512,7 @@ watch(() => renewalState.value.kind, (kind) => {
             :data="orderList"
             :total="ordersTotal"
             :page-size="PAGE_SIZE"
+            :loading="ordersFetching"
           >
             <template #cell-amount="{ record }">
               {{ formatFen(record.amountFen) }}

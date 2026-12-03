@@ -11,7 +11,7 @@ const { t } = useI18n()
 const route = useRoute('/contact/dept-[dept_id]-[dept_name]')
 const selfInfoStore = useSelfInfoStore()
 
-const { filterInput, curPage, filters, data, members, refetch } = useMemberList(
+const { filterInput, curPage, filters, data, members, isLoading, refetch } = useMemberList(
   () => 'corp/address/get-dept-member-list',
   () => ({
     dept_id: Number(route.params.dept_id),
@@ -72,7 +72,7 @@ function openDelete(member: Member) {
       </template>
 
       <MemberTable
-        v-model:page="curPage" :members :count="data?.count || 0"
+        v-model:page="curPage" :members :count="data?.count || 0" :loading="isLoading"
         @filter-change="filters = $event"
       >
         <template #actions="{ record }">

@@ -718,8 +718,20 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
 <template>
   <UiPageHeader :title="$t($route.meta.name || '')" flush @back="handlePageBack">
     <div h-full>
-      <div v-if="sdkInitState === 'initializing'" class="flex items-center justify-center h-full text-neutral-400">
-        {{ t('chat.sdk-loading') }}
+      <div v-if="sdkInitState === 'initializing'" class="chat-skeleton flex h-full" aria-busy="true">
+        <span class="sr-only">{{ t('chat.sdk-loading') }}</span>
+        <div class="w-[280px] flex-none border-r border-neutral-200 p-3 max-md:hidden">
+          <UiSkeleton :animation="true">
+            <UiSkeletonLine v-for="index in 8" :key="index" :rows="2" :widths="['72%', '48%']" />
+          </UiSkeleton>
+        </div>
+        <div class="min-w-0 flex-1 p-4">
+          <UiSkeleton :animation="true">
+            <UiSkeletonLine :rows="1" :widths="['32%']" />
+            <UiSkeletonLine :rows="3" :widths="['64%', '48%', '56%']" />
+            <UiSkeletonLine :rows="2" :widths="['52%', '40%']" />
+          </UiSkeleton>
+        </div>
       </div>
       <div v-else-if="sdkInitState === 'missing-credentials'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
         <span>{{ t('chat.sdk-missing-credentials') }}</span>
