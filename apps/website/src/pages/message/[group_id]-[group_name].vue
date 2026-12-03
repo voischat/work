@@ -12,7 +12,7 @@ import MessageTextContent from '~/components/MessageTextContent.vue'
 import MessageUnsupportedContent from '~/components/MessageUnsupportedContent.vue'
 import MessageVideoContent from '~/components/MessageVideoContent.vue'
 import MessageVoiceContent from '~/components/MessageVoiceContent.vue'
-import { weilaFetch } from '~/utils/api'
+import { fetchWeilaV1Query } from '~/composables/useWeilaFetch'
 import { $inspect } from '~/utils/inspect'
 
 enum MessageType {
@@ -54,7 +54,7 @@ const { data, fetchNextPage } = useInfiniteQuery({
   initialPageParam: 0,
   queryKey: ['/corp/web/message-get-group-history-message', date, route.params.group_id],
   queryFn: async ({ pageParam = 0 }) => {
-    const res = await weilaFetch<any>('/corp/web/message-get-group-history-message', {
+    const res = await fetchWeilaV1Query<any>('/corp/web/message-get-group-history-message', {
       body: {
         group_id: Number(route.params.group_id),
         msg_id: pageParam,

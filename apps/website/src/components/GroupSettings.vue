@@ -30,11 +30,11 @@ watch(isDeleteModalOpen, (open) => {
 })
 
 const { data: group, refetch: refetchGroup } = useWeilaFetch<GroupModel>('corp/group/get-group', {
-  body: { group_id: props.groupId },
+  body: () => ({ group_id: props.groupId }),
 })
 
 const { data: members, refetch: refetchMembers } = useWeilaFetch<Member[]>('corp/group/get-group-all-member', {
-  body: { group_id: props.groupId },
+  body: () => ({ group_id: props.groupId }),
 })
 
 const filteredMembers = computed(() => {

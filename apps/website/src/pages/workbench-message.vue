@@ -12,7 +12,7 @@ import { computed, h, onMounted, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from '~/components/ui/toast'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { fetchWeilaQuery } from '~/composables/useWeilaFetch'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { useWeilaStore } from '~/stores/weila'
@@ -31,7 +31,6 @@ definePage({
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const weilaApi = useWeilaApi()
 
 const weilaStore = useWeilaStore()
 const { core: weilaCore, userInfo } = storeToRefs(weilaStore)
@@ -206,7 +205,7 @@ const batchResolveSessionProfiles: BatchSessionProfileResolver = async (sessions
     return profileMap
 
   try {
-    const res = await weilaApi.value.v2.fetch<CorpSessionItem[] | { sessions?: CorpSessionItem[] }>('corp/session/get-sessions', {
+    const res = await fetchWeilaQuery<CorpSessionItem[] | { sessions?: CorpSessionItem[] }>('corp/session/get-sessions', {
       body: { sessions: requestSessions },
       method: 'POST',
     })
@@ -268,7 +267,7 @@ const { data: isInSelectedGroup } = useQuery<boolean>({
     if (!groupId || isSelectedSessionUnavailable.value)
       return false
 
-    const members = await weilaApi.value.v2.fetch<Member[]>('corp/group/get-group-all-member', {
+    const members = await fetchWeilaQuery<Member[]>('corp/group/get-group-all-member', {
       body: { group_id: groupId },
       method: 'POST',
     })

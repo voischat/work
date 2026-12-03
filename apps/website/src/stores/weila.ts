@@ -4,6 +4,7 @@ import { computed, shallowRef } from 'vue'
 import { useWeilaApi } from '~/composables/useWeilaApi'
 import { appid, appkey } from '~/shared/const'
 import { tempAccount } from '~/shared/states'
+import { uploadFile } from '~/utils/upload'
 import { toChatSafeUploadUrl } from '~/utils/uploadUrl'
 
 export const useWeilaStore = defineStore('weila', () => {
@@ -91,12 +92,7 @@ export const useWeilaStore = defineStore('weila', () => {
 
     const weilaApi = useWeilaApi()
     instance.weila_setFileUploader(async (file, fileName) => {
-      const formData = new FormData()
-      formData.append('file', file, fileName)
-      const raw = await weilaApi.value.v2.request.post<unknown>('common/upload-file', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: Math.min(600_000, Math.max(120_000, Math.ceil(file.size / 50_000) * 1000)),
-      })
+      const raw = await uploadFile(file, { fileName })
       return toChatSafeUploadUrl(raw, weilaApi.value.v2.request.defaults.baseURL || window.location.href)
     })
 

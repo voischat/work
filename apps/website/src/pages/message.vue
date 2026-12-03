@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import type { Corp } from '~/types'
-import { useQuery } from '@tanstack/vue-query'
 import { UseImage } from '@vueuse/components'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
-import { weilaFetch } from '~/utils/api'
 
 definePage({
   meta: {
@@ -30,14 +28,14 @@ const route = useRoute('/message/[group_id]-[group_name]')
 
 const { data: corp } = useWeilaFetch<Corp>('corp/org/get-my-org')
 
-const { data: groups } = useQuery<GroupModel[]>({
+const { data: groups } = useWeilaFetch<GroupModel[]>('/corp/web/group-getall', {
+  body: () => ({
+    org_num: String(corp.value!.num),
+  }),
+  version: 'v1',
+  pick: ['groups'],
+}, {
   enabled: computed(() => Boolean(corp.value)),
-  queryKey: ['groups', '/corp/web/group-getall', corp],
-  queryFn: () => weilaFetch('/corp/web/group-getall', {
-    body: {
-      org_num: String(corp.value!.num),
-    },
-  }).then((i: any) => i.groups),
 })
 </script>
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ElAmap, ElAmapLayerSatellite } from '@vuemap/vue-amap'
-import { computed, onMounted, shallowRef, toRef, watch } from 'vue'
+import { computed, shallowRef, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import MapStatusCapsule from '~/components/MapStatusCapsule.vue'
@@ -8,6 +8,7 @@ import { toast } from '~/components/ui/toast'
 import { useRealtimeLocation } from '~/composables/useRealtimeLocation'
 import { useRealtimeMapInteraction } from '~/composables/useRealtimeMapInteraction'
 import { useUserInfoStore } from '~/composables/useUserInfoStore'
+import { requestErrorMessage } from '~/utils/requestError'
 import '~/utils/ensureAMap'
 
 const props = defineProps<{
@@ -34,6 +35,15 @@ const {
   error,
 } = useRealtimeLocation(selectedType, selectedId)
 const { getUserInfo, preloadMembers } = useUserInfoStore()
+const errorMessage = computed(() => error.value
+  ? requestErrorMessage(error.value)
+  : undefined)
+
+async function refreshLocations() {
+  const result = await refetch()
+  if (!result.isError)
+    toast.success(t('message.refresh-success'))
+}
 const {
   zoom,
   center,
@@ -125,12 +135,6 @@ function handleFocus() {
   map.value?.setFitView(markers.value)
 }
 
-onMounted(() => {
-  if (selectedId.value !== undefined) {
-    refetch()
-  }
-})
-
 watch([selectedType, selectedId], async ([type, id]) => {
   if (id !== undefined) {
     await preloadMembers(type, id)
@@ -152,12 +156,12 @@ watch(map, (m) => {
       ref="capsuleRef"
       :state="fetchState"
       :date="latestLocationDate"
-      :error-message="error?.message"
+      :error-message="errorMessage"
       :items="locationListItems"
       :fields="locationFields"
       :can-fetch="canFetch"
       @focus="handleFocus"
-      @refresh="() => refetch().then(() => toast.success(t('message.refresh-success')))"
+      @refresh="refreshLocations"
       @item-click="handleLocationClick"
     />
 

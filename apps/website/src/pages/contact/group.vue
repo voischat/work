@@ -7,8 +7,7 @@ import { computed, ref as deepRef, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { toast } from '~/components/ui/toast'
-import { useWeilaApi } from '~/composables/useWeilaApi'
-import { useWeilaFetch } from '~/composables/useWeilaFetch'
+import { fetchWeilaQuery, useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { $inspect } from '~/utils/inspect'
@@ -43,7 +42,6 @@ const selfInfoStore = useSelfInfoStore()
 const isDeptAdmin = computed(() => selfInfoStore.isDeptAdmin)
 
 const { data, refetch, isLoading } = useWeilaFetch<GroupListResponse>(() => `corp/group/get-my-manage-group-list?page=${curPage.value}&size=${pageSize.value}`)
-const weilaApi = useWeilaApi()
 const selfUserId = computed(() => Number(selfInfoStore.selfInfo?.user_id))
 const groupMembership = shallowRef<Record<number, boolean>>({})
 const membershipPending = new Set<number>()
@@ -114,7 +112,7 @@ async function ensureGroupMembership(groupId: number): Promise<void> {
 
   membershipPending.add(groupId)
   try {
-    const members = await weilaApi.value.v2.fetch<{ user_id: number }[]>('corp/group/get-group-all-member', {
+    const members = await fetchWeilaQuery<{ user_id: number }[]>('corp/group/get-group-all-member', {
       body: { group_id: groupId },
     })
     groupMembership.value = {

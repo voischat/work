@@ -167,10 +167,11 @@ export function useRealtimeLocation(
   const mockLocations = shallowRef<RealtimeLocationModel[]>([])
 
   const refetch = async () => {
-    await apiRefetch()
+    const result = await apiRefetch()
     if (useMockData.value) {
       mockLocations.value = generateMockLocations()
     }
+    return result
   }
 
   const locations = computed(() =>
@@ -190,6 +191,13 @@ export function useRealtimeLocation(
       refetch()
     }
   }, { immediate: true })
+
+  watch(isError, (failed) => {
+    if (failed)
+      pause()
+    else if (enabled.value)
+      resume()
+  })
 
   return {
     locations,

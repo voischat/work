@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Member } from '~/types/api'
 import type { TableColumn, TableFilters } from '~/utils/tableModel'
+import { useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { TrackType } from '~/api/contact'
@@ -26,6 +27,7 @@ const page = defineModel<number>('page', { required: true })
 
 const { t } = useI18n()
 const { themeColor } = useAppStore()
+const qc = useQueryClient()
 
 const { data: depts } = useWeilaFetch<{
   id: number
@@ -167,7 +169,17 @@ async function toggleMemberState(targetId: number, state: 0 | 1) {
     user_id: targetId,
     state: newState,
   })
-    .then(({ state }) => state === newState)
+    .then(({ state }) => {
+      if (state === newState) {
+        qc.invalidateQueries({
+          queryKey: ['corp/address/get-member-list'],
+        })
+        qc.invalidateQueries({
+          queryKey: ['corp/address/get-dept-member-list'],
+        })
+      }
+      return state === newState
+    })
     .catch(() => false)
 }
 </script>

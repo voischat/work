@@ -5,19 +5,13 @@ import type { TableKey } from '~/utils/tableModel'
 import { keepPreviousData } from '@tanstack/vue-query'
 import { useDebounce } from '@vueuse/core'
 import { computed, shallowRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { toast } from '~/components/ui/toast'
 import { collectAllPages, simcardListUrl, toSimCard } from '~/utils/simcard'
 import { BULK_PAGE_SIZE, PAGE_SIZE, SIMCARD_ENDPOINTS, SIMCARD_TYPES } from '~/utils/simcard.model'
-import { useWeilaApi } from './useWeilaApi'
-import { useWeilaFetch } from './useWeilaFetch'
+import { fetchWeilaQuery, useWeilaFetch } from './useWeilaFetch'
 
 const TILE_LABELS = ['simcard.tiles.all', 'simcard.tiles.month', 'simcard.tiles.expired'] as const
 
 export function useSimcardCards(enabled: Readonly<Ref<boolean>>) {
-  const { t } = useI18n()
-  const api = useWeilaApi()
-
   const cardType = shallowRef<SimcardType>(0)
   const cardPage = shallowRef(0)
   const searchInput = shallowRef('')
@@ -100,7 +94,7 @@ export function useSimcardCards(enabled: Readonly<Ref<boolean>>) {
       return rows.value
 
     const dtos = await collectAllPages<SimCardDto>(async (page) => {
-      const result = await api.value.v2.fetch<SimcardPageDto>(simcardListUrl(page, BULK_PAGE_SIZE), {
+      const result = await fetchWeilaQuery<SimcardPageDto>(simcardListUrl(page, BULK_PAGE_SIZE), {
         body: { type: cardType.value },
       })
 
@@ -130,8 +124,8 @@ export function useSimcardCards(enabled: Readonly<Ref<boolean>>) {
 
       selectedKeys.value = list.map(card => card.iccid)
     }
-    catch {
-      toast.error(t('simcard.selection.failed'))
+    catch (error) {
+      console.error('[Simcard] Failed to select all cards:', error)
     }
     finally {
       selecting.value = false
