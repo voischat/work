@@ -143,58 +143,65 @@ const getLocShareTooltip = computed(() => () =>
           </template>
           <UiInput v-model="form.password" />
         </UiFormItem>
-        <UiFormItem field="sex" :label="t('member.form.gender.label')">
-          <UiRadioGroup v-model="form.sex">
-            <UiRadio :value="0">
-              {{ t('male') }}
-            </UiRadio>
-            <UiRadio :value="1">
-              {{ t('female') }}
-            </UiRadio>
-          </UiRadioGroup>
-        </UiFormItem>
-        <UiFormItem field="avatar" :label="t('member.form.avatar.label')">
-          <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
-        </UiFormItem>
-        <UiFormItem
-          field="loc_share" :label="t('member.form.loc_share.label')"
-        >
-          <UiSwitch
-            v-model="form.loc_share" v-tips="getLocShareTooltip"
-            :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
-            :disabled="isLocShareLocked" unchecked-color="#ddd"
-          />
-        </UiFormItem>
+        <details class="mb-5">
+          <summary class="cursor-pointer select-none text-sm text-[var(--ui-color-text-2)]">
+            {{ t('advanced-settings') }}
+          </summary>
+          <div class="mt-4">
+            <UiFormItem field="sex" :label="t('member.form.gender.label')">
+              <UiRadioGroup v-model="form.sex">
+                <UiRadio :value="0">
+                  {{ t('male') }}
+                </UiRadio>
+                <UiRadio :value="1">
+                  {{ t('female') }}
+                </UiRadio>
+              </UiRadioGroup>
+            </UiFormItem>
+            <UiFormItem field="avatar" :label="t('member.form.avatar.label')">
+              <AvatarUploader ref="avatarUploaderRef" v-model:src="form.avatar" />
+            </UiFormItem>
+            <UiFormItem
+              field="loc_share" :label="t('member.form.loc_share.label')"
+            >
+              <UiSwitch
+                v-model="form.loc_share" v-tips="getLocShareTooltip"
+                :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
+                :disabled="isLocShareLocked" unchecked-color="#ddd"
+              />
+            </UiFormItem>
 
-        <UiFormItem field="is_dept_admin" :label="t('dept-manager')">
-          <UiSwitch v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" :checked-color="themeColor" unchecked-color="#ddd" />
-        </UiFormItem>
-        <UiFormItem v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">
-          <UiRadioGroup v-model="form.track" type="button">
-            <UiRadio :value="TrackType.Close">
-              {{ t('track-type.close') }}
-            </UiRadio>
-            <UiRadio :value="TrackType.Low">
-              {{ t('track-type.low') }}
-            </UiRadio>
-            <UiRadio :value="TrackType.Medium">
-              {{ t('track-type.medium') }}
-            </UiRadio>
-            <UiRadio
-              v-tips="getPowerWarningTooltip"
-              :value="TrackType.High"
-            >
-              {{ t('track-type.high') }}
-            </UiRadio>
-            <UiRadio
-              v-disabled="isFastTrackDisabled"
-              v-tips="getFastTrackTooltip"
-              :value="TrackType.Fast"
-            >
-              {{ t('track-type.fast') }}
-            </UiRadio>
-          </UiRadioGroup>
-        </UiFormItem>
+            <UiFormItem field="is_dept_admin" :label="t('dept-manager')">
+              <UiSwitch v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" :checked-color="themeColor" unchecked-color="#ddd" />
+            </UiFormItem>
+            <UiFormItem v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">
+              <UiRadioGroup v-model="form.track" type="button">
+                <UiRadio :value="TrackType.Close">
+                  {{ t('track-type.close') }}
+                </UiRadio>
+                <UiRadio :value="TrackType.Low">
+                  {{ t('track-type.low') }}
+                </UiRadio>
+                <UiRadio :value="TrackType.Medium">
+                  {{ t('track-type.medium') }}
+                </UiRadio>
+                <UiRadio
+                  v-tips="getPowerWarningTooltip"
+                  :value="TrackType.High"
+                >
+                  {{ t('track-type.high') }}
+                </UiRadio>
+                <UiRadio
+                  v-disabled="isFastTrackDisabled"
+                  v-tips="getFastTrackTooltip"
+                  :value="TrackType.Fast"
+                >
+                  {{ t('track-type.fast') }}
+                </UiRadio>
+              </UiRadioGroup>
+            </UiFormItem>
+          </div>
+        </details>
 
         <UiFormItem class="ui-form-item-actions">
           <UiButton mla variant="primary" html-type="submit" :loading="isPending">
