@@ -8,6 +8,7 @@ import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
 
 const props = defineProps<{
@@ -35,9 +36,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/create-group', {
   onSuccess() {
     reset()
     toast.success(t('message.success'))
-    qc.invalidateQueries({
-      queryKey: ['corp/group/get-my-manage-group-list'],
-    })
+    invalidateOrgData(qc)
     emit('success')
   },
 })

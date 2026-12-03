@@ -4,10 +4,18 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
+import { removeMemberFromLists, restoreSnapshot, snapshotMemberLists } from '~/utils/optimisticMemberLists'
 
 defineProps<{
   member?: Member
 }>()
+
+const MEMBER_LIST_KEYS = [
+  'corp/address/get-member-list',
+  'corp/address/get-dept-member-list',
+  'corp/group/get-group-member-list',
+] as const
 
 const { t } = useI18n()
 
@@ -18,16 +26,28 @@ const qc = useQueryClient()
 const { mutate, isPending } = useWeilaMutation<never, {
   user_id: number
 }>('corp/address/delete-member', {
-  onSuccess: () => {
+  async onMutate({ user_id }: { user_id: number }) {
     open.value = false
-    toast.success(t('message.success'))
 
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-member-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-dept-member-list'],
-    })
+    for (const queryKey of MEMBER_LIST_KEYS) {
+      await qc.cancelQueries({
+        queryKey: [queryKey],
+      })
+    }
+
+    const snapshot = snapshotMemberLists(qc)
+    removeMemberFromLists(qc, user_id)
+    return { snapshot }
+  },
+  onError(_error: unknown, _vars: unknown, context: { snapshot?: Parameters<typeof restoreSnapshot>[1] }) {
+    if (context?.snapshot)
+      restoreSnapshot(qc, context.snapshot)
+  },
+  onSuccess: () => {
+    toast.success(t('message.success'))
+  },
+  onSettled: () => {
+    invalidateOrgData(qc)
   },
 })
 </script>

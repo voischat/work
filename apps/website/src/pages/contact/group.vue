@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { GroupModel } from '~/api/contact'
 import type { TableColumn } from '~/utils/tableModel'
+import { useQueryClient } from '@tanstack/vue-query'
 import { useMediaQuery } from '@vueuse/core'
 import { computed, ref as deepRef, shallowRef, watch } from 'vue'
 
@@ -11,6 +12,7 @@ import { fetchWeilaQuery, useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { $inspect } from '~/utils/inspect'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import CreateGroupModal from './components/CreateGroupModal.vue'
 import EditGroupModal from './components/EditGroupModal.vue'
 
@@ -142,6 +144,7 @@ watch([
 
 const selectedGroup = deepRef<any>(undefined)
 const isDeleteGroupModalOpen = shallowRef(false)
+const qc = useQueryClient()
 
 const checkedGroupIds = deepRef<number[]>([])
 
@@ -151,7 +154,7 @@ const { mutate: deleteGroup, isPending: isDeleteGroupPending } = useWeilaMutatio
   onSuccess: () => {
     isDeleteGroupModalOpen.value = false
     toast.success(t('message.success'))
-    refetch()
+    invalidateOrgData(qc)
   },
 })
 

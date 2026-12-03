@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AvatarUploaderExpose } from '~/types'
+import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
 import { shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -7,6 +8,7 @@ import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useWeilaStore } from '~/stores/weila'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
 
 const props = defineProps<{
@@ -16,6 +18,7 @@ const emits = defineEmits(['success'])
 
 const { t } = useI18n()
 const weilaStore = useWeilaStore()
+const qc = useQueryClient()
 
 const open = shallowRef(false)
 
@@ -36,6 +39,7 @@ const { mutateAsync: change, isPending } = useWeilaMutation('corp/group/change-g
   onSuccess: () => {
     open.value = false
     toast.success(t('message.success'))
+    invalidateOrgData(qc)
     emits('success')
     reset()
     weilaStore.core?.weila_refreshSessionList()

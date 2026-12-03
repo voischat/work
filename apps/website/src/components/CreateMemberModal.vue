@@ -13,6 +13,7 @@ import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useAppStore } from '~/stores/app'
 import { useAuthStore } from '~/stores/auth'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
 
 const props = defineProps<{
@@ -58,12 +59,7 @@ const qc = useQueryClient()
 
 const { mutate: createMember, isPending } = useWeilaMutation('corp/address/create-member', {
   onSuccess() {
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-member-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-dept-member-list'],
-    })
+    invalidateOrgData(qc)
     reset()
     toast.success(t('message.success'))
     open.value = false

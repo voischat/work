@@ -5,6 +5,7 @@ import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { invalidateOrgData } from '~/utils/invalidateOrgData'
 
 defineProps<{
   dept?: DeptModel
@@ -21,12 +22,7 @@ const { mutate, isPending } = useWeilaMutation('corp/address/delete-dept', {
   onSuccess() {
     open.value = false
     toast.success(t('message.success'))
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-my-manage-dept-list'],
-    })
-    qc.invalidateQueries({
-      queryKey: ['corp/address/get-my-manage-all-dept'],
-    })
+    invalidateOrgData(qc)
     emits('success')
   },
 })
