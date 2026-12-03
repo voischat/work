@@ -73,6 +73,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - 成员手机卡片：搜索框独占一行 36px；筛选用 `DataTable` 顶部的 chips，不再挂在每张卡片标签上；操作按钮单行展示编辑/发送消息/重置/删除。
 - 消息列表（`packages/ui` 的 `WlMsgList`）：消息行和会话项都必须带 `shrink-0`。Chrome 70 会把滚动容器里的列向 flex 子项压到只有 padding 高度（现代浏览器靠自动最小高度掩盖），表现为气泡重叠、头像堆叠。对方消息的发送者名字在气泡上方常显，头像下移同样的高度、仍与气泡顶部对齐；发送状态在气泡左侧；时间、转发、复制、撤回合成一行放在气泡下方，按钮紧挨时间、不分居两侧。这一行始终占位，隐藏时只变透明、高度不变：`< 768px` 或触屏常显，`>= 768px` 且支持 hover 时默认透明、hover 气泡淡入。滚动到距顶部 80px 内自动加载旧消息，加载前后保持首行位置，不要恢复“加载更多”按钮。
 - 表格工具栏统一用 `TableToolbar`；手机 action 用 `TableActions` 的 `#mobile` 或 `DataTable` 的 `#card-actions` 全量展开，禁止再新增折叠 dropdown。卡片操作区在手机端右对齐。
+- `DataTable` 的行勾选是可选能力：传 `selectable`、`row-key`（行主键字段名）和 `v-model:selected`。表头复选框只选当前页，手机端由卡片上方的 `全选本页` 承担；跨页全选由页面负责，因为只有页面知道完整筛选结果。选中集合由页面维护，导出等动作只消费它。
 - 短表单 Modal 高度用 `fit-content`；重置密码等表单用 `UiInputPassword` 和 footer 取消/提交。
 - `UiModal` footer 默认是 `flex justify-end gap-2`，操作按钮直接放 footer 或用 flex wrapper；不要用 `text-right` 依赖内联按钮对齐。
 - 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
@@ -101,6 +102,7 @@ JS API 兼容由标准 `eslint-plugin-compat` 在 `lint:web` 中强制：browser
 - Components auto-imported from `src/components/`, Ui/Radix/AMap resolved automatically
 - Naming: components PascalCase, composables `use*` camelCase, utils camelCase
 - **密码持久化是有意保留的**：`temp-account` 和 `account-history-record` 继续把密码加密后存进 localStorage，密钥在包内可见；刷新后的自动登录依赖它。负责人在 2026-11-28 明确选择了这个取舍，不要把它当漏洞再改掉，要改先找产品决策。对应的缓解是堵住 XSS 入口：不可信文本进 HTML 前用 `~/utils/escapeHtml` 的 `escapeHtml`，头像一类的 URL 用 `safeImageUrl`。
+- **列表必须在页签打开时刷新的，给自己的查询设 `staleTime: 0`**：全局 `staleTime` 是 60 秒（`src/modules/vue-query.ts`），`UiTabPane` 又常驻所有页签，页签切换不会重新挂载组件。TanStack 只在 `enabled` 重新变为 true 且数据已过期时才请求。`useSimcardOrders` 的订单查询是这样做的。禁用状态的查询调用 `refetch()` 仍会发请求，刷新时只刷当前生效的那个查询。
 
 ## Testing
 
@@ -110,6 +112,7 @@ log in with `ego-browser` (ego lite). The shared helpers in `.claude/skills/lib/
 
 - **Stage account**: `$WEILA_QA_ACCOUNT` / `$WEILA_QA_PASSWORD`
 - **Dev accounts**: the pool tiers, password `$WEILA_POOL_PASSWORD`
+- **SIM card mock**: `WEILA_SIMCARD_MOCK=1 pnpm -C apps/website exec vite --port 5194 --strictPort` starts a dev server where `mock/simcard-mock.ts` answers the 流量卡 routes (`corp/simcard/*` and `pay/create-wechat-native-order`), with the same `page` and `size` paging as the real backend. Login and every other request still go through the proxy. It applies to `vite dev` only and never reaches `dist`. `POST /__simcard-mock/reset` restores the sample data. Verify the full paging, selection and payment flows there. Drive it with `.claude/skills/verify-weila-work-web/simcard-flow.sh`; the flows and gotchas are in that skill's `features/simcard-renewal.md`.
 
 ## 更新用户手册流程
 

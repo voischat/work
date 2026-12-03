@@ -14,6 +14,8 @@ import mkcert from 'vite-plugin-mkcert'
 import Layouts from 'vite-plugin-vue-layouts-next'
 import VueRouter from 'vue-router/vite'
 
+import { simcardMockPlugin } from './mock/simcard-mock'
+
 const now = Date.now()
 
 export default defineConfig(() => {
@@ -43,8 +45,14 @@ export default defineConfig(() => {
     },
   }
 
+  const simcardMock = Boolean(process.env.WEILA_SIMCARD_MOCK)
+
   return {
     base: './',
+
+    ...(simcardMock
+      ? { cacheDir: 'node_modules/.vite-simcard-mock' }
+      : {}),
 
     build: {
       rollupOptions: {
@@ -80,6 +88,7 @@ export default defineConfig(() => {
       include: [
         '@vois/weila-sdk-core',
         'crypto-js',
+        'write-excel-file/browser',
       ],
       exclude: [
         '@vois/weila-sdk-ui',
@@ -96,10 +105,18 @@ export default defineConfig(() => {
     },
 
     plugins: [
+<<<<<<< HEAD
       compatPlugin({
         target: 'chrome70',
         polyfills: resolve(import.meta.dirname, 'src/compat/chrome70.ts'),
       }),
+||||||| parent of c7ecc9d (test(simcard): add a dev mock and a browser flow for the renewal page)
+      chrome70Polyfills(),
+=======
+      simcardMock && simcardMockPlugin(),
+
+      chrome70Polyfills(),
+>>>>>>> c7ecc9d (test(simcard): add a dev mock and a browser flow for the renewal page)
 
       ViteYaml(),
 
