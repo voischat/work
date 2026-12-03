@@ -390,7 +390,7 @@ watch(() => renewalState.value.kind, (kind) => {
             </button>
           </div>
 
-          <TableToolbar class="mb-3 flex items-center justify-end">
+          <TableToolbar class="mb-3 flex items-center">
             <template #search>
               <UiInputSearch
                 v-model="searchInput"
@@ -469,7 +469,7 @@ watch(() => renewalState.value.kind, (kind) => {
 
       <UiTabPane key="orders" :title="t('simcard.tabs.orders')">
         <UiCard>
-          <TableToolbar class="mb-3 flex items-center justify-end">
+          <TableToolbar class="mb-3 flex items-center">
             <template #actions>
               <div class="flex flex-wrap items-center justify-end gap-2 max-md:w-full">
                 <span class="text-xs text-[var(--ui-color-text-3)]">
