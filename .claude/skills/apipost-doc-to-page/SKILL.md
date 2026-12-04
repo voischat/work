@@ -30,7 +30,7 @@ Write down each fact you will rely on, and mark whether it is doc-derived or wir
 
 ## 3. Probe every route against a reachable backend
 
-- Pick the target host from `apps/website/vite.config.ts` (read it, do not trust memory). Under `pnpm dev:prod` both `/v1` and `/v2` go to `https://api.voischat.cn`; plain `pnpm dev` sends `/v2` to `http://localhost:8090` (local corp backend, usually not running).
+- Pick the target host from `apps/website/vite.config.ts` (read it, do not trust memory). Under `pnpm dev:prod` all three proxies go to `https://api.voischat.cn`; plain `pnpm dev` points them at the LAN backend `https://192.168.0.106`. `WEILA_API_ORIGIN` (alias `WEILA_V2_PROXY`) retargets all three.
 - Get a live auth query. Auth rides in the query string (`appid`, `et`, `sign`, `uuid`, `token`), attached by the network layer, not headers. Harvest one from the logged-in console (enable `Network`, reload, drain the pump) and reuse its query, swapping only the host or path. Do not re-sign by hand.
 - Run a liveness control. `corp/user/get-selfinfo` on the same host with the same token: 200 means the host and auth are fine.
 - Classify. Bare `404 page not found` = route absent. `HTTP 200` with an `errcode` = route live, errcode is business logic (for example `45112 此功能需要终极版或更高版本`, an edition gate; or `40004`, app not owned).
@@ -46,7 +46,7 @@ A workbench page is three auto-discovered pieces. No central route or menu regis
 - Page file `apps/website/src/pages/workbench/<name>.vue` becomes route `/workbench/<name>`. Start with `definePage({ meta: { name: 'submenu.<key>', roles: [255] } })`. `meta.name` is the i18n key the sidebar renders, so it must exist in **both** `apps/website/locales/zh-CN.yml` and `apps/website/locales/en.yml` (note: `locales/`, not `src/locales/`). A missing key renders the raw key text.
 - Sidebar derives submenus from `router.getRoutes()` and filters on `meta.name`, the first path segment, and `meta.roles` against self info type. `meta.roles` hides the menu entry only; the URL still mounts, so add an in-page guard for anything sensitive.
 - Put wire types in `src/api/<name>.ts` and keep them types-only, matching `src/api/contact.ts`. Model the row as a typed interface, not loose records.
-- Auto-imported: `definePage`, `useI18n`, `useWeilaFetch`, `useWeilaMutation`, `useClipboard`, plus Vue/VueUse/Pinia/Router. Do not add bare `ref()`; use `shallowRef` and `deepRef` (AGENTS.md).
+- `definePage` is the router macro; components under `src/components` are auto-imported by `unplugin-vue-components`. Vue/VueUse/Pinia/Router APIs and project composables such as `useWeilaFetch` are imported explicitly where used.
 - `useWeilaFetch<T>(urlGetter, opts, tanstackOpts)` POSTs a relative `/v2` path and refetches on the url getter's deps. `useWeilaMutation<TData, TVar>(url, { onSuccess })` POSTs the body. The network layer unwraps a single-key `data` object and leaves a multi-key one wrapped, so a `{apps, count}` payload arrives as `{apps, count}`; do not pass `pick` for it.
 - Errors: `errcode !== 0` throws and `App.vue`'s global hook toasts it. Do not add per-mutation `onError` toasts; that double-toasts.
 - Pagination: the wire `page` is 0-based, the console pager is 1-based. Cross-ref [verify-weila-work-web](../verify-weila-work-web/SKILL.md) for the full pattern.

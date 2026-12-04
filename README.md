@@ -6,7 +6,7 @@
 | ---------------------- | ------------------------------------------------------------------------------ |
 | `packages/core`        | `@vois/weila-sdk-core`，TypeScript SDK（WebSocket、音频、protobuf、IndexedDB） |
 | `packages/ui`          | `@vois/weila-sdk-ui`，Vue 3 组件库                                             |
-| `apps/website`         | 企业管理台（Vue 3 + Arco + UnoCSS）                                            |
+| `apps/website`         | 企业管理台（Vue 3 + 自研 Ui + UnoCSS）                                         |
 | `apps/playground-vue3` | SDK 联调 playground                                                            |
 | `docs`                 | VitePress 用户手册                                                             |
 

@@ -12,46 +12,40 @@ description: |
 
 ### 1. 安装 SDK
 
+从 GitHub Release 下载 `vois-weila-sdk-core-X.Y.Z.tgz` 后安装（npm 不是发布渠道）：
+
 ```bash
-npm install weilasdk
-# 或
-pnpm add weilasdk
+pnpm add ./vois-weila-sdk-core-X.Y.Z.tgz
 ```
 
 ### 2. 基础初始化
 
 ```typescript
-import { WeilaCore, setConfigData, WL_ConfigID, initLogger } from 'weilasdk'
+import { createWeilaCore, setLogLevel } from '@vois/weila-sdk-core'
 
-// 创建实例
-const weila = new WeilaCore()
+const weila = createWeilaCore()
 
-// 初始化日志
-initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*, -socket-client:*')
+setLogLevel('debug')
 
-// 设置服务器地址（尽早调用）
-weila.weila_setWebSock('wss://your-server.com')
-
-// 设置 App 认证（尽早调用）
-weila.weila_setAuthInfo('your-app-id', 'your-app-key')
-
-// 注册事件回调
 weila.weila_onEvent((eventId, data) => {
   console.log('事件:', eventId, data)
 })
 
-// 初始化
-await weila.weila_init()
+await weila.weila_init({
+  appId: 'your-app-id',
+  appKey: 'your-app-key',
+  webSock: 'wss://your-server.com',
+})
 
-// 音频初始化（在用户点击事件中调用）
 await weila.weila_audioInit()
 ```
+
+音频初始化要在用户点击事件中调用；`weila_init` 负责资源加载与连接初始化。
 
 ### 3. 用户登录
 
 ```typescript
-// 登录（微喇号或手机号）
-const userInfo = await weila.weila_login('13800138000', 'password', '86')
+const userInfo = await weila.weila_login('13800138000', 'password', '86', { md5: false })
 ```
 
 ## 框架集成
@@ -152,7 +146,7 @@ const groups = await weila.weila_getAllGroups()
 ### 生产构建
 
 ```bash
-npm run "build production"
+pnpm -C packages/core run build
 ```
 
 输出文件：
@@ -165,7 +159,7 @@ npm run "build production"
 ### 开发构建
 
 ```bash
-npm run "build development"
+pnpm -C packages/core run build:dev
 ```
 
 ## 调试
@@ -173,7 +167,9 @@ npm run "build development"
 ### 启用完整日志
 
 ```typescript
-initLogger('*')
+import { setLogLevel } from '@vois/weila-sdk-core'
+
+setLogLevel('debug')
 ```
 
 ### 常见问题

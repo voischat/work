@@ -9,7 +9,7 @@ name says which.
 | Functional | `*.functional.spec.ts` | `*.functional.test.ts` | Does a complete flow work through the real composition?           |
 | Property   | `*.property.spec.ts`   | `*.property.test.ts`   | Does the rule hold for every input, not just the examples?        |
 
-`scripts/lint-tests.ts` enforces the suffixes for product tests under
+`scripts/lint-tests.ts` enforces these suffixes for product tests under
 `packages/core/src`, `packages/ui/src` and `apps/website/src`. Tooling tests
 (`packages/core/scripts`, `packages/core/tools`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
@@ -54,13 +54,10 @@ handshake can stay a behavior regression test.
 
 ## Mutation testing
 
-`pnpm -C packages/core run mutation` runs Stryker over four small, fully tested
-modules (`ring-buffer`, `compositor-array`, `pb-utils`, `pb-msg-header`) and
-reports whether the tests fail when the code changes. The current baseline is
-93.33 percent with zero uncovered mutants; `break` is 90, so a regression in
-test sensitivity fails the gate. The surviving mutants are equivalent guards or
-unreachable boundaries. Add a test before adding a branch to those modules. The
-`mutation` job in `gates.yml` runs this in CI.
+`pnpm -C packages/core run mutation` runs Stryker over the modules listed in
+`packages/core/stryker.config.mjs` and fails below the configured break
+threshold. Add a test before adding a branch to those modules. The `mutation`
+job in `gates.yml` runs this in CI.
 
 ## Rules
 
@@ -74,25 +71,5 @@ unreachable boundaries. Add a test before adding a branch to those modules. The
 
 ## Conversion record
 
-The unit tier was retired on 2026-12-03. Module tests that drove a public
-interface were renamed to the behavior tier. The export-inventory tests
-(`covers every builder ...`) were deleted: the golden wire frames and the
-command-routing tests already assert the observable contract. The two
-project-module mocks were replaced: `emoji` reads the dictionary from
-`shared/emoji.ts` instead of mocking `shared/states.ts`, and `errorToast` uses
-the real toast object as its boundary. The DB history benchmark left the suite.
-
-Property coverage was added for the FSM replay model, audio and PTT packing,
-table filtering and paging, selection, URL building, VIP gating, response
-picking, retry policy, auth refresh, Chrome 70 polyfills, thumbnail URLs, and
-emoji escaping. The Chrome 70 property test found a real bug: `toSpliced`
-dropped its items when `deleteCount` was explicitly `undefined`; the polyfill
-now inserts them.
-
-A second pass removed tests the property files already subsumed: the pure
-function cases in `chrome70.behavior.test.ts` (the property file compares every
-one against the native), and the duplicate `formatFen`, expiry, status and list
-URL cases in `simcard.behavior.test.ts`. Whole-output contracts are snapshots
-now: the paging strip, the export rows and sheet cells (cell constructors are
-serialized by name), the full result-code copy table, and the protobuf golden
-frames.
+The unit tier was retired on 2026-12-03; product tests use one of the three
+tiers above.

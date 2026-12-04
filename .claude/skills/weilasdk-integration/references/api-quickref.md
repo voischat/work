@@ -2,14 +2,15 @@
 
 ## 初始化
 
-| 方法                               | 说明                |
-| ---------------------------------- | ------------------- |
-| `new WeilaCore()`                  | 创建 SDK 实例       |
-| `weila_init()`                     | 初始化 SDK          |
-| `weila_setWebSock(addr)`           | 设置 WebSocket 地址 |
-| `weila_setAuthInfo(appId, appKey)` | 设置 App 认证信息   |
-| `weila_audioInit()`                | 初始化音频系统      |
-| `weila_onEvent(callback)`          | 注册事件回调        |
+| 方法                                        | 说明                                       |
+| ------------------------------------------- | ------------------------------------------ |
+| `createWeilaCore()`                         | 创建 SDK 实例                              |
+| `weila_init({ appId, appKey, webSock })`    | 初始化 SDK（加载资源并设置认证与连接地址） |
+| `weila_setWebSock(addr)`                    | 单独设置 WebSocket 地址                    |
+| `weila_setAuthInfo(appId, appKey)`          | 单独设置 App 认证信息                      |
+| `weila_audioInit()`                         | 初始化音频系统（需用户交互）               |
+| `weila_onEvent(callback)`                   | 注册事件回调                               |
+| `setLogLevel('debug' \| 'info' \| 'warn' \| 'error' \| 'silent')` | 设置日志级别 |
 
 ## 登录认证
 
@@ -42,7 +43,7 @@
 | `weila_sendVideo(id, type, name, file)`         | 发送视频     |
 | `weila_sendPosition(id, type, position)`        | 发送位置     |
 | `weila_sendAudioMsg(id, type, url, frameCount)` | 发送音频     |
-| `weila_sendPTTByAudioMsg(id, type, data)`       | 发送 PTT     |
+| `weila_sendPTTByAudioData(id, type, data)`      | 发送 PTT     |
 | `weila_getMsgData(comboId)`                     | 获取消息     |
 | `weila_getMsgDatas(id, type, fromMsgId, count)` | 获取消息列表 |
 | `weila_fetchAudioData(url)`                     | 下载音频数据 |

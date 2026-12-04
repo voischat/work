@@ -3,7 +3,7 @@
 ## 安装
 
 ```bash
-npm install weilasdk
+pnpm add ./vois-weila-sdk-core-X.Y.Z.tgz
 ```
 
 ## 初始化 SDK
@@ -13,17 +13,17 @@ npm install weilasdk
 创建 `src/plugins/weila.ts`：
 
 ```typescript
-import { WeilaCore, setConfigData, WL_ConfigID, initLogger } from 'weilasdk'
+import { createWeilaCore, setLogLevel } from '@vois/weila-sdk-core'
 import { App } from 'vue'
 
 let weilaInstance: WeilaCore | null = null
 
 export function initWeilaSDK(app: App) {
   // 创建实例，使用 markRaw 避免 Vue 响应式代理
-  weilaInstance = new WeilaCore()
+  weilaInstance = createWeilaCore()
 
   // 初始化日志
-  initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*, -socket-client:*')
+  setLogLevel('debug')
 
   // 设置服务器
   weilaInstance.weila_setWebSock(import.meta.env.VITE_WS_URL)
@@ -67,7 +67,8 @@ app.mount('#app')
 
 ```typescript
 import { ref, shallowRef, onMounted } from 'vue'
-import { WeilaCore, initLogger } from 'weilasdk'
+import { createWeilaCore, setLogLevel } from '@vois/weila-sdk-core'
+import type { WeilaCore } from '@vois/weila-sdk-core'
 
 const weila = shallowRef<WeilaCore | null>(null)
 const isReady = ref(false)
@@ -78,9 +79,9 @@ export function useWeila() {
     if (weila.value) return
 
     // 使用 shallowRef 避免深度响应式
-    weila.value = new WeilaCore()
+    weila.value = createWeilaCore()
 
-    initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
+    setLogLevel('debug')
 
     // 设置配置
     weila.value.weila_setWebSock(import.meta.env.VITE_WS_URL)
@@ -162,7 +163,7 @@ Vue 的响应式系统会对对象进行深层代理，这会导致：
 ```typescript
 import { markRaw } from 'vue'
 
-const weila = markRaw(new WeilaCore())
+const weila = markRaw(createWeilaCore())
 ```
 
 ### 环境变量
@@ -180,7 +181,7 @@ VITE_APP_KEY=your-app-key
 如需 TypeScript 支持，在 `src/types/weila.d.ts` 中：
 
 ```typescript
-import type { WeilaCore } from 'weilasdk'
+import type { WeilaCore } from '@vois/weila-sdk-core'
 
 declare module '@vue/runtime-core' {
   interface ComponentCustomProperties {
