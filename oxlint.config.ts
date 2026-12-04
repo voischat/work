@@ -47,13 +47,13 @@ export default defineConfig({
   jsPlugins: [
     {
       name: 'anti-slop',
-      specifier: './packages/core/tools/oxlint/anti-slop/index.ts',
+      specifier: './packages/oxlint-config/src/anti-slop/index.ts',
     },
     'eslint-plugin-slop',
     'eslint-plugin-sonarjs',
     {
       name: 'no-comments',
-      specifier: './tools/lint/no-comments.ts',
+      specifier: './packages/oxlint-config/src/no-comments.ts',
     },
   ],
   settings: {
@@ -69,7 +69,7 @@ export default defineConfig({
     'packages/core/src/audio/opus.js',
     'packages/core/src/audio/*.worklet.js',
     'packages/core/src/proto/weilapb.js',
-    'packages/core/tools/oxlint/anti-slop/**',
+    'packages/oxlint-config/src/anti-slop/**',
     'apps/website/**',
     '.claude/**',
     'docs/**',

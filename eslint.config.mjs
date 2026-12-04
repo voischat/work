@@ -5,7 +5,8 @@ import pluginQuery from '@tanstack/eslint-plugin-query'
 import { createSimplePlugin } from 'eslint-factory'
 import compat from 'eslint-plugin-compat'
 import { createAutoInsert } from 'eslint-plugin-unimport'
-import noComments from './tools/lint/no-comments.ts'
+import noComments from './packages/oxlint-config/src/no-comments.ts'
+import noRefRule from './packages/oxlint-config/src/no-ref.ts'
 
 const chrome70Polyfills = JSON.parse(
   readFileSync(new URL('./apps/website/src/compat/polyfills.json', import.meta.url), 'utf8'),
@@ -104,18 +105,7 @@ export default antfu(
   createSimplePlugin({
     name: 'no-ref',
     exclude: ['**/*.md', '**/*.md/**'],
-    create(context) {
-      return {
-        CallExpression(node) {
-          if (node.callee.type === 'Identifier' && node.callee.name === 'ref') {
-            context.report({
-              node,
-              message: 'Usage of ref() is restricted. Use shallowRef() or deepRef() instead.',
-            })
-          }
-        },
-      }
-    },
+    create: noRefRule.create,
     ignores,
   }),
 )

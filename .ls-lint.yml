@@ -12,9 +12,11 @@ ls:
   packages/core/scripts:
     .dir: kebab-case
     .ts: kebab-case
-  packages/core/tools:
+  packages/oxlint-config/src:
     .dir: kebab-case
     .ts: kebab-case
+    .test.ts: kebab-case
+    .d.ts: kebab-case
   packages/ui/src:
     .dir: PascalCase | kebab-case
     .vue: PascalCase
@@ -43,9 +45,6 @@ ls:
     .dir: kebab-case
     .ts: kebab-case
   infra:
-    .dir: kebab-case
-    .ts: kebab-case
-  tools:
     .dir: kebab-case
     .ts: kebab-case
 ignore:
