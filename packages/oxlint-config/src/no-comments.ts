@@ -14,6 +14,7 @@ const LINK = /^https?:\/\/\S+$/
 interface CommentLike {
   value: string
   range?: [number, number]
+  loc?: unknown
 }
 
 interface SourceCodeLike {

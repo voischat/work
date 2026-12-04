@@ -47,11 +47,15 @@
       // Manual script: copies dist/assets into the consuming app's public/
       // (documented in packages/core/AGENTS.md, used by UniApp integrations)
       "entry": ["scripts/post-copy.ts", "scripts/*.spec.ts"],
-      // Vendored Oxlint plugin. It is loaded by Oxlint, not imported by package code.
       // weilapb.js is generated protocol code; its default export is unused.
-      "ignore": ["tools/oxlint/anti-slop/**", "src/proto/weilapb.js"],
+      "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.
       "ignoreDependencies": ["protobufjs-cli"],
+    },
+    "packages/oxlint-config": {
+      "entry": ["src/**/*.test.ts"],
+      // Upstream eslint-stylistic sources keep their own export surface.
+      "ignore": ["src/anti-slop/vendor/**"],
     },
     "packages/ui": {
       // Icons are resolved at build time from CSS: `@plugin "@iconify/tailwind4"`

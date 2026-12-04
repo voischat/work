@@ -1,0 +1,5 @@
+export { default as antiSlopPlugin } from './anti-slop/index.ts'
+export { default as noCommentsPlugin, isAllowedComment } from './no-comments.ts'
+export { default as noRefRule } from './no-ref.ts'
+export { runNoComments } from './no-comments-scan.ts'
+export type { NoCommentsOptions, NoCommentsProblem } from './no-comments-scan.ts'

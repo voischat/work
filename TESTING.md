@@ -11,7 +11,7 @@ name says which.
 
 `scripts/lint-tests.ts` enforces these suffixes for product tests under
 `packages/core/src`, `packages/ui/src` and `apps/website/src`. Tooling tests
-(`packages/core/scripts`, `packages/core/tools`, `scripts`, `packages/core/tests`)
+(`packages/core/scripts`, `packages/oxlint-config`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
 
 ## Behavior tests
