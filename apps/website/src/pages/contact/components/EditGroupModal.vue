@@ -2,7 +2,7 @@
 import type { AvatarUploaderExpose } from '~/types'
 import { useQueryClient } from '@tanstack/vue-query'
 import * as v from 'valibot'
-import { shallowRef, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
@@ -20,7 +20,7 @@ const { t } = useI18n()
 const weilaStore = useWeilaStore()
 const qc = useQueryClient()
 
-const open = shallowRef(false)
+const open = defineModel<boolean>('open', { default: false })
 
 const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRef')
 
@@ -60,7 +60,7 @@ const submit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <div inline-block @click="open = true">
+  <div v-if="$slots.default" inline-block @click="open = true">
     <slot />
   </div>
   <UiModal v-model="open" :title=" t('button.edit-group') " :footer="false">
