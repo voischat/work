@@ -195,4 +195,4 @@ The drive stays on thin ego-browser primitives (goto/snapshot, fill/click with t
 
 ## Feature map
 
-See `features/README.md`. Current entries: group list pagination, member list pagination, picker modal pager, dept list (pager missing — known gap, being fixed), SIM card renewal. Extend the map when you verify a feature it does not cover.
+See `features/README.md` for the current feature map and per-feature status. Add a row when you verify a feature it does not cover.

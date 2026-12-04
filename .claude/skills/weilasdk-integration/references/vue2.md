@@ -3,7 +3,7 @@
 ## 安装
 
 ```bash
-npm install weilasdk
+pnpm add ./vois-weila-sdk-core-X.Y.Z.tgz
 ```
 
 ## 初始化 SDK
@@ -11,7 +11,7 @@ npm install weilasdk
 创建 `src/plugins/weila.js`：
 
 ```javascript
-import { WeilaCore, initLogger } from 'weilasdk'
+import { createWeilaCore, setLogLevel } from '@vois/weila-sdk-core'
 
 let weilaInstance = null
 
@@ -21,10 +21,10 @@ export function initWeilaSDK() {
   }
 
   // 创建实例
-  weilaInstance = new WeilaCore()
+  weilaInstance = createWeilaCore()
 
   // 初始化日志
-  initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
+  setLogLevel('debug')
 
   // 设置服务器（使用 Vue 2 的语法获取环境变量）
   weilaInstance.weila_setWebSock(process.env.WS_URL)
@@ -105,7 +105,7 @@ Vue 2 的响应式系统会对 data 中的对象进行深度代理。**不要**�
 // 错误 ❌
 data() {
     return {
-        weila: new WeilaCore()  // 不要这样做
+        weila: createWeilaCore()  // 不要这样做
     };
 }
 

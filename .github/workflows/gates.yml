@@ -35,6 +35,7 @@ jobs:
       - run: pnpm run lint:tests
       - run: pnpm run lint:sdk
       - run: pnpm run lint:comments
+      - run: pnpm run arco:usage --gate
       - run: pnpm run test:scripts
 
   sdk:

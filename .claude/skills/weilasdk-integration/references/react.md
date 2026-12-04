@@ -3,9 +3,7 @@
 ## 安装
 
 ```bash
-npm install weilasdk
-# 或
-pnpm add weilasdk
+pnpm add ./vois-weila-sdk-core-X.Y.Z.tgz
 ```
 
 ## 初始化 SDK
@@ -16,7 +14,8 @@ pnpm add weilasdk
 
 ```tsx
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
-import { WeilaCore, initLogger } from 'weilasdk'
+import { createWeilaCore, setLogLevel } from '@vois/weila-sdk-core'
+import type { WeilaCore } from '@vois/weila-sdk-core'
 
 interface WeilaContextType {
   weila: WeilaCore | null
@@ -48,13 +47,13 @@ export function WeilaProvider({ children, wsUrl, appId, appKey }: WeilaProviderP
 
   useEffect(() => {
     const init = async () => {
-      const weila = new WeilaCore()
+      const weila = createWeilaCore()
 
       // 保存引用
       weilaRef.current = weila
 
       // 初始化日志
-      initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
+      setLogLevel('debug')
 
       // 设置服务器
       weila.weila_setWebSock(wsUrl)
@@ -101,7 +100,8 @@ export function WeilaProvider({ children, wsUrl, appId, appKey }: WeilaProviderP
 
 ```tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { WeilaCore, initLogger } from 'weilasdk'
+import { createWeilaCore, setLogLevel } from '@vois/weila-sdk-core'
+import type { WeilaCore } from '@vois/weila-sdk-core'
 
 interface UseWeilaOptions {
   wsUrl: string
@@ -116,10 +116,10 @@ export function useWeila({ wsUrl, appId, appKey }: UseWeilaOptions) {
 
   useEffect(() => {
     const init = async () => {
-      const weila = new WeilaCore()
+      const weila = createWeilaCore()
       weilaRef.current = weila
 
-      initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
+      setLogLevel('debug')
 
       weila.weila_setWebSock(wsUrl)
       weila.weila_setAuthInfo(appId, appKey)
@@ -272,9 +272,9 @@ useEffect(() => {
 如需完整类型支持，创建 `src/types/weila.d.ts`：
 
 ```typescript
-import { WeilaCore } from 'weilasdk'
+import type { WeilaCore } from '@vois/weila-sdk-core'
 
-declare module 'weilasdk' {
+declare module '@vois/weila-sdk-core' {
   // 如果需要扩展类型
 }
 ```

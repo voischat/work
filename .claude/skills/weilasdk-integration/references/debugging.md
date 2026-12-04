@@ -2,39 +2,15 @@
 
 ## 启用日志
 
-### 全部日志
+日志级别由 `setLogLevel` 控制，默认 `silent`：
 
 ```typescript
-import { initLogger } from 'weilasdk'
+import { setLogLevel } from '@vois/weila-sdk-core'
 
-initLogger('*')
+setLogLevel('debug')
 ```
 
-### 按模块日志
-
-```typescript
-// 只显示核心模块日志
-initLogger('CORE:*')
-
-// 显示多个模块
-initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
-
-// 排除特定模块
-initLogger('*,-socket-client:*')
-```
-
-### 日志模块前缀
-
-| 前缀      | 说明       |
-| --------- | ---------- |
-| `MOD:*`   | 所有模块   |
-| `CORE:*`  | 核心模块   |
-| `FSM:*`   | 状态机     |
-| `AUDIO:*` | 音频模块   |
-| `DB:*`    | 数据库模块 |
-| `NET:*`   | 网络模块   |
-| `CFG:*`   | 配置模块   |
-| `UTIL:*`  | 工具模块   |
+级别按 `debug` < `info` < `warn` < `error` 递增；设为某一级后，该级及更高级别的日志才会输出。生产环境通常用 `warn` 或 `error`，安静时用 `silent`。每个模块的日志前缀由 `createLogger(module)` 决定，不能再按模块名过滤。
 
 ## 常见问题排查
 
@@ -121,7 +97,7 @@ try {
 1. 检查登录状态
 
 ```typescript
-console.log('isLoginReady:', weila.isLoginReady)
+console.log('当前用户:', weila.getLoginUserInfo())
 ```
 
 2. 检查网络状态

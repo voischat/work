@@ -23,7 +23,7 @@ cp -r public/assets/* static/weilasdk/
 创建 `src/utils/weila.js`：
 
 ```javascript
-import { WeilaCore, setConfigData, WL_ConfigID, initLogger } from 'weilasdk'
+import { createWeilaCore, setConfigData, setLogLevel, WL_ConfigID } from '@vois/weila-sdk-core'
 
 // 资源路径（根据实际部署路径调整）
 const STATIC_BASE = '/static/weilasdk/'
@@ -69,10 +69,10 @@ export function initWeila() {
   // 先配置资源路径
   configResources()
 
-  weilaInstance = new WeilaCore()
+  weilaInstance = createWeilaCore()
 
   // 初始化日志
-  initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
+  setLogLevel('debug')
 
   // 设置服务器
   // #ifdef H5
@@ -101,7 +101,8 @@ export function getWeila() {
 创建 `src/utils/weila.ts`：
 
 ```typescript
-import { WeilaCore, setConfigData, WL_ConfigID, initLogger } from 'weilasdk'
+import { createWeilaCore, setConfigData, setLogLevel, WL_ConfigID } from '@vois/weila-sdk-core'
+import type { WeilaCore } from '@vois/weila-sdk-core'
 
 const STATIC_BASE = '/static/weilasdk/'
 
@@ -133,9 +134,9 @@ export function initWeila() {
   if (weilaInstance) return weilaInstance
 
   configResources()
-  weilaInstance = new WeilaCore()
+  weilaInstance = createWeilaCore()
 
-  initLogger('MOD:*, CORE:*, FSM:*, AUDIO:*, DB:*, NET:*')
+  setLogLevel('debug')
 
   // #ifdef H5
   weilaInstance.weila_setWebSock('wss://your-server.com')
