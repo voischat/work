@@ -308,7 +308,7 @@ export function auditDocument(path: string, source: string): Problem[] {
   return problems
 }
 
-test('every pnpm command named in agent docs exists', () => {
+void test('every pnpm command named in agent docs exists', () => {
   const problems = docPaths().flatMap((path) =>
     auditDocument(path.replace(`${ROOT}/`, ''), readFileSync(path, 'utf8')),
   )
@@ -322,7 +322,7 @@ test('every pnpm command named in agent docs exists', () => {
   )
 })
 
-test('the audit rejects a documented script that does not exist', () => {
+void test('the audit rejects a documented script that does not exist', () => {
   const problems = auditDocument(
     'apps/website/README.md',
     '```sh\npnpm run definitely-missing\n```',
@@ -332,7 +332,7 @@ test('the audit rejects a documented script that does not exist', () => {
   assert.match(problems[0].reason, /definitely-missing/)
 })
 
-test('the audit rejects a documented test file that does not exist', () => {
+void test('the audit rejects a documented test file that does not exist', () => {
   const problems = auditDocument('apps/website/AGENTS.md', '`machines.spec.ts`')
 
   assert.equal(problems.length, 1)
