@@ -143,6 +143,7 @@ watch([
 }, { immediate: true })
 
 const selectedGroup = deepRef<any>(undefined)
+const isEditGroupModalOpen = shallowRef(false)
 const isDeleteGroupModalOpen = shallowRef(false)
 const qc = useQueryClient()
 
@@ -224,12 +225,10 @@ function openGroupChat(group: GroupModel) {
           {{ new Date(record.created * 1000).toLocaleDateString() }}
         </template>
         <template #cell-actions="{ record }">
-          <div flex gap2>
-            <EditGroupModal :group="selectedGroup" @success="refetch">
-              <UiButton @click="() => selectedGroup = record">
-                {{ t('button.edit') }}
-              </UiButton>
-            </EditGroupModal>
+          <UiButtonGroup>
+            <UiButton @click="selectedGroup = record; isEditGroupModalOpen = true">
+              {{ t('button.edit') }}
+            </UiButton>
             <UiDropdown :hide-on-select="false">
               <template #trigger="{ props: triggerProps }">
                 <UiButton v-bind="triggerProps" @click="ensureGroupMembership(record.id)">
@@ -249,14 +248,12 @@ function openGroupChat(group: GroupModel) {
                 </div>
               </template>
             </UiDropdown>
-          </div>
+          </UiButtonGroup>
         </template>
         <template #card-actions="{ record }">
-          <EditGroupModal :group="selectedGroup" @success="refetch">
-            <UiButton size="small" @click="() => selectedGroup = record">
-              {{ t('button.edit') }}
-            </UiButton>
-          </EditGroupModal>
+          <UiButton size="small" @click="selectedGroup = record; isEditGroupModalOpen = true">
+            {{ t('button.edit') }}
+          </UiButton>
           <UiButton v-if="canSendGroupMessage(record)" size="small" @click="openGroupChat(record)">
             {{ t('button.send-message') }}
           </UiButton>
@@ -265,6 +262,7 @@ function openGroupChat(group: GroupModel) {
           </UiButton>
         </template>
       </DataTable>
+      <EditGroupModal v-model:open="isEditGroupModalOpen" :group="selectedGroup" @success="refetch" />
       <UiModal v-model="isDeleteGroupModalOpen" :title="t('delete.modal.title')">
         <p>{{ t('delete.modal.hint') }} {{ t('delete.modal.content') }}</p>
         <template #footer>
