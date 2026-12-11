@@ -5,9 +5,9 @@ import {
   WL_PromiseCallback,
   WL_PttAudioItem,
   WL_PttPackType,
-} from 'main/internal-data'
-import type { WL_AudioMsgData } from 'db/db-data'
-import { WLPlayerType } from 'audio/audio-data'
+} from '../main/internal-data'
+import type { WL_AudioMsgData } from '../database/db-data'
+import { WLPlayerType } from '../audio/audio-data'
 
 interface MainFsmContext {
   loginParam: WL_LoginParam | null

@@ -16,7 +16,7 @@ import {
   tuple,
   uniqueArray,
 } from 'fast-check'
-import { WL_IDbMsgDataType } from 'db/db-data'
+import { WL_IDbMsgDataType } from '../database/db-data'
 import { TextMsgDataParser } from './pb-textmsg-parser'
 
 const RUNS = 200

@@ -5,7 +5,7 @@ import start_record_wav from '../assets/start_record.wav'
 import stop_record_wav from '../assets/stop_record.wav'
 import opus_lib_wasm from '../assets/opuslibs.wasm'
 
-import { createLogger } from 'log/logger'
+import { createLogger } from '../log/logger'
 
 const log = createLogger('CFG')
 

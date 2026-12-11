@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { AES, enc, mode, pad } from 'crypto-js'
 import { Dexie } from 'dexie'
 import Long from 'long'
-import { WL } from 'proto/weilapb'
-import { TextMsgDataParser } from 'proto/pb-textmsg-parser'
-import { uint8Array2HexStr } from 'proto/pb-utils'
+import { WL } from '../proto/weilapb'
+import { TextMsgDataParser } from '../proto/pb-textmsg-parser'
+import { uint8Array2HexStr } from '../proto/pb-utils'
 import { WeilaDB } from './db'
 import {
   WL_IDbMsgDataStatus,

@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
-import { dbEnum } from 'db/db-enum'
-import { WLAudioPlayerEvent, WLAudioRecorderEvent, WLPlayerType } from 'audio/audio-data'
+import { dbEnum } from '../database/db-enum'
+import { WLAudioPlayerEvent, WLAudioRecorderEvent, WLPlayerType } from './audio-data'
 
 interface WorkletRequest {
   event: WLAudioPlayerEvent | WLAudioRecorderEvent

@@ -1,9 +1,9 @@
-import { createLogger } from 'log/logger'
-import { WL_CoreInterface } from 'main/internal-data'
-import { WL } from 'proto/weilapb'
-import { WL_IDbLocationInfo } from 'db/db-data'
-import { WeilaPbLocationWrapper } from 'proto/pb-location-wrapper'
-import { WLBuildMsgRet, WLSessionInfo } from 'proto/pb-wrapper-data'
+import { createLogger } from '../log/logger'
+import { WL_CoreInterface } from './internal-data'
+import { WL } from '../proto/weilapb'
+import { WL_IDbLocationInfo } from '../database/db-data'
+import { WeilaPbLocationWrapper } from '../proto/pb-location-wrapper'
+import { WLBuildMsgRet, WLSessionInfo } from '../proto/pb-wrapper-data'
 import Long from 'long'
 
 const log = createLogger('MOD:location')

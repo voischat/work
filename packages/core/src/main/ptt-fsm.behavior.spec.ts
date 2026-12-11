@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { WLAudio } from 'audio/audio-manager'
-import { WLAudioEvent, WLPlayerType } from 'audio/audio-data'
-import { WL_ConfigID } from 'main/config'
-import { createPttFsm } from 'main/ptt-fsm'
-import { WL_AudioMsgData, WL_IDbMsgDataStatus, WL_IDbMsgDataType } from 'db/db-data'
-import type { WL_PttAudioItem, WL_PttFsmListener, WL_PttPayload } from 'main/internal-data'
-import { WL_PttAudioPlayState } from 'main/external-data'
-import { fsmEvents } from 'fsm/machines'
+import { WLAudio } from '../audio/audio-manager'
+import { WLAudioEvent, WLPlayerType } from '../audio/audio-data'
+import { WL_ConfigID } from './config'
+import { createPttFsm } from './ptt-fsm'
+import { WL_AudioMsgData, WL_IDbMsgDataStatus, WL_IDbMsgDataType } from '../database/db-data'
+import type { WL_PttAudioItem, WL_PttFsmListener, WL_PttPayload } from './internal-data'
+import { WL_PttAudioPlayState } from './external-data'
+import { fsmEvents } from '../fsm/machines'
 
 function makeOpusPayload(): WL_PttPayload {
   return { frameCount: 1, data: new Uint8Array([0x00, 0x03, 0x11, 0x22, 0x33]) }

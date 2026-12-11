@@ -11,8 +11,8 @@ import {
   WL_IDbLocationShared,
   WL_IDbMsgDataType,
   WL_IDbPttData,
-} from 'db/db-data'
-import { isNumber, isString } from 'main/type-guards'
+} from '../database/db-data'
+import { isNumber, isString } from '../main/type-guards'
 
 type SessionMsgDataPayload =
   | string

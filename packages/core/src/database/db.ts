@@ -1,5 +1,5 @@
 import { Dexie } from 'dexie'
-import { WL } from 'proto/weilapb'
+import { WL } from '../proto/weilapb'
 import Long from 'long'
 import {
   WL_IDbAudioData,
@@ -45,14 +45,14 @@ import {
   isIndividualSessionType,
   isServiceSessionType,
 } from './db-data'
-import { isNumber, isRecord, isString } from 'main/type-guards'
+import { isNumber, isRecord, isString } from '../main/type-guards'
 import { dbEnum } from './db-enum'
-import { createLogger } from 'log/logger'
+import { createLogger } from '../log/logger'
 import TinyPinyin from 'tiny-pinyin'
-import { default_group_logo } from 'main/internal-data'
-import { TextMsgDataParser } from 'proto/pb-textmsg-parser'
-import { parseSessionServiceMsg } from 'proto/pb-service-msg-parser'
-import { AsyncTime, calculateOpusDataFrame, getMsgDataIdByCombo, SyncTime } from 'main/utils'
+import { default_group_logo } from '../main/internal-data'
+import { TextMsgDataParser } from '../proto/pb-textmsg-parser'
+import { parseSessionServiceMsg } from '../proto/pb-service-msg-parser'
+import { AsyncTime, calculateOpusDataFrame, getMsgDataIdByCombo, SyncTime } from '../main/utils'
 
 const log = createLogger('DB:core')
 

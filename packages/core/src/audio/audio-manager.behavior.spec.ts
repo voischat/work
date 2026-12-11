@@ -1,14 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { WLConfig } from 'main/config'
+import { WLConfig } from '../main/config'
 import { WLAudio } from './audio-manager'
 import { WLPlayerType } from './audio-data'
-import {
-  FakeAudioContext,
-  FakeAudioWorkletNode,
-  fakeStream,
-  stubAudioGlobals,
-} from 'audio/audio-fakes'
+import { FakeAudioContext, FakeAudioWorkletNode, fakeStream, stubAudioGlobals } from './audio-fakes'
 
 describe('wlaudio worklet message port', () => {
   beforeEach(() => {

@@ -1,11 +1,6 @@
-import {
-  WL_NetworkEvent,
-  WL_NetworkEventID,
-  WL_NetworkState,
-  WL_PbMsgData,
-} from 'main/internal-data'
-import WeilaMsgHeader from 'proto/pb-msg-header'
-import { getWebsocketAddr } from 'main/utils'
+import { WL_NetworkEvent, WL_NetworkEventID, WL_NetworkState, WL_PbMsgData } from './internal-data'
+import WeilaMsgHeader from '../proto/pb-msg-header'
+import { getWebsocketAddr } from './utils'
 
 interface WL_WorkerScope {
   addEventListener(type: 'message', listener: (event: MessageEvent) => void): void

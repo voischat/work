@@ -1,7 +1,7 @@
-import { default_group_logo, WL_CoreInterface } from 'main/internal-data'
-import { WeilaPBGroupWrapper } from 'proto/pb-group-wrapper'
-import { WL } from 'proto/weilapb'
-import { WeilaDB } from 'db/db'
+import { default_group_logo, WL_CoreInterface } from './internal-data'
+import { WeilaPBGroupWrapper } from '../proto/pb-group-wrapper'
+import { WL } from '../proto/weilapb'
+import { WeilaDB } from '../database/db'
 import Long from 'long'
 import {
   WL_IDbGroup,
@@ -14,10 +14,10 @@ import {
   WL_IDbNotification,
   WL_IDbNotificationType,
   WL_IDbUserInfo,
-} from 'db/db-data'
-import { dbEnum } from 'db/db-enum'
+} from '../database/db-data'
+import { dbEnum } from '../database/db-enum'
 
-import { createLogger } from 'log/logger'
+import { createLogger } from '../log/logger'
 import {
   WL_AnswerStatus,
   WL_DataPrepareInd,
@@ -28,9 +28,9 @@ import {
   WL_GroupInviteInfo,
   WL_GroupJoinInfo,
   WL_GroupMemberDeleteInfo,
-} from 'main/external-data'
-import { WLGroupAttributeInfo } from 'proto/pb-wrapper-data'
-import type { WLBuildMsgRet } from 'proto/pb-wrapper-data'
+} from './external-data'
+import { WLGroupAttributeInfo } from '../proto/pb-wrapper-data'
+import type { WLBuildMsgRet } from '../proto/pb-wrapper-data'
 
 const log = createLogger('MOD:group')
 

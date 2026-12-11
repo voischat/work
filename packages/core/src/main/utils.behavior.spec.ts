@@ -9,8 +9,8 @@ import {
   getPbResultCodeMessage,
   packPttPacket,
 } from './utils'
-import { WL_PttPackType } from 'main/internal-data'
-import { WL } from 'proto/weilapb'
+import { WL_PttPackType } from './internal-data'
+import { WL } from '../proto/weilapb'
 
 function buildFrames(): Uint8Array {
   const shortFrame = [0x00, 0x03, 0x11, 0x12, 0x13]

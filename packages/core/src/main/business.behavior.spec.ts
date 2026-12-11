@@ -1,12 +1,12 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Long from 'long'
-import { WL } from 'proto/weilapb'
-import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import { createBusinessModule } from 'main/business'
-import { WeilaDB } from 'db/db'
-import { WL_ServiceStatus } from 'db/db-data'
-import { WL_ExtEventID } from 'main/external-data'
+import { WL } from '../proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
+import { createBusinessModule } from './business'
+import { WeilaDB } from '../database/db'
+import { WL_ServiceStatus } from '../database/db-data'
+import { WL_ExtEventID } from './external-data'
 
 function makeBusinessModule() {
   const rspPbMsg = vi.fn()

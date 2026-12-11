@@ -1,9 +1,9 @@
-import Network from 'main/network.worker'
-import WeilaPbDispatcher from 'main/pb-dispatcher'
-import WeilaNetworkGateway from 'main/network-gateway'
-import { createMainFsmMachine } from 'main/main-fsm-host'
-import { fsmEvents } from 'fsm/machines'
-import type { MainActor } from 'fsm/machines'
+import Network from './network.worker'
+import WeilaPbDispatcher from './pb-dispatcher'
+import WeilaNetworkGateway from './network-gateway'
+import { createMainFsmMachine } from './main-fsm-host'
+import { fsmEvents } from '../fsm/machines'
+import type { MainActor } from '../fsm/machines'
 import { createActor } from 'xstate'
 import Long from 'long'
 
@@ -16,9 +16,9 @@ import {
   WL_PbMsgHandler,
   WL_PbMsgResponse,
   WL_PromiseCallback,
-} from 'main/internal-data'
-import { createMediaMsgContent } from 'main/msg-content'
-import { WLBuildMsgRet } from 'proto/pb-wrapper-data'
+} from './internal-data'
+import { createMediaMsgContent } from './msg-content'
+import { WLBuildMsgRet } from '../proto/pb-wrapper-data'
 import {
   WL_AudioMsgData,
   WL_IDbAudioData,
@@ -55,19 +55,19 @@ import {
   WL_IDbUserInfo,
   isGroupSessionType,
   isIndividualSessionType,
-} from 'db/db-data'
-import { WLConfig } from 'main/config'
-import { dbEnum } from 'db/db-enum'
-import { createLogger } from 'log/logger'
-import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from 'main/utils'
-import { isCallable, isNumber, isRecord, isString } from 'main/type-guards'
-import { createLoginModule } from 'main/login'
-import { createSessionModule } from 'main/session'
-import { createFriendModule } from 'main/friend'
-import { createGroupModule } from 'main/group'
-import { createLocationModule } from 'main/location'
-import { createUserModule } from 'main/user'
-import { WeilaDB } from 'db/db'
+} from '../database/db-data'
+import { WLConfig } from './config'
+import { dbEnum } from '../database/db-enum'
+import { createLogger } from '../log/logger'
+import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from './utils'
+import { isCallable, isNumber, isRecord, isString } from './type-guards'
+import { createLoginModule } from './login'
+import { createSessionModule } from './session'
+import { createFriendModule } from './friend'
+import { createGroupModule } from './group'
+import { createLocationModule } from './location'
+import { createUserModule } from './user'
+import { WeilaDB } from '../database/db'
 import { TinyEmitter } from 'tiny-emitter'
 import {
   WL_AnswerStatus,
@@ -80,10 +80,10 @@ import {
   WL_PttAudioPlayState,
   WL_SubscribeMap,
   WL_SubscribeTopic,
-} from 'main/external-data'
-import { AliOssHelper } from 'main/ali-oss'
-import { TextMsgDataParser } from 'proto/pb-textmsg-parser'
-import { createBusinessModule } from 'main/business'
+} from './external-data'
+import { AliOssHelper } from './ali-oss'
+import { TextMsgDataParser } from '../proto/pb-textmsg-parser'
+import { createBusinessModule } from './business'
 
 const log = createLogger('CORE')
 
@@ -348,7 +348,7 @@ export function createWeilaCore() {
 
   function sendNetworkEvent(eventId: WL_NetworkEventID, eventData: WL_NetworkEventPayload) {
     const netEvent: WL_NetworkEvent = { eventId, eventData }
-    network?.postMessage(netEvent, [])
+    network?.postMessage(netEvent, { transfer: [] })
   }
 
   function onNetworkMessage(event: MessageEvent<WL_NetworkEvent>) {

@@ -14,7 +14,7 @@ Services are factories (`createLoginModule(coreInterface)`, `createSessionModule
 
 `src/fsm/machines.ts` defines the machines. `src/main/main-fsm-host.ts` and `src/main/ptt-fsm.ts` build them with factory functions (`createMainFsmMachine`, `createPttFsm`), not classes. Keep playback and login state in the machine context; do not reintroduce host fields or a pointer back to the host.
 
-Imports inside the package use the path aliases configured in `tsconfig.json` and `rspack.config.mts` (`fsm/`, `log/`, `main/`, `db/`, `proto/`, `audio/`), not relative paths.
+Imports inside the package use relative paths (the path aliases were removed: declaration emit and every consumer resolve them natively).
 
 Worker files use the `.worker.ts` suffix and are imported through `main/network.worker`; the module declaration lives in `src/loader-modules.d.ts`. Worklets use `.worklet.js`; `rspack.worklets.config.mts` builds each as a standalone IIFE and `worklet-inline-loader.ts` embeds it as a Blob URL factory.
 

@@ -1,6 +1,6 @@
-import { WL_CoreInterface } from 'main/internal-data'
-import { WL } from 'proto/weilapb'
-import { createLogger } from 'log/logger'
+import { WL_CoreInterface } from './internal-data'
+import { WL } from '../proto/weilapb'
+import { createLogger } from '../log/logger'
 import {
   WL_IDbService,
   WL_IDbServiceSessionInfo,
@@ -12,11 +12,11 @@ import {
   WL_IDbUserInfo,
   WL_ServiceStatus,
   isServiceSessionType,
-} from 'db/db-data'
-import { dbEnum } from 'db/db-enum'
-import { WeilaPbBusinessWrapper } from 'proto/pb-business-wrapper'
+} from '../database/db-data'
+import { dbEnum } from '../database/db-enum'
+import { WeilaPbBusinessWrapper } from '../proto/pb-business-wrapper'
 import Long from 'long'
-import { WeilaDB } from 'db/db'
+import { WeilaDB } from '../database/db'
 import {
   WL_AnswerStatus,
   WL_CommonAnswerStaffInvite,
@@ -25,7 +25,7 @@ import {
   WL_StaffAnswerSessionInvite,
   WL_StaffInvite,
   WL_StaffSessionInfo,
-} from 'main/external-data'
+} from './external-data'
 
 const log = createLogger('MOD:business')
 

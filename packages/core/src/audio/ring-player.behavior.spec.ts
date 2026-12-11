@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { WL_ConfigID, WLConfig } from 'main/config'
+import { WL_ConfigID, WLConfig } from '../main/config'
 import WeilaRingPlayer from './ring-player'
 
 describe('WeilaRingPlayer', () => {

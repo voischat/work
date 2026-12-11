@@ -1,22 +1,22 @@
 import { fromPromise } from 'xstate'
 import type { AnyEventObject } from 'xstate'
-import { fsmEvents, mainFsm, systemWatchdogActor } from 'fsm/machines'
-import type { MainFsmContext, MainFsmUserEvent } from 'fsm/machines'
-import { createLogger } from 'log/logger'
-import { WL_LoginParam, WL_LoginResult, WL_NetworkEventID } from 'main/internal-data'
-import type { WL_NetworkEventPayload } from 'main/internal-data'
-import type { WL_PromiseCallback } from 'main/internal-data'
+import { fsmEvents, mainFsm, systemWatchdogActor } from '../fsm/machines'
+import type { MainFsmContext, MainFsmUserEvent } from '../fsm/machines'
+import { createLogger } from '../log/logger'
+import { WL_LoginParam, WL_LoginResult, WL_NetworkEventID } from './internal-data'
+import type { WL_NetworkEventPayload } from './internal-data'
+import type { WL_PromiseCallback } from './internal-data'
 import {
   WL_DataPrepareInd,
   WL_DataPrepareState,
   WL_ExtEventID,
   WL_ExtEventPayload,
-} from 'main/external-data'
-import { isServiceSessionType } from 'db/db-data'
-import { WeilaDB } from 'db/db'
-import { isString } from 'main/type-guards'
-import { toError } from 'main/utils'
-import type { WL_IDbSession, WL_IDbUserInfo } from 'db/db-data'
+} from './external-data'
+import { isServiceSessionType } from '../database/db-data'
+import { WeilaDB } from '../database/db'
+import { isString } from './type-guards'
+import { toError } from './utils'
+import type { WL_IDbSession, WL_IDbUserInfo } from '../database/db-data'
 
 const log = createLogger('CORE')
 

@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { WL } from 'proto/weilapb'
-import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import { createSessionModule } from 'main/session'
-import { WeilaDB } from 'db/db'
-import { WL_IDbSessionStatus, type WL_IDbSessionExtra } from 'db/db-data'
+import { WL } from '../proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
+import { createSessionModule } from './session'
+import { WeilaDB } from '../database/db'
+import { WL_IDbSessionStatus, type WL_IDbSessionExtra } from '../database/db-data'
 
 function makeSessionModule() {
   const rspPbMsg = vi.fn()

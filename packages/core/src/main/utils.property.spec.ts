@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WL_PttPackType } from 'main/internal-data'
+import { WL_PttPackType } from './internal-data'
 import {
   calculateAudioDuration,
   calculateOpusDataFrame,

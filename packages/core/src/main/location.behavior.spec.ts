@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { WL } from 'proto/weilapb'
-import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import { createLocationModule } from 'main/location'
+import { WL } from '../proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
+import { createLocationModule } from './location'
 
 function makeLocationModule() {
   const rspPbMsg = vi.fn()

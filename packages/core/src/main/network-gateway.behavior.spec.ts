@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { WL } from 'proto/weilapb'
-import WeilaNetworkGateway from 'main/network-gateway'
-import WeilaPbDispatcher from 'main/pb-dispatcher'
-import { WL_NetworkEventID, WL_NetworkState } from 'main/internal-data'
-import type { WL_PbMsgHandler } from 'main/internal-data'
+import { WL } from '../proto/weilapb'
+import WeilaNetworkGateway from './network-gateway'
+import WeilaPbDispatcher from './pb-dispatcher'
+import { WL_NetworkEventID, WL_NetworkState } from './internal-data'
+import type { WL_PbMsgHandler } from './internal-data'
 
 function makeGateway() {
   const sendToFsm = vi.fn()

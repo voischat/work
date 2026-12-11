@@ -1,8 +1,8 @@
-import { WL_CoreInterface } from 'main/internal-data'
-import { WL } from 'proto/weilapb'
-import { WeilaPbFriendWrapper } from 'proto/pb-friend-wrapper'
+import { WL_CoreInterface } from './internal-data'
+import { WL } from '../proto/weilapb'
+import { WeilaPbFriendWrapper } from '../proto/pb-friend-wrapper'
 import Long from 'long'
-import { WeilaDB } from 'db/db'
+import { WeilaDB } from '../database/db'
 import {
   WL_IDbFriend,
   WL_IDbFriendInfo,
@@ -12,16 +12,16 @@ import {
   WL_IDbSetting,
   WL_IDbSettingID,
   WL_IDbUserInfo,
-} from 'db/db-data'
-import { dbEnum } from 'db/db-enum'
-import { createLogger } from 'log/logger'
-import { isNumber } from 'main/type-guards'
+} from '../database/db-data'
+import { dbEnum } from '../database/db-enum'
+import { createLogger } from '../log/logger'
+import { isNumber } from './type-guards'
 import {
   WL_AnswerStatus,
   WL_ExtEventID,
   WL_FriendAnswerInviteInfo,
   WL_FriendInviteInfo,
-} from 'main/external-data'
+} from './external-data'
 
 const log = createLogger('MOD:friend')
 

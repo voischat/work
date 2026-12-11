@@ -5,10 +5,10 @@ import RecorderWorklet from './recorder.worklet.js'
 
 import { WLAudioEvent, WLAudioPlayerEvent, WLAudioRecorderEvent, WLPlayerType } from './audio-data'
 import CompoUint8Array from './compositor-array'
-import { WL_ConfigID, WLConfig } from 'main/config'
+import { WL_ConfigID, WLConfig } from '../main/config'
 import { TinyEmitter } from 'tiny-emitter'
-import { createLogger } from 'log/logger'
-import type { WL_AudioEventPayload } from 'audio/audio-data'
+import { createLogger } from '../log/logger'
+import type { WL_AudioEventPayload } from './audio-data'
 
 const log = createLogger('AUDIO:core')
 

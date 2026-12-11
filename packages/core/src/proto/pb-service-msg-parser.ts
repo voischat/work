@@ -1,6 +1,6 @@
-import { WL_IDbMsgDataType } from 'db/db-data'
-import type { WL_MsgContent } from 'db/db-data'
-import { isRecord, isString, type JsonValue } from 'main/type-guards'
+import { WL_IDbMsgDataType } from '../database/db-data'
+import type { WL_MsgContent } from '../database/db-data'
+import { isRecord, isString, type JsonValue } from '../main/type-guards'
 
 type ServiceMsgContent = Record<string, JsonValue>
 

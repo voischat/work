@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { assert, asyncProperty, integer, uniqueArray } from 'fast-check'
-import WeilaPbDispatcher from 'main/pb-dispatcher'
-import type { WLBuildMsgRet } from 'proto/pb-wrapper-data'
+import WeilaPbDispatcher from './pb-dispatcher'
+import type { WLBuildMsgRet } from '../proto/pb-wrapper-data'
 
 function buildMsg(seq: number): WLBuildMsgRet {
   return {
