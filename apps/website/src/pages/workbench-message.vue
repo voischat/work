@@ -340,12 +340,8 @@ async function ensureSelectedSession() {
     return
 
   await core.weila_startNewSession(sessionId, sessionType, {
-    sessionName: typeof route.query.sessionName === 'string'
-      ? route.query.sessionName
-      : undefined,
-    sessionAvatar: typeof route.query.sessionAvatar === 'string'
-      ? route.query.sessionAvatar
-      : undefined,
+    ...(typeof route.query.sessionName === 'string' && { sessionName: route.query.sessionName }),
+    ...(typeof route.query.sessionAvatar === 'string' && { sessionAvatar: route.query.sessionAvatar }),
   })
 }
 
@@ -676,9 +672,9 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
 
   try {
     await core.weila_startNewSession(target.sessionId, target.sessionType, {
-      sessionName: target.sessionName,
-      sessionAvatar: target.sessionAvatar,
-      memberCount: target.memberCount,
+      ...(target.sessionName !== undefined && { sessionName: target.sessionName }),
+      ...(target.sessionAvatar !== undefined && { sessionAvatar: target.sessionAvatar }),
+      ...(target.memberCount !== undefined && { memberCount: target.memberCount }),
     })
 
     await forwardMessageContent(forwardingMsg.value, target)
