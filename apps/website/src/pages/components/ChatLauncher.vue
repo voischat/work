@@ -49,9 +49,9 @@ async function handleSelect(payload: {
       payload.sessionId,
       payload.sessionType,
       {
-        sessionName: payload.sessionName,
-        sessionAvatar: payload.sessionAvatar,
-        memberCount: payload.memberCount,
+        ...(payload.sessionName !== undefined && { sessionName: payload.sessionName }),
+        ...(payload.sessionAvatar !== undefined && { sessionAvatar: payload.sessionAvatar }),
+        ...(payload.memberCount !== undefined && { memberCount: payload.memberCount }),
       },
     )
 

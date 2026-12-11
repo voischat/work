@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import type { WeilaCore } from '@vois/weila-sdk-core'
 import type { WL_IDbSession, WL_ExtEventCallback } from '@vois/weila-sdk-core'
 import {
@@ -47,7 +47,7 @@ export function useSessions(
   getCore: () => WeilaCore | null,
   batchResolveProfiles?: BatchSessionProfileResolver,
 ) {
-  const sessions = ref<WL_IDbSession[]>([])
+  const sessions = shallowRef<WL_IDbSession[]>([])
   const loading = ref(false)
   const error = ref<Error | null>(null)
   const invalidSessionKeys = reactive(new Set<string>())
