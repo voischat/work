@@ -1,6 +1,5 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import type { AddressInfo } from 'node:net'
 import { dirname, extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,8 +13,8 @@ const TYPES = {
   '.wav': 'audio/wav',
 } satisfies Record<string, string>
 
-function isTcpAddress(address: string | AddressInfo | null): address is AddressInfo {
-  return typeof address === 'object' && address !== null
+function isTcpAddress(address: unknown): address is { port: number; address: string } {
+  return typeof address === 'object' && address !== null && 'port' in address
 }
 
 export interface SmokeServer {

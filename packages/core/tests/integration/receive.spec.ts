@@ -1,67 +1,44 @@
-import { expect, integrationEnv, test } from './fixtures'
-import { CoreSession } from './harness'
+import { integrationEnv, test } from './fixtures'
+import { CHROMIUM_CAPABILITIES, pickSession } from './harness'
+import { openPeerBrowserSession } from './peer-browser'
+import { scenarioExpect } from './expect-bridge'
+import type { Scenario, ScenarioCapability, ScenarioContext } from './scenarios/types'
+import { receiveScenarios } from './scenarios/cross-account'
 
 test.skip(
-  !integrationEnv?.peer,
-  'Set WEILA_TEST_PEER_ACCOUNT and WEILA_TEST_PEER_PASSWORD in tests/integration/.env.integration.',
+  !integrationEnv,
+  'Set WEILA_TEST_ACCOUNT, WEILA_TEST_PASSWORD, WEILA_TEST_APP_ID, and WEILA_TEST_APP_KEY in tests/integration/.env.integration.',
 )
 
-const INDIVIDUAL_SESSION_TYPE = 17
-const AUDIO_MESSAGE_TYPE = 1
-const NEW_MESSAGE_EVENT = 5
+const openPeer = () => openPeerBrowserSession(integrationEnv!, integrationEnv!.peer!)
 
-test('receives a text and an audio message from another account', async ({ core }) => {
-  const peer = await CoreSession.open(integrationEnv!, integrationEnv!.peer)
+test.describe('cross-account receive', () => {
+  for (const scenario of receiveScenarios(openPeer)) {
+    runScenario(scenario, async ({ core }) => {
+      const target = pickSession(await core.sessions(), integrationEnv!)
 
-  try {
-    await peer.login()
-    await peer.waitForReady()
-
-    const senderId = String(core.loginSummary!.userId)
-    const peerId = String(peer.loginSummary!.userId)
-
-    await core.startSession(peerId, INDIVIDUAL_SESSION_TYPE, {
-      sessionName: 'sdk-int-peer',
-      sessionAvatar: '',
-      memberCount: 2,
+      return { session: core, env: integrationEnv!, target, expect: scenarioExpect }
     })
-
-    const text = `[sdk-int] recv ${Date.now()}`
-    await expect(core.sendText(peerId, INDIVIDUAL_SESSION_TYPE, text)).resolves.toBe(true)
-
-    await expect
-      .poll(
-        async () => {
-          const messages = await peer.latestMessages(senderId, INDIVIDUAL_SESSION_TYPE)
-
-          return messages.some((message) => message.textData === text)
-        },
-        { timeout: 20_000 },
-      )
-      .toBe(true)
-
-    const events = await peer.events()
-    expect(events.some((event) => event.eventId === NEW_MESSAGE_EVENT)).toBe(true)
-
-    const startedAt = Math.floor(Date.now() / 1000)
-    await expect(core.sendAudio(peerId, INDIVIDUAL_SESSION_TYPE, 4, 160)).resolves.toBe(true)
-
-    await expect
-      .poll(
-        async () => {
-          const messages = await peer.latestMessages(senderId, INDIVIDUAL_SESSION_TYPE)
-
-          return messages.some(
-            (message) =>
-              message.msgType === AUDIO_MESSAGE_TYPE &&
-              message.audioUrl.length > 0 &&
-              message.created >= startedAt - 5,
-          )
-        },
-        { timeout: 20_000 },
-      )
-      .toBe(true)
-  } finally {
-    await peer.close()
   }
 })
+
+function runScenario(
+  scenario: Scenario,
+  ctx: (fixtures: { core: CoreSession }) => Promise<ScenarioContext>,
+): void {
+  const unmet = scenario.requires.filter(
+    (capability: ScenarioCapability) => !CHROMIUM_CAPABILITIES[capability],
+  )
+
+  if (unmet.length > 0) {
+    const reason = scenario.skipReason ?? `unmet capabilities:${unmet.join(',')}`
+
+    test.skip(`${scenario.name} [skipped: ${reason}]`, () => {}, { timeout: scenario.timeoutMs })
+
+    return
+  }
+
+  test(scenario.name, { timeout: scenario.timeoutMs }, async ({ core }) => {
+    await scenario.run(await ctx({ core }))
+  })
+}

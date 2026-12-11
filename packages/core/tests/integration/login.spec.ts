@@ -1,30 +1,41 @@
-import { expect, integrationEnv, test } from './fixtures'
+import { integrationEnv, test } from './fixtures'
+import { CHROMIUM_CAPABILITIES, pickSession } from './harness'
+import { scenarioExpect } from './expect-bridge'
+import { loginScenarios } from './scenarios/login'
+import type { Scenario, ScenarioCapability, ScenarioContext } from './scenarios/types'
 
 test.skip(
   !integrationEnv,
   'Set WEILA_TEST_ACCOUNT, WEILA_TEST_PASSWORD, WEILA_TEST_APP_ID, and WEILA_TEST_APP_KEY in tests/integration/.env.integration.',
 )
 
-test('logs in and syncs the account sessions', async ({ core }) => {
-  const summary = core.loginSummary
+test.describe('login and data sync', () => {
+  for (const scenario of loginScenarios) {
+    runScenario(scenario, async ({ core }) => {
+      const target = pickSession(await core.sessions(), integrationEnv!)
 
-  expect(summary).toBeDefined()
-  expect(summary!.userId).toBeGreaterThan(0)
-  expect(summary!.userName).toEqual(expect.any(String))
-  expect(summary!.tokenLength).toBeGreaterThan(0)
-
-  const sessions = await core.sessions()
-
-  expect(sessions.length).toBeGreaterThan(0)
-
-  for (const session of sessions) {
-    expect(session.sessionId.length).toBeGreaterThan(0)
-    expect(Number.isInteger(session.sessionType)).toBe(true)
+      return { session: core, env: integrationEnv!, target, expect: scenarioExpect }
+    })
   }
 })
 
-test('emits the data prepare success event', async ({ core }) => {
-  const events = await core.events()
+function runScenario(
+  scenario: Scenario,
+  ctx: (fixtures: { core: CoreSession }) => Promise<ScenarioContext>,
+): void {
+  const unmet = scenario.requires.filter(
+    (capability: ScenarioCapability) => !CHROMIUM_CAPABILITIES[capability],
+  )
 
-  expect(events.some((event) => event.eventId === 0 && event.text.includes('"state":2'))).toBe(true)
-})
+  if (unmet.length > 0) {
+    const reason = scenario.skipReason ?? `unmet capabilities:${unmet.join(',')}`
+
+    test.skip(`${scenario.name} [skipped: ${reason}]`, () => {}, { timeout: scenario.timeoutMs })
+
+    return
+  }
+
+  test(scenario.name, { timeout: scenario.timeoutMs }, async ({ core }) => {
+    await scenario.run(await ctx({ core }))
+  })
+}
