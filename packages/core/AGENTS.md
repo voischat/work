@@ -6,7 +6,7 @@
 
 `TESTING.md` is the contract. Core adds `docs/bug-property-map.md` (every historical fix mapped to its invariant and test) and `docs/invariants.md` (what is proven, tested or refuted). Property tests live beside the module as `*.property.spec.ts` and use fast-check's named exports; add one when a bug fix can be stated as a general rule. Behavior tests are `*.behavior.spec.ts`, functional tests `*.functional.spec.ts`, with fakes only at system boundaries.
 
-The built bundle is smoke-tested in Chromium with Playwright (`pnpm test:dist`). The real-backend suite under `tests/integration` runs with `pnpm test:integration` and skips when `.env.integration` is absent. `pnpm run mutation` runs Stryker over the audio and proto helpers; add a test before adding a branch to those files.
+The built bundle is smoke-tested in Chromium with Playwright (`pnpm test:dist`). The real-backend suites run with `pnpm test:integration` (Chromium, `tests/integration`) and headless (`tests/headless/integration`, run inside `pnpm test`), both skipping when `.env.integration` is absent. Both execute the shared scenario registry `tests/integration/scenarios/` through environment-aware runners; capabilities (`crossAccount`, `realMic`, `audioSystem`) decide which scenarios each tier runs. The headless tier composes the real core in plain Node with audio fakes and a worker-thread peer; `packages/cli` drives the same core from the shell. `pnpm run mutation` runs Stryker over the audio and proto helpers; add a test before adding a branch to those files.
 
 ## Structure
 

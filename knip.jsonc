@@ -9,10 +9,10 @@
   "ignoreBinaries": ["op"],
   "workspaces": {
     ".": {
-      // tsdown and vue-tsc are resolved by packages/core/scripts/typecheck-parity.ts.
+      // vue-tsc is resolved by packages/core/scripts/typecheck-parity.ts.
       // tsrs is oxlint's type-aware backend, resolved at runtime rather than imported.
       // scripts/arco-usage.ts resolves vue through apps/website for compiler-sfc.
-      "ignoreDependencies": ["tsdown", "tsrs", "vue-tsc", "vue"],
+      "ignoreDependencies": ["tsrs", "vue-tsc", "vue"],
       "entry": [
         // consumed by `pnpm run up` (taze)
         "taze.config.ts",
@@ -46,7 +46,12 @@
     "packages/core": {
       // Manual script: copies dist/assets into the consuming app's public/
       // (documented in packages/core/AGENTS.md, used by UniApp integrations)
-      "entry": ["scripts/post-copy.ts", "scripts/*.spec.ts"],
+      "entry": [
+        "scripts/post-copy.ts",
+        "scripts/*.spec.ts",
+        "vitest.stryker.config.mts",
+        "tests/headless/integration/peer.worker.ts",
+      ],
       // weilapb.js is generated protocol code; its default export is unused.
       "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.
@@ -76,7 +81,5 @@
   "ignore": [
     // tsnapi commits public-API snapshots under __snapshots__/tsnapi/
     "**/__snapshots__/**",
-    // Generated build output, gitignored but present on disk after builds
-    "**/dist/**",
   ],
 }

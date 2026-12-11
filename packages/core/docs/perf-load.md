@@ -26,6 +26,21 @@ The harness serves `dist` over HTTP with gzip, drives Chromium through Playwrigh
 
 Tradeoff: direct ESM use without a bundler now needs an import map entry for `ali-oss`. Every in-repo and published consumer goes through Vite or another bundler, which resolves the dependency from `node_modules` and splits it on its own.
 
+## Node headless migration (2026-12-11)
+
+After the Node portability changes (fetch-based `loadResource`, the inline
+`Network` class, byte-based WAV validation), `pnpm -C packages/core run
+bench:load` measured:
+
+| Metric                 | Baseline (this file) | This branch | Delta |
+| ---------------------- | -------------------- | ----------- | ----- |
+| Load, median of 5 runs | 2,338 ms             | 2,344.8 ms  | +0.3% |
+| Transfer               | 398 KB               | 401.1 KB    | +0.8% |
+| Decoded                | 4,134 KB             | 4,146.6 KB  | +0.3% |
+
+The deltas sit inside the run-to-run noise; the changes touch the init path
+(`weila_init`), which the dynamic-import benchmark does not time. No regression.
+
 ## Why the number is what it is
 
 At 1.6 Mbps, 398 KB takes about 1.99 s to transfer, and 585 KB takes about 2.93 s. Transfer is about 85% of the measured load in both runs, so the limiter is bandwidth, not parse or execute time. The measured saving (1.11 s) is slightly larger than the bandwidth arithmetic predicts (0.94 s), which is consistent with also parsing and executing 712 KB fewer bytes under 4x CPU throttling.

@@ -35,8 +35,16 @@ systems. The Playwright suites are the functional tier:
 
 - `packages/core/tests/dist-smoke.spec.ts` runs on every gate against the built
   bundle.
-- `packages/core/tests/integration/*.spec.ts` runs a real account against the
-  real backend and skips when `tests/integration/.env.integration` is absent.
+- `packages/core/tests/integration/*.spec.ts` and
+  `packages/core/tests/headless/integration/*.spec.ts` run the SAME scenario
+  registry (`tests/integration/scenarios/`) against the real backend through two
+  environment-aware runners: the Chromium runner drives the built bundle in a
+  page, the headless runner composes the real core in plain Node (native
+  WebSocket and fetch, fake-indexeddb, audio fakes) with the peer account in a
+  `worker_thread`. Each scenario declares its capability requirements
+  (`crossAccount`, `realMic`, `audioSystem`); runners skip scenarios their
+  environment cannot satisfy and print the reason. Both tiers skip when
+  `tests/integration/.env.integration` is absent.
 
 A Vitest file may be functional when it composes real modules across a boundary,
 for example the gateway, dispatcher and session module handling one encoded

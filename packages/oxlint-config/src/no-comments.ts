@@ -1,4 +1,5 @@
 const LEGAL = /(?:copyright|license|spdx|all rights reserved)/i
+const SHEBANG = /^(?:!|\/usr\/bin\/env\b)/
 const DIRECTIVE = /^(?:eslint|oxlint)-(?:disable|enable)(?:-(?:next-)?line)?\b/
 const TYPESCRIPT_DIRECTIVE = /^@ts-(?:expect-error|ignore|nocheck|check)\b/
 const REFERENCE = /^\/\s*<reference\b/
@@ -22,8 +23,9 @@ interface SourceCodeLike {
 }
 
 function isAllowedComment(comment: CommentLike, index: number): boolean {
-  const body = comment.value.trim()
-  if (index === 0 && LEGAL.test(body)) return true
+  const body = comment.value.replace(/^[\s*]+/, '').trim()
+
+  if (index === 0 && (LEGAL.test(body) || SHEBANG.test(body))) return true
   return (
     DIRECTIVE.test(body) ||
     TYPESCRIPT_DIRECTIVE.test(body) ||
