@@ -122,6 +122,7 @@ catalog:
   axios: ^1.21.1
   browser-image-compression: ^2.0.2
   bumpp: ^12.3.0
+  cac: ^7.1.1
   changelogithub: ^15.0.5
   cropperjs: ^1.6.2
   cross-env: ^10.1.0

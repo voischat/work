@@ -1,0 +1,23 @@
+{
+  "name": "@vois/weila-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "微喇 SDK core 测试 CLI：在 Node 里直接驱动 createWeilaCore",
+  "bin": {
+    "weila": "src/cli.ts"
+  },
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsrs --noEmit --fast"
+  },
+  "dependencies": {
+    "@vois/weila-sdk-core": "workspace:*",
+    "cac": "catalog:",
+    "fake-indexeddb": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsrs": "catalog:native",
+    "typescript": "catalog:native"
+  }
+}
