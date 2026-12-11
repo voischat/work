@@ -233,9 +233,15 @@ branch is split).
   (`coreAudio`, the recorded-burst scenario) are recorded here: real-mic
   recording needs a solo browser login and is a manual scenario until a runner
   provides the `realMic` capability.
-- Fix uncovered while converging: the Playwright harness's `close()` sent an
+- Fixes uncovered while converging: the Playwright harness's `close()` sent an
   explicit logout, which hit whatever session owned the account afterward and
-  killed newer workers' cores. Removed; the browser close drops the socket.
+  killed newer workers' cores (removed; the browser close drops the socket).
+  The complete declarations surfaced three latent type breakages in the
+  website (`WL_IDbSessionExtra` optional-undefined props at two call sites)
+  and a vue-tsc instantiation blowup in `useSessions` (shallowRef). The
+  typecheck-parity assertion that tsdown resolve TypeScript 6 was dropped:
+  tsdown is a first-class core tool running the core's TypeScript 7, with
+  `api:snapshot` pinning the declarations it emits.
 
 ## Unproven
 
