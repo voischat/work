@@ -9,6 +9,7 @@ import {
   WL_IDbMsgDataStatus,
   WL_IDbMsgDataType,
   WL_IDbSessionStatus,
+  WL_IDbSessionType,
 } from '@vois/weila-sdk-core'
 import { effectScope, nextTick } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -18,7 +19,7 @@ function makeSession(): WL_IDbSession {
   return {
     combo_id_type: '1_1',
     sessionId: '1',
-    sessionType: 1,
+    sessionType: WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE,
     sessionName: 'tester',
     sessionAvatar: '',
     readMsgId: 0,
