@@ -27,7 +27,7 @@ export function uint8Array2HexStr(arrayBuffer: Uint8Array): string {
 
 export function getStringFromBase64(base64Str: string): string {
   try {
-    return decodeURIComponent(escape(window.atob(base64Str)))
+    return decodeURIComponent(escape(atob(base64Str)))
   } catch {
     return ''
   }
