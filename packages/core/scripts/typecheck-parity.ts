@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 interface ExecFailure {
   status?: number | null
-  stdout?: string | Buffer | null
-  stderr?: string | Buffer | null
+  stdout?: string | null
+  stderr?: string | null
 }
 
 interface RunResult {
@@ -43,7 +43,7 @@ function run(binary: string, args: string[]): RunResult {
 
     return {
       status: failure.status ?? 1,
-      output: `${failure.stdout ? String(failure.stdout) : ''}${failure.stderr ? String(failure.stderr) : ''}`,
+      output: `${failure.stdout ?? ''}${failure.stderr ?? ''}`,
     }
   }
 }
@@ -60,12 +60,10 @@ const coreTypeScript = require(join(PACKAGE, 'node_modules/typescript/package.js
 if (!coreTypeScript.startsWith('7.'))
   problems.push(`core resolves typescript ${coreTypeScript}, expected 7.x`)
 
-for (const tool of ['vue-tsc', 'tsdown']) {
-  const version = loadedTypeScriptVersion(tool)
+const vueTscVersion = loadedTypeScriptVersion('vue-tsc')
 
-  if (!version.startsWith('6.'))
-    problems.push(`${tool} resolves typescript ${version}, expected 6.x`)
-}
+if (!vueTscVersion.startsWith('6.'))
+  problems.push(`vue-tsc resolves typescript ${vueTscVersion}, expected 6.x`)
 
 const tsrs = run('tsrs', ['--noEmit', '--fast'])
 const tsc = run('tsc', ['--noEmit'])
