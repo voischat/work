@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { stubAudioGlobals } from 'audio/audio-fakes'
-import { WL_ConfigID, setConfigData } from 'main/config'
-import { createWeilaCore } from 'main/core'
+import { stubAudioGlobals } from '../../src/audio/audio-fakes'
+import { WL_ConfigID, setConfigData } from '../../src/main/config'
+import { createWeilaCore } from '../../src/main/core'
 
 stubAudioGlobals()
 
