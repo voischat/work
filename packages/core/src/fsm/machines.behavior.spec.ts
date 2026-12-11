@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createActor, fromCallback, fromPromise } from 'xstate'
 import type { Actor, AnyEventObject } from 'xstate'
 import { fsmEvents, mainFsm, pttFsm } from './machines'
-import type { WL_LoginParam, WL_PromiseCallback, WL_PttAudioItem } from 'main/internal-data'
-import { WL_IDbMsgDataStatus, WL_IDbMsgDataType } from 'db/db-data'
-import { WLPlayerType } from 'audio/audio-data'
+import type { WL_LoginParam, WL_PromiseCallback, WL_PttAudioItem } from '../main/internal-data'
+import { WL_IDbMsgDataStatus, WL_IDbMsgDataType } from '../database/db-data'
+import { WLPlayerType } from '../audio/audio-data'
 
 const MAIN_HANDLER_NAMES = [
   'onResourceLoadFail',

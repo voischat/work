@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
 import { createActor } from 'xstate'
-import { fsmEvents } from 'fsm/machines'
-import { WL_NetworkEventID, type WL_LoginParam } from 'main/internal-data'
-import { WL_ExtEventID } from 'main/external-data'
-import type { WL_IDbUserInfo } from 'db/db-data'
+import { fsmEvents } from '../fsm/machines'
+import { WL_NetworkEventID, type WL_LoginParam } from './internal-data'
+import { WL_ExtEventID } from './external-data'
+import type { WL_IDbUserInfo } from '../database/db-data'
 
 function testUserInfo(): WL_IDbUserInfo {
   return {
@@ -20,7 +20,7 @@ function testUserInfo(): WL_IDbUserInfo {
   }
 }
 
-import { createMainFsmMachine } from 'main/main-fsm-host'
+import { createMainFsmMachine } from './main-fsm-host'
 
 function makeDeps() {
   const deps = {

@@ -1,6 +1,6 @@
 import { AES, enc, mode, pad } from 'crypto-js'
 import { describe, expect, it } from 'vitest'
-import { WL_IDbMsgDataType } from 'db/db-data'
+import { WL_IDbMsgDataType } from '../database/db-data'
 import { TextMsgDataParser } from './pb-textmsg-parser'
 import { uint8Array2HexStr } from './pb-utils'
 

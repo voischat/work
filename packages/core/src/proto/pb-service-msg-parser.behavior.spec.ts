@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { WL_IDbMsgDataType } from 'db/db-data'
-import { parseSessionServiceMsg } from 'proto/pb-service-msg-parser'
+import { WL_IDbMsgDataType } from '../database/db-data'
+import { parseSessionServiceMsg } from './pb-service-msg-parser'
 
 const CAPTURED_IMAGE_SERVICE_DATA =
   '{"service_type":"image","content":{"url":"http://weilacache.oss-cn-shenzhen.aliyuncs.com/media/cg/80001922/20261125/1875437_142130_1.jpg"}}'

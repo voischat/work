@@ -33,16 +33,7 @@ const workletAsBlobUrl = {
 
 export const baseConfig: ViteUserConfig = {
   plugins: [workletAsBlobUrl, wasmAsAssetUrl],
-  resolve: {
-    alias: {
-      audio: path.resolve(root, 'src/audio'),
-      db: path.resolve(root, 'src/database'),
-      fsm: path.resolve(root, 'src/fsm'),
-      log: path.resolve(root, 'src/log'),
-      main: path.resolve(root, 'src/main'),
-      proto: path.resolve(root, 'src/proto'),
-    },
-  },
+
   assetsInclude: ['**/*.wasm'],
 }
 

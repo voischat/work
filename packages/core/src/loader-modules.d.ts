@@ -17,10 +17,3 @@ declare module '*.wasm' {
   export default url
 }
 
-// worker-rspack-loader turns a .worker.ts module into a Worker factory whose
-// default export is a `new () => Worker` constructor. The alias below matches
-// the import in main/core.ts.
-declare module 'main/network.worker' {
-  const NetworkWorker: new () => Worker
-  export default NetworkWorker
-}

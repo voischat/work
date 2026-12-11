@@ -71,14 +71,6 @@ export default {
   },
   resolve: {
     extensions: ['.ts', '...'],
-    alias: {
-      audio: path.resolve(SRC, 'audio'),
-      db: path.resolve(SRC, 'database'),
-      fsm: path.resolve(SRC, 'fsm'),
-      log: path.resolve(SRC, 'log'),
-      main: path.resolve(SRC, 'main'),
-      proto: path.resolve(SRC, 'proto'),
-    },
   },
   externals: { 'ali-oss': 'ali-oss' },
   externalsType: 'import',

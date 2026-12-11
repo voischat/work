@@ -1,13 +1,13 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Long from 'long'
-import { WL } from 'proto/weilapb'
-import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import { createGroupModule } from 'main/group'
-import { WeilaDB } from 'db/db'
-import { WL_IDbNotificationType } from 'db/db-data'
-import { WL_AnswerStatus, WL_ExtEventID } from 'main/external-data'
-import { setLogLevel } from 'log/logger'
+import { WL } from '../proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
+import { createGroupModule } from './group'
+import { WeilaDB } from '../database/db'
+import { WL_IDbNotificationType } from '../database/db-data'
+import { WL_AnswerStatus, WL_ExtEventID } from './external-data'
+import { setLogLevel } from '../log/logger'
 
 function makeGroupModule() {
   const rspPbMsg = vi.fn()

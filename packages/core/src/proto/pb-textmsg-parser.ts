@@ -11,9 +11,9 @@ import {
   uint8Array2HexStr,
   uint8Array2Utf8Str,
 } from './pb-utils'
-import { WL_IDbFileData, WL_IDbLocationShared, WL_IDbMsgDataType } from 'db/db-data'
-import type { WL_MsgContent } from 'db/db-data'
-import { createMediaMsgContent } from 'main/msg-content'
+import { WL_IDbFileData, WL_IDbLocationShared, WL_IDbMsgDataType } from '../database/db-data'
+import type { WL_MsgContent } from '../database/db-data'
+import { createMediaMsgContent } from '../main/msg-content'
 
 interface ParsedTextMsgData {
   msgType: WL_IDbMsgDataType

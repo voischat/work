@@ -1,10 +1,10 @@
-import { default_user_logo, WL_CoreInterface } from 'main/internal-data'
-import { WL } from 'proto/weilapb'
-import { WeilaPbUserWrapper } from 'proto/pb-user-wrapper'
+import { default_user_logo, WL_CoreInterface } from './internal-data'
+import { WL } from '../proto/weilapb'
+import { WeilaPbUserWrapper } from '../proto/pb-user-wrapper'
 import Long from 'long'
-import { createLogger } from 'log/logger'
+import { createLogger } from '../log/logger'
 import TinyPinyin from 'tiny-pinyin'
-import { WL_IDbUserInfo } from 'db/db-data'
+import { WL_IDbUserInfo } from '../database/db-data'
 
 const log = createLogger('MOD:user')
 

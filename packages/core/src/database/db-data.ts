@@ -1,12 +1,12 @@
-import { WL } from 'proto/weilapb'
+import { WL } from '../proto/weilapb'
 import type {
   WL_FriendAnswerInviteInfo,
   WL_FriendInviteInfo,
   WL_GroupAnswerJoinInfo,
   WL_GroupInviteInfo,
   WL_GroupJoinInfo,
-} from 'main/external-data'
-import { isRecord, isString, type JsonValue } from 'main/type-guards'
+} from '../main/external-data'
+import { isRecord, isString, type JsonValue } from '../main/type-guards'
 import { dbEnum } from './db-enum'
 
 enum WL_IDbSettingID {

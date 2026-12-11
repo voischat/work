@@ -1,4 +1,4 @@
-import { fsmEvents, pttFsm } from 'fsm/machines'
+import { fsmEvents, pttFsm } from '../fsm/machines'
 import type {
   PttFsmContext,
   PttFsmEvent,
@@ -6,13 +6,8 @@ import type {
   PttTalkBurst,
   StartPlaybackFamily,
   StartPlaybackInput,
-} from 'fsm/machines'
-import {
-  WL_PttAudioItem,
-  WL_PttFsmListener,
-  WL_PttPackType,
-  WL_PttPayload,
-} from 'main/internal-data'
+} from '../fsm/machines'
+import { WL_PttAudioItem, WL_PttFsmListener, WL_PttPackType, WL_PttPayload } from './internal-data'
 import {
   WL_AudioMsgData,
   WL_IDbAudioData,
@@ -20,25 +15,25 @@ import {
   WL_IDbMsgDataStatus,
   WL_IDbMsgDataType,
   WL_PttMsgData,
-} from 'db/db-data'
-import { WeilaDB } from 'db/db'
-import { createLogger } from 'log/logger'
-import { toError } from 'main/utils'
+} from '../database/db-data'
+import { WeilaDB } from '../database/db'
+import { createLogger } from '../log/logger'
+import { toError } from './utils'
 import { createActor, fromCallback, fromPromise } from 'xstate'
 import type { StateValue } from 'xstate'
-import { WLAudio } from 'audio/audio-manager'
-import { WLAudioEvent, WLPlayerType } from 'audio/audio-data'
-import type { WL_AudioEventPayload } from 'audio/audio-data'
-import WeilaRingPlayer from 'audio/ring-player'
-import { WL_ConfigID } from 'main/config'
+import { WLAudio } from '../audio/audio-manager'
+import { WLAudioEvent, WLPlayerType } from '../audio/audio-data'
+import type { WL_AudioEventPayload } from '../audio/audio-data'
+import WeilaRingPlayer from '../audio/ring-player'
+import { WL_ConfigID } from './config'
 import {
   calculateOpusDataFrame,
   decompositionAudioData,
   fetchWithTimeout,
   getOpusDataListFromPttData,
   packPttPacket,
-} from 'main/utils'
-import { WL_PttAudioPlaySource, WL_PttAudioPlayState, WL_PttPlayIndData } from 'main/external-data'
+} from './utils'
+import { WL_PttAudioPlaySource, WL_PttAudioPlayState, WL_PttPlayIndData } from './external-data'
 
 const log = createLogger('FSM')
 

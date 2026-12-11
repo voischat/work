@@ -1,9 +1,9 @@
-import { createLogger } from 'log/logger'
-import { getPbResultCodeMessage } from 'main/utils'
-import { dbEnum } from 'db/db-enum'
-import { WL } from 'proto/weilapb'
-import type { WLBuildMsgRet } from 'proto/pb-wrapper-data'
-import { WL_PbMsgData, WL_PbMsgResponse } from 'main/internal-data'
+import { createLogger } from '../log/logger'
+import { getPbResultCodeMessage } from './utils'
+import { dbEnum } from '../database/db-enum'
+import { WL } from '../proto/weilapb'
+import type { WLBuildMsgRet } from '../proto/pb-wrapper-data'
+import { WL_PbMsgData, WL_PbMsgResponse } from './internal-data'
 
 const log = createLogger('CORE')
 

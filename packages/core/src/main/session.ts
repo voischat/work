@@ -27,9 +27,9 @@ import {
   isLocationShared,
   isPttData,
   isServiceSessionType,
-} from 'db/db-data'
-import { isNumber, isString } from 'main/type-guards'
-import { dbEnum } from 'db/db-enum'
+} from '../database/db-data'
+import { isNumber, isString } from './type-guards'
+import { dbEnum } from '../database/db-enum'
 import {
   default_group_logo,
   WL_CoreInterface,
@@ -37,15 +37,15 @@ import {
   WL_PttPacket,
   WL_PttPackType,
   WL_PttPayload,
-} from 'main/internal-data'
-import { WL } from 'proto/weilapb'
+} from './internal-data'
+import { WL } from '../proto/weilapb'
 import Long from 'long'
-import { WeilaPBSessionWrapper } from 'proto/pb-session-wrapper'
-import { WeilaDB } from 'db/db'
-import { WLBuildMsgRet } from 'proto/pb-wrapper-data'
-import { createLogger } from 'log/logger'
-import { createPttFsm, getPttSeq, nextPttSeq } from 'main/ptt-fsm'
-import { isRecord, type JsonValue } from 'main/type-guards'
+import { WeilaPBSessionWrapper } from '../proto/pb-session-wrapper'
+import { WeilaDB } from '../database/db'
+import { WLBuildMsgRet } from '../proto/pb-wrapper-data'
+import { createLogger } from '../log/logger'
+import { createPttFsm, getPttSeq, nextPttSeq } from './ptt-fsm'
+import { isRecord, type JsonValue } from './type-guards'
 import {
   decompositionAudioData,
   fetchAudioDataFromUrl,
@@ -53,14 +53,14 @@ import {
   getAppKeyAndId,
   getMsgDataIdByCombo,
   getOpusDataFrameCount,
-} from 'main/utils'
+} from './utils'
 import md5 from 'crypto-js/md5.js'
 import {
   WL_ExtEventID,
   WL_PttPlayIndData,
   WL_PttRecordInd,
   WL_PttRecordState,
-} from 'main/external-data'
+} from './external-data'
 
 const log = createLogger('MOD:session')
 

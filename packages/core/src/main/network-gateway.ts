@@ -1,14 +1,14 @@
-import { WL } from 'proto/weilapb'
-import { fsmEvents } from 'fsm/machines'
-import type { MainFsmUserEvent } from 'fsm/machines'
-import type WeilaPbDispatcher from 'main/pb-dispatcher'
+import { WL } from '../proto/weilapb'
+import { fsmEvents } from '../fsm/machines'
+import type { MainFsmUserEvent } from '../fsm/machines'
+import type WeilaPbDispatcher from './pb-dispatcher'
 import {
   WL_NetworkEvent,
   WL_NetworkEventID,
   WL_NetworkState,
   WL_PbMsgData,
   WL_PbMsgHandler,
-} from 'main/internal-data'
+} from './internal-data'
 
 interface WorkerPbMsgData {
   header: WL_PbMsgData['header']

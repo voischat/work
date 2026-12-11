@@ -1,11 +1,11 @@
-import { WL } from 'proto/weilapb'
-import { createLogger } from 'log/logger'
-import { WL_PttPayload } from 'main/internal-data'
-import { WL_IDbAudioData, WL_IDbMsgData } from 'db/db-data'
-import { WL_PttPackType } from 'main/internal-data'
-import type { WL_PttPacket } from 'main/internal-data'
-import { dbEnum } from 'db/db-enum'
-import { isString } from 'main/type-guards'
+import { WL } from '../proto/weilapb'
+import { createLogger } from '../log/logger'
+import { WL_PttPayload } from './internal-data'
+import { WL_IDbAudioData, WL_IDbMsgData } from '../database/db-data'
+import { WL_PttPackType } from './internal-data'
+import type { WL_PttPacket } from './internal-data'
+import { dbEnum } from '../database/db-enum'
+import { isString } from './type-guards'
 
 const log = createLogger('UTIL')
 const OPUS_FRAME_DURATION_SEC = 0.02

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { WL } from 'proto/weilapb'
-import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import { createUserModule } from 'main/user'
+import { WL } from '../proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
+import { createUserModule } from './user'
 
 function makeUserModule() {
   const rspPbMsg = vi.fn()

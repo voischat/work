@@ -1,14 +1,14 @@
-import { WeilaDB } from 'db/db'
-import { fetchWithTimeout, toError } from 'main/utils'
+import { WeilaDB } from '../database/db'
+import { fetchWithTimeout, toError } from './utils'
 import type OSS from 'ali-oss'
-import { createLogger } from 'log/logger'
-import { isNumber, isRecord, isString } from 'main/type-guards'
+import { createLogger } from '../log/logger'
+import { isNumber, isRecord, isString } from './type-guards'
 import {
   WL_IDbSettingID,
   isGroupSessionType,
   isIndividualSessionType,
   isServiceSessionType,
-} from 'db/db-data'
+} from '../database/db-data'
 
 const log = createLogger('ALI-OSS')
 

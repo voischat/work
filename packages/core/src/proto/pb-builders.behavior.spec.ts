@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import Long from 'long'
-import { WL } from 'proto/weilapb'
+import { WL } from './weilapb'
 import {
   WLBuildMsgRet,
   WLChangeFriendInfo,
@@ -10,17 +10,22 @@ import {
   WLLocationControl,
   WLLocationInfo,
   WLSessionInfo,
-} from 'proto/pb-wrapper-data'
-import { WL_IDbFileData, WL_IDbLocationShared, WL_IDbMsgDataType, WL_IDbPttData } from 'db/db-data'
-import { uint8Array2HexStr } from 'proto/pb-utils'
-import WeilaMsgHeader from 'proto/pb-msg-header'
-import { WeilaPbFriendWrapper } from 'proto/pb-friend-wrapper'
-import { WeilaPbBusinessWrapper } from 'proto/pb-business-wrapper'
-import { WeilaPBGroupWrapper } from 'proto/pb-group-wrapper'
-import { WeilaPbLocationWrapper } from 'proto/pb-location-wrapper'
-import { WeilaPBLoginWrapper } from 'proto/pb-login-wrapper'
-import { WeilaPBSessionWrapper } from 'proto/pb-session-wrapper'
-import { WeilaPbUserWrapper } from 'proto/pb-user-wrapper'
+} from './pb-wrapper-data'
+import {
+  WL_IDbFileData,
+  WL_IDbLocationShared,
+  WL_IDbMsgDataType,
+  WL_IDbPttData,
+} from '../database/db-data'
+import { uint8Array2HexStr } from './pb-utils'
+import WeilaMsgHeader from './pb-msg-header'
+import { WeilaPbFriendWrapper } from './pb-friend-wrapper'
+import { WeilaPbBusinessWrapper } from './pb-business-wrapper'
+import { WeilaPBGroupWrapper } from './pb-group-wrapper'
+import { WeilaPbLocationWrapper } from './pb-location-wrapper'
+import { WeilaPBLoginWrapper } from './pb-login-wrapper'
+import { WeilaPBSessionWrapper } from './pb-session-wrapper'
+import { WeilaPbUserWrapper } from './pb-user-wrapper'
 
 const L = (n: number) => Long.fromNumber(n)
 

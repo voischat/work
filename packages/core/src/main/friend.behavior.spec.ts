@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { WL } from 'proto/weilapb'
-import { WL_CoreInterface, WL_PbMsgHandler } from 'main/internal-data'
-import { createFriendModule } from 'main/friend'
-import { WeilaDB } from 'db/db'
-import { WL_IDbSettingID } from 'db/db-data'
+import { WL } from '../proto/weilapb'
+import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
+import { createFriendModule } from './friend'
+import { WeilaDB } from '../database/db'
+import { WL_IDbSettingID } from '../database/db-data'
 
 function makeFriendModule(send: WL_CoreInterface['sendPbMsg'] = vi.fn()) {
   const rspPbMsg = vi.fn()

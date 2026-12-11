@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Long from 'long'
-import { WL_IDbMsgDataType } from 'db/db-data'
+import { WL_IDbMsgDataType } from '../database/db-data'
 import { WL } from './weilapb'
 import { WeilaPBGroupWrapper } from './pb-group-wrapper'
 import { WeilaPBLoginWrapper } from './pb-login-wrapper'

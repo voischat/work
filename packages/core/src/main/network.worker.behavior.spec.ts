@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { WL_NetworkEvent, WL_NetworkEventID } from 'main/internal-data'
-import WeilaMsgHeader from 'proto/pb-msg-header'
+import { WL_NetworkEvent, WL_NetworkEventID } from './internal-data'
+import WeilaMsgHeader from '../proto/pb-msg-header'
 
 class FakeWebSocket {
   static CONNECTING = 0
@@ -56,7 +56,7 @@ function postToWorker(netEvent: WL_NetworkEvent): void {
 }
 
 async function importWorker(): Promise<void> {
-  await import('main/network.worker')
+  await import('./network.worker')
 }
 
 async function settle(): Promise<void> {

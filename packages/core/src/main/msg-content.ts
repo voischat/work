@@ -1,5 +1,5 @@
-import { WL_IDbMsgDataType } from 'db/db-data'
-import type { WL_IDbFileData, WL_MediaMsgType, WL_MsgContent } from 'db/db-data'
+import { WL_IDbMsgDataType } from '../database/db-data'
+import type { WL_IDbFileData, WL_MediaMsgType, WL_MsgContent } from '../database/db-data'
 
 const MEDIA_MSG_CONTENT_BUILDERS: Record<
   WL_MediaMsgType,

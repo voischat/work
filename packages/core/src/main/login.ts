@@ -1,7 +1,7 @@
-import { WL_CoreInterface } from 'main/internal-data'
-import { WeilaPBLoginWrapper } from 'proto/pb-login-wrapper'
-import { WL } from 'proto/weilapb'
-import { WeilaDB } from 'db/db'
+import { WL_CoreInterface } from './internal-data'
+import { WeilaPBLoginWrapper } from '../proto/pb-login-wrapper'
+import { WL } from '../proto/weilapb'
+import { WeilaDB } from '../database/db'
 import {
   WL_IDbExtension,
   WL_IDbExtensionInfo,
@@ -10,18 +10,13 @@ import {
   WL_IDbSetting,
   WL_IDbSettingID,
   WL_IDbUserInfo,
-} from 'db/db-data'
-import { dbEnum } from 'db/db-enum'
+} from '../database/db-data'
+import { dbEnum } from '../database/db-enum'
 import Long from 'long'
-import { createLogger } from 'log/logger'
-import { getAppKeyAndId } from 'main/utils'
-import { isNumber } from 'main/type-guards'
-import {
-  WL_AnswerStatus,
-  WL_ExtEventID,
-  WL_KickoutInfo,
-  WL_bindAnswerInfo,
-} from 'main/external-data'
+import { createLogger } from '../log/logger'
+import { getAppKeyAndId } from './utils'
+import { isNumber } from './type-guards'
+import { WL_AnswerStatus, WL_ExtEventID, WL_KickoutInfo, WL_bindAnswerInfo } from './external-data'
 
 const log = createLogger('MOD:login')
 

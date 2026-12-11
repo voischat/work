@@ -1,16 +1,16 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { array, assert, asyncProperty, constantFrom, integer, tuple, uniqueArray } from 'fast-check'
-import { WL } from 'proto/weilapb'
-import type { WL_CoreInterface } from 'main/internal-data'
-import { createSessionModule } from 'main/session'
-import { WeilaDB } from 'db/db'
+import { WL } from '../proto/weilapb'
+import type { WL_CoreInterface } from './internal-data'
+import { createSessionModule } from './session'
+import { WeilaDB } from '../database/db'
 import {
   WL_IDbMsgDataStatus,
   WL_IDbMsgDataType,
   type WL_IDbMsgData,
   type WL_IDbSession,
-} from 'db/db-data'
+} from '../database/db-data'
 
 const LOGIN_USER_ID = 7
 const SESSION_ID = '9001'
