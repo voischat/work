@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readIntegrationEnv } from '../../integration/env'
-import { stubAudioGlobals, stubRingDocument } from 'audio/audio-fakes'
+import { stubAudioGlobals, stubRingDocument } from '../../../src/audio/audio-fakes'
 import { NodeCoreSession, ensureSession } from './harness'
 import { audioPrefetchScenarios } from '../../integration/scenarios/audio'
 import type { Scenario } from '../../integration/scenarios/types'

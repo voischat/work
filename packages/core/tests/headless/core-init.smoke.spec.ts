@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { WL_ConfigID, setConfigData } from 'main/config'
-import { createWeilaCore } from 'main/core'
-import type { WL_InitOptions } from 'main/core'
+import { WL_ConfigID, setConfigData } from '../../src/main/config'
+import { createWeilaCore } from '../../src/main/core'
+import type { WL_InitOptions } from '../../src/main/core'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
