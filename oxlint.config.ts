@@ -116,7 +116,13 @@ export default defineConfig({
     {
       files: ['packages/core/tests/**'],
       rules: {
-        'no-underscore-dangle': ['warn', { allow: ['__sdk', '__ready'] }],
+        'no-underscore-dangle': ['warn', { allow: ['__sdk', '__ready', '__forwardWeilaEvent'] }],
+      },
+    },
+    {
+      files: ['packages/core/tests/integration/fixtures.ts'],
+      rules: {
+        'no-empty-pattern': 'off',
       },
     },
     {
@@ -161,6 +167,22 @@ export default defineConfig({
         'typescript/await-thenable': 'warn',
         'typescript/unbound-method': 'warn',
         'typescript/no-base-to-string': 'warn',
+      },
+    },
+    {
+      files: [
+        'packages/core/tests/headless/integration/peer.worker.ts',
+        'packages/core/tests/headless/integration/peer.ts',
+      ],
+      rules: {
+        'unicorn/require-post-message-target-origin': 'off',
+        'anti-slop/no-unknown-parameters': 'off',
+      },
+    },
+    {
+      files: ['packages/core/tests/**'],
+      rules: {
+        'anti-slop/no-unknown-parameters': 'off',
       },
     },
   ],
