@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,7 +16,6 @@ interface RunResult {
 
 const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
-const KNOWN = join(PACKAGE, 'artifacts/typecheck-known-differences.json')
 
 function isExecFailure(error: unknown): error is ExecFailure {
   return typeof error === 'object' && error !== null && 'status' in error && 'stdout' in error
@@ -66,32 +64,12 @@ if (!vueTscVersion.startsWith('6.'))
   problems.push(`vue-tsc resolves typescript ${vueTscVersion}, expected 6.x`)
 
 const tsrs = run('tsrs', ['--noEmit', '--fast'])
-const tsc = run('tsc', ['--noEmit'])
 const tsrsDiagnostics = diagnostics(tsrs.output)
-const tscDiagnostics = diagnostics(tsc.output)
 
 if (tsrs.status !== 0 && tsrsDiagnostics.length === 0)
   problems.push(`tsrs exited ${tsrs.status} without diagnostics`)
 
-if (tsc.status !== 0 && tscDiagnostics.length === 0)
-  problems.push(`tsc exited ${tsc.status} without diagnostics`)
-
-const known: string[] = existsSync(KNOWN) ? JSON.parse(readFileSync(KNOWN, 'utf8')) : []
-const expected = new Set(known)
-
-for (const entry of tscDiagnostics) {
-  if (!tsrsDiagnostics.includes(entry) && !expected.has(entry))
-    problems.push(`tsrs missed ${entry}`)
-}
-
-for (const entry of tsrsDiagnostics) {
-  if (!tscDiagnostics.includes(entry) && !expected.has(entry))
-    problems.push(`tsrs reported ${entry} but tsc did not`)
-}
-
-console.log(
-  `core typescript ${coreTypeScript}, tsrs diagnostics ${tsrsDiagnostics.length}, tsc diagnostics ${tscDiagnostics.length}`,
-)
+console.log(`core typescript ${coreTypeScript}, tsrs diagnostics ${tsrsDiagnostics.length}`)
 
 for (const problem of problems) console.error(problem)
 

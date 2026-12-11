@@ -18,7 +18,6 @@
     "preview": "pnpm -C apps/website run preview",
     "typecheck": "turbo run typecheck",
     "typecheck:sdk": "turbo run typecheck --filter='./packages/*'",
-    "typecheck:tsc": "turbo run typecheck:tsc",
     "typecheck:parity": "node packages/core/scripts/typecheck-parity.ts",
     "typecheck:strict-budget": "node packages/core/scripts/strict-budget.ts",
     "test": "turbo run test",

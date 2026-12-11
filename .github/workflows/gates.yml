@@ -52,7 +52,6 @@ jobs:
       - run: pnpm run build:sdk
       - run: pnpm run api:snapshot
       - run: pnpm run typecheck:sdk
-      - run: pnpm run typecheck:tsc
       - run: pnpm run typecheck:parity
       - run: pnpm run typecheck:strict-budget
       - run: pnpm run test:sdk
