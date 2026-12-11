@@ -1,3 +1,4 @@
+import { waitFor } from '../adapter'
 import type { Scenario } from './types'
 
 export const sessionScenarios: Scenario[] = [
@@ -43,13 +44,12 @@ export const sessionScenarios: Scenario[] = [
         session.setSessionMsgRead(target.sessionId, target.sessionType, lastMsgId),
       ).resolves.toBe(true)
 
-      for (let attempt = 0; attempt < 20; attempt++) {
-        const after = await session.getSessionFromDb(target.sessionId, target.sessionType)
-
-        if (after?.readMsgId === lastMsgId) break
-
-        await new Promise((resolve) => setTimeout(resolve, 500))
-      }
+      await waitFor(
+        async () =>
+          (await session.getSessionFromDb(target.sessionId, target.sessionType))?.readMsgId ===
+          lastMsgId,
+        { timeoutMs: 15_000, what: 'the read marker to reach the last message' },
+      )
 
       await expect(session.getSessionFromDb(target.sessionId, target.sessionType)).resolves.toEqual(
         expect.objectContaining({ readMsgId: lastMsgId }),

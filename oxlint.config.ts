@@ -183,6 +183,8 @@ export default defineConfig({
       files: ['packages/core/tests/**'],
       rules: {
         'anti-slop/no-unknown-parameters': 'off',
+        'typescript/no-unsafe-enum-comparison': 'off',
+        'typescript/no-unsafe-enum-assignment': 'off',
       },
     },
   ],
