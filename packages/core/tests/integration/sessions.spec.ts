@@ -1,49 +1,41 @@
-import { expect, integrationEnv, test } from './fixtures'
-import { pickSession } from './harness'
+import { integrationEnv, test } from './fixtures'
+import { CHROMIUM_CAPABILITIES, pickSession } from './harness'
+import { scenarioExpect } from './expect-bridge'
+import type { Scenario, ScenarioCapability, ScenarioContext } from './scenarios/types'
+import { sessionScenarios } from './scenarios/sessions'
 
 test.skip(
   !integrationEnv,
   'Set WEILA_TEST_ACCOUNT, WEILA_TEST_PASSWORD, WEILA_TEST_APP_ID, and WEILA_TEST_APP_KEY in tests/integration/.env.integration.',
 )
 
-test('updates a session setting and restores it', async ({ core }) => {
-  const session = pickSession(await core.sessions(), integrationEnv!)
-  const original = await core.getSessionSetting(session.sessionId, session.sessionType)
-  const next = { mute: !original?.mute, tts: !original?.tts }
+test.describe('session settings, read state and active session', () => {
+  for (const scenario of sessionScenarios) {
+    runScenario(scenario, async ({ core }) => {
+      const target = pickSession(await core.sessions(), integrationEnv!)
 
-  await expect(
-    core.updateSessionSetting(session.sessionId, session.sessionType, next),
-  ).resolves.toBe(true)
+      return { session: core, env: integrationEnv!, target, expect: scenarioExpect }
+    })
+  }
+})
 
-  await expect
-    .poll(() => core.getSessionSetting(session.sessionId, session.sessionType))
-    .toEqual(next)
+function runScenario(
+  scenario: Scenario,
+  ctx: (fixtures: { core: CoreSession }) => Promise<ScenarioContext>,
+): void {
+  const unmet = scenario.requires.filter(
+    (capability: ScenarioCapability) => !CHROMIUM_CAPABILITIES[capability],
+  )
 
-  await core.updateSessionSetting(session.sessionId, session.sessionType, {
-    mute: original?.mute ?? false,
-    tts: original?.tts ?? true,
+  if (unmet.length > 0) {
+    const reason = scenario.skipReason ?? `unmet capabilities:${unmet.join(',')}`
+
+    test.skip(`${scenario.name} [skipped: ${reason}]`, () => {}, { timeout: scenario.timeoutMs })
+
+    return
+  }
+
+  test(scenario.name, { timeout: scenario.timeoutMs }, async ({ core }) => {
+    await scenario.run(await ctx({ core }))
   })
-})
-
-test('marks a session read up to its last message', async ({ core }) => {
-  const session = pickSession(await core.sessions(), integrationEnv!)
-  const before = await core.getSessionFromDb(session.sessionId, session.sessionType)
-  const lastMsgId = before?.lastMsgId ?? 0
-
-  await expect(
-    core.setSessionMsgRead(session.sessionId, session.sessionType, lastMsgId),
-  ).resolves.toBe(true)
-
-  await expect
-    .poll(
-      async () => (await core.getSessionFromDb(session.sessionId, session.sessionType))?.readMsgId,
-    )
-    .toBe(lastMsgId)
-})
-
-test('sets and clears the active session', async ({ core }) => {
-  const session = pickSession(await core.sessions(), integrationEnv!)
-
-  await expect(core.setActiveSession(session.sessionId, session.sessionType)).resolves.toBe(true)
-  await core.clearActiveSession()
-})
+}

@@ -1,42 +1,31 @@
-import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from '@playwright/test'
 import { chromium } from '@playwright/test'
 import { startServer } from '../server.ts'
+import type { AccountCredentials, IntegrationEnv } from './env'
+import type { AccountSummary, Capabilities, IntegrationSession } from './adapter'
 
-const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const ENV_FILE = join(PACKAGE, 'tests/integration/.env.integration')
+function isEventPayload(value: unknown): value is WL_ExtEventPayload {
+  return (
+    typeof value === 'object' ||
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    value === null
+  )
+}
+
+export const CHROMIUM_CAPABILITIES: Capabilities = {
+  crossAccount: true,
+  realMic: true,
+  audioSystem: false,
+}
+
+export { readIntegrationEnv, type AccountCredentials, type IntegrationEnv } from './env'
 
 export interface SessionExtra {
   sessionName?: string
   sessionAvatar?: string
   memberCount?: number
-}
-
-export interface AccountCredentials {
-  account: string
-  password: string
-  countryCode: string
-}
-
-export interface IntegrationEnv {
-  account: string
-  password: string
-  countryCode: string
-  appId: string
-  appKey: string
-  webSock: string
-  md5: boolean
-  sessionId?: string
-  sessionType?: number
-  peer?: AccountCredentials
-}
-
-export interface LoginSummary {
-  userId: number
-  userName: string
-  tokenLength: number
 }
 
 interface SessionTarget {
@@ -54,51 +43,18 @@ interface StoredMessage {
   created: number
 }
 
-function loadEnvFile(): void {
-  if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
-}
-
-export function readIntegrationEnv(): IntegrationEnv | null {
-  loadEnvFile()
-  const account = process.env.WEILA_TEST_ACCOUNT
-  const password = process.env.WEILA_TEST_PASSWORD
-  const appId = process.env.WEILA_TEST_APP_ID
-  const appKey = process.env.WEILA_TEST_APP_KEY
-
-  if (!account || !password || !appId || !appKey) return null
-
-  const peerAccount = process.env.WEILA_TEST_PEER_ACCOUNT
-  const peerPassword = process.env.WEILA_TEST_PEER_PASSWORD
-
-  return {
-    account,
-    password,
-    countryCode: process.env.WEILA_TEST_COUNTRY_CODE ?? '0',
-    appId,
-    appKey,
-    webSock: process.env.WEILA_TEST_WSS ?? 'wss://api.voischat.cn/voischat/bridge',
-    md5: process.env.WEILA_TEST_MD5 === 'true',
-    sessionId: process.env.WEILA_TEST_SESSION_ID,
-    sessionType: process.env.WEILA_TEST_SESSION_TYPE
-      ? Number(process.env.WEILA_TEST_SESSION_TYPE)
-      : undefined,
-    peer:
-      peerAccount && peerPassword
-        ? {
-            account: peerAccount,
-            password: peerPassword,
-            countryCode: process.env.WEILA_TEST_PEER_COUNTRY_CODE ?? '0',
-          }
-        : undefined,
-  }
-}
-
 export interface CoreSessionOptions {
   launchArgs?: string[]
 }
 
-export class CoreSession {
-  loginSummary?: LoginSummary
+export class CoreSession implements IntegrationSession {
+  private readonly eventListeners: Array<(eventId: number, eventData: unknown) => void>
+  private readonly eventSnapshot: Array<{ eventId: number; text: string }>
+  private sessionsSnapshot: SessionTarget[] = []
+
+  readonly capabilities = CHROMIUM_CAPABILITIES
+
+  loginSummary?: AccountSummary
 
   private constructor(
     private readonly server: { url: string; close: () => Promise<void> },
@@ -106,7 +62,31 @@ export class CoreSession {
     readonly page: Page,
     readonly env: IntegrationEnv,
     readonly credentials: AccountCredentials,
-  ) {}
+    eventSnapshot: Array<{ eventId: number; text: string }>,
+    eventListeners: Array<(eventId: number, eventData: unknown) => void>,
+  ) {
+    this.eventSnapshot = eventSnapshot
+    this.eventListeners = eventListeners
+  }
+
+  sessions(): SessionTarget[] {
+    return this.sessionsSnapshot
+  }
+
+  async waitForSessions(timeout = 20_000): Promise<void> {
+    await this.page.waitForFunction(
+      () => window.weilaCore.weila_getSessions().length > 0,
+      undefined,
+      { timeout },
+    )
+    this.sessionsSnapshot = await this.page.evaluate(() =>
+      window.weilaCore.weila_getSessions().map((session: any) => ({
+        sessionId: String(session.sessionId),
+        sessionType: Number(session.sessionType),
+        sessionName: String(session.sessionName ?? ''),
+      })),
+    )
+  }
 
   static async open(
     env: IntegrationEnv,
@@ -116,6 +96,29 @@ export class CoreSession {
     const server = await startServer()
     const browser = await chromium.launch({ args: options.launchArgs })
     const page = await browser.newPage()
+    const eventSnapshot: Array<{ eventId: number; text: string }> = []
+    const eventListeners: Array<(eventId: number, eventData: unknown) => void> = []
+    page.on('console', (message) => {
+      if (process.env.WEILA_DEBUG_CONSOLE)
+        console.log(
+          `[page ${Date.now() % 100000} ${message.type()}] ${message.text().slice(0, 300)}`,
+        )
+    })
+    await page.exposeFunction('__forwardWeilaEvent', (eventId: number, dataText: string) => {
+      let eventData: WL_ExtEventPayload = null
+
+      try {
+        const parsed: unknown = JSON.parse(dataText)
+
+        if (isEventPayload(parsed)) eventData = parsed
+      } catch {
+        eventData = null
+      }
+
+      eventSnapshot.push({ eventId, text: dataText.slice(0, 1000) })
+
+      for (const listener of eventListeners) listener(eventId, eventData)
+    })
     await page.goto(server.url)
     await page.waitForFunction(() => window['__ready'] === true)
 
@@ -129,13 +132,24 @@ export class CoreSession {
         password: env.password,
         countryCode: env.countryCode,
       },
+      eventSnapshot,
+      eventListeners,
     )
   }
 
-  async login(): Promise<LoginSummary> {
+  async login(): Promise<AccountSummary> {
+    console.log(
+      '[harness] CoreSession.login() called, loginSummary was:',
+      JSON.stringify(this.loginSummary),
+      'page:',
+      this.page.url().slice(0, 60),
+      new Error('stack').stack?.split('\n').slice(2, 5).join(' | '),
+    )
+
     const summary = await this.page.evaluate(
       async (env) => {
         const sdk = window['__sdk']
+        sdk.setLogLevel('debug')
         window.weilaEvents = []
         const core = sdk.createWeilaCore()
         window.weilaCore = core
@@ -152,6 +166,17 @@ export class CoreSession {
         })
 
         await core.weila_init({ appId: env.appId, appKey: env.appKey, webSock: env.webSock })
+        core.weila_onEvent((eventId, eventData) => {
+          let text = ''
+
+          try {
+            text = JSON.stringify(eventData)
+          } catch {
+            text = 'null'
+          }
+
+          window.__forwardWeilaEvent(eventId, text)
+        })
 
         const user = await core.weila_login(
           env.credentials.account,
@@ -176,20 +201,6 @@ export class CoreSession {
     return summary
   }
 
-  async waitForSessions(timeout = 20_000): Promise<void> {
-    await this.page.waitForFunction(
-      () => {
-        try {
-          return window.weilaCore.weila_getSessions().length > 0
-        } catch {
-          return false
-        }
-      },
-      undefined,
-      { timeout },
-    )
-  }
-
   async waitForReady(timeout = 30_000): Promise<void> {
     await this.page.waitForFunction(
       () =>
@@ -199,16 +210,6 @@ export class CoreSession {
         ),
       undefined,
       { timeout },
-    )
-  }
-
-  async sessions(): Promise<SessionTarget[]> {
-    return this.page.evaluate(() =>
-      window.weilaCore.weila_getSessions().map((session: any) => ({
-        sessionId: String(session.sessionId),
-        sessionType: Number(session.sessionType),
-        sessionName: String(session.sessionName ?? ''),
-      })),
     )
   }
 
@@ -396,6 +397,26 @@ export class CoreSession {
     return this.page.evaluate(() => window.weilaCore.weila_audioInit())
   }
 
+  async sendPttByData(sessionId: string, sessionType: number, size = 400): Promise<boolean> {
+    return this.page.evaluate(
+      (args) =>
+        window.weilaCore.weila_sendPTTByAudioData(
+          args.sessionId,
+          args.sessionType,
+          new Uint8Array(args.size).fill(9),
+        ),
+      { sessionId, sessionType, size },
+    )
+  }
+
+  async playSingle(msgData: Parameters<IntegrationSession['playSingle']>[0]): Promise<boolean> {
+    return this.page.evaluate((data) => window.weilaCore.weila_playSingle(data), msgData)
+  }
+
+  onEvent(listener: (eventId: number, eventData: unknown) => void): void {
+    this.eventListeners.push(listener)
+  }
+
   async canCaptureAudio(): Promise<boolean> {
     return this.page.evaluate(async () => {
       try {
@@ -432,26 +453,12 @@ export class CoreSession {
     )
   }
 
-  async events(): Promise<Array<{ eventId: number; text: string }>> {
-    return this.page.evaluate(() => window.weilaEvents.slice(-50))
+  events(): Array<{ eventId: number; text: string }> {
+    return [...this.eventSnapshot]
   }
 
   async close(): Promise<void> {
-    if (this.loginSummary) {
-      await this.page.evaluate(() => window.weilaCore?.weila_logout()).catch(() => {})
-      await this.page
-        .waitForFunction(
-          () =>
-            window.weilaCore.weila_get_token().then(
-              () => false,
-              () => true,
-            ),
-          undefined,
-          { timeout: 5000 },
-        )
-        .catch(() => {})
-    }
-
+    // SAFETY: no logout request here, because it would hit whatever session owns the account now; the browser close drops the socket instead.
     await this.browser.close()
     await this.server.close()
   }
