@@ -21,28 +21,24 @@ const configItemInfo = [
   {
     id: WL_ConfigID.WL_RES_RING_START_PLAY_ID,
     url: start_play_wav,
-    dataType: 'data_url',
     version: 1,
   },
   {
     id: WL_ConfigID.WL_RES_RING_STOP_PLAY_ID,
     url: stop_play_wav,
-    dataType: 'data_url',
     version: 1,
   },
   {
     id: WL_ConfigID.WL_RES_RING_START_RECORD_ID,
     url: start_record_wav,
-    dataType: 'data_url',
     version: 1,
   },
   {
     id: WL_ConfigID.WL_RES_RING_STOP_RECORD_ID,
     url: stop_record_wav,
-    dataType: 'data_url',
     version: 1,
   },
-  { id: WL_ConfigID.WL_RES_DATA_OPUS_WASM_ID, url: opus_lib_wasm, dataType: 'buffer', version: 1 },
+  { id: WL_ConfigID.WL_RES_DATA_OPUS_WASM_ID, url: opus_lib_wasm, version: 1 },
 ]
 
 interface IConfigData {
@@ -87,14 +83,23 @@ function validateWasmData(data: ArrayBuffer, url: string): void {
   }
 }
 
-async function validateAudioBlob(blob: Blob, url: string): Promise<void> {
-  const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer())
+function validateWavBytes(bytes: Uint8Array, url: string): void {
   const isRiff = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
   const isWave = bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45
 
   if (!isRiff || !isWave) {
     throw new Error(`获取音频资源失败:${url} 返回的不是 WAV 文件`)
   }
+}
+
+function bytesToDataUrl(bytes: Uint8Array): string {
+  const chunks: string[] = []
+
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)))
+  }
+
+  return `data:audio/wav;base64,${btoa(chunks.join(''))}`
 }
 
 function setConfigData(params: SetConfigDataParam[]) {
@@ -123,7 +128,6 @@ const WLConfig = {
       }
 
       let dbItem: IConfigItem | undefined
-      let responseData: Blob | ArrayBuffer | string | null
 
       dbItem = await db.configTable.get(item.id)
 
@@ -137,44 +141,20 @@ const WLConfig = {
         dbItem = { id: item.id, data: configDataItem }
       }
 
-      if (item.dataType === 'data_url') {
-        responseData = await this.fetchUrl(item.url, 'blob')
+      const responseData = await this.fetchUrl(item.url)
 
-        const resourceBlob = responseData
-
-        if (!(resourceBlob instanceof Blob)) {
-          throw new Error('获取资源配置失败:' + item.url)
-        }
-
-        await validateAudioBlob(resourceBlob, item.url)
-
-        dbItem = await new Promise<IConfigItem>((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onloadend = () => {
-            configDataItem.resource_url =
-              reader.result instanceof ArrayBuffer ? null : reader.result
-            const dbDataItem: IConfigItem = { id: item.id, data: configDataItem }
-            resolve(dbDataItem)
-          }
-
-          reader.addEventListener('error', () => {
-            reject('reading blog error')
-          })
-          reader.readAsDataURL(resourceBlob)
-        })
-      } else if (item.dataType === 'buffer') {
-        responseData = await this.fetchUrl(item.url, 'arraybuffer')
-
-        if (!(responseData instanceof ArrayBuffer)) {
-          throw new Error('获取资源配置失败:' + item.url)
-        }
-
-        if (item.id === WL_ConfigID.WL_RES_DATA_OPUS_WASM_ID)
-          validateWasmData(responseData, item.url)
+      if (item.id === WL_ConfigID.WL_RES_DATA_OPUS_WASM_ID) {
+        validateWasmData(responseData, item.url)
         configDataItem.resource_data = new Uint8Array(responseData)
-        dbItem.id = item.id
-        dbItem.data = configDataItem
+      } else {
+        const bytes = new Uint8Array(responseData)
+
+        validateWavBytes(bytes, item.url)
+        configDataItem.resource_url = bytesToDataUrl(bytes)
       }
+
+      dbItem.id = item.id
+      dbItem.data = configDataItem
 
       await db.configTable.bulkPut([dbItem], undefined, { allKeys: true })
     }
@@ -182,36 +162,15 @@ const WLConfig = {
     return true
   },
 
-  fetchUrl(
-    url: string,
-    dataType: XMLHttpRequestResponseType,
-  ): Promise<Blob | ArrayBuffer | string | null> {
-    return new Promise<Blob | ArrayBuffer | string | null>((resolve, reject) => {
-      log.info('获取URL:' + url + ' 的数据')
-      const xhr = new XMLHttpRequest()
-      xhr.responseType = dataType
-      xhr.open('GET', url)
-      xhr.onloadend = () => {
-        log.info('获取数据结束:', xhr.readyState)
+  async fetchUrl(url: string): Promise<ArrayBuffer> {
+    const response = await fetch(url)
+    log.info('获取URL:%s 的数据 HTTP:%d', url, response.status)
 
-        if (xhr.readyState === XMLHttpRequest.DONE) {
-          if (xhr.status < 200 || xhr.status >= 300) {
-            reject(new Error(`获取资源失败:${url} HTTP ${xhr.status}`))
+    if (!response.ok) {
+      throw new Error(`获取资源失败:${url} HTTP ${response.status}`)
+    }
 
-            return
-          }
-
-          resolve(xhr.response)
-        } else {
-          reject(new Error('获取资源失败:' + xhr.statusText))
-        }
-      }
-
-      xhr.addEventListener('error', () => {
-        reject('获取资源异常:' + xhr.statusText)
-      })
-      xhr.send(null)
-    })
+    return response.arrayBuffer()
   },
 
   async getConfigData(id: WL_ConfigID): Promise<IConfigData | undefined> {

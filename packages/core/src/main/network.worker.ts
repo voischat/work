@@ -12,7 +12,11 @@ interface WL_WorkerScope {
   postMessage(message: WL_NetworkEvent, options?: StructuredSerializeOptions): void
 }
 
-function getWorkerScope(): WL_WorkerScope {
+function getWorkerScope(): WL_WorkerScope | undefined {
+  if (typeof self === 'undefined') {
+    return undefined
+  }
+
   return {
     addEventListener: (type, listener) => self.addEventListener(type, listener),
     postMessage: (message, options) => self.postMessage(message, options),
@@ -24,7 +28,8 @@ function isWebsockAddr(value: unknown): value is string {
 }
 
 class Network {
-  private readonly ctx = getWorkerScope()
+  private readonly ctx?: WL_WorkerScope
+  private readonly mainSide = new EventTarget()
   private readonly maxRecvBufSize = 1024 * 1024
   private socket?: WebSocket
   private recvBuffer: Uint8Array
@@ -33,7 +38,8 @@ class Network {
   private sendingPbMsgList: Uint8Array<ArrayBuffer>[]
   private webSockAddr?: string
 
-  constructor() {
+  constructor(ctx?: WL_WorkerScope) {
+    this.ctx = ctx ?? getWorkerScope()
     this.recvBuffer = new Uint8Array(this.maxRecvBufSize)
     this.currentRecv = 0
     this.isConnected = false
@@ -41,7 +47,34 @@ class Network {
   }
 
   public start() {
+    if (!this.ctx) {
+      return
+    }
+
     this.ctx.addEventListener('message', this.onMessage.bind(this))
+  }
+
+  public addEventListener(
+    type: 'message',
+    listener: (event: MessageEvent<WL_NetworkEvent>) => void,
+  ): void {
+    // SAFETY: the inline facade only ever dispatches WL_NetworkEvent payloads on this target.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    this.mainSide.addEventListener(type, listener as EventListener)
+  }
+
+  public postMessage(message: WL_NetworkEvent, _options?: StructuredSerializeOptions): void {
+    this.onMessage(new MessageEvent('message', { data: message }))
+  }
+
+  private postToMain(netEvent: WL_NetworkEvent): void {
+    if (this.ctx) {
+      this.ctx.postMessage(netEvent, { transfer: [] })
+
+      return
+    }
+
+    this.mainSide.dispatchEvent(new MessageEvent('message', { data: netEvent }))
   }
 
   private onSocketOpen(_event: Event): void {
@@ -62,7 +95,7 @@ class Network {
         eventData,
       }
 
-      this.ctx.postMessage(netEvent, { transfer: [] })
+      this.postToMain(netEvent)
     }
   }
 
@@ -106,7 +139,7 @@ class Network {
               eventData: wlMsgData,
             }
 
-            this.ctx.postMessage(netEvent, { transfer: [] })
+            this.postToMain(netEvent)
           } else {
             break
           }
@@ -126,7 +159,7 @@ class Network {
     }
 
     this.isConnected = false
-    this.ctx.postMessage(netEvent, { transfer: [] })
+    this.postToMain(netEvent)
   }
 
   private disconnect(code: number, reason?: string) {
@@ -136,7 +169,7 @@ class Network {
         eventData: WL_NetworkState.NET_DISCONNECTING_STATE,
       }
 
-      this.ctx.postMessage(netEvent, { transfer: [] })
+      this.postToMain(netEvent)
 
       this.socket.close(code, reason || 'normal close')
       this.socket = undefined
@@ -155,7 +188,7 @@ class Network {
     }
 
     this.isConnected = false
-    this.ctx.postMessage(netEvent, { transfer: [] })
+    this.postToMain(netEvent)
   }
 
   private connect() {
@@ -178,7 +211,7 @@ class Network {
       }
 
       this.isConnected = false
-      this.ctx.postMessage(netEvent, { transfer: [] })
+      this.postToMain(netEvent)
     }
   }
 
@@ -239,3 +272,8 @@ class Network {
 const network = new Network()
 
 network.start()
+
+/**
+ * SAFETY: worker-rspack-loader replaces this module under rspack (inert there); vitest and Node run the class inline.
+ */
+export default Network

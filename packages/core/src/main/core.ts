@@ -1,6 +1,4 @@
-/* oxlint-disable import/default -- worker-rspack-loader emits this module as a Worker factory with a default export */
 import Network from 'main/network.worker'
-/* oxlint-enable import/default */
 import WeilaPbDispatcher from 'main/pb-dispatcher'
 import WeilaNetworkGateway from 'main/network-gateway'
 import { createMainFsmMachine } from 'main/main-fsm-host'
