@@ -137,7 +137,11 @@ export function useMessageHistory(
   function isCurrentSessionMessage(msg: WL_IDbMsgData) {
     const session = getSession()
     return Boolean(
-      session && msg.sessionId === session.sessionId && msg.sessionType === session.sessionType,
+      session &&
+      msg.sessionId === session.sessionId &&
+      // SAFETY: the message carries the raw wire value that labels the same numeric session types the DB enum does.
+      // oxlint-disable-next-line typescript/no-unsafe-enum-comparison
+      msg.sessionType === session.sessionType,
     )
   }
 

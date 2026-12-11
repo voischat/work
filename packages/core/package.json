@@ -33,6 +33,10 @@
       "types": "./dist/sdk.d.ts",
       "import": "./dist/sdk.mjs"
     },
+    "./node": {
+      "types": "./dist/sdk.d.ts",
+      "import": "./dist/node.mjs"
+    },
     "./data": {
       "types": "./dist/sdk-data.d.ts",
       "import": "./dist/sdk-data.mjs"
@@ -47,11 +51,12 @@
     "mutation": "stryker run",
     "bench:load": "node scripts/load-bench.ts",
     "test:dist": "playwright test",
-    "build": "pnpm run build:worklets && rspack build --config rspack.config.mts && pnpm run build:declarations",
-    "build:dev": "pnpm run build:worklets && rspack build --config rspack.config.mts --mode development && pnpm run build:declarations",
+    "build": "pnpm run build:worklets && rspack build --config rspack.config.mts && pnpm run build:declarations && pnpm run build:node",
+    "build:dev": "pnpm run build:worklets && rspack build --config rspack.config.mts --mode development && pnpm run build:declarations && pnpm run build:node",
+    "build:node": "rspack build --config rspack.node.config.mts",
     "build:watch": "pnpm run build:worklets && rspack build --config rspack.config.mts --watch",
     "build:worklets": "rspack build --config rspack.worklets.config.mts",
-    "build:declarations": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build:declarations": "tsdown --config tsdown.dts.config.ts",
     "dev": "pnpm run build:watch",
     "typecheck": "tsrs --noEmit --fast",
     "typecheck:tsc": "tsc --noEmit",
@@ -82,6 +87,7 @@
     "jsdom": "catalog:",
     "playwright": "catalog:",
     "protobufjs-cli": "catalog:",
+    "tsdown": "catalog:",
     "tsrs": "catalog:native",
     "typescript": "catalog:native",
     "vitest": "catalog:",

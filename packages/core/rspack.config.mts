@@ -63,7 +63,7 @@ export default {
   output: {
     path: path.resolve(ROOT, 'dist'),
     filename: '[name].mjs',
-    clean: { keep: /worklets\// },
+    clean: { keep: /worklets\/|^node\.mjs$/ },
     module: true,
     globalObject: 'globalThis',
     publicPath: '/',
