@@ -2,7 +2,7 @@ export default {
   testRunner: 'vitest',
   plugins: ['@stryker-mutator/vitest-runner'],
   vitest: {
-    configFile: 'vitest.config.mts',
+    configFile: 'vitest.stryker.config.mts',
   },
   mutate: [
     'src/audio/ring-buffer.ts',
