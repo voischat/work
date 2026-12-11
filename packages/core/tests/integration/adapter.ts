@@ -1,5 +1,3 @@
-import { WL_IDbMsgDataType, WL_IDbMsgDataStatus } from '../../dist/node.mjs'
-
 export type ScenarioCapability = 'crossAccount' | 'realMic' | 'audioSystem'
 
 export interface Capabilities {
@@ -25,8 +23,8 @@ export interface SessionTarget {
 
 export interface StoredMessage {
   textData: string
-  msgType: WL_IDbMsgDataType
-  status: WL_IDbMsgDataStatus
+  msgType: number
+  status: number
   frameCount?: number
   audioUrl: string
   created: number
@@ -108,4 +106,23 @@ export interface IntegrationSession {
   events(): Array<{ eventId: number; text: string }>
   onEvent(listener: (eventId: number, eventData: unknown) => void): void
   close(): Promise<void>
+}
+
+export async function waitFor(
+  probe: () => boolean | Promise<boolean>,
+  {
+    timeoutMs = 20_000,
+    intervalMs = 500,
+    what,
+  }: { timeoutMs?: number; intervalMs?: number; what: string },
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+
+  while (Date.now() < deadline) {
+    if (await probe()) return
+
+    await new Promise((resolve) => setTimeout(resolve, intervalMs))
+  }
+
+  throw new Error(`timed out after ${timeoutMs}ms waiting for ${what}`)
 }

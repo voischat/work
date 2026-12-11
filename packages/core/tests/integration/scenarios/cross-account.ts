@@ -6,6 +6,7 @@ import {
   SENT_STATUS,
 } from '../constants'
 import { CAPABILITY_SKIP_REASONS } from '../adapter'
+import { waitFor } from '../adapter'
 import type { Scenario } from './types'
 
 interface PeerHandle {
@@ -90,25 +91,20 @@ export function recordedBurstScenarios(): Scenario[] {
           released: true,
         })
 
-        const deadline = Date.now() + 20_000
+        await waitFor(
+          async () => {
+            const messages = await session.latestMessages(target.sessionId, target.sessionType)
 
-        while (Date.now() < deadline) {
-          const messages = await session.latestMessages(target.sessionId, target.sessionType)
-
-          const found = messages.find(
-            (message) =>
-              message.msgType === AUDIO_MESSAGE_TYPE &&
-              (message.frameCount ?? 0) >= 25 &&
-              message.status === SENT_STATUS &&
-              message.created >= startedAt - 5,
-          )
-
-          if (found) return
-
-          await new Promise((resolve) => setTimeout(resolve, 500))
-        }
-
-        throw new Error('the recorded PTT message never appeared')
+            return messages.some(
+              (message) =>
+                message.msgType === AUDIO_MESSAGE_TYPE &&
+                (message.frameCount ?? 0) >= 25 &&
+                message.status === SENT_STATUS &&
+                message.created >= startedAt - 5,
+            )
+          },
+          { timeoutMs: 20_000, what: 'the recorded PTT message to appear' },
+        )
       },
     },
   ]

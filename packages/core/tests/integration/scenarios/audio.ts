@@ -1,4 +1,5 @@
 import { AUDIO_MESSAGE_TYPE, PTT_PLAY_EVENT, SENT_STATUS, AUDIO_READY_EVENT } from '../constants'
+import { waitFor } from '../adapter'
 import type { Scenario } from './types'
 
 function isPttPlayInd(value: unknown): value is { indData: { state: number; source: number } } {
@@ -65,11 +66,10 @@ export const audioPrefetchScenarios: Scenario[] = [
 
       await session.latestMessages(target.sessionId, target.sessionType, 20)
 
-      const deadline = Date.now() + 20_000
-
-      while (Date.now() < deadline && readyFrameCounts.length === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 500))
-      }
+      await waitFor(() => readyFrameCounts.length > 0, {
+        timeoutMs: 20_000,
+        what: 'an audio-ready prefetch event',
+      })
 
       expect(readyFrameCounts.length).toBeGreaterThan(0)
 

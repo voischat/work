@@ -2,32 +2,22 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DATA_PREPARE_EVENT } from '../../integration/constants'
-import { createWeilaCore } from 'main/core'
-import { WL_ConfigID, setConfigData } from 'main/config'
-import { WL_IDbMsgDataType } from 'db/db-data'
-import type { WL_InitOptions, WeilaCore } from 'main/core'
+import { createWeilaCore } from '../../../src/main/core'
+import { WL_ConfigID, setConfigData } from '../../../src/main/config'
+import type { WL_InitOptions, WeilaCore } from '../../../src/main/core'
 import type { AccountCredentials, IntegrationEnv } from '../../integration/env'
-import type { IntegrationSession } from '../../integration/adapter'
+import type {
+  AccountSummary,
+  IntegrationSession,
+  SessionTarget,
+  StoredMessage,
+} from '../../integration/adapter'
+import { waitFor } from '../../integration/adapter'
 import { PeerCore } from './peer'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 
 const INDIVIDUAL_SESSION_TYPE = 17
-
-export interface SessionTarget {
-  sessionId: string
-  sessionType: number
-  sessionName: string
-}
-
-export interface StoredMessage {
-  textData: string
-  msgType: WL_IDbMsgDataType
-  status: number
-  frameCount?: number
-  audioUrl: string
-  created: number
-}
 
 function dataUrl(file: string, mime: string): string {
   return `data:${mime};base64,${readFileSync(join(ROOT, 'src/assets', file)).toString('base64')}`
@@ -63,25 +53,6 @@ function setupInlineResources(): void {
   ])
 }
 
-async function waitFor(
-  probe: () => boolean | Promise<boolean>,
-  {
-    timeoutMs = 20_000,
-    intervalMs = 500,
-    what,
-  }: { timeoutMs?: number; intervalMs?: number; what: string },
-): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-
-  while (Date.now() < deadline) {
-    if (await probe()) return
-
-    await new Promise((resolve) => setTimeout(resolve, intervalMs))
-  }
-
-  throw new Error(`timed out after ${timeoutMs}ms waiting for ${what}`)
-}
-
 export interface WlEventRecord {
   eventId: number
   text: string
@@ -92,7 +63,7 @@ export class NodeCoreSession implements IntegrationSession {
 
   readonly capabilities = NodeCoreSession.capabilities
 
-  loginSummary?: { userId: number; userName: string; tokenLength: number }
+  loginSummary?: AccountSummary
 
   private constructor(
     readonly core: WeilaCore,
@@ -127,7 +98,7 @@ export class NodeCoreSession implements IntegrationSession {
     )
   }
 
-  async login(): Promise<{ userId: number; userName: string; tokenLength: number }> {
+  async login(): Promise<AccountSummary> {
     setupInlineResources()
 
     const initOptions: WL_InitOptions = {
