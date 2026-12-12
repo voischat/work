@@ -1,0 +1,9 @@
+# pnpm
+/ai-sdk
+/e2e
+/migrate-vite-cloudflare-to-void
+/taze
+/tsdown
+/ui-sdk
+/void
+# pnpm end
