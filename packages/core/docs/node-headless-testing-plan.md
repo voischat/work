@@ -302,6 +302,25 @@ Sequence: after this PR merges, land the two post-merge simplifications first
 consume; the smoke specs' shared resource helper), then stand up `packages/tui`
 against that host.
 
+### Website e2e in CI
+
+`apps/website/tests/*.e2e.ts` (PR #88) run locally only. Agent steps resolve
+their model through the local magpie gateway, so CI cannot call them as-is.
+Wiring options, cheapest first:
+
+1. Deterministic-only CI pass: run the suite with a model-less config or
+   `--tag` filter — the theme and example tests need no model. Still needs
+   the stage backend reachable from CI plus `WEILA_QA_*` as secrets.
+2. Committed replay cache: check in `.e2e/cache/` (opt-in per docs) and run
+   CI with `--strict-cache`; re-record on goal rewording.
+3. API-key route: point `agents.default` at a Vercel AI Gateway / OpenRouter
+   key stored as a CI secret; the config already reads
+   `MAGPIE_GATEWAY_URL`/`MAGPIE_GATEWAY_KEY` overrides.
+
+Trigger: the first CI-tier regression the behavior tests cannot catch (a
+wiring break between the pre-paint script, the theme module and the DOM),
+or the first time a manual e2e run would have caught a merged bug.
+
 ## Worktree notes
 
 - Scratch files are gone; the prototype became `tests/headless/core-init.smoke.spec.ts`.
