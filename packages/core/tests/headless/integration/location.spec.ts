@@ -17,7 +17,7 @@ let target: SessionTarget | null = null
 
 suite('headless location receive', () => {
   beforeAll(async () => {
-    session = NodeCoreSession.open(integrationEnv!)
+    session = await NodeCoreSession.open(integrationEnv!)
     await session.login()
     await session.waitForReady()
     target = await ensureSession(session, integrationEnv!)

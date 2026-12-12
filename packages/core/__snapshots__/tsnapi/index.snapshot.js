@@ -5,6 +5,7 @@
 export var applySessionExtraProfile
 export var calculateAudioDuration
 export var createLogger
+export var createNodeCoreHost
 export var createWeilaAudioInitController
 export var createWeilaCore
 export var getErrorMsg

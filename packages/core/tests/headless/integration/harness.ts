@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DATA_PREPARE_EVENT } from '../../integration/constants'
-import { createWeilaCore } from '../../../src/main/core'
 import { WL_ConfigID, setConfigData } from '../../../src/main/config'
-import type { WL_InitOptions, WeilaCore } from '../../../src/main/core'
+import { createNodeCoreHost, type WL_NodeHost } from '../../../src/node-host'
+import type { WeilaCore } from '../../../src/main/core'
 import type { AccountCredentials, IntegrationEnv } from '../../integration/env'
 import type {
   AccountSummary,
@@ -66,49 +66,35 @@ export class NodeCoreSession implements IntegrationSession {
   loginSummary?: AccountSummary
 
   private constructor(
-    readonly core: WeilaCore,
+    private readonly host: WL_NodeHost,
     readonly env: IntegrationEnv,
     readonly credentials: AccountCredentials,
-    private readonly capturedEvents: WlEventRecord[],
   ) {}
 
-  static open(env: IntegrationEnv, credentials?: AccountCredentials): NodeCoreSession {
-    const capturedEvents: WlEventRecord[] = []
-    const core = createWeilaCore()
+  get core(): WeilaCore {
+    return this.host.core
+  }
 
-    core.weila_onEvent((eventId, eventData) => {
-      let text = ''
+  static async open(
+    env: IntegrationEnv,
+    credentials?: AccountCredentials,
+  ): Promise<NodeCoreSession> {
+    setupInlineResources()
 
-      try {
-        text = JSON.stringify(eventData)
-      } catch {
-        text = '<unserializable>'
-      }
-
-      capturedEvents.push({ eventId, text: text.slice(0, 1000) })
-
-      if (capturedEvents.length > 1000) capturedEvents.splice(0, capturedEvents.length - 1000)
+    const host = await createNodeCoreHost({
+      appId: env.appId,
+      appKey: env.appKey,
+      webSock: env.webSock,
     })
 
     return new NodeCoreSession(
-      core,
+      host,
       env,
       credentials ?? { account: env.account, password: env.password, countryCode: env.countryCode },
-      capturedEvents,
     )
   }
 
   async login(): Promise<AccountSummary> {
-    setupInlineResources()
-
-    const initOptions: WL_InitOptions = {
-      appId: this.env.appId,
-      appKey: this.env.appKey,
-      webSock: this.env.webSock,
-    }
-
-    await this.core.weila_init(initOptions)
-
     const user = await this.core.weila_login(
       this.credentials.account,
       this.credentials.password,
@@ -126,7 +112,7 @@ export class NodeCoreSession implements IntegrationSession {
   async waitForReady(timeoutMs = 30_000): Promise<void> {
     await waitFor(
       () =>
-        this.capturedEvents.some(
+        this.host.events.some(
           (event) => event.eventId === DATA_PREPARE_EVENT && event.text.includes('"state":2'),
         ),
       { timeoutMs, what: 'the data-prepare success event' },
@@ -281,7 +267,7 @@ export class NodeCoreSession implements IntegrationSession {
   }
 
   events(): WlEventRecord[] {
-    return [...this.capturedEvents]
+    return [...this.host.events]
   }
 
   onEvent(listener: Parameters<IntegrationSession['onEvent']>[0]): void {
