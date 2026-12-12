@@ -11,6 +11,7 @@ import {
   type WlEventRecord,
 } from '@vois/weila-sdk-node'
 import type { TuiCorePort, TuiHost } from './app-host'
+import { DEMO_PNG_DATA_URL } from './messages/demo-image'
 
 const DEMO_USER: WL_IDbUserInfo = {
   userId: 70015888,
@@ -76,6 +77,102 @@ const DEMO_SEEDS: DemoMessageSeed[] = [
   },
 ]
 
+const RICH_SESSION_ID = 'demo-rich'
+const RICH_SESSION_TYPE = WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE
+
+function richBase<M extends WL_IDbMsgDataType>(
+  msgId: number,
+  msgType: M,
+  senderId: number,
+): {
+  combo_id: string
+  senderId: number
+  sessionId: string
+  sessionType: number
+  msgId: number
+  msgType: M
+  created: number
+  autoReply: number
+  status: WL_IDbMsgDataStatus
+} {
+  return {
+    combo_id: `${RICH_SESSION_ID}_${RICH_SESSION_TYPE}_rich_${msgId}`,
+    senderId,
+    sessionId: RICH_SESSION_ID,
+    sessionType: RICH_SESSION_TYPE,
+    msgId,
+    msgType,
+    created: 1765001000 + (msgId - 100) * 30,
+    autoReply: 0,
+    status: WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_READ,
+  }
+}
+
+const RICH_MESSAGES: Array<() => WL_IDbMsgData> = [
+  () => ({
+    ...richBase(100, WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE, 70016003),
+    audioData: { frameCount: 150 },
+  }),
+  () => ({
+    ...richBase(101, WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE, DEMO_USER.userId),
+    fileInfo: { fileSize: 86, fileName: '现场照片.png', fileThumbnail: DEMO_PNG_DATA_URL },
+  }),
+  () => ({
+    ...richBase(102, WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE, 70016003),
+    fileInfo: { fileSize: 26_214_400, fileName: '部署录像.mp4' },
+  }),
+  () => ({
+    ...richBase(103, WL_IDbMsgDataType.WL_DB_MSG_DATA_FILE_TYPE, 70016003),
+    fileInfo: { fileSize: 1_048_576, fileName: '回归报告.pdf' },
+  }),
+  () => ({
+    ...richBase(104, WL_IDbMsgDataType.WL_DB_MSG_DATA_LOCATION_TYPE, 70016003),
+    location: {
+      locationType: 'pos',
+      latitude: 39.908722,
+      longitude: 116.397499,
+      title: '天安门广场',
+      address: '北京市东城区东长安街',
+    },
+  }),
+  () => ({
+    ...richBase(105, WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE, DEMO_USER.userId),
+    pttData: {
+      seq: 1,
+      seqInPackage: 0,
+      sourceType: 0,
+      frameCount: 75,
+      mark: 0,
+      data: new Uint8Array(),
+    },
+  }),
+  () => ({
+    ...richBase(106, WL_IDbMsgDataType.WL_DB_MSG_DATA_WITHDRAW_TYPE, 70016003),
+    withdrawMsgId: 0,
+  }),
+  () => ({
+    ...richBase(107, WL_IDbMsgDataType.WL_DB_MSG_DATA_SERVICE_TYPE, 70016003),
+    servicePayload: {
+      type: 'session-member-change',
+      action: 'join',
+      members: [{ userId: 70016004, nick: '赵工' }],
+    },
+  }),
+  () => ({
+    ...richBase(108, WL_IDbMsgDataType.WL_DB_MSG_DATA_SWITCH_TYPE, 70016003),
+    switchData: 'workbench',
+  }),
+  () => ({
+    ...richBase(109, WL_IDbMsgDataType.WL_DB_MSG_DATA_COMMAND_TYPE, 70016003),
+    command: '/status',
+  }),
+  () => richBase(110, WL_IDbMsgDataType.WL_DB_MSG_DATA_UNKNOWN_TYPE, 70016003),
+]
+
+function buildRichMessages(): WL_IDbMsgData[] {
+  return RICH_MESSAGES.map((build) => build())
+}
+
 function buildSeedMessages(): WL_IDbMsgData[] {
   return DEMO_SEEDS.map((seed, index) => ({
     combo_id: `${seed.sessionId}_${seed.sessionType}_${index + 1}`,
@@ -111,6 +208,12 @@ function buildDemoSessions(messages: WL_IDbMsgData[]): WL_IDbSession[] {
       sessionName: '联调群',
       unreadCount: 2,
     },
+    {
+      sessionId: 'demo-rich',
+      sessionType: WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE,
+      sessionName: '消息演示',
+      unreadCount: 11,
+    },
   ]
 
   return definitions.map((definition, index) => {
@@ -136,7 +239,7 @@ function buildDemoSessions(messages: WL_IDbMsgData[]): WL_IDbSession[] {
 
 export function createDemoHost(): TuiHost {
   const events: WlEventRecord[] = []
-  const messages = buildSeedMessages()
+  const messages = [...buildSeedMessages(), ...buildRichMessages()]
   const sessions = buildDemoSessions(messages)
   const sessionSubscribers: WL_SubscribeMap['sessionList']['callback'][] = []
   const messageSubscribers: Array<{
