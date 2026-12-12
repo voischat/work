@@ -122,7 +122,7 @@ function triggerVideoPicker() {
         :value="modelValue"
         type="text"
         :placeholder="t('chat.inputPlaceholder')"
-        class="wl-chat-composer__input min-w-0 pl-3 pr-12 py-2 border border-wl-border-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-wl-accent"
+        class="wl-chat-composer__input min-w-0 pl-3 pr-12 py-2 bg-wl-well border border-wl-border-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-wl-accent"
         :disabled="disabled"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
         @keyup.enter="emit('send')"

@@ -127,6 +127,7 @@ export default defineConfig({
         3: 'var(--ui-color-fill-3)',
         4: 'var(--ui-color-fill-4)',
       },
+      inset: 'var(--ui-color-inset)',
       text: {
         1: 'var(--ui-color-text-1)',
         2: 'var(--ui-color-text-2)',
