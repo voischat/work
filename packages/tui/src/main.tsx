@@ -4,7 +4,7 @@ import { render } from '@opentui/solid'
 import process from 'node:process'
 import { createNodeCoreHost } from '@vois/weila-sdk-node'
 import { App } from './App'
-import { createAppHost } from './app-host'
+import { createAppHost, installProfileResolvers } from './app-host'
 import { createDemoHost } from './demo-host'
 import { installKeys } from './keys'
 
@@ -24,6 +24,8 @@ async function main(): Promise<void> {
         webSock: process.env.WEILA_TEST_WSS,
         silenceTimingLogs: true,
       })
+
+  if (!demo) installProfileResolvers(host)
   const store = createAppHost(host, {
     defaults: {
       appId: process.env.WEILA_TEST_APP_ID ?? '',

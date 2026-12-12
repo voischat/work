@@ -27,7 +27,7 @@ export function SessionList(props: { store: TuiStore }): JSX.Element {
 
           return (
             <text
-              content={`${active() ? '▸' : ' '}${session.unreadCount ? '●' : ' '} ${session.sessionName}  ${preview(session)}`}
+              content={`${active() ? '▸' : ' '}${session.unreadCount ? '●' : ' '} ${session.sessionName || session.sessionId}  ${preview(session)}`}
               width="100%"
               height={1}
               fg={active() ? 'cyan' : 'white'}

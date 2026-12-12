@@ -7,6 +7,7 @@ import {
   type WL_IDbSession,
   type WL_IDbUserInfo,
   type WL_LoginOptions,
+  type WL_ProfileResolver,
   type WL_SubscribeMap,
   type WL_SubscribeTopic,
   type WlEventRecord,
@@ -48,6 +49,9 @@ export interface TuiCorePort {
     fromMsgId: number,
     count: number,
   ): Promise<WL_IDbMsgData[]>
+  weila_getSessionsFromDb(): Promise<WL_IDbSession[]>
+  weila_getUserInfos(userIds: number[]): Promise<WL_IDbUserInfo[]>
+  weila_setProfileResolver(resolver?: WL_ProfileResolver): void
   weila_sendTextMsg(sessionId: string, sessionType: number, text: string): Promise<boolean>
   weila_subscribe<T extends WL_SubscribeTopic>(
     topic: T,
@@ -117,6 +121,14 @@ function isPrepareDone(value: unknown): boolean {
   )
 }
 
+export function installProfileResolvers(host: TuiHost): void {
+  host.core.weila_setProfileResolver(async (userId: number) => {
+    const [info] = await host.core.weila_getUserInfos([userId])
+
+    return info?.nick ? { name: info.nick, avatar: info.avatar } : null
+  })
+}
+
 export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore {
   const [auth, setAuth] = createSignal<AuthState>({ status: 'ready' })
   const [sessions, setSessions] = createSignal<WL_IDbSession[]>([])
@@ -177,6 +189,23 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
       })
   }
 
+  async function refreshSessions(): Promise<void> {
+    const list = await host.core.weila_getSessionsFromDb()
+
+    setSessions(list)
+
+    const kept = list.find((session) => sameSession(session, activeSession()))
+
+    if (kept) {
+      setActiveSession(kept)
+      return
+    }
+
+    dropActiveSession()
+
+    if (list.length > 0) selectSession(list[0])
+  }
+
   function wirePostLogin(): void {
     host.core.weila_onEvent((eventId, eventData) => {
       setEventCount(host.events.length)
@@ -188,19 +217,8 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
     host.core.weila_subscribe(
       'sessionList',
-      (list) => {
-        setSessions(list)
-
-        const kept = list.find((session) => sameSession(session, activeSession()))
-
-        if (kept) {
-          setActiveSession(kept)
-          return
-        }
-
-        dropActiveSession()
-
-        if (list.length > 0) selectSession(list[0])
+      () => {
+        void refreshSessions()
       },
       { immediately: true },
     )

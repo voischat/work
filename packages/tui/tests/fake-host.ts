@@ -173,6 +173,12 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
       authInfoCalls.push({ appId, appKey })
     },
 
+    weila_getSessionsFromDb: async () => sessions,
+
+    weila_getUserInfos: async () => [],
+
+    weila_setProfileResolver: () => {},
+
     weila_getMsgDatas: async (sessionId, sessionType, fromMsgId, count) => {
       return (historyBySession.get(sessionId) ?? [])
         .filter((msg) => msg.sessionType === sessionType && msg.msgId > fromMsgId)
