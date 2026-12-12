@@ -3,21 +3,32 @@ import { Login } from './Login'
 import { Messages } from './Messages'
 import { SessionList } from './SessionList'
 import { StatusBar } from './StatusBar'
+import { THEME } from './theme'
 import type { TuiStore } from './app-host'
 import type { MessageScroller } from './keys'
 
 function Composer(props: { store: TuiStore }): JSX.Element {
+  const focused = () => props.store.focus() === 'composer'
+
   return (
     <box
-      style={{ flexDirection: 'row' }}
-      height={1}
+      style={{
+        flexDirection: 'row',
+        paddingLeft: 1,
+        paddingRight: 1,
+        border: true,
+        borderStyle: 'rounded',
+        borderColor: focused() ? THEME.borderFocus : THEME.border,
+      }}
+      height={3}
       onMouseDown={() => props.store.setFocus('composer')}
     >
-      <text content={'> '} fg="cyan" onMouseDown={() => props.store.setFocus('composer')} />
+      <text content={'> '} fg={THEME.accent} onMouseDown={() => props.store.setFocus('composer')} />
       <input
         flexGrow={1}
-        focused={props.store.focus() === 'composer'}
-        placeholder="输入消息, Enter 发送"
+        focused={focused()}
+        placeholder="输入消息…"
+        placeholderColor={THEME.dimmer}
         value={props.store.draft()}
         onInput={(value: string) => {
           if (value !== props.store.draft()) props.store.setDraft(value)
@@ -38,7 +49,7 @@ export function App(props: { store: TuiStore; scroller: MessageScroller }): JSX.
         when={props.store.auth().status === 'logged-in'}
         fallback={<Login store={props.store} />}
       >
-        <box style={{ flexDirection: 'row' }} flexGrow={1}>
+        <box style={{ flexDirection: 'row' }} flexGrow={1} paddingLeft={1}>
           <SessionList store={props.store} />
           <Messages store={props.store} scroller={props.scroller} />
         </box>

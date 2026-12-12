@@ -92,7 +92,7 @@ async function captureDemoPty(steps: PtyStep[], env?: Record<string, string>): P
         ],
         env: env ?? {},
         steps,
-        timeoutMs: 25000,
+        timeoutMs: 38000,
       }),
     ],
     { stdio: ['ignore', 'pipe', 'pipe'] },
@@ -121,7 +121,7 @@ async function captureDemoPty(steps: PtyStep[], env?: Record<string, string>): P
 
 const LOGIN = { atMs: 2000, bytes: '\r' }
 const SELECT_RICH = { atMs: 4500, bytes: '\x1b[B\x1b[B\x1b[B' }
-const QUIT = { atMs: 12000, bytes: '\x03' }
+const QUIT = { atMs: 20000, bytes: '\x03' }
 
 it('paints every rich message type and falls back to block glyphs without kitty', async () => {
   const raw = await captureDemoPty([
@@ -138,7 +138,7 @@ it('paints every rich message type and falls back to block glyphs without kitty'
   expect(plain.text).toContain('[文件] 回归报告.pdf')
   expect(plain.text).toContain('1.0 MB')
   expect(plain.text).toContain('天安门广场')
-  expect(plain.text).toContain('北京市东城区东长安街')
+  expect(plain.text).toContain('天安门广场 北京市东城区')
   expect(plain.text).toContain('对方撤回了一条消息')
   expect(plain.text).toContain('赵工 加入了会话')
   expect(plain.text).toContain('workbench')

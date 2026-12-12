@@ -1,4 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
+import { HINTS_MAIN, THEME } from './theme'
 import type { TuiStore } from './app-host'
 
 function statusLabel(store: TuiStore): string {
@@ -13,20 +14,25 @@ function statusLabel(store: TuiStore): string {
 function accountLabel(store: TuiStore): string {
   const user = store.auth().user
 
-  return user ? `${user.nick} (${user.weilaNum})` : '未登录'
-}
-
-function line(store: TuiStore): string {
-  const notice = store.notice()
-  const suffix = notice ? ` | ${notice}` : ''
-
-  return `${statusLabel(store)} | ${accountLabel(store)} | 事件 ${store.eventCount()}${suffix}`
+  return user ? `${user.nick} (${user.weilaNum})` : ''
 }
 
 export function StatusBar(props: { store: TuiStore }): JSX.Element {
+  const status = () => statusLabel(props.store)
+  const notice = () => props.store.notice()
+
   return (
-    <box style={{ flexDirection: 'row' }} height={1}>
-      <text content={line(props.store)} width="100%" height={1} fg="gray" />
+    <box style={{ flexDirection: 'column' }} paddingLeft={1}>
+      <Show when={notice()}>
+        <text content={`! ${notice()}`} fg={THEME.warn} />
+      </Show>
+      <box style={{ flexDirection: 'row' }} height={1}>
+        <text
+          content={`${status()}${accountLabel(props.store) ? ` · ${accountLabel(props.store)}` : ''} · 事件 ${props.store.eventCount()}`}
+          fg={status() === 'logged-in' ? THEME.ok : status() === 'error' ? THEME.warn : THEME.dim}
+        />
+        <text content={`  ${HINTS_MAIN}`} fg={THEME.dimmer} />
+      </box>
     </box>
   )
 }

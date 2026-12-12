@@ -1,4 +1,5 @@
 import { For, createSignal, type JSX } from 'solid-js'
+import { THEME } from './theme'
 import { sameSession, type TuiStore } from './app-host'
 
 interface RowMouseHandlers {
@@ -17,18 +18,8 @@ export function SessionList(props: { store: TuiStore }): JSX.Element {
   const [hovered, setHovered] = createSignal<string | undefined>(undefined)
 
   return (
-    <box
-      title="会话"
-      style={{
-        flexDirection: 'column',
-        border: true,
-        borderColor: 'gray',
-        paddingLeft: 1,
-        paddingRight: 1,
-      }}
-      width={30}
-      height="100%"
-    >
+    <box style={{ flexDirection: 'column' }} width={28} height="100%">
+      <text content="会话" fg={THEME.dim} attributes={1} />
       <For each={props.store.sessions()}>
         {(session) => {
           const active = () => sameSession(session, props.store.activeSession())
@@ -39,22 +30,26 @@ export function SessionList(props: { store: TuiStore }): JSX.Element {
             onMouseOver: () => setHovered(rowKey),
             onMouseOut: () => setHovered(undefined),
           }
-          const rowColor = () => (active() || hovered() === rowKey ? 'cyan' : 'white')
+          const marked = () => active() || hovered() === rowKey
 
           return (
-            <box style={{ flexDirection: 'row' }} width="100%" height={1} {...handlers}>
-              <text content={active() ? '▸' : ' '} fg={rowColor()} {...handlers} />
+            <box
+              style={{
+                flexDirection: 'row',
+                backgroundColor: marked() ? THEME.selectBg : '#00000000',
+              }}
+              width="100%"
+              height={1}
+              {...handlers}
+            >
+              <text content={marked() ? '❯ ' : '  '} fg={THEME.accent} {...handlers} />
+              <text content={unread > 0 ? `●${unread} ` : ''} fg={THEME.accent} {...handlers} />
               <text
-                content={unread > 0 ? `●${unread}` : ' '}
-                fg={unread > 0 ? 'yellow' : rowColor()}
+                content={` ${session.sessionName || session.sessionId} `}
+                fg={THEME.fg}
                 {...handlers}
               />
-              <text
-                content={` ${session.sessionName || session.sessionId}  ${preview(session)}`}
-                fg={rowColor()}
-                flexGrow={1}
-                {...handlers}
-              />
+              <text content={preview(session)} fg={THEME.dim} flexGrow={1} {...handlers} />
             </box>
           )
         }}

@@ -1,6 +1,10 @@
 # AGENTS.md - @vois/weila-tui
 
-Terminal Weila client: opentui + solid-js rendering over `@vois/weila-sdk-node`.
+Terminal Weila client: opentui + solid-js rendering over `@vois/weila-sdk-node`,
+styled after Claude Code's TUI: borderless content-first panels, the accent
+color (`THEME.accent`, Claude orange) on cursors and badges, dim metadata next
+to bright content, a single rounded-corner composer box, and dim hint/status
+footer lines. Design tokens live in `src/theme.ts` — do not hardcode colors.
 `src/app-host.ts` is the single store: a thin projection over the core (signals
 for `auth` / `sessions` / `messages` / `focus` / `draft` / `eventCount`), never
 a second state machine. Components are dumb views; `src/keys.ts` is the only
