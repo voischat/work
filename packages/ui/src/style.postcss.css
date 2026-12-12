@@ -57,8 +57,8 @@
 }
 
 html.dark {
-  --wl-surface: #232324;
-  --wl-well: #17171a;
+  --wl-surface: #18181b;
+  --wl-well: #0e0e11;
   --wl-fill-1: rgb(255 255 255 / 4%);
   --wl-fill-2: rgb(255 255 255 / 8%);
   --wl-fill-3: rgb(255 255 255 / 12%);
