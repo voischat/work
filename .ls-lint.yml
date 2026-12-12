@@ -21,6 +21,17 @@ ls:
   packages/core-node/tests:
     .dir: kebab-case
     .ts: kebab-case
+  packages/tui/src:
+    .dir: kebab-case
+    .tsx: PascalCase | kebab-case
+    .ts: kebab-case
+  packages/tui/tests:
+    .dir: kebab-case
+    .tsx: kebab-case
+    .ts: kebab-case
+  packages/tui/scripts:
+    .dir: kebab-case
+    .mjs: kebab-case
   packages/core/scripts:
     .dir: kebab-case
     .ts: kebab-case

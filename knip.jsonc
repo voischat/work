@@ -60,7 +60,6 @@
         "dexie",
         "long",
         "protobufjs",
-        "tiny-emitter",
         "tiny-pinyin",
         "xstate",
       ],
@@ -91,6 +90,11 @@
       "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.
       "ignoreDependencies": ["protobufjs-cli"],
+    },
+    "packages/tui": {
+      // The babel presets are referenced by name strings in scripts/babel-options.mjs,
+      // shared with the vitest inline transform.
+      "ignoreDependencies": ["@babel/preset-typescript", "babel-preset-solid"],
     },
     "packages/oxlint-config": {
       "entry": ["src/**/*.test.ts"],

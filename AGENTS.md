@@ -10,6 +10,7 @@ You own this codebase and will keep working in it over time. Leave each area bet
 
 - `packages/core/AGENTS.md` covers the SDK internals, aliases and build steps.
 - `packages/core-node/AGENTS.md` covers the Node face, the NoAudio default and the headless tier.
+- `packages/tui/AGENTS.md` covers the terminal client's node:ffi runtime, the `--conditions=browser` trap and its headless tests.
 - `apps/website/AGENTS.md` covers the console's stack, UI, mobile layout and Chrome 70 floor.
 - `TESTING.md` is the test contract.
 
