@@ -1,0 +1,64 @@
+{
+  "name": "@vois/weila-sdk-node",
+  "version": "0.0.0",
+  "private": false,
+  "description": "微喇网页SDK Node 运行时：createNodeCoreHost 与 NoAudio 默认",
+  "keywords": [
+    "audio",
+    "indexeddb",
+    "protobuf",
+    "sdk",
+    "websocket",
+    "weila"
+  ],
+  "homepage": "https://github.com/voischat/work#readme",
+  "bugs": {
+    "url": "https://github.com/voischat/work/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Jack Chen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voischat/work.git",
+    "directory": "packages/core-node"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "dist/node.mjs",
+  "module": "dist/node.mjs",
+  "types": "dist/node.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/node.d.mts",
+      "import": "./dist/node.mjs"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "build": "rspack build --config rspack.node.config.mts && pnpm run build:declarations",
+    "build:declarations": "tsrs -p tsconfig.build.json --emitDeclarationOnly && mv dist/sdk.d.ts dist/node.d.mts",
+    "typecheck": "tsrs --noEmit --fast"
+  },
+  "dependencies": {
+    "@vois/weila-sdk-runtime": "workspace:*",
+    "ali-oss": "catalog:",
+    "crypto-js": "catalog:",
+    "dexie": "catalog:",
+    "long": "catalog:",
+    "protobufjs": "catalog:",
+    "tiny-emitter": "catalog:",
+    "tiny-pinyin": "catalog:",
+    "xstate": "catalog:"
+  },
+  "devDependencies": {
+    "@rspack/cli": "catalog:",
+    "@rspack/core": "catalog:",
+    "@types/node": "catalog:",
+    "@vois/weila-sdk-core": "workspace:*",
+    "fake-indexeddb": "catalog:",
+    "tsrs": "catalog:native",
+    "typescript": "catalog:native",
+    "vitest": "catalog:"
+  }
+}

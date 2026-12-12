@@ -1,28 +1,23 @@
 import 'fake-indexeddb/auto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readIntegrationEnv } from '../../integration/env'
-import { stubAudioGlobals, stubRingDocument } from '../../../src/audio/audio-fakes'
+import { readIntegrationEnv } from '../../../../core/tests/integration/env'
 import { NodeCoreSession, ensureSession } from './harness'
-import { PeerCore } from './peer'
-import { pttScenarios, recordedBurstScenarios } from '../../integration/scenarios/cross-account'
-import type { Scenario } from '../../integration/scenarios/types'
-import type { SessionTarget } from '../../integration/adapter'
+import { realAudioPorts } from './real-audio'
+import { audioFailureScenarios } from '../../../../core/tests/integration/scenarios/audio'
+import type { Scenario } from '../../../../core/tests/integration/scenarios/types'
+import type { SessionTarget } from '../../../../core/tests/integration/adapter'
 
 const integrationEnv = readIntegrationEnv()
-const suite = integrationEnv?.peer ? describe : describe.skip
+const suite = integrationEnv ? describe : describe.skip
 
-const openPeer = () => PeerCore.open(integrationEnv!, integrationEnv!.peer!)
-
-stubAudioGlobals()
-
-stubRingDocument()
+const audioPorts = realAudioPorts()
 
 let session: NodeCoreSession | null = null
 let target: SessionTarget | null = null
 
-suite('headless PTT signaling and delivery', () => {
+suite('headless audio failure handling', () => {
   beforeAll(async () => {
-    session = await NodeCoreSession.open(integrationEnv!)
+    session = await NodeCoreSession.open(integrationEnv!, undefined, audioPorts)
     await session.login()
     await session.waitForReady()
     target = await ensureSession(session, integrationEnv!)
@@ -32,14 +27,14 @@ suite('headless PTT signaling and delivery', () => {
     await session?.close()
   })
 
-  for (const scenario of [...pttScenarios(openPeer), ...recordedBurstScenarios()]) {
+  for (const scenario of audioFailureScenarios) {
     runScenario(scenario)
   }
 })
 
 function runScenario(scenario: Scenario): void {
   const unmet = scenario.requires.filter(
-    (capability: import('../../integration/adapter').ScenarioCapability) =>
+    (capability: import('../../../../core/tests/integration/adapter').ScenarioCapability) =>
       !NodeCoreSession.capabilities[capability],
   )
 

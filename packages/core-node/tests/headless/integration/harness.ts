@@ -1,18 +1,19 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DATA_PREPARE_EVENT } from '../../integration/constants'
+import { DATA_PREPARE_EVENT } from '../../../../core/tests/integration/constants'
 import { WL_ConfigID, setConfigData } from '@vois/weila-sdk-runtime/main/config'
 import { createNodeCoreHost, type WL_NodeHost } from '../../../src/node-host'
+import type { WL_AudioPort, WLRingPlayer } from '@vois/weila-sdk-runtime/main/ptt-fsm'
 import type { WeilaCore } from '@vois/weila-sdk-runtime/main/core'
-import type { AccountCredentials, IntegrationEnv } from '../../integration/env'
+import type { AccountCredentials, IntegrationEnv } from '../../../../core/tests/integration/env'
 import type {
   AccountSummary,
   IntegrationSession,
   SessionTarget,
   StoredMessage,
-} from '../../integration/adapter'
-import { waitFor } from '../../integration/adapter'
+} from '../../../../core/tests/integration/adapter'
+import { waitFor } from '../../../../core/tests/integration/adapter'
 import { PeerCore } from './peer'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -54,6 +55,11 @@ function setupInlineResources(): void {
   ])
 }
 
+export interface AudioPorts {
+  audio: WL_AudioPort
+  ring: WLRingPlayer
+}
+
 export interface WlEventRecord {
   eventId: number
   text: string
@@ -79,6 +85,7 @@ export class NodeCoreSession implements IntegrationSession {
   static async open(
     env: IntegrationEnv,
     credentials?: AccountCredentials,
+    audioPorts?: AudioPorts,
   ): Promise<NodeCoreSession> {
     setupInlineResources()
 
@@ -86,6 +93,7 @@ export class NodeCoreSession implements IntegrationSession {
       appId: env.appId,
       appKey: env.appKey,
       webSock: env.webSock,
+      ...audioPorts,
     })
 
     return new NodeCoreSession(

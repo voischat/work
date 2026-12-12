@@ -1,9 +1,5 @@
 export { createWeilaCore } from './core'
 
-export { createNodeCoreHost } from './node-host'
-
-export type { WL_NodeHost, WL_NodeHostOptions, WlEventRecord } from './node-host'
-
 export type {
   WeilaCore,
   WL_FileUploader,

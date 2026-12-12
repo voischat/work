@@ -1,40 +1,40 @@
 import 'fake-indexeddb/auto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readIntegrationEnv } from '../../integration/env'
+import { readIntegrationEnv } from '../../../../core/tests/integration/env'
 import { NodeCoreSession, ensureSession } from './harness'
-import { loginScenarios } from '../../integration/scenarios/login'
-import type { Scenario } from '../../integration/scenarios/types'
-import type { SessionTarget } from '../../integration/adapter'
+import { PeerCore } from './peer'
+import { receiveScenarios } from '../../../../core/tests/integration/scenarios/cross-account'
+import type { Scenario } from '../../../../core/tests/integration/scenarios/types'
+import type { SessionTarget } from '../../../../core/tests/integration/adapter'
 
 const integrationEnv = readIntegrationEnv()
-const suite = integrationEnv ? describe : describe.skip
+const suite = integrationEnv?.peer ? describe : describe.skip
+
+const openPeer = () => PeerCore.open(integrationEnv!, integrationEnv!.peer!)
 
 let session: NodeCoreSession | null = null
 let target: SessionTarget | null = null
 
-suite('headless login and data sync', () => {
+suite('headless cross-account receive', () => {
   beforeAll(async () => {
     session = await NodeCoreSession.open(integrationEnv!)
-  })
+    await session.login()
+    await session.waitForReady()
+    target = await ensureSession(session, integrationEnv!)
+  }, 90_000)
 
   afterAll(async () => {
     await session?.close()
   })
 
-  for (const scenario of loginScenarios) {
+  for (const scenario of receiveScenarios(openPeer)) {
     runScenario(scenario)
   }
-
-  it('ensures a peer session exists for the later scenarios', async () => {
-    target = await ensureSession(session!, integrationEnv!)
-
-    expect(target.sessionId).not.toBe('')
-  }, 90_000)
 })
 
 function runScenario(scenario: Scenario): void {
   const unmet = scenario.requires.filter(
-    (capability: import('../../integration/adapter').ScenarioCapability) =>
+    (capability: import('../../../../core/tests/integration/adapter').ScenarioCapability) =>
       !NodeCoreSession.capabilities[capability],
   )
 

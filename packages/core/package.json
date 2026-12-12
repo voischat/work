@@ -33,10 +33,6 @@
       "types": "./dist/sdk.d.ts",
       "import": "./dist/sdk.mjs"
     },
-    "./node": {
-      "types": "./dist/sdk.d.ts",
-      "import": "./dist/node.mjs"
-    },
     "./data": {
       "types": "./dist/sdk-data.d.ts",
       "import": "./dist/sdk-data.mjs"
@@ -51,12 +47,11 @@
     "mutation": "stryker run",
     "bench:load": "node scripts/load-bench.ts",
     "test:dist": "playwright test",
-    "build": "pnpm run build:worklets && rspack build --config rspack.config.mts && pnpm run build:declarations && pnpm run build:node",
-    "build:dev": "pnpm run build:worklets && rspack build --config rspack.config.mts --mode development && pnpm run build:declarations && pnpm run build:node",
-    "build:node": "rspack build --config rspack.node.config.mts",
+    "build": "pnpm run build:worklets && rspack build --config rspack.config.mts && pnpm run build:declarations",
+    "build:dev": "pnpm run build:worklets && rspack build --config rspack.config.mts --mode development && pnpm run build:declarations",
     "build:watch": "pnpm run build:worklets && rspack build --config rspack.config.mts --watch",
     "build:worklets": "rspack build --config rspack.worklets.config.mts",
-    "build:declarations": "tsrs -p tsconfig.build.json --emitDeclarationOnly && node scripts/emit-node-dts.mts",
+    "build:declarations": "tsrs -p tsconfig.build.json --emitDeclarationOnly",
     "dev": "pnpm run build:watch",
     "typecheck": "tsrs --noEmit --fast",
     "test:integration": "pnpm run build && playwright test --config playwright.integration.config.ts"

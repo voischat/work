@@ -171,8 +171,8 @@ export default defineConfig({
     },
     {
       files: [
-        'packages/core/tests/headless/integration/peer.worker.ts',
-        'packages/core/tests/headless/integration/peer.ts',
+        'packages/core-node/tests/headless/integration/peer.worker.ts',
+        'packages/core-node/tests/headless/integration/peer.ts',
       ],
       rules: {
         'unicorn/require-post-message-target-origin': 'off',
@@ -180,7 +180,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/tests/**'],
+      files: ['packages/core/tests/**', 'packages/core-node/tests/**'],
       rules: {
         'anti-slop/no-unknown-parameters': 'off',
         'typescript/no-unsafe-enum-comparison': 'off',

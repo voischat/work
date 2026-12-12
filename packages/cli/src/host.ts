@@ -1,11 +1,11 @@
 import 'fake-indexeddb/auto'
-import { createNodeCoreHost } from '@vois/weila-sdk-core/node'
-import type { WL_NodeHostOptions, WlEventRecord } from '@vois/weila-sdk-core/node'
+import { createNodeCoreHost } from '@vois/weila-sdk-node'
+import type { WL_NodeHostOptions, WlEventRecord, WeilaCore } from '@vois/weila-sdk-node'
 
 export interface CoreHostOptions extends WL_NodeHostOptions {}
 
 export interface CoreHost {
-  core: import('@vois/weila-sdk-core/node').WeilaCore
+  core: WeilaCore
   events: WlEventRecord[]
 }
 

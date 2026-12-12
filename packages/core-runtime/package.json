@@ -14,6 +14,7 @@
     "./main/core": "./src/main/core.ts",
     "./main/external-data": "./src/main/external-data.ts",
     "./main/internal-data": "./src/main/internal-data.ts",
+    "./main/ptt-fsm": "./src/main/ptt-fsm.ts",
     "./main/utils": "./src/main/utils.ts",
     "./proto/pb-wrapper-data": "./src/proto/pb-wrapper-data.ts",
     "./sdk-data": "./src/sdk-data.ts",

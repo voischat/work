@@ -1,4 +1,5 @@
-import { WL_ExtEventID, WL_IDbMsgDataType, WL_IDbMsgDataStatus } from '../../dist/node.mjs'
+import { WL_ExtEventID } from '@vois/weila-sdk-runtime/main/external-data'
+import { WL_IDbMsgDataType, WL_IDbMsgDataStatus } from '@vois/weila-sdk-runtime/database/db-data'
 
 export const DATA_PREPARE_EVENT: number = WL_ExtEventID.WL_EXT_DATA_PREPARE_IND
 export const MSG_SEND_EVENT: number = WL_ExtEventID.WL_EXT_MSG_SEND_IND

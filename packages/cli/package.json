@@ -11,7 +11,7 @@
     "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
-    "@vois/weila-sdk-core": "workspace:*",
+    "@vois/weila-sdk-node": "workspace:*",
     "cac": "catalog:",
     "fake-indexeddb": "catalog:"
   },

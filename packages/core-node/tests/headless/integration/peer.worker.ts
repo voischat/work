@@ -1,8 +1,7 @@
 import 'fake-indexeddb/auto'
 import { parentPort } from 'node:worker_threads'
-import { createWeilaCore } from '../../../dist/node.mjs'
-import { WL_ExtEventID } from '../../../dist/node.mjs'
-import type { WL_IDbMsgDataType, WL_InitOptions, WeilaCore } from '../../../dist/node.mjs'
+import { createNodeCoreHost, WL_ExtEventID } from '../../../dist/node.mjs'
+import type { WL_IDbMsgDataType, WL_NodeHost, WeilaCore } from '../../../dist/node.mjs'
 
 interface PeerCredentials {
   account: string
@@ -76,7 +75,7 @@ interface PeerWaitPayload {
 }
 
 interface PeerEventsPayload {
-  events: Array<{ eventId: WL_ExtEventID; text: string }>
+  events: Array<{ eventId: number; text: string }>
 }
 
 type PeerPayload =
@@ -95,42 +94,34 @@ interface PeerMessageRow {
   textData?: string
 }
 
-let core: WeilaCore | null = null
-let events: Array<{ eventId: WL_ExtEventID; text: string }> = []
+let host: WL_NodeHost | null = null
 
 async function ensureCore(env: PeerEnv, credentials: PeerCredentials): Promise<WeilaCore> {
-  if (core) return core
+  if (host) return host.core
 
-  const created = createWeilaCore()
-  const initOptions: WL_InitOptions = { appId: env.appId, appKey: env.appKey }
-
-  if (env.webSock) initOptions.webSock = env.webSock
-
-  await created.weila_init(initOptions)
-  await created.weila_login(credentials.account, credentials.password, credentials.countryCode, {
-    md5: env.md5,
+  const created = await createNodeCoreHost({
+    appId: env.appId,
+    appKey: env.appKey,
+    webSock: env.webSock,
   })
 
-  created.weila_onEvent((eventId, eventData) => {
-    let text = ''
+  await created.core.weila_login(
+    credentials.account,
+    credentials.password,
+    credentials.countryCode,
+    {
+      md5: env.md5,
+    },
+  )
 
-    try {
-      text = JSON.stringify(eventData)
-    } catch {
-      text = '<unserializable>'
-    }
+  host = created
 
-    events.push({ eventId, text: text.slice(0, 500) })
-  })
-
-  core = created
-
-  return created
+  return created.core
 }
 
 async function waitMessage(command: PeerWaitCommand): Promise<PeerMessageRow | null> {
   const deadline = Date.now() + command.timeoutMs
-  const active = core
+  const active = host?.core
 
   if (!active) throw new Error('peer core is not logged in')
 
@@ -176,7 +167,7 @@ async function handle(command: PeerCommand): Promise<PeerPayload> {
 
       while (Date.now() < deadline) {
         if (
-          events.some(
+          (host?.events ?? []).some(
             (event) =>
               event.eventId === WL_ExtEventID.WL_EXT_DATA_PREPARE_IND &&
               event.text.includes('"state":2'),
@@ -194,7 +185,7 @@ async function handle(command: PeerCommand): Promise<PeerPayload> {
     case 'waitMessage':
       return { message: await waitMessage(command) }
     case 'sendAudio': {
-      const active = core
+      const active = host?.core
 
       if (!active) throw new Error('peer core is not logged in')
 
@@ -211,10 +202,10 @@ async function handle(command: PeerCommand): Promise<PeerPayload> {
     }
 
     case 'events':
-      return { events }
+      return { events: host?.events ?? [] }
     case 'stop': {
-      await core?.weila_logout().catch(() => {})
-      core = null
+      await host?.core.weila_logout().catch(() => {})
+      host = null
 
       return { stopped: true }
     }

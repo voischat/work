@@ -1,9 +1,8 @@
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
-import { WL_ExtEventID } from '@vois/weila-sdk-runtime/main/external-data'
 import { WL_IDbMsgDataType } from '@vois/weila-sdk-runtime/database/db-data'
-import type { AccountCredentials, IntegrationEnv } from '../../integration/env'
+import type { AccountCredentials, IntegrationEnv } from '../../../../core/tests/integration/env'
 
 const WORKER_FILE = join(dirname(fileURLToPath(import.meta.url)), 'peer.worker.ts')
 
@@ -62,7 +61,7 @@ interface PeerWaitPayload {
 }
 
 interface PeerEventsPayload {
-  events: Array<{ eventId: WL_ExtEventID; text: string }>
+  events: Array<{ eventId: number; text: string }>
 }
 
 export class PeerCore {
@@ -164,7 +163,7 @@ export class PeerCore {
     return payload.sent
   }
 
-  async events(): Promise<Array<{ eventId: WL_ExtEventID; text: string }>> {
+  async events(): Promise<Array<{ eventId: number; text: string }>> {
     const payload = await this.call<PeerEventsPayload>('events', {}, 10_000)
 
     return payload.events
