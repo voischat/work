@@ -19,6 +19,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - `tokens.css` 顶部声明 `@layer ui-sdk`，并提供 `[data-slot][hidden]` 规则；不要 import `@ui-sdk/core/web.css` 的默认视觉。
 - `components/ui` 样式在 `apps/website/unocss/shortcuts/{display,controls,overlay,navigation}.ts`，组件内不再保留 `<style>`。根字号固定 16px，`body` 仍用 `--ui-font-size:14px`；`unocss.config.ts` 把 spacing、字号、行高、圆角和容器宽度统一成 px 主题（4px 步进）。shortcut 不要用 px arbitrary value；颜色、阴影和尺寸令牌继续用 `var(--ui-*)`；动态变体类必须写成静态 class map，UnoCSS 不扫描模板字符串。
 - 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
+- 暗色主题由 `pnpm dark:check` 静态门禁守护（`scripts/check-dark-theme.ts`）：校验 tokens.css 的 `:root`/`html.dark` 令牌集合 parity（字体/圆角/高度/z-index 令牌可只在 light）和双侧 `color-scheme`，扫描网站与 `packages/ui/src` 的硬编码颜色字面量（hex、rgb/hsl 函数、CSS 具名色；`rgb(var(--ui-*-rgb))` 是消费 `-rgb` 令牌的合法写法），并拦截 `light-dark()`/`:has()`。容忍量记在 `scripts/dark-theme-budget.json`；清掉某文件的字面量后跑 `node scripts/check-dark-theme.ts --seed` 重算，预算只许收缩不许膨胀。
 
 ## Mobile
 

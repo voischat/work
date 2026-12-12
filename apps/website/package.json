@@ -17,6 +17,7 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "typecheck": "vue-tsc --noEmit --skipLibCheck",
+    "dark:check": "node scripts/check-dark-theme.ts",
     "up": "taze -I major",
     "lint": "eslint .",
     "test": "vitest run",

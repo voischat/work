@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "suppressions": {
+    "apps/website/e2e.config.ts": {
+      "files": {
+        "apps/website/e2e.config.ts": {}
+      }
+    },
+    "apps/website/tests/example.e2e.ts": {
+      "files": {
+        "apps/website/tests/example.e2e.ts": {}
+      }
+    },
+    "apps/website/package.json": {
+      "devDependencies": {
+        "@e2e-dev/core": {},
+        "@e2e-dev/web": {}
+      }
+    }
+  }
+}

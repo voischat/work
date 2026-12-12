@@ -90,6 +90,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint:web
       - run: pnpm exec turbo run typecheck --filter=weila-work-web --filter=@vois/playground-vue3
+      - run: pnpm exec turbo run dark:check --filter=weila-work-web
       - run: pnpm exec turbo run test --filter=weila-work-web -- --passWithNoTests
 
   web-build:
