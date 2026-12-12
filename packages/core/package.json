@@ -58,7 +58,14 @@
   },
   "dependencies": {
     "@vois/weila-sdk-runtime": "workspace:*",
-    "tiny-emitter": "catalog:"
+    "ali-oss": "catalog:",
+    "crypto-js": "catalog:",
+    "dexie": "catalog:",
+    "long": "catalog:",
+    "protobufjs": "catalog:",
+    "tiny-emitter": "catalog:",
+    "tiny-pinyin": "catalog:",
+    "xstate": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
