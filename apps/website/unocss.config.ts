@@ -78,16 +78,7 @@ export default defineConfig({
     },
     colors: {
       primary: {
-        DEFAULT: '#165DFF',
-        100: '#d0dfff',
-        200: '#a2beff',
-        300: '#739eff',
-        400: '#457dff',
-        500: '#165dff',
-        600: '#124acc',
-        700: '#0d3899',
-        800: '#092566',
-        900: '#041333',
+        DEFAULT: 'var(--ui-color-primary)',
       },
     },
   },
@@ -126,17 +117,7 @@ export default defineConfig({
         mono: 'DM Mono',
       },
     }),
-    presetTypography({
-      cssExtend:
-      {
-        'h1,h2,h3,h4,h5,h6': {
-          color: 'orange',
-        },
-        'blockquote': {
-          color: '#bbb',
-        },
-      },
-    }),
+    presetTypography(),
     presetExtra(),
   ],
   transformers: [

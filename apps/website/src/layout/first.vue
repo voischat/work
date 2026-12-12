@@ -25,11 +25,11 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
       <UiLink href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer">
         {{ t('online-docs') }}
       </UiLink>
-      <span v-mid text-neutral-300 class="max-md:hidden">|</span>
+      <span v-mid class="max-md:hidden text-[var(--ui-color-text-4)]">|</span>
       <UiLink :href="webGuideUrl" class="max-md:hidden">
         {{ t('web-guide') }}
       </UiLink>
-      <span v-mid text-neutral-300 class="max-md:hidden">|</span>
+      <span v-mid class="max-md:hidden text-[var(--ui-color-text-4)]">|</span>
       <UiLink :href="appGuideUrl" class="max-md:hidden">
         {{ t('app-guide') }}
       </UiLink>

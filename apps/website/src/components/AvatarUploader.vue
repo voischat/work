@@ -62,11 +62,11 @@ defineExpose({
   <div v-if="isSupported" cursor-pointer @click="() => open()">
     <UseImage v-if="src" :src="src" alt="upload avatar" class="mb-2 h-20 w-20 rounded object-cover">
       <template #loading>
-        <div class="h-20 w-20 animate-pulse rounded bg-gray-200" />
+        <div class="h-20 w-20 animate-pulse rounded bg-[var(--ui-color-fill-3)]" />
       </template>
       <template #error>
-        <div class="h-20 w-20 flex items-center justify-center rounded bg-gray-300">
-          <i i-carbon-image class="text-3xl text-gray-500" />
+        <div class="h-20 w-20 flex items-center justify-center rounded bg-[var(--ui-color-fill-4)]">
+          <i i-carbon-image class="text-3xl text-[var(--ui-color-text-3)]" />
         </div>
       </template>
     </UseImage>
@@ -75,10 +75,10 @@ defineExpose({
     </div>
   </div>
   <div v-else>
-    <div class="mb-2 h-20 w-20 flex items-center justify-center rounded bg-gray-300">
-      <i i-carbon-warning class="text-3xl text-gray-500" />
+    <div class="mb-2 h-20 w-20 flex items-center justify-center rounded bg-[var(--ui-color-fill-4)]">
+      <i i-carbon-warning class="text-3xl text-[var(--ui-color-text-3)]" />
     </div>
-    <p class="text-sm text-gray-500">
+    <p class="text-sm text-[var(--ui-color-text-3)]">
       {{ t('not-supported') }}
     </p>
   </div>
@@ -99,7 +99,7 @@ defineExpose({
   justify-content: center;
   width: 80px;
   height: 80px;
-  background: rgb(0 0 0 / 5%);
+  background: var(--ui-color-fill-2);
   border-radius: var(--ui-radius-sm);
 }
 

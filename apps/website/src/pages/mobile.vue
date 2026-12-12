@@ -25,8 +25,8 @@ function goTo(url: string) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+  <div class="min-h-screen bg-[var(--ui-color-fill-1)] dark:bg-[var(--ui-color-bg-1)]">
+    <nav class="sticky top-0 z-50 bg-[var(--ui-color-bg-1)] backdrop-blur-md border-b border-[var(--ui-color-border-2)]">
       <div class="container mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center space-x-3">
           <img
@@ -34,11 +34,11 @@ function goTo(url: string) {
             alt="Logo"
             class="w-8 h-8 object-contain"
           >
-          <span class="text-lg font-semibold text-gray-800 dark:text-white">
+          <span class="text-lg font-semibold text-[var(--ui-color-text-1)]">
             {{ t('project-name') }}
           </span>
         </div>
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-[var(--ui-color-text-3)]">
           {{ t('mobile.app-download') }}
         </div>
       </div>
@@ -46,16 +46,16 @@ function goTo(url: string) {
 
     <main class="container mx-auto px-4 py-8">
       <div class="text-center mb-10">
-        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white mb-3">
+        <h1 class="text-3xl md:text-4xl font-bold text-[var(--ui-color-text-1)] mb-3">
           {{ t('mobile.title') }}
         </h1>
-        <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        <p class="text-[var(--ui-color-text-2)] max-w-2xl mx-auto">
           {{ t('mobile.description') }}
         </p>
       </div>
 
       <div class="max-w-4xl mx-auto">
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 md:p-6 mb-6">
+        <div class="bg-[var(--ui-color-bg-2)] rounded-xl shadow-lg p-4 md:p-6 mb-6">
           <div class="flex flex-col md:flex-row items-center gap-4 md:gap-6">
             <div class="flex-shrink-0">
               <div class="bg-white p-3 rounded-lg shadow-inner relative">
@@ -74,15 +74,15 @@ function goTo(url: string) {
                   </div>
                 </div>
               </div>
-              <p class="text-center text-xs text-gray-500 dark:text-gray-400 mt-2">
+              <p class="text-center text-xs text-[var(--ui-color-text-3)] mt-2">
                 {{ t('mobile.qr-code-label') }}
               </p>
             </div>
 
             <div class="flex-1">
-              <ul class="space-y-2 text-gray-600 dark:text-gray-300 text-sm">
+              <ul class="space-y-2 text-[var(--ui-color-text-2)] text-sm">
                 <li class="flex items-start">
-                  <i i-ph-check-circle class="text-green-500 mt-0.5 mr-2 flex-shrink-0 text-sm" />
+                  <i i-ph-check-circle class="text-[var(--ui-color-success)] mt-0.5 mr-2 flex-shrink-0 text-sm" />
                   <span>{{ t('mobile.qr-code-benefit-1') }}</span>
                 </li>
               </ul>
@@ -94,7 +94,7 @@ function goTo(url: string) {
           <a
             :href="androidUrl"
             target="_blank"
-            class="flex items-center justify-center w-full bg-green-500 text-white hover:bg-green-600 font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
+            class="flex items-center justify-center w-full bg-[var(--ui-color-success)] text-white hover:opacity-90 font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
             @click="goTo(androidUrl)"
           >
             <i i-ph-android-logo class="mr-3 text-xl" />
@@ -104,7 +104,7 @@ function goTo(url: string) {
           <a
             :href="iosUrl"
             target="_blank"
-            class="flex items-center justify-center w-full bg-orange-500 text-white hover:bg-orange-600 font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
+            class="flex items-center justify-center w-full bg-[var(--ui-color-warning)] text-white hover:opacity-90 font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
             @click="goTo(iosUrl)"
           >
             <i i-ph-apple-logo class="mr-3 text-xl" />
@@ -113,7 +113,7 @@ function goTo(url: string) {
         </div>
 
         <div class="hidden md:grid grid-cols-2 gap-6">
-          <div class="bg-green-500 rounded-2xl shadow-xl overflow-hidden" hover:cursor-pointer @click="goTo(androidUrl)">
+          <div class="bg-[var(--ui-color-success)] rounded-2xl shadow-xl overflow-hidden" hover:cursor-pointer @click="goTo(androidUrl)">
             <div class="p-6 md:p-8">
               <div class="flex items-center mb-4">
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mr-4">
@@ -136,7 +136,7 @@ function goTo(url: string) {
               <a
                 :href="androidUrl"
                 target="_blank"
-                class="inline-flex items-center justify-center w-full bg-white text-green-600 hover:bg-green-50 font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
+                class="inline-flex items-center justify-center w-full bg-white text-[var(--ui-color-success)] hover:bg-[var(--ui-color-success-light-1)] font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
               >
                 <i i-ph-download-simple class="mr-2" />
                 {{ t('mobile.android.button') }}
@@ -149,7 +149,7 @@ function goTo(url: string) {
             </div>
           </div>
 
-          <div class="bg-orange-500 rounded-2xl shadow-xl overflow-hidden" hover:cursor-pointer @click="goTo(iosUrl)">
+          <div class="bg-[var(--ui-color-warning)] rounded-2xl shadow-xl overflow-hidden" hover:cursor-pointer @click="goTo(iosUrl)">
             <div class="p-6 md:p-8">
               <div class="flex items-center mb-4">
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mr-4">
@@ -172,7 +172,7 @@ function goTo(url: string) {
               <a
                 :href="iosUrl"
                 target="_blank"
-                class="inline-flex items-center justify-center w-full bg-white text-orange-600 hover:bg-orange-50 font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
+                class="inline-flex items-center justify-center w-full bg-white text-[var(--ui-color-warning)] hover:bg-[var(--ui-color-warning-light-1)] font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
               >
                 <i i-ph-app-store-logo class="mr-2" />
                 {{ t('mobile.ios.button') }}
@@ -186,43 +186,43 @@ function goTo(url: string) {
           </div>
         </div>
 
-        <div class="mt-10 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 md:p-8">
-          <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">
+        <div class="mt-10 bg-[var(--ui-color-bg-2)] rounded-2xl shadow-xl p-6 md:p-8">
+          <h2 class="text-xl font-semibold text-[var(--ui-color-text-1)] mb-4">
             {{ t('mobile.instructions.title') }}
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="text-center">
-              <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i i-ph-qr-code class="text-2xl text-blue-600 dark:text-blue-300" />
+              <div class="w-16 h-16 bg-[var(--ui-color-link-light-1)] rounded-full flex items-center justify-center mx-auto mb-4">
+                <i i-ph-qr-code class="text-2xl text-[var(--ui-color-primary)]" />
               </div>
-              <h3 class="font-medium text-gray-800 dark:text-white mb-2">
+              <h3 class="font-medium text-[var(--ui-color-text-1)] mb-2">
                 {{ t('mobile.instructions.scan-qr.title') }}
               </h3>
-              <p class="text-gray-600 dark:text-gray-300 text-sm">
+              <p class="text-[var(--ui-color-text-2)] text-sm">
                 {{ t('mobile.instructions.scan-qr.description') }}
               </p>
             </div>
 
             <div class="text-center">
-              <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i i-ph-download class="text-2xl text-purple-600 dark:text-purple-300" />
+              <div class="w-16 h-16 bg-[var(--ui-color-purple-light-1)] rounded-full flex items-center justify-center mx-auto mb-4">
+                <i i-ph-download class="text-2xl text-[var(--ui-color-purple)]" />
               </div>
-              <h3 class="font-medium text-gray-800 dark:text-white mb-2">
+              <h3 class="font-medium text-[var(--ui-color-text-1)] mb-2">
                 {{ t('mobile.instructions.click-download.title') }}
               </h3>
-              <p class="text-gray-600 dark:text-gray-300 text-sm">
+              <p class="text-[var(--ui-color-text-2)] text-sm">
                 {{ t('mobile.instructions.click-download.description') }}
               </p>
             </div>
 
             <div class="text-center">
-              <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i i-ph-rocket-launch class="text-2xl text-green-600 dark:text-green-300" />
+              <div class="w-16 h-16 bg-[var(--ui-color-success-light-1)] rounded-full flex items-center justify-center mx-auto mb-4">
+                <i i-ph-rocket-launch class="text-2xl text-[var(--ui-color-success)]" />
               </div>
-              <h3 class="font-medium text-gray-800 dark:text-white mb-2">
+              <h3 class="font-medium text-[var(--ui-color-text-1)] mb-2">
                 {{ t('mobile.instructions.start-using.title') }}
               </h3>
-              <p class="text-gray-600 dark:text-gray-300 text-sm">
+              <p class="text-[var(--ui-color-text-2)] text-sm">
                 {{ t('mobile.instructions.start-using.description') }}
               </p>
             </div>
@@ -231,12 +231,12 @@ function goTo(url: string) {
       </div>
     </main>
 
-    <footer class="mt-12 py-6 border-t border-gray-200 dark:border-gray-700">
+    <footer class="mt-12 py-6 border-t border-[var(--ui-color-border-2)]">
       <div class="container mx-auto px-4 text-center">
-        <p class="text-gray-500 dark:text-gray-400 text-sm">
+        <p class="text-[var(--ui-color-text-3)] text-sm">
           {{ t('mobile.footer.copyright', { year: new Date().getFullYear(), projectName: t('project-name') }) }}
         </p>
-        <p class="text-gray-400 dark:text-gray-500 text-xs mt-2">
+        <p class="text-[var(--ui-color-text-4)] text-xs mt-2">
           {{ t('mobile.footer.contact') }}
         </p>
       </div>

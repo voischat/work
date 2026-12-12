@@ -52,7 +52,7 @@ const { mutate, isPending } = useWeilaMutation<never, {
       <div class="dept-member-picker">
         <OrgTree
           v-model:selected="selectedMembers"
-          class="rounded border border-neutral-200"
+          class="rounded border border-[var(--ui-color-border-2)]"
           select-mode="multi"
           :disabled-member-ids="disabledMemberIds"
           :disabled-member-ids-loading="isDeptMembersPending"

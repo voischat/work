@@ -143,8 +143,8 @@ watch(map, (m) => {
           <span class="truncate">{{ selectedLabel || t('select-member') }}</span>
         </UiButton>
       </div>
-      <aside class="track-aside min-h-0 shrink-0 flex-col border-neutral-200 bg-white">
-        <div class="border-b border-neutral-100 p-4">
+      <aside class="track-aside min-h-0 shrink-0 flex-col border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)]">
+        <div class="border-b border-[var(--ui-color-border-1)] p-4">
           <div class="mb-3 text-base font-medium">
             {{ t('user-track') }}
           </div>

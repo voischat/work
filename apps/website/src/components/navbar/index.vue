@@ -112,7 +112,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
               </template>
             </UiButton>
           </template>
-          <div bg-white border rounded-lg p2 shadow-lg>
+          <div border rounded-lg p2 shadow-lg class="bg-[var(--ui-color-bg-1)]">
             <UiLink
               href="https://docs-weila-work.pages.dev" target="_blank" rel="noopener noreferrer"
               block p2
@@ -169,7 +169,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
           </button>
         </template>
 
-        <div class="p4 flex-col gap-[15px] text-center items-center justify-center bg-white border rounded-lg shadow-lg min-w-[220px]">
+        <div class="p4 flex-col gap-[15px] text-center items-center justify-center bg-[var(--ui-color-bg-1)] border rounded-lg shadow-lg min-w-[220px]">
           <div v-if="selfInfo" class="flex flex-col gap-2">
             <div class="text-lg text-primary font-semibold">
               {{ selfInfo.name }}

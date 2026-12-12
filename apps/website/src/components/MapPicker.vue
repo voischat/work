@@ -221,12 +221,12 @@ defineExpose({
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col bg-white">
+  <div class="flex h-full w-full flex-col bg-[var(--ui-color-bg-1)]">
     <div relative flex-1 min-h-0>
       <div ref="mapCaptureRef" absolute inset-0>
         <ElAmap v-model:center="mapCenter" v-model:zoom="zoom" @init="handleMapInit" />
 
-        <div absolute left-4 top-4 rounded-lg bg-white p2 color-black>
+        <div absolute left-4 top-4 rounded-lg p2 class="bg-[var(--ui-color-bg-1)] text-[var(--ui-color-text-1)]">
           <div flex="items-center ~" space-x-2>
             <i i-ph-map-pin />
             <span>
@@ -246,12 +246,12 @@ defineExpose({
       </div>
     </div>
 
-    <div shrink-0 border-t border-neutral-200 bg-white p4>
+    <div shrink-0 border-t p4 class="border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)]">
       <textarea
         v-model="addr"
         :rows="3"
-        dark="bg-neutral-800"
-        w-full border rounded-lg bg-white p2 outline-none
+        w-full border rounded-lg p2 outline-none
+        class="bg-[var(--ui-color-bg-2)]"
       />
 
       <div mt3 flex justify-end gap2>
