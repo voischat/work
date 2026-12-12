@@ -4,12 +4,14 @@ import type {
   WL_ExtEventCallback,
   WL_IDbMsgData,
   WL_IDbSession,
+  WL_IDbSessionType,
   WL_IDbUserInfo,
 } from '@vois/weila-sdk-core'
 import {
   WL_ExtEventID,
   WL_IDbMsgDataStatus,
   WL_IDbMsgDataType,
+  dbEnum,
   isGroupSessionType,
 } from '@vois/weila-sdk-core'
 
@@ -137,7 +139,9 @@ export function useMessageHistory(
   function isCurrentSessionMessage(msg: WL_IDbMsgData) {
     const session = getSession()
     return Boolean(
-      session && msg.sessionId === session.sessionId && msg.sessionType === session.sessionType,
+      session &&
+      msg.sessionId === session.sessionId &&
+      dbEnum<WL_IDbSessionType>(msg.sessionType) === session.sessionType,
     )
   }
 
