@@ -27,6 +27,7 @@
     "applySessionExtraProfile",
     "calculateAudioDuration",
     "createLogger",
+    "createNodeCoreHost",
     "createWeilaAudioInitController",
     "createWeilaCore",
     "getErrorMsg",

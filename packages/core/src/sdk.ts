@@ -1,5 +1,9 @@
 export { createWeilaCore } from './main/core'
 
+export { createNodeCoreHost } from './node-host'
+
+export type { WL_NodeHost, WL_NodeHostOptions, WlEventRecord } from './node-host'
+
 export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core'
 
 export { createWeilaAudioInitController } from './main/audio-init-controller'

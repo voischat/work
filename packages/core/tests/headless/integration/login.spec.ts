@@ -14,7 +14,7 @@ let target: SessionTarget | null = null
 
 suite('headless login and data sync', () => {
   beforeAll(async () => {
-    session = NodeCoreSession.open(integrationEnv!)
+    session = await NodeCoreSession.open(integrationEnv!)
   })
 
   afterAll(async () => {
