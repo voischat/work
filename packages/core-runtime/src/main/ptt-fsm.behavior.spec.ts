@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { WLAudio } from '../audio/audio-manager'
-import { WLAudioEvent, WLPlayerType } from '../audio/audio-data'
+import { WLPlayerType } from '../audio/audio-data'
+import { createAudioPortFake, createRingPlayerFake } from '../test-support/audio-port-fakes'
 import { WL_ConfigID } from './config'
 import { createPttFsm } from './ptt-fsm'
 import { WL_AudioMsgData, WL_IDbMsgDataStatus, WL_IDbMsgDataType } from '../database/db-data'
@@ -41,38 +41,9 @@ function makeItem(playerType: WLPlayerType): WL_PttAudioItem {
   }
 }
 
-class RecordingAudioManager extends WLAudio {
-  openPlayer = vi.fn(async (_playerType: WLPlayerType, _sampleRate: number) => true)
-  startPlay = vi.fn(async (_playerType: WLPlayerType) => true)
-  isPlayerStarted = vi.fn((_playerType: WLPlayerType) => false)
-  putPlayerOpusData = vi.fn((_playerType: WLPlayerType, _data: Uint8Array[] | null) => {})
-  stopPlay = vi.fn(async (_playerType: WLPlayerType) => true)
-  closePlayer = vi.fn(async (_playerType: WLPlayerType) => true)
-  pausePlay = vi.fn(async (_playerType: WLPlayerType) => true)
-  resumePlay = vi.fn(async (_playerType: WLPlayerType) => true)
-  getPlayerPlayedMs = vi.fn(async (_playerType: WLPlayerType) => 0)
-  init = vi.fn(async () => true)
-  openRecorder = vi.fn(async (_sampleRate: number, _bufferSize: number) => true)
-  startRecord = vi.fn(async () => true)
-  stopRecord = vi.fn(async () => true)
-  closeRecorder = vi.fn(async () => true)
-  audioListeners: Array<(event: number, data: any) => void> = []
-  addAudioEventListener = vi.fn((listener: (event: number, data: any) => void) => {
-    this.audioListeners.push(listener)
-  })
-  removeAudioEventListener = vi.fn((listener: (event: number, data: any) => void) => {
-    this.audioListeners = this.audioListeners.filter((entry) => entry !== listener)
-  })
-  emitRecorderFrame(data: Uint8Array): void {
-    for (const listener of this.audioListeners) {
-      listener(WLAudioEvent.WL_AUDIO_OPUS_CODED_DATA_IND, data)
-    }
-  }
-}
-
 function makePttFsm() {
-  const audio = new RecordingAudioManager()
-  const ringPlayer = { weila_playRing: vi.fn(async (_id: WL_ConfigID) => true) }
+  const audio = createAudioPortFake()
+  const ringPlayer = createRingPlayerFake()
   const onPlayInd = vi.fn()
   const onRecordPttPacketInd = vi.fn()
 

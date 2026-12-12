@@ -4,8 +4,7 @@ import { array, assert, asyncProperty, constantFrom, integer, tuple, uniqueArray
 import { WL } from '../proto/weilapb'
 import type { WL_CoreInterface } from './internal-data'
 import { createSessionModule } from './session'
-import { WLAudio } from '../audio/audio-manager'
-import WeilaRingPlayer from '../audio/ring-player'
+import { createAudioPortFake, createRingPlayerFake } from '../test-support/audio-port-fakes'
 import { WeilaDB } from '../database/db'
 import {
   WL_IDbMsgDataStatus,
@@ -62,7 +61,7 @@ function makeSessionModule(): SessionModule {
     })),
   }
 
-  return createSessionModule(coreInterface, new WLAudio(), WeilaRingPlayer)
+  return createSessionModule(coreInterface, createAudioPortFake(), createRingPlayerFake())
 }
 
 let userSeq = 0

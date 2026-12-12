@@ -24,6 +24,7 @@
   "devDependencies": {
     "@iconify/tailwind4": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

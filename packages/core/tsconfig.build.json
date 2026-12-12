@@ -8,6 +8,6 @@
     "emitDeclarationOnly": true,
     "outDir": "dist"
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../core-runtime/src/loader-modules.d.ts"],
   "exclude": ["node_modules", "dist", "src/**/*.spec.ts"]
 }

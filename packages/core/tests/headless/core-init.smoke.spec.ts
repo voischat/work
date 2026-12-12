@@ -3,14 +3,14 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { WL_ConfigID, setConfigData } from '../../src/main/config'
-import { createWeilaCore } from '../../src/main/core'
-import type { WL_InitOptions } from '../../src/main/core'
+import { WL_ConfigID, setConfigData } from '@vois/weila-sdk-runtime/main/config'
+import { createWeilaCore } from '../../src/core'
+import type { WL_InitOptions } from '@vois/weila-sdk-runtime/main/core'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
 function dataUrl(file: string, mime: string): string {
-  return `data:${mime};base64,${readFileSync(join(ROOT, 'src/assets', file)).toString('base64')}`
+  return `data:${mime};base64,${readFileSync(join(ROOT, '../core-runtime/src/assets', file)).toString('base64')}`
 }
 
 let initOptions: WL_InitOptions = {}

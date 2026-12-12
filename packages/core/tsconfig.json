@@ -16,7 +16,8 @@
     "src/**/*",
     "tests/headless/**/*",
     "tests/integration/env.ts",
-    "tests/integration/globals.d.ts"
+    "tests/integration/globals.d.ts",
+    "../core-runtime/src/loader-modules.d.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

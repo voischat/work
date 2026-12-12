@@ -8,10 +8,15 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "declaration": false,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "env.d.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "env.d.ts",
+    "../../packages/core-runtime/src/loader-modules.d.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

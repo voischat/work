@@ -10,7 +10,8 @@ name says which.
 | Property   | `*.property.spec.ts`   | `*.property.test.ts`   | Does the rule hold for every input, not just the examples?        |
 
 `scripts/lint-tests.ts` enforces these suffixes for product tests under
-`packages/core/src`, `packages/ui/src` and `apps/website/src`. Tooling tests
+`packages/core/src`, `packages/core-runtime/src`, `packages/ui/src` and
+`apps/website/src`. Tooling tests
 (`packages/core/scripts`, `packages/oxlint-config`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
 

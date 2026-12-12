@@ -25,13 +25,14 @@ void test('accepts classified product tests and rejects the rest', () => {
   try {
     writeFixture(root, 'packages/core/src/main/session.behavior.spec.ts')
     writeFixture(root, 'packages/core/src/main/session.property.spec.ts')
+    writeFixture(root, 'packages/core-runtime/src/main/session.behavior.spec.ts')
     writeFixture(root, 'packages/ui/src/i18n.behavior.spec.ts')
     writeFixture(root, 'apps/website/src/utils/tableModel.property.test.ts')
 
     const accepted = run(root)
 
     assert.equal(accepted.status, 0, accepted.stderr)
-    assert.match(accepted.stdout, /4 product tests/)
+    assert.match(accepted.stdout, /5 product tests/)
 
     writeFixture(root, 'packages/core/src/main/session.spec.ts')
     writeFixture(root, 'apps/website/src/utils/tableModel.test.ts')

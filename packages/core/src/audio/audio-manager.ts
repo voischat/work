@@ -3,12 +3,17 @@ import PlayerWorklet from './player.worklet.js'
 import RecorderWorklet from './recorder.worklet.js'
 /* oxlint-enable import/default */
 
-import { WLAudioEvent, WLAudioPlayerEvent, WLAudioRecorderEvent, WLPlayerType } from './audio-data'
+import {
+  WLAudioEvent,
+  WLAudioPlayerEvent,
+  WLAudioRecorderEvent,
+  WLPlayerType,
+} from '@vois/weila-sdk-runtime/audio/audio-data'
 import CompoUint8Array from './compositor-array'
-import { WL_ConfigID, WLConfig } from '../main/config'
+import { WL_ConfigID, WLConfig } from '@vois/weila-sdk-runtime/main/config'
 import { TinyEmitter } from 'tiny-emitter'
-import { createLogger } from '../log/logger'
-import type { WL_AudioEventPayload } from './audio-data'
+import { createLogger } from '@vois/weila-sdk-runtime/log/logger'
+import type { WL_AudioEventPayload } from '@vois/weila-sdk-runtime/audio/audio-data'
 
 const log = createLogger('AUDIO:core')
 
