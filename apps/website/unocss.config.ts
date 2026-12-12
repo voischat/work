@@ -92,8 +92,8 @@ export default defineConfig({
     },
   },
   shortcuts: [
-    ['list-btn', 'hover:bg-op100 hover:bg-gray-200 dark:hover:bg-#343435 w-full rounded px4 py2 text-start leading-loose bg-op75 transition-all duration-80 active:color-primary visited:color-primary flex items-center gap-2'],
-    ['bg-base', 'bg-white dark:bg-dark'],
+    ['list-btn', 'hover:bg-op100 hover:bg-[var(--ui-color-fill-3)] w-full rounded px4 py2 text-start leading-loose bg-op75 transition-all duration-80 active:color-primary visited:color-primary flex items-center gap-2'],
+    ['bg-base', 'bg-[var(--ui-color-bg-1)]'],
     ['position-center', 'position-x-center top-50% translate-y--50%'],
     ['position-x-center', 'left-50% translate-x--50%'],
     ['mobile-tabbar', 'hidden max-md:grid max-md:grid-cols-3 max-md:min-h-14 max-md:pb-[env(safe-area-inset-bottom)] max-md:bg-[var(--ui-color-bg-1)] max-md:border-t max-md:border-[var(--ui-color-border-2)]'],

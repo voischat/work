@@ -6,11 +6,18 @@
     <link rel="shortcut icon" type="image/x-icon" href="/src/assets/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>微喇企业管理系统</title>
+    <script>
+      try {
+        var storedTheme = localStorage.getItem('theme')
+        if (storedTheme === 'dark' || (storedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
   </head>
 
   <body>
     <div id="app">
-      <div style="position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:#fff">
+      <div id="app-splash" style="position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center">
         <img src="/src/assets/logo.png" alt="" width="56" height="56">
       </div>
     </div>
