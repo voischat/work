@@ -45,6 +45,7 @@ import { WeilaDB } from '../database/db'
 import { WLBuildMsgRet } from '../proto/pb-wrapper-data'
 import { createLogger } from '../log/logger'
 import { createPttFsm, getPttSeq, nextPttSeq } from './ptt-fsm'
+import type { WLRingPlayer, WL_AudioPort } from './ptt-fsm'
 import { isRecord, type JsonValue } from './type-guards'
 import {
   decompositionAudioData,
@@ -422,7 +423,11 @@ async function prepareSinglePlayback(
   return audioData.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR ? undefined : audioData
 }
 
-export function createSessionModule(coreInterface: WL_CoreInterface) {
+export function createSessionModule(
+  coreInterface: WL_CoreInterface,
+  audio: WL_AudioPort,
+  ring: WLRingPlayer,
+) {
   const responseRoutes = new Map<number, SessionResponseRoute>([
     [
       WL.Session.SessionCommandId.SESSION_COMMAND_MSGDATA,
@@ -478,10 +483,14 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
 
   coreInterface.registerPbMsgHandler(WL.Service.ServiceID.SERVICE_SESSION, onPbMsgHandler)
 
-  const pttFsm = createPttFsm({
-    onPlayInd: onPttPlayInd,
-    onRecordPttPacketInd: onPttPacketRecv,
-  })
+  const pttFsm = createPttFsm(
+    {
+      onPlayInd: onPttPlayInd,
+      onRecordPttPacketInd: onPttPacketRecv,
+    },
+    audio,
+    ring,
+  )
 
   function findSessionIndex(sessionId: string, sessionType: number): number {
     return sessionList.findIndex((value) => {
@@ -792,7 +801,7 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
             if (audioData) {
               const audioBytes = new Uint8Array(audioData.slice(10))
 
-              const audio: WL_IDbAudioData = {
+              const audioPayload: WL_IDbAudioData = {
                 data: audioBytes,
                 frameCount: getOpusDataFrameCount(audioBytes),
               }
@@ -805,7 +814,7 @@ export function createSessionModule(coreInterface: WL_CoreInterface) {
                 msgType: WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE,
                 created: msgData.created,
                 senderId: msgData.senderId,
-                audioData: audio,
+                audioData: audioPayload,
                 autoReply: 0,
                 status: WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_NEW,
               }

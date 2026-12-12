@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WL } from '../proto/weilapb'
 import { WL_CoreInterface, WL_PbMsgHandler } from './internal-data'
 import { createSessionModule } from './session'
+import { WLAudio } from '../audio/audio-manager'
+import WeilaRingPlayer from '../audio/ring-player'
 import { WeilaDB } from '../database/db'
 import { WL_IDbSessionStatus, type WL_IDbSessionExtra } from '../database/db-data'
 
@@ -21,7 +23,7 @@ function makeSessionModule() {
     getLoginUserInfo: vi.fn(),
   }
 
-  const sessionModule = createSessionModule(coreInterface)
+  const sessionModule = createSessionModule(coreInterface, new WLAudio(), WeilaRingPlayer)
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_SESSION)
 

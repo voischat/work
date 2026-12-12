@@ -63,6 +63,8 @@ import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from './utils'
 import { isCallable, isNumber, isRecord, isString } from './type-guards'
 import { createLoginModule } from './login'
 import { createSessionModule } from './session'
+import { WLAudio } from '../audio/audio-manager'
+import WeilaRingPlayer from '../audio/ring-player'
 import { createFriendModule } from './friend'
 import { createGroupModule } from './group'
 import { createLocationModule } from './location'
@@ -268,7 +270,7 @@ export function createWeilaCore() {
   const friendModule = createFriendModule(coreInterface)
   const groupModule = createGroupModule(coreInterface)
   const businessModule = createBusinessModule(coreInterface)
-  const sessionModule = createSessionModule(coreInterface)
+  const sessionModule = createSessionModule(coreInterface, new WLAudio(), WeilaRingPlayer)
   const locationModule = createLocationModule(coreInterface)
   const userModule = createUserModule(coreInterface)
 

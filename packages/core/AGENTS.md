@@ -10,7 +10,7 @@ The built bundle is smoke-tested in Chromium with Playwright (`pnpm test:dist`).
 
 ## Structure
 
-Services are factories (`createLoginModule(coreInterface)`, `createSessionModule(coreInterface)`, and so on). `createWeilaCore()` composes them and returns the public API object; `WeilaCore` is a type, not a class. Do not reintroduce classes for domain services. Keep resource wrappers (Dexie, AudioWorklet, WLAudio, the network worker) as classes.
+Services are factories (`createLoginModule(coreInterface)`, `createSessionModule(coreInterface, audio, ring)`, and so on). `createWeilaCore()` composes them and returns the public API object; `WeilaCore` is a type, not a class. Do not reintroduce classes for domain services. Keep resource wrappers (Dexie, AudioWorklet, WLAudio, the network worker) as classes. The audio boundary is inverted: `ptt-fsm` owns the `WL_AudioPort`/`WLRingPlayer` ports and never imports the audio concretions — only `createWeilaCore` (the composition root) constructs `WLAudio` and `WeilaRingPlayer`.
 
 `src/fsm/machines.ts` defines the machines. `src/main/main-fsm-host.ts` and `src/main/ptt-fsm.ts` build them with factory functions (`createMainFsmMachine`, `createPttFsm`), not classes. Keep playback and login state in the machine context; do not reintroduce host fields or a pointer back to the host.
 
