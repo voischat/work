@@ -15,6 +15,12 @@ ls:
   packages/core/tests:
     .dir: kebab-case
     .ts: kebab-case
+  packages/core-node/src:
+    .dir: kebab-case
+    .ts: kebab-case
+  packages/core-node/tests:
+    .dir: kebab-case
+    .ts: kebab-case
   packages/core/scripts:
     .dir: kebab-case
     .ts: kebab-case

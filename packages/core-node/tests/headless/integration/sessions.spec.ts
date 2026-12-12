@@ -1,21 +1,18 @@
 import 'fake-indexeddb/auto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readIntegrationEnv } from '../../integration/env'
+import { readIntegrationEnv } from '../../../../core/tests/integration/env'
 import { NodeCoreSession, ensureSession } from './harness'
-import { PeerCore } from './peer'
-import { locationScenarios } from '../../integration/scenarios/cross-account'
-import type { Scenario } from '../../integration/scenarios/types'
-import type { SessionTarget } from '../../integration/adapter'
+import { sessionScenarios } from '../../../../core/tests/integration/scenarios/sessions'
+import type { Scenario } from '../../../../core/tests/integration/scenarios/types'
+import type { SessionTarget } from '../../../../core/tests/integration/adapter'
 
 const integrationEnv = readIntegrationEnv()
-const suite = integrationEnv?.peer ? describe : describe.skip
-
-const openPeer = () => PeerCore.open(integrationEnv!, integrationEnv!.peer!)
+const suite = integrationEnv ? describe : describe.skip
 
 let session: NodeCoreSession | null = null
 let target: SessionTarget | null = null
 
-suite('headless location receive', () => {
+suite('headless session settings, read state and active session', () => {
   beforeAll(async () => {
     session = await NodeCoreSession.open(integrationEnv!)
     await session.login()
@@ -27,14 +24,14 @@ suite('headless location receive', () => {
     await session?.close()
   })
 
-  for (const scenario of locationScenarios(openPeer)) {
+  for (const scenario of sessionScenarios) {
     runScenario(scenario)
   }
 })
 
 function runScenario(scenario: Scenario): void {
   const unmet = scenario.requires.filter(
-    (capability: import('../../integration/adapter').ScenarioCapability) =>
+    (capability: import('../../../../core/tests/integration/adapter').ScenarioCapability) =>
       !NodeCoreSession.capabilities[capability],
   )
 

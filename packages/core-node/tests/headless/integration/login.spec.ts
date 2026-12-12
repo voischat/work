@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readIntegrationEnv } from '../../integration/env'
+import { readIntegrationEnv } from '../../../../core/tests/integration/env'
 import { NodeCoreSession, ensureSession } from './harness'
-import { sessionScenarios } from '../../integration/scenarios/sessions'
-import type { Scenario } from '../../integration/scenarios/types'
-import type { SessionTarget } from '../../integration/adapter'
+import { loginScenarios } from '../../../../core/tests/integration/scenarios/login'
+import type { Scenario } from '../../../../core/tests/integration/scenarios/types'
+import type { SessionTarget } from '../../../../core/tests/integration/adapter'
 
 const integrationEnv = readIntegrationEnv()
 const suite = integrationEnv ? describe : describe.skip
@@ -12,26 +12,29 @@ const suite = integrationEnv ? describe : describe.skip
 let session: NodeCoreSession | null = null
 let target: SessionTarget | null = null
 
-suite('headless session settings, read state and active session', () => {
+suite('headless login and data sync', () => {
   beforeAll(async () => {
     session = await NodeCoreSession.open(integrationEnv!)
-    await session.login()
-    await session.waitForReady()
-    target = await ensureSession(session, integrationEnv!)
-  }, 90_000)
+  })
 
   afterAll(async () => {
     await session?.close()
   })
 
-  for (const scenario of sessionScenarios) {
+  for (const scenario of loginScenarios) {
     runScenario(scenario)
   }
+
+  it('ensures a peer session exists for the later scenarios', async () => {
+    target = await ensureSession(session!, integrationEnv!)
+
+    expect(target.sessionId).not.toBe('')
+  }, 90_000)
 })
 
 function runScenario(scenario: Scenario): void {
   const unmet = scenario.requires.filter(
-    (capability: import('../../integration/adapter').ScenarioCapability) =>
+    (capability: import('../../../../core/tests/integration/adapter').ScenarioCapability) =>
       !NodeCoreSession.capabilities[capability],
   )
 

@@ -1,6 +1,8 @@
-import { createWeilaCore } from './core'
+import { createWeilaCore } from '@vois/weila-sdk-runtime/main/core'
 import { setLogLevel } from '@vois/weila-sdk-runtime/log/logger'
 import type { WL_InitOptions, WeilaCore } from '@vois/weila-sdk-runtime/main/core'
+import type { WL_AudioPort, WLRingPlayer } from '@vois/weila-sdk-runtime/main/ptt-fsm'
+import { noAudio, noRing } from './no-audio'
 
 export interface WL_NodeHostOptions {
   appId?: string
@@ -8,6 +10,8 @@ export interface WL_NodeHostOptions {
   webSock?: string
   logLevel?: 'debug' | 'info' | 'warn' | 'error'
   silenceTimingLogs?: boolean
+  audio?: WL_AudioPort
+  ring?: WLRingPlayer
 }
 
 export interface WlEventRecord {
@@ -31,7 +35,7 @@ export async function createNodeCoreHost(options: WL_NodeHostOptions = {}): Prom
     console.timeEnd = () => {}
   }
 
-  const core = createWeilaCore()
+  const core = createWeilaCore(options.audio ?? noAudio, options.ring ?? noRing)
   const events: WlEventRecord[] = []
 
   core.weila_onEvent((eventId, eventData) => {

@@ -3,12 +3,12 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import type { IntegrationEnv } from '../integration/env'
+import type { IntegrationEnv } from '../../../core/tests/integration/env'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const NODE_BUNDLE = join(ROOT, 'dist/node.mjs')
 const CLI = join(ROOT, '../cli/src/cli.ts')
-const ENV_FILE = join(ROOT, 'tests/integration/.env.integration')
+const ENV_FILE = join(ROOT, '../core/tests/integration/.env.integration')
 
 const bundleReady = existsSync(NODE_BUNDLE) && existsSync(CLI)
 
