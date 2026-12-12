@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { WL_DataPrepareState, WL_ExtEventID } from '@vois/weila-sdk-node'
 import { createAppHost } from '../src/app-host'
 import { createFakeHostHarness, textMessage, textOf } from './fake-host'
 
@@ -167,6 +168,38 @@ describe('createAppHost message feed', () => {
     expect(textOf(store.messages()[0])).toBe('替换后的第一条')
   })
 
+  it('blocks sends until the data prepare lands and lets them through afterwards', async () => {
+    const harness = createFakeHostHarness()
+    const store = createAppHost(harness.host)
+
+    store.submitLogin({ appId: '', appKey: '', account: 'a', password: 'p' })
+
+    await harness.flush()
+
+    expect(store.synced()).toBe(false)
+
+    store.sendMessage('太早的消息')
+
+    expect(harness.sendCalls).toEqual([])
+    expect(store.notice()).toBe('会话数据同步中，请稍候再发')
+
+    harness.emitEvent(WL_ExtEventID.WL_EXT_DATA_PREPARE_IND, {
+      state: WL_DataPrepareState.PREPARE_SUCC_END,
+      msg: '',
+    })
+
+    expect(store.synced()).toBe(true)
+
+    store.sendMessage('就绪后的消息')
+
+    await harness.flush()
+
+    expect(store.notice()).toBeUndefined()
+    expect(harness.sendCalls).toEqual([
+      { sessionId: '2001', sessionType: harness.sessions[0].sessionType, text: '就绪后的消息' },
+    ])
+  })
+
   it('sends from the active session only with non-blank text and reports a failed send as a notice', async () => {
     const harness = createFakeHostHarness()
     const store = createAppHost(harness.host)
@@ -174,6 +207,11 @@ describe('createAppHost message feed', () => {
     store.submitLogin({ appId: '', appKey: '', account: 'a', password: 'p' })
 
     await harness.flush()
+
+    harness.emitEvent(WL_ExtEventID.WL_EXT_DATA_PREPARE_IND, {
+      state: WL_DataPrepareState.PREPARE_SUCC_END,
+      msg: '',
+    })
 
     store.sendMessage('   ')
 

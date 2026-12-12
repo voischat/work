@@ -4,7 +4,7 @@ import type { TuiStore } from './app-host'
 function statusLabel(store: TuiStore): string {
   const status = store.auth().status
 
-  if (status === 'logged-in') return '已登录'
+  if (status === 'logged-in') return store.synced() ? '已登录' : '同步中'
   if (status === 'logging-in') return '登录中'
   if (status === 'error') return '登录失败'
   return '未登录'
