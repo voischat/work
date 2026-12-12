@@ -19,6 +19,7 @@ import {
   withdrawMessage,
 } from './fixtures'
 import { createFakeHostHarness } from './fake-host'
+import { DEMO_PNG_DATA_URL } from '../src/messages/demo-image'
 import type { WL_IDbMsgData } from '@vois/weila-sdk-node'
 
 const WIDTH = 96
@@ -87,12 +88,7 @@ it('renders an image message through the blocks renderer and falls back on no so
 })
 
 it('renders a video message with its thumbnail image and label', async () => {
-  const withCover = await renderWithHistory([
-    videoMessage(
-      1,
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAIAAAD4YuoOAAAAHUlEQVR42mPQqPhAU8QwasGoBaMWjFowasFQsAAABBggLg5K+eIAAAAASUVORK5CYII=',
-    ),
-  ])
+  const withCover = await renderWithHistory([videoMessage(1, DEMO_PNG_DATA_URL)])
 
   try {
     expect(withCover.frame()).toContain('█')
