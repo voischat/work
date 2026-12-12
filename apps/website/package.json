@@ -20,7 +20,8 @@
     "up": "taze -I major",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "e2e run"
   },
   "dependencies": {
     "@antfu/utils": "catalog:",
@@ -60,6 +61,9 @@
     "write-excel-file": "catalog:"
   },
   "devDependencies": {
+    "@ai-sdk/openai-compatible": "catalog:",
+    "@e2e-dev/core": "catalog:",
+    "@e2e-dev/web": "catalog:",
     "@iconify-json/carbon": "catalog:",
     "@iconify-json/ph": "catalog:",
     "@kvoon/utils": "catalog:",
@@ -76,7 +80,9 @@
     "@vue/test-utils": "catalog:",
     "@vuemap/unplugin-resolver": "catalog:",
     "@wl/network": "catalog:",
+    "ai": "catalog:",
     "cross-env": "catalog:",
+    "e2e": "catalog:",
     "eslint": "catalog:",
     "jsdom": "catalog:",
     "less": "catalog:",
@@ -90,6 +96,7 @@
     "vite-plugin-mkcert": "catalog:",
     "vite-plugin-vue-layouts-next": "catalog:",
     "vitest": "catalog:",
-    "vue-tsc": "catalog:"
+    "vue-tsc": "catalog:",
+    "zod": "catalog:"
   }
 }

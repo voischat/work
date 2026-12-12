@@ -67,3 +67,5 @@ Log in with `ego-browser` (ego lite). The shared helpers in `.claude/skills/lib/
 ## 更新用户手册流程
 
 `docs` 是 VitePress 用户手册。功能变更需要同步文档或截图时，按 `.claude/skills/update-user-manual/SKILL.md` 执行。
+
+End-to-end tests use e2e; read .agents/skills/e2e/SKILL.md before writing or running one.
