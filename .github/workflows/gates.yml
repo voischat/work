@@ -76,6 +76,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C packages/core run mutation
+      - run: pnpm -C packages/core-runtime run mutation
 
   web-checks:
     runs-on: ubuntu-24.04
