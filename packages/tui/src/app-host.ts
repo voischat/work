@@ -82,6 +82,7 @@ export interface TuiStore {
   eventCount: Accessor<number>
   notice: Accessor<string | undefined>
   synced: Accessor<boolean>
+  senderNames: Accessor<Record<number, string>>
   defaults: Partial<LoginCredentials>
   submitLogin(credentials: LoginCredentials): void
   moveSessionCursor(delta: number): void
@@ -138,11 +139,43 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
   const [eventCount, setEventCount] = createSignal(0)
   const [notice, setNotice] = createSignal<string | undefined>(undefined)
   const [synced, setSynced] = createSignal(false)
+  const [senderNames, setSenderNames] = createSignal<Record<number, string>>({})
 
   let unsubscribeMessages: (() => void) | undefined
   let selectionToken = 0
+  const resolvedSenders = new Set<number>()
+
+  function rememberSenders(incoming: WL_IDbMsgData[]): void {
+    const myId = auth().user?.userId
+    const unknown = [
+      ...new Set(
+        incoming
+          .map((msg) => msg.senderId)
+          .filter((senderId) => senderId !== myId && !resolvedSenders.has(senderId)),
+      ),
+    ]
+
+    if (unknown.length === 0) return
+
+    for (const senderId of unknown) resolvedSenders.add(senderId)
+
+    host.core
+      .weila_getUserInfos(unknown)
+      .then((infos) => {
+        const names: Record<number, string> = {}
+
+        for (const info of infos) {
+          if (info.nick) names[info.userId] = info.nick
+        }
+
+        if (Object.keys(names).length > 0) setSenderNames((current) => ({ ...current, ...names }))
+      })
+      .catch(() => {})
+  }
 
   function mergeMessages(incoming: WL_IDbMsgData[]): void {
+    rememberSenders(incoming)
+
     setMessages((current) => {
       const byMsgId = new Map(current.map((msg) => [msg.msgId, msg]))
 
@@ -150,6 +183,21 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
       return [...byMsgId.values()].toSorted(byAscendingMsgId)
     })
+  }
+
+  function pullHistory(session: WL_IDbSession): void {
+    const token = selectionToken
+
+    host.core
+      .weila_getMsgDatas(session.sessionId, session.sessionType, 0, HISTORY_COUNT)
+      .then((history) => {
+        if (token !== selectionToken) return
+
+        mergeMessages(history)
+      })
+      .catch((error: unknown) => {
+        if (token === selectionToken) setNotice(`历史消息加载失败: ${errorText(error)}`)
+      })
   }
 
   function dropActiveSession(): void {
@@ -167,7 +215,6 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     setActiveSession(session)
 
     const filter = { sessionId: session.sessionId, sessionType: session.sessionType }
-    const token = selectionToken
 
     unsubscribeMessages = host.core.weila_subscribe(
       'messages',
@@ -177,16 +224,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
       { filter },
     )
 
-    host.core
-      .weila_getMsgDatas(filter.sessionId, filter.sessionType, 0, HISTORY_COUNT)
-      .then((history) => {
-        if (token !== selectionToken) return
-
-        mergeMessages(history)
-      })
-      .catch((error: unknown) => {
-        if (token === selectionToken) setNotice(`历史消息加载失败: ${errorText(error)}`)
-      })
+    pullHistory(session)
   }
 
   async function refreshSessions(): Promise<void> {
@@ -198,6 +236,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
     if (kept) {
       setActiveSession(kept)
+      pullHistory(kept)
       return
     }
 
@@ -308,6 +347,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     eventCount,
     notice,
     synced,
+    senderNames,
     defaults: options.defaults ?? {},
     submitLogin,
     moveSessionCursor,

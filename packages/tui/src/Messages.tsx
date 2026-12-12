@@ -47,7 +47,9 @@ export function Messages(props: { store: TuiStore }): JSX.Element {
           <For each={props.store.messages()}>
             {(msg) => {
               const mine = msg.senderId === props.store.auth().user?.userId
-              const sender = mine ? '我' : String(msg.senderId)
+              const sender = mine
+                ? '我'
+                : (props.store.senderNames()[msg.senderId] ?? String(msg.senderId))
 
               return (
                 <text
