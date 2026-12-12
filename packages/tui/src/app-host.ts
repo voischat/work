@@ -1,4 +1,5 @@
 import { createSignal, type Accessor } from 'solid-js'
+import type { SavedAccount, SavedAccountKey, SavedLoginInput } from './auth-store'
 import {
   WL_DataPrepareState,
   WL_ExtEventID,
@@ -32,6 +33,9 @@ export interface AppOptions {
   defaults?: Partial<LoginCredentials>
   countryCode?: string
   md5?: boolean
+  savedAccounts?: SavedAccount[]
+  onLoginSuccess?: (entry: SavedLoginInput) => void
+  onRemoveSavedAccount?: (key: SavedAccountKey) => void
 }
 
 export interface TuiCorePort {
@@ -69,7 +73,7 @@ export interface TuiHost {
 
 export type LoginField = 'appId' | 'appKey' | 'account' | 'password'
 
-type FocusTarget = 'sessions' | 'composer' | LoginField
+type FocusTarget = 'sessions' | 'composer' | 'saved' | LoginField
 
 export const LOGIN_FIELDS: readonly LoginField[] = ['appId', 'appKey', 'account', 'password']
 
@@ -84,6 +88,8 @@ export interface TuiStore {
   synced: Accessor<boolean>
   senderNames: Accessor<Record<number, string>>
   draft: Accessor<string>
+  savedAccounts: Accessor<SavedAccount[]>
+  savedCursor: Accessor<number>
   defaults: Partial<LoginCredentials>
   submitLogin(credentials: LoginCredentials): void
   moveSessionCursor(delta: number): void
@@ -93,14 +99,13 @@ export interface TuiStore {
   setDraft(text: string): void
   recallSent(direction: -1 | 1): void
   sendMessage(text: string): void
+  moveSavedCursor(delta: number): void
+  submitSavedLogin(index?: number): void
+  removeSavedEntry(): void
 }
 
 const HISTORY_COUNT = 20
 const SENT_HISTORY_LIMIT = 50
-
-function isLoginField(target: FocusTarget): target is LoginField {
-  return LOGIN_FIELDS.some((field) => field === target)
-}
 
 export function sameSession(a: WL_IDbSession | undefined, b: WL_IDbSession | undefined): boolean {
   return (
@@ -143,17 +148,22 @@ export function installProfileResolvers(host: TuiHost): void {
 }
 
 export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore {
+  const hasSavedAccounts = (options.savedAccounts?.length ?? 0) > 0
   const [auth, setAuth] = createSignal<AuthState>({ status: 'ready' })
   const [sessions, setSessions] = createSignal<WL_IDbSession[]>([])
   const [activeSession, setActiveSession] = createSignal<WL_IDbSession | undefined>(undefined)
   const [messages, setMessages] = createSignal<WL_IDbMsgData[]>([])
-  const [focus, setFocusSignal] = createSignal<FocusTarget>('account')
+  const [focus, setFocusSignal] = createSignal<FocusTarget>(hasSavedAccounts ? 'saved' : 'account')
   const [eventCount, setEventCount] = createSignal(0)
   const [notice, setNotice] = createSignal<string | undefined>(undefined)
   const [synced, setSynced] = createSignal(false)
   const [senderNames, setSenderNames] = createSignal<Record<number, string>>({})
   const [draft, setDraftSignal] = createSignal('')
   const [sentTexts, setSentTexts] = createSignal<string[]>([])
+  const [savedAccounts, setSavedAccounts] = createSignal<SavedAccount[]>(
+    options.savedAccounts ?? [],
+  )
+  const [savedCursor, setSavedCursor] = createSignal(0)
 
   let unsubscribeMessages: (() => void) | undefined
   let selectionToken = 0
@@ -317,6 +327,14 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
         setAuth({ status: 'logged-in', user })
         setFocusSignal('sessions')
         wirePostLogin()
+        options.onLoginSuccess?.({
+          appId: credentials.appId,
+          appKey: credentials.appKey,
+          account: credentials.account,
+          password: credentials.password,
+          countryCode: options.countryCode ?? '0',
+          md5: options.md5 === true,
+        })
       })
       .catch((error: unknown) => {
         setAuth({ status: 'error', error: errorText(error) })
@@ -340,12 +358,52 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
       return
     }
 
-    const target = focus()
-    const current = isLoginField(target) ? LOGIN_FIELDS.indexOf(target) : 0
-    const count = LOGIN_FIELDS.length
-    const next = (current + direction + count) % count
+    const targets: FocusTarget[] =
+      savedAccounts().length > 0 ? ['saved', ...LOGIN_FIELDS] : [...LOGIN_FIELDS]
+    const found = targets.indexOf(focus())
+    const current = found === -1 ? 0 : found
+    const next = (current + direction + targets.length) % targets.length
 
-    setFocusSignal(LOGIN_FIELDS[next])
+    setFocusSignal(targets[next])
+  }
+
+  function moveSavedCursor(delta: number): void {
+    const list = savedAccounts()
+
+    if (list.length === 0) return
+
+    setSavedCursor(Math.min(list.length - 1, Math.max(0, savedCursor() + delta)))
+  }
+
+  function submitSavedLogin(index?: number): void {
+    const entry = savedAccounts()[index ?? savedCursor()]
+
+    if (entry === undefined) return
+
+    submitLogin({
+      appId: entry.appId,
+      appKey: entry.appKey,
+      account: entry.account,
+      password: entry.password,
+    })
+  }
+
+  function removeSavedEntry(): void {
+    const list = savedAccounts()
+    const cursor = savedCursor()
+    const entry = list[cursor]
+
+    if (focus() !== 'saved' || entry === undefined) return
+
+    const next = list.filter((item) => item !== entry)
+
+    setSavedAccounts(next)
+    setSavedCursor(Math.min(cursor, Math.max(next.length - 1, 0)))
+    options.onRemoveSavedAccount?.({
+      account: entry.account,
+      appId: entry.appId,
+      webSock: entry.webSock,
+    })
   }
 
   function setFocus(target: FocusTarget): void {
@@ -423,6 +481,8 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     synced,
     senderNames,
     draft,
+    savedAccounts,
+    savedCursor,
     defaults: options.defaults ?? {},
     submitLogin,
     moveSessionCursor,
@@ -432,5 +492,8 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     setDraft,
     recallSent,
     sendMessage,
+    moveSavedCursor,
+    submitSavedLogin,
+    removeSavedEntry,
   }
 }
