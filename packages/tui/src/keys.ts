@@ -1,7 +1,16 @@
-import type { CliRenderer } from '@opentui/core'
+import type { CliRenderer, ScrollBoxRenderable } from '@opentui/core'
 import type { TuiStore } from './app-host'
 
-export function installKeys(renderer: CliRenderer, store: TuiStore, quit: () => void): void {
+export interface MessageScroller {
+  current: ScrollBoxRenderable | undefined
+}
+
+export function installKeys(
+  renderer: CliRenderer,
+  store: TuiStore,
+  quit: () => void,
+  scroller: MessageScroller,
+): void {
   renderer.keyInput.on('keypress', (event) => {
     if (event.name === 'tab') {
       event.preventDefault()
@@ -17,16 +26,38 @@ export function installKeys(renderer: CliRenderer, store: TuiStore, quit: () => 
 
     if (store.auth().status !== 'logged-in') return
 
-    if (store.focus() !== 'sessions') return
+    if (event.name === 'escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      store.setFocus('sessions')
+      return
+    }
 
-    if (event.name === 'up') {
+    if (event.name === 'pageup' || event.name === 'pagedown') {
       event.preventDefault()
-      store.moveSessionCursor(-1)
-    } else if (event.name === 'down') {
+      event.stopPropagation()
+      scroller.current?.scrollBy({ x: 0, y: event.name === 'pageup' ? -1 : 1 }, 'viewport')
+      return
+    }
+
+    if (store.focus() === 'sessions') {
+      if (event.name === 'up') {
+        event.preventDefault()
+        store.moveSessionCursor(-1)
+      } else if (event.name === 'down') {
+        event.preventDefault()
+        store.moveSessionCursor(1)
+      } else if (event.name === 'q') {
+        quit()
+      }
+
+      return
+    }
+
+    if (store.focus() === 'composer' && (event.name === 'up' || event.name === 'down')) {
       event.preventDefault()
-      store.moveSessionCursor(1)
-    } else if (event.name === 'q') {
-      quit()
+      event.stopPropagation()
+      store.recallSent(event.name === 'up' ? -1 : 1)
     }
   })
 }

@@ -15,14 +15,22 @@ it('renders the login form, reaches the main view after submit and swaps panels 
     defaults: { account: '16675440001', password: 'secret' },
   })
 
-  const t = await testRender(() => <App store={store} />, { width: WIDTH, height: HEIGHT })
+  const t = await testRender(() => <App store={store} scroller={{ current: undefined }} />, {
+    width: WIDTH,
+    height: HEIGHT,
+  })
 
   try {
     let quitCalled = false
 
-    installKeys(t.renderer, store, () => {
-      quitCalled = true
-    })
+    installKeys(
+      t.renderer,
+      store,
+      () => {
+        quitCalled = true
+      },
+      { current: undefined },
+    )
 
     await t.renderOnce()
 

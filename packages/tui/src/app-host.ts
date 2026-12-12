@@ -83,14 +83,20 @@ export interface TuiStore {
   notice: Accessor<string | undefined>
   synced: Accessor<boolean>
   senderNames: Accessor<Record<number, string>>
+  draft: Accessor<string>
   defaults: Partial<LoginCredentials>
   submitLogin(credentials: LoginCredentials): void
   moveSessionCursor(delta: number): void
+  selectSession(session: WL_IDbSession): void
   cycleFocus(direction: number): void
+  setFocus(target: FocusTarget): void
+  setDraft(text: string): void
+  recallSent(direction: -1 | 1): void
   sendMessage(text: string): void
 }
 
 const HISTORY_COUNT = 20
+const SENT_HISTORY_LIMIT = 50
 
 function isLoginField(target: FocusTarget): target is LoginField {
   return LOGIN_FIELDS.some((field) => field === target)
@@ -135,14 +141,18 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
   const [sessions, setSessions] = createSignal<WL_IDbSession[]>([])
   const [activeSession, setActiveSession] = createSignal<WL_IDbSession | undefined>(undefined)
   const [messages, setMessages] = createSignal<WL_IDbMsgData[]>([])
-  const [focus, setFocus] = createSignal<FocusTarget>('account')
+  const [focus, setFocusSignal] = createSignal<FocusTarget>('account')
   const [eventCount, setEventCount] = createSignal(0)
   const [notice, setNotice] = createSignal<string | undefined>(undefined)
   const [synced, setSynced] = createSignal(false)
   const [senderNames, setSenderNames] = createSignal<Record<number, string>>({})
+  const [draft, setDraftSignal] = createSignal('')
+  const [sentTexts, setSentTexts] = createSignal<string[]>([])
 
   let unsubscribeMessages: (() => void) | undefined
   let selectionToken = 0
+  let recallIndex = Number.POSITIVE_INFINITY
+  let draftBeforeRecall = ''
   const resolvedSenders = new Set<number>()
 
   function rememberSenders(incoming: WL_IDbMsgData[]): void {
@@ -281,7 +291,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
       })
       .then((user) => {
         setAuth({ status: 'logged-in', user })
-        setFocus('sessions')
+        setFocusSignal('sessions')
         wirePostLogin()
       })
       .catch((error: unknown) => {
@@ -302,7 +312,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
   function cycleFocus(direction: number): void {
     if (auth().status === 'logged-in') {
-      setFocus(focus() === 'sessions' ? 'composer' : 'sessions')
+      setFocusSignal(focus() === 'sessions' ? 'composer' : 'sessions')
       return
     }
 
@@ -311,7 +321,42 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     const count = LOGIN_FIELDS.length
     const next = (current + direction + count) % count
 
-    setFocus(LOGIN_FIELDS[next])
+    setFocusSignal(LOGIN_FIELDS[next])
+  }
+
+  function setDraft(text: string): void {
+    recallIndex = Number.POSITIVE_INFINITY
+    setDraftSignal(text)
+  }
+
+  function recallSent(direction: -1 | 1): void {
+    const history = sentTexts()
+
+    if (history.length === 0) return
+
+    if (direction === -1) {
+      if (recallIndex === Number.POSITIVE_INFINITY) {
+        draftBeforeRecall = draft()
+        recallIndex = history.length - 1
+      } else if (recallIndex > 0) {
+        recallIndex--
+      }
+
+      setDraftSignal(history[recallIndex])
+      return
+    }
+
+    if (recallIndex === Number.POSITIVE_INFINITY) return
+
+    recallIndex++
+
+    if (recallIndex >= history.length) {
+      recallIndex = Number.POSITIVE_INFINITY
+      setDraftSignal(draftBeforeRecall)
+      return
+    }
+
+    setDraftSignal(history[recallIndex])
   }
 
   function sendMessage(text: string): void {
@@ -327,6 +372,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     }
 
     setNotice(undefined)
+    setSentTexts((current) => [...current, content].slice(-SENT_HISTORY_LIMIT))
 
     host.core
       .weila_sendTextMsg(session.sessionId, session.sessionType, content)
@@ -348,10 +394,17 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     notice,
     synced,
     senderNames,
+    draft,
     defaults: options.defaults ?? {},
     submitLogin,
     moveSessionCursor,
+    selectSession,
     cycleFocus,
+    setFocus(target: FocusTarget): void {
+      setFocusSignal(target)
+    },
+    setDraft,
+    recallSent,
     sendMessage,
   }
 }
