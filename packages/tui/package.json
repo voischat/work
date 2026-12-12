@@ -18,6 +18,7 @@
     "@opentui/core": "catalog:",
     "@opentui/solid": "catalog:",
     "@vois/weila-sdk-node": "workspace:*",
+    "fake-indexeddb": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
