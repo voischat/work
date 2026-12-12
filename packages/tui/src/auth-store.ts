@@ -137,7 +137,19 @@ export function recordSuccessfulLogin(entry: SavedLoginInput): void {
     const key = accountKeyOf(entry)
     const previous = accounts.find((account) => accountKeyOf(account) === key)
     const rest = accounts.filter((account) => accountKeyOf(account) !== key)
-    const merged: SavedAccount = { ...previous, ...entry, lastUsedAt: Date.now() }
+    const merged: SavedAccount = {
+      ...previous,
+      appId: entry.appId,
+      appKey: entry.appKey,
+      account: entry.account,
+      password: entry.password,
+      countryCode: entry.countryCode,
+      md5: entry.md5,
+      lastUsedAt: Date.now(),
+    }
+
+    if (entry.label !== undefined) merged.label = entry.label
+    if (entry.webSock !== undefined) merged.webSock = entry.webSock
 
     writeAccounts([...rest, merged])
   } catch {
