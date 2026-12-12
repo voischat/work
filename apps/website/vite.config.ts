@@ -1,19 +1,15 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path, { resolve } from 'node:path'
 import process from 'node:process'
-import ViteYaml from '@modyfi/vite-plugin-yaml'
-import Vue from '@vitejs/plugin-vue'
 import { compatPlugin } from '@vois/vite-plugin-compat'
-import { VueAmapResolver } from '@vuemap/unplugin-resolver'
-import UnoCSS from 'unocss/vite'
 import Unused from 'unplugin-unused/vite'
-import Components from 'unplugin-vue-components/vite'
 import { defineConfig } from 'vite'
 import mkcert from 'vite-plugin-mkcert'
 import Layouts from 'vite-plugin-vue-layouts-next'
 import VueRouter from 'vue-router/vite'
 
 import { simcardMockPlugin } from './mock/simcard-mock'
+import { sharedVitePlugins } from './vite.plugins'
 
 const now = Date.now()
 
@@ -111,27 +107,13 @@ export default defineConfig(() => {
         polyfills: resolve(import.meta.dirname, 'src/compat/chrome70.ts'),
       }),
 
-      ViteYaml(),
-
-      UnoCSS(),
+      ...sharedVitePlugins(),
 
       VueRouter({
         extensions: ['.vue'],
         exclude: ['**/components/**'],
         caseSensitive: false,
       }),
-
-      // https://github.com/antfu/unplugin-vue-components
-      Components({
-        extensions: ['vue', 'md'],
-        include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
-        dts: 'src/components.d.ts',
-        resolvers: [
-          VueAmapResolver(),
-        ],
-      }),
-
-      Vue(),
 
       // https://vue-layouts.loicduong.dev
       Layouts({

@@ -46,17 +46,17 @@ const { data: groups } = useWeilaFetch<GroupModel[]>('/corp/web/group-getall', {
       <RouterLink
         v-for="group in groups" :key="group.id" :to="`/message/${group.id}-${group.name}`"
         class="flex items-center gap-2 list-btn" :class="route.params.group_id && group.id === Number(route.params.group_id)
-          ? 'bg-[var(--ui-color-fill-2)]'
+          ? 'bg-fill-2'
           : ''
         "
       >
         <UseImage :src="group.avatar" class="mr-4 h-12 w-12 rounded-full">
           <template #loading>
-            <div class="mr-4 h-12 w-12 animate-pulse rounded-full bg-[var(--ui-color-fill-3)]" />
+            <div class="mr-4 h-12 w-12 animate-pulse rounded-full bg-fill-3" />
           </template>
           <template #error>
-            <div class="mr-4 h-12 w-12 flex items-center justify-center rounded-full bg-[var(--ui-color-fill-4)]">
-              <span class="text-xs text-[var(--ui-color-text-3)]">{{ $t('error') }}</span>
+            <div class="mr-4 h-12 w-12 flex items-center justify-center rounded-full bg-fill-4">
+              <span class="text-xs text-text-3">{{ $t('error') }}</span>
             </div>
           </template>
         </UseImage>

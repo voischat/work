@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '../src/utils/tableModel'
 import { shallowRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import DataTable from '../src/components/DataTable.vue'
 import UiAvatar from '../src/components/ui/UiAvatar.vue'
@@ -21,6 +22,8 @@ const tones = [
   'magenta',
   'purple',
 ] as const
+const { t } = useI18n()
+
 const switchOn = shallowRef(true)
 const checkbox = shallowRef(true)
 
@@ -45,18 +48,18 @@ const rows: GalleryRow[] = [
 <template>
   <div
     data-testid="gallery"
-    class="min-w-120 space-y-6 bg-[var(--ui-color-bg-1)] p-6 text-[var(--ui-color-text-1)]"
+    class="min-w-120 space-y-6 bg-bg-1 p-6 text-text-1"
   >
     <section class="space-y-2">
       <UiButton variant="primary">
-        主操作
+        {{ t('testing.gallery.primary-action') }}
       </UiButton>
-      <UiButton>次操作</UiButton>
+      <UiButton>{{ t('testing.gallery.secondary-action') }}</UiButton>
       <UiButton variant="outline">
-        描边按钮
+        {{ t('testing.gallery.outline-action') }}
       </UiButton>
       <UiButton variant="primary" disabled>
-        禁用按钮
+        {{ t('testing.gallery.disabled-action') }}
       </UiButton>
     </section>
 
@@ -71,18 +74,18 @@ const rows: GalleryRow[] = [
     </section>
 
     <section class="w-80 space-y-2">
-      <UiInput placeholder="输入框占位" />
-      <UiInput model-value="已填写的输入框" />
-      <UiInput model-value="禁用输入框" disabled />
+      <UiInput :placeholder="t('testing.gallery.input-placeholder')" />
+      <UiInput :model-value="t('testing.gallery.input-filled')" />
+      <UiInput :model-value="t('testing.gallery.input-disabled')" disabled />
     </section>
 
     <section class="flex items-center gap-6">
       <UiSwitch v-model="switchOn" />
       <UiCheckbox v-model="checkbox">
-        复选框
+        {{ t('testing.gallery.checkbox') }}
       </UiCheckbox>
       <UiLink>
-        链接
+        {{ t('testing.gallery.link') }}
       </UiLink>
       <UiAvatar />
     </section>

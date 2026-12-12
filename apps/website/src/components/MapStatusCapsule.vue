@@ -56,15 +56,15 @@ const statusKey = computed(() => `${props.state}:${message.value}`)
 const wrapperClass = computed(() => {
   switch (props.state) {
     case 'success':
-      return 'bg-[var(--ui-color-success-light-1)] text-[var(--ui-color-success)]'
+      return 'bg-success-light-1 text-success'
     case 'loading':
-      return 'bg-[var(--ui-color-link-light-1)] text-[var(--ui-color-primary)]'
+      return 'bg-link-light-1 text-primary'
     case 'empty':
-      return 'bg-[var(--ui-color-warning-light-1)] text-[var(--ui-color-warning)]'
+      return 'bg-warning-light-1 text-warning'
     case 'error':
-      return 'bg-[var(--ui-color-danger-light-1)] text-[var(--ui-color-danger)]'
+      return 'bg-danger-light-1 text-danger'
     default:
-      return 'bg-[var(--ui-color-fill-1)] text-[var(--ui-color-text-2)]'
+      return 'bg-fill-1 text-text-2'
   }
 })
 
@@ -135,7 +135,7 @@ defineExpose({ flashMessage })
         <button
           v-if="state === 'success'"
           type="button"
-          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ui-color-bg-1)] px-4 py-2 text-base text-[var(--ui-color-text-2)] shadow-sm transition-colors hover:bg-[var(--ui-color-fill-2)] whitespace-nowrap"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-bg-1 px-4 py-2 text-base text-text-2 shadow-sm transition-colors hover:bg-fill-2 whitespace-nowrap"
           :title="t('location-status.focus')"
           @click="emit('focus')"
         >
@@ -154,27 +154,27 @@ defineExpose({ flashMessage })
             <button
               v-bind="triggerProps"
               type="button"
-              class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ui-color-bg-1)] px-4 py-2 text-base text-[var(--ui-color-text-2)] shadow-sm transition-colors hover:bg-[var(--ui-color-fill-2)] whitespace-nowrap"
+              class="inline-flex shrink-0 items-center gap-1 rounded-full bg-bg-1 px-4 py-2 text-base text-text-2 shadow-sm transition-colors hover:bg-fill-2 whitespace-nowrap"
               :title="t('location-status.track')"
             >
               <i class="i-carbon-chat" />
               <span>{{ t('location-status.track') }}</span>
             </button>
           </template>
-          <div class="max-h-80 min-w-72 overflow-y-auto rounded-lg border border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-2 shadow-lg">
+          <div class="max-h-80 min-w-72 overflow-y-auto rounded-lg border border-border-2 bg-bg-1 p-2 shadow-lg">
             <div
               v-for="(item, index) in items"
               :key="index"
-              class="cursor-pointer rounded px-5 py-5 transition-colors hover:bg-[var(--ui-color-fill-1)]"
+              class="cursor-pointer rounded px-5 py-5 transition-colors hover:bg-fill-1"
               @click="handleItemClick(item, index)"
             >
               <div
                 v-for="(field, fieldIndex) in fields"
                 :key="field.key"
                 class="flex gap-1"
-                :class="fieldIndex === 0 ? 'text-lg font-medium text-[var(--ui-color-text-1)]' : 'text-base text-[var(--ui-color-text-3)] mt-0.5'"
+                :class="fieldIndex === 0 ? 'text-lg font-medium text-text-1' : 'text-base text-text-3 mt-0.5'"
               >
-                <span v-if="field.label" class="shrink-0 text-[var(--ui-color-text-4)]">{{ field.label }}{{ t('colon') }}</span>
+                <span v-if="field.label" class="shrink-0 text-text-4">{{ field.label }}{{ t('colon') }}</span>
                 <span class="truncate">{{ formatValue(field, item) }}</span>
               </div>
             </div>
@@ -183,7 +183,7 @@ defineExpose({ flashMessage })
 
         <button
           type="button"
-          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ui-color-bg-1)] px-4 py-2 text-base text-[var(--ui-color-text-2)] shadow-sm transition-colors hover:bg-[var(--ui-color-fill-2)] whitespace-nowrap"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-bg-1 px-4 py-2 text-base text-text-2 shadow-sm transition-colors hover:bg-fill-2 whitespace-nowrap"
           :title="t('button.refresh')"
           @click="emit('refresh')"
         >

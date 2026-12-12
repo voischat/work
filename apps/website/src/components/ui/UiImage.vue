@@ -34,7 +34,7 @@ const imgStyle = computed(() => ({
 <template>
   <span class="ui-image">
     <img v-if="src && !failed" class="ui-image-inner" :style="imgStyle" :src="src" alt="" @click="preview && (visible = true)" @error="failed = true">
-    <span v-else class="ui-image-fallback inline-flex h-full w-full items-center justify-center bg-[var(--ui-color-fill-2)] text-[var(--ui-color-text-3)]">
+    <span v-else class="ui-image-fallback inline-flex h-full w-full items-center justify-center bg-fill-2 text-text-3">
       <i class="i-carbon-image" />
     </span>
     <Teleport to="body">

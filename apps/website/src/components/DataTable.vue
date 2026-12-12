@@ -306,9 +306,9 @@ function onRowSelect(row: Row, checked: boolean): void {
       </div>
     </div>
 
-    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-[var(--ui-color-border-2)]" :class="loading && visibleRows.length ? 'opacity-60' : ''" @scroll.passive="closeFilter">
+    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-border-2" :class="loading && visibleRows.length ? 'opacity-60' : ''" @scroll.passive="closeFilter">
       <table
-        class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-[var(--ui-color-text-1)]"
+        class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-text-1"
         :class="fixedLayout ? 'table-fixed' : 'table-auto'"
       >
         <colgroup>
@@ -323,7 +323,7 @@ function onRowSelect(row: Row, checked: boolean): void {
           <tr>
             <th
               v-if="selectionActive"
-              class="data-table-th data-table-select-head relative border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-fill-2)] p-0 text-left font-medium"
+              class="data-table-th data-table-select-head relative border-b border-border-2 bg-fill-2 p-0 text-left font-medium"
             >
               <div class="flex items-center px-[12px]" :class="paddingClass" @click.stop>
                 <UiCheckbox
@@ -336,7 +336,7 @@ function onRowSelect(row: Row, checked: boolean): void {
             <th
               v-for="column in columns"
               :key="column.key"
-              class="data-table-th relative border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-fill-2)] p-0 text-left font-medium"
+              class="data-table-th relative border-b border-border-2 bg-fill-2 p-0 text-left font-medium"
               :class="{ 'sticky right-0 z-20': column.fixedRight }"
             >
               <div class="flex items-center gap-1 px-[16px]" :class="paddingClass">
@@ -344,7 +344,7 @@ function onRowSelect(row: Row, checked: boolean): void {
                 <button
                   v-if="column.filter"
                   type="button"
-                  class="data-table-filter inline-flex h-[24px] w-[24px] flex-none items-center justify-center text-[var(--ui-color-text-2)] transition-colors hover:bg-[var(--ui-color-fill-3)]"
+                  class="data-table-filter inline-flex h-[24px] w-[24px] flex-none items-center justify-center text-text-2 transition-colors hover:bg-fill-3"
                   :class="{ 'data-table-filter-active text-primary': isFilterActive(column.key) }"
                   :aria-expanded="popup?.key === column.key"
                   aria-haspopup="dialog"
@@ -362,7 +362,7 @@ function onRowSelect(row: Row, checked: boolean): void {
             <tr v-for="index in pageSize" :key="`skeleton-${index}`" aria-hidden="true">
               <td
                 v-if="selectionActive"
-                class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle"
+                class="data-table-td border-b border-border-2 bg-bg-1 p-0 align-middle"
               >
                 <div class="flex items-center px-[12px]" :class="paddingClass">
                   <UiSkeletonLine :rows="1" :widths="['16px']" />
@@ -371,7 +371,7 @@ function onRowSelect(row: Row, checked: boolean): void {
               <td
                 v-for="(column, columnIndex) in columns"
                 :key="column.key"
-                class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle"
+                class="data-table-td border-b border-border-2 bg-bg-1 p-0 align-middle"
               >
                 <div class="data-table-cell flex items-center px-[16px]" :class="paddingClass">
                   <UiSkeletonLine :rows="1" :widths="[skeletonWidth(columnIndex)]" />
@@ -380,9 +380,9 @@ function onRowSelect(row: Row, checked: boolean): void {
             </tr>
           </template>
           <tr v-else-if="showError">
-            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] px-[16px] py-[16px]">
-              <div class="flex flex-col items-center justify-center gap-[8px] text-[var(--ui-color-text-3)]">
-                <i class="i-carbon-warning-alt text-[42px] text-[var(--ui-color-danger)]" />
+            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="border-b border-border-2 bg-bg-1 px-[16px] py-[16px]">
+              <div class="flex flex-col items-center justify-center gap-[8px] text-text-3">
+                <i class="i-carbon-warning-alt text-[42px] text-danger" />
                 <span>{{ t('load-error') }}</span>
                 <UiButton size="small" @click="emit('retry')">
                   {{ t('retry') }}
@@ -391,9 +391,9 @@ function onRowSelect(row: Row, checked: boolean): void {
             </td>
           </tr>
           <tr v-else-if="!visibleRows.length">
-            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] px-[16px] py-[16px]">
-              <div class="flex flex-col items-center justify-center gap-[8px] text-[var(--ui-color-text-3)]">
-                <i class="i-carbon-data-table text-[42px] text-[var(--ui-color-text-4)]" />
+            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-border-2 bg-bg-1 px-[16px] py-[16px]">
+              <div class="flex flex-col items-center justify-center gap-[8px] text-text-3">
+                <i class="i-carbon-data-table text-[42px] text-text-4" />
                 <span>{{ t('no-data') }}</span>
               </div>
             </td>
@@ -406,7 +406,7 @@ function onRowSelect(row: Row, checked: boolean): void {
           >
             <td
               v-if="selectionActive"
-              class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle group-hover:bg-[var(--ui-color-fill-1)]"
+              class="data-table-td border-b border-border-2 bg-bg-1 p-0 align-middle group-hover:bg-fill-1"
             >
               <div class="flex items-center px-[12px]" :class="paddingClass" @click.stop>
                 <UiCheckbox
@@ -418,7 +418,7 @@ function onRowSelect(row: Row, checked: boolean): void {
             <td
               v-for="column in columns"
               :key="column.key"
-              class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle group-hover:bg-[var(--ui-color-fill-1)]"
+              class="data-table-td border-b border-border-2 bg-bg-1 p-0 align-middle group-hover:bg-fill-1"
               :class="{ 'sticky right-0 z-10': column.fixedRight }"
             >
               <div class="data-table-cell flex items-center px-[16px]" :class="paddingClass">
@@ -435,7 +435,7 @@ function onRowSelect(row: Row, checked: boolean): void {
     <div v-if="visibleRows.length" class="data-table-pager mt-[12px] flex items-center justify-end gap-[4px]">
       <button
         type="button"
-        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[var(--ui-color-text-2)] transition-colors hover:bg-[var(--ui-color-fill-2)] disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-fill-2 disabled:cursor-not-allowed disabled:opacity-40"
         :disabled="page === 0"
         aria-label="previous page"
         @click="goToPage(page - 1)"
@@ -444,14 +444,14 @@ function onRowSelect(row: Row, checked: boolean): void {
       </button>
 
       <template v-for="(item, index) in pagerItems" :key="index">
-        <span v-if="item === 'ellipsis'" class="flex h-[32px] w-[32px] items-center justify-center text-[var(--ui-color-text-3)]">
+        <span v-if="item === 'ellipsis'" class="flex h-[32px] w-[32px] items-center justify-center text-text-3">
           …
         </span>
         <button
           v-else
           type="button"
-          class="data-table-page flex h-[32px] min-w-[32px] items-center justify-center rounded-[2px] px-[4px] text-[14px] transition-colors hover:bg-[var(--ui-color-fill-2)]"
-          :class="item === page + 1 ? 'bg-[var(--ui-color-link-light-1)] font-medium text-primary' : 'text-[var(--ui-color-text-2)]'"
+          class="data-table-page flex h-[32px] min-w-[32px] items-center justify-center rounded-[2px] px-[4px] text-[14px] transition-colors hover:bg-fill-2"
+          :class="item === page + 1 ? 'bg-link-light-1 font-medium text-primary' : 'text-text-2'"
           :data-page="item"
           @click="goToPage(item - 1)"
         >
@@ -461,7 +461,7 @@ function onRowSelect(row: Row, checked: boolean): void {
 
       <button
         type="button"
-        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[var(--ui-color-text-2)] transition-colors hover:bg-[var(--ui-color-fill-2)] disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-fill-2 disabled:cursor-not-allowed disabled:opacity-40"
         :disabled="page >= pageCount - 1"
         aria-label="next page"
         @click="goToPage(page + 1)"
@@ -473,7 +473,7 @@ function onRowSelect(row: Row, checked: boolean): void {
     <div
       v-if="popup && activeFilter"
       ref="popupElement"
-      class="data-table-filter-popup fixed z-[1002] rounded-[2px] border border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] shadow-[var(--ui-shadow-popup)]"
+      class="data-table-filter-popup fixed z-[1002] rounded-[2px] border border-border-2 bg-bg-1 shadow-popup"
       :style="{ left: `${popup.left}px`, top: `${popup.top}px`, width: `${popupWidth}px` }"
       :data-filter-key="popup.key"
     >
@@ -505,10 +505,10 @@ function onRowSelect(row: Row, checked: boolean): void {
           </label>
         </li>
       </ul>
-      <div class="data-table-filter-actions flex h-[38px] items-center border-t border-[var(--ui-color-border-2)] px-[12px]">
+      <div class="data-table-filter-actions flex h-[38px] items-center border-t border-border-2 px-[12px]">
         <button
           type="button"
-          class="mr-[8px] h-[24px] rounded-[2px] bg-[var(--ui-color-fill-2)] px-[8px] text-[12px] text-[var(--ui-color-text-1)] hover:bg-[var(--ui-color-fill-3)]"
+          class="mr-[8px] h-[24px] rounded-[2px] bg-fill-2 px-[8px] text-[12px] text-text-1 hover:bg-fill-3"
           @click="resetFilter(popup.key)"
         >
           {{ t('table.reset') }}

@@ -34,7 +34,7 @@ const tabs = computed(() => [
       v-for="tab in tabs" :key="tab.to"
       :to="tab.to"
       class="mobile-tabbar-item"
-      :class="tab.active ? 'text-primary' : 'text-[var(--ui-color-text-3)]'"
+      :class="tab.active ? 'text-primary' : 'text-text-3'"
       :aria-current="tab.active ? 'page' : undefined"
     >
       <i class="mobile-tabbar-icon" :class="[tab.icon]" />

@@ -64,25 +64,25 @@ const result = computed(() => {
       return {
         text: t('simcard.renew.paid-processing'),
         icon: 'i-carbon-in-progress',
-        tone: 'text-[var(--ui-color-primary)]',
+        tone: 'text-primary',
       }
     case 'paid_done':
       return {
         text: t('simcard.renew.paid-done'),
         icon: 'i-carbon-checkmark-filled',
-        tone: 'text-[var(--ui-color-success)]',
+        tone: 'text-success',
       }
     case 'closed':
       return {
         text: t('simcard.renew.closed'),
         icon: 'i-carbon-close-filled',
-        tone: 'text-[var(--ui-color-text-3)]',
+        tone: 'text-text-3',
       }
     case 'timed_out':
       return {
         text: t('simcard.renew.timed-out'),
         icon: 'i-carbon-time',
-        tone: 'text-[var(--ui-color-warning)]',
+        tone: 'text-warning',
       }
     case 'failed':
       return {
@@ -90,7 +90,7 @@ const result = computed(() => {
           ? t('simcard.renew.order-inconsistent')
           : state.message || t('simcard.renew.failed'),
         icon: 'i-carbon-warning-alt',
-        tone: 'text-[var(--ui-color-danger)]',
+        tone: 'text-danger',
       }
     default:
       return { text: '', icon: 'i-carbon-information', tone: '' }
@@ -115,10 +115,10 @@ function close() {
     <div v-if="state.kind === 'creating' || state.kind === 'paying'" class="flex items-center gap-3 py-2">
       <UiSpin />
       <div class="min-w-0">
-        <div class="text-[var(--ui-color-text-1)]">
+        <div class="text-text-1">
           {{ state.kind === 'creating' ? t('simcard.renew.creating') : t('simcard.renew.paying') }}
         </div>
-        <div class="break-all text-[var(--ui-color-text-3)]">
+        <div class="break-all text-text-3">
           {{ state.card.iccid }}
         </div>
       </div>
@@ -127,7 +127,7 @@ function close() {
     <div v-else-if="state.kind === 'awaiting'" class="flex flex-col items-center gap-4">
       <UiDescriptions :data="descriptions" :column="1" bordered class="w-full" />
       <img v-if="qrcode" :src="qrcode" :alt="t('simcard.renew.qr-alt')" class="size-45">
-      <div class="text-sm text-[var(--ui-color-text-2)]">
+      <div class="text-sm text-text-2">
         {{ t('simcard.renew.scan-hint') }}
       </div>
     </div>

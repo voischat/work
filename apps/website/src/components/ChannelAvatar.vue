@@ -33,10 +33,10 @@ function handleImageError(event: Event) {
 
 <template>
   <div
-    class="relative shrink-0 overflow-hidden flex items-center justify-center rounded-full bg-[var(--ui-color-fill-4)]"
+    class="relative shrink-0 overflow-hidden flex items-center justify-center rounded-full bg-fill-4"
     :class="[sizeClass]"
   >
-    <span class="text-lg font-medium text-[var(--ui-color-text-3)]">
+    <span class="text-lg font-medium text-text-3">
       {{ getFallback(name) }}
     </span>
     <img

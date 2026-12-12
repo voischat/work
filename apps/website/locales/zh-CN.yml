@@ -658,3 +658,14 @@ table:
   ok: 确定
   reset: 重置
   select-page: 全选本页
+testing:
+  gallery:
+    primary-action: 主操作
+    secondary-action: 次操作
+    outline-action: 描边按钮
+    disabled-action: 禁用按钮
+    input-placeholder: 输入框占位
+    input-filled: 已填写的输入框
+    input-disabled: 禁用输入框
+    checkbox: 复选框
+    link: 链接
