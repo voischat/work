@@ -14,6 +14,18 @@ name says which.
 (`packages/core/scripts`, `packages/oxlint-config`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
 
+## End-to-end tests
+
+`apps/website/tests/*.e2e.ts` run with the e2e runner (`pnpm -C apps/website
+run test:e2e`): the runner boots the https dev server on port 5199 itself
+(stage profile), and agent steps go through the model in `e2e.config.ts`.
+They assert what a user observes in a real browser — sign-in, the theme
+toggle semantics — and sit outside `lint-tests.ts` classification. Read
+`apps/website/.agents/skills/e2e/SKILL.md` before writing or running one.
+`e2e.config.ts` and `tests/*.e2e.ts` are registered in the root
+`.knip-suppressions.json` because knip has no plugin for this runner yet;
+add a suppression entry when you add a test file.
+
 ## Behavior tests
 
 Drive a public interface with a concrete input and assert what its users can
