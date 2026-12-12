@@ -9,7 +9,10 @@ keymap; `src/demo-host.ts` is a canned `TuiHost` for `--demo` (no backend).
 ## Runtime contract
 
 - Node >= 26.4.0 (opentui loads its renderer through `node:ffi`); the subtree
-  pins it in `.mise.toml`. Run under it: `pnpm -C packages/tui run start`.
+  pins it in `.mise.toml`, and mise applies it by directory: run commands as
+  `mise -C packages/tui exec -- pnpm run start` (or `cd packages/tui` first).
+  Bare `pnpm -C packages/tui …` from the repo root still resolves the root's
+  Node 24 and the workers die on the ffi flag.
 - `--conditions=browser` is load-bearing: without it solid-js resolves its
   server runtime and the UI wedges after one frame, silently. `start`, `demo`
   and the vitest workers bake the flag in; never launch `dist/main.js` bare.
