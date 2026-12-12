@@ -3,6 +3,7 @@
  */
 // #region Variables
 export var applySessionExtraProfile
+export var dbEnum
 export var inheritSessionProfile
 export var isAudioData
 export var isFileData
