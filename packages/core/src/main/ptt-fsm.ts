@@ -21,10 +21,8 @@ import { createLogger } from '../log/logger'
 import { toError } from './utils'
 import { createActor, fromCallback, fromPromise } from 'xstate'
 import type { StateValue } from 'xstate'
-import { WLAudio } from '../audio/audio-manager'
 import { WLAudioEvent, WLPlayerType } from '../audio/audio-data'
 import type { WL_AudioEventPayload } from '../audio/audio-data'
-import WeilaRingPlayer from '../audio/ring-player'
 import { WL_ConfigID } from './config'
 import {
   calculateOpusDataFrame,
@@ -63,7 +61,27 @@ type PttActor = {
   start(): void
 }
 
-type WLRingPlayer = { weila_playRing(id: WL_ConfigID): Promise<boolean> }
+export type WLRingPlayer = { weila_playRing(id: WL_ConfigID): Promise<boolean> }
+
+export interface WL_AudioPort {
+  init(): Promise<boolean>
+  onAudioEvent(callback: (event: WLAudioEvent, data: WL_AudioEventPayload) => void): void
+  addAudioEventListener(callback: (event: WLAudioEvent, data: Uint8Array | number) => void): void
+  removeAudioEventListener(callback: (event: WLAudioEvent, data: Uint8Array | number) => void): void
+  putPlayerOpusData(playerType: WLPlayerType, opusData: Uint8Array[] | null): void
+  getPlayerPlayedMs(playerType: WLPlayerType): Promise<number>
+  openPlayer(playerType: WLPlayerType, sampleRate: number): Promise<boolean>
+  closePlayer(playerType: WLPlayerType): Promise<boolean>
+  isPlayerStarted(playerType: WLPlayerType): boolean
+  startPlay(playerType: WLPlayerType): Promise<boolean>
+  stopPlay(playerType: WLPlayerType): Promise<boolean>
+  pausePlay(playerType: WLPlayerType): Promise<boolean>
+  resumePlay(playerType: WLPlayerType): Promise<boolean>
+  openRecorder(sampleRate: number, bitRate: number): Promise<boolean>
+  closeRecorder(): Promise<boolean>
+  startRecord(): Promise<boolean>
+  stopRecord(): Promise<boolean>
+}
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -288,12 +306,9 @@ async function canAudioMsgDataPlay(msgData: WL_IDbMsgData): Promise<boolean> {
 
 export function createPttFsm(
   listener: WL_PttFsmListener,
-  audioManager?: WLAudio,
-  ringPlayer?: WLRingPlayer,
+  audio: WL_AudioPort,
+  ring: WLRingPlayer,
 ): PttFsmController {
-  const audio = audioManager ?? new WLAudio()
-
-  const ring = ringPlayer ?? WeilaRingPlayer
   let service: PttActor
 
   const hostMachine = pttFsm.provide({
