@@ -3,6 +3,10 @@ minimumReleaseAgeExclude:
   - '@ui-sdk/core@0.1.0-beta.20'
   - '@ui-sdk/vue@0.1.0-beta.20'
   - tar@8.0.5
+  - '@babel/core@7.29.19'
+  - '@babel/generator@7.29.19'
+  - '@babel/helpers@7.29.19'
+  - '@babel/parser@7.29.19'
 trustPolicy: no-downgrade
 # pnpm rejects these locked versions as trust downgrades on a clean install.
 trustPolicyExclude:
@@ -70,6 +74,8 @@ catalog:
   acorn: ^8.19.0
   '@antfu/eslint-config': ^10.0.0
   '@antfu/utils': ^9.3.0
+  '@babel/core': ^7.29.19
+  '@babel/preset-typescript': ^7.29.17
   '@iconify-json/carbon': ^1.2.30
   '@iconify-json/ph': ^1.2.2
   '@iconify/tailwind4': ^1.2.3
@@ -77,6 +83,9 @@ catalog:
   '@kvoon/utils': latest
   '@ls-lint/ls-lint': ^2.3.2
   '@modyfi/vite-plugin-yaml': ^1.1.1
+  # opentui renders through node:ffi on node >= 26.4; exact pins are load-bearing.
+  '@opentui/core': 0.9.17
+  '@opentui/solid': 0.9.17
   '@oxlint/plugins': 1.94.0
   '@pinia/colada': ^2.0.0
   '@playwright/test': 1.59.1
@@ -121,6 +130,7 @@ catalog:
   autoprefixer: ^10.7.1
   axios: ^1.21.1
   browser-image-compression: ^2.0.2
+  babel-preset-solid: ^1.9.19
   bumpp: ^12.3.0
   cac: ^7.1.1
   changelogithub: ^15.0.5
@@ -161,6 +171,7 @@ catalog:
   qrcode: ^1.5.4
   rolldown: ~1.3.4
   simple-git-hooks: ^2.14.0
+  solid-js: 1.9.20
   storybook: ^10.6.9
   tailwindcss: ^4.3.5
   taze: ^21.3.0
