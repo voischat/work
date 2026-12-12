@@ -2,9 +2,46 @@
 
 Terminal Weila client: opentui + solid-js rendering over `@vois/weila-sdk-node`.
 `src/app-host.ts` is the single store: a thin projection over the core (signals
-for `auth` / `sessions` / `messages` / `focus` / `eventCount`), never a second
-state machine. Components are dumb views; `src/keys.ts` is the only global
-keymap; `src/demo-host.ts` is a canned `TuiHost` for `--demo` (no backend).
+for `auth` / `sessions` / `messages` / `focus` / `draft` / `eventCount`), never
+a second state machine. Components are dumb views; `src/keys.ts` is the only
+global keymap; `src/demo-host.ts` is a canned `TuiHost` for `--demo` (no
+backend, one message of every type in the 消息演示 session).
+
+## Rich messages
+
+- `src/messages/registry.tsx` maps every `WL_IDbMsgDataType` to a view
+  component through `MESSAGE_RENDERERS`; `Messages.tsx` only builds the frame
+  (time, sender, mine) and looks the view up. Do not branch on `msgType`
+  outside that table.
+- Audio and PTT durations come from `calculateAudioDuration` (frame counts at
+  20 ms per frame) as re-exported by `@vois/weila-sdk-node`; file sizes format
+  through `src/messages/format.ts` (B/KB/MB/GB).
+- Image and video render through the `image` intrinsic with `fit: "fit"` and
+  `protocol: "auto"` (kitty → sixel → blocks). Sources prefer `fileThumbnail`
+  over `fileUrl` and upgrade `http://` to `https://`. A missing source or an
+  `onError` falls back to the `[图片]/[视频] 文件名` text label; the demo
+  image is a data URL (`src/messages/demo-image.ts`) so `--demo` renders
+  offline.
+- Withdraw, service, switch, command and unknown messages render as gray
+  system lines. Withdraw copies 你/对方 by sender; service payload copy
+  (加入/离开会话, 群聊已解散, 告警 titles) mirrors `packages/ui`'s i18n.
+
+## Input and mouse
+
+- `src/keys.ts` handles Tab (cycle focus), Ctrl+C (quit), Esc (refocus the
+  session list), PageUp/PageDown (scroll the messages scrollbox one viewport),
+  arrows and `q` on the session list, and ArrowUp/ArrowDown in the composer
+  (recall sent messages, last 50 kept in the store via `recallSent`). The
+  scrollbox hands its renderable to the keymap through the `MessageScroller`
+  holder created in `main.tsx`.
+- The composer draft lives in the store (`draft` / `setDraft`); the input's
+  `onInput` ignores echoes of programmatic value changes, otherwise recall
+  resets after every recalled keystroke render.
+- Session rows select on `onMouseDown` (focus stays put), highlight on
+  hover, and carry the unread count as a yellow `●n` badge; the composer
+  focuses on click. Wheel scrolling over the messages panel is native to the
+  scrollbox; sticky scroll already releases on upward scroll, so the app adds
+  no unstick handling.
 
 ## Runtime contract
 
@@ -34,6 +71,13 @@ keymap; `src/demo-host.ts` is a canned `TuiHost` for `--demo` (no backend).
 ## Testing
 
 `pnpm -C packages/tui run test` runs the store behavior specs against fake
-hosts and one `testRender` functional spec (session list, message panel swap).
-No spec touches the real backend; live checks are manual, shared-account
-discipline applies.
+hosts plus functional specs: message-registry rendering per type (fixtures in
+`tests/fixtures.ts`), the keyboard matrix, mouse selection/hover/wheel through
+testRender's live input parser, and `tests/pty-output.functional.spec.ts`,
+which drives the built `--demo` app in a pseudo terminal via
+`scripts/pty-drive.py` (python3, needs `dist/` — CI builds first) and asserts
+on observed bytes including kitty graphics commands under
+`OPENTUI_IMAGE_PROTOCOL=kitty`. Injected SGR wheel bytes do not scroll in that
+pty path; wheel coverage lives in the testRender raw-byte spec. No spec
+touches the real backend; live checks are manual, shared-account discipline
+applies.
