@@ -41,12 +41,13 @@ pnpm dev:prod --port 5199 --strictPort
 | `#/workbench/user-track` | 用户轨迹（地图画布） |
 | `#/workbench/application` | 应用管理 |
 
-每路由 × 主题断言四件事：
+每路由 × 主题断言五件事：
 
 1. `document.documentElement` 的 class 与主题一致（暗色有 `dark`，亮色没有）。
 2. `getComputedStyle` 在 `:root` 上读出的 `--ui-color-bg-1` 在两主题间不同且非空（亮 `#fff` ↔ 暗 `#17171a`），证明 token 真的翻了，不是 CSS 没加载。
 3. 390x844 下 `document.documentElement.scrollWidth <= innerWidth`，无横向溢出。
-4. 双主题各截图一张进 `.e2e-shots/`，供肉眼比对（地图像素、表格卡片、状态色）。
+4. **离题表面扫描为 0**：暗色下不允许出现亮背景/亮边框（亮度阈值 150/120），亮色下不允许近黑表面（阈值 60）。已接受常量直接豁免：AMap 画布与 `.map-type-switcher`（瓦片对比色）、`.ui-tooltip`（双主题深色）、媒体元素。这条就是为「reset 默认 `#e5e7eb` 边框在暗色下发白」这类回归设的（修复见 tokens.css 的 `--un-default-border-color`）。
+5. 双主题各截图一张进 `.e2e-shots/`，供肉眼比对（地图像素、表格卡片、状态色）。
 
 最后在暗色下打开成员编辑弹窗：点第一张卡片操作区里**可见**的 `编辑` 按钮，断言弹窗按 paint 可见（`.ui-modal` 是 `position: fixed`，`offsetParent` 恒为 null，必须用 display/visibility/rect 判断）且其背景不再是 `rgb(255, 255, 255)`（QA 实测暗色为 `rgb(42, 42, 43)`，即 `--ui-color-bg-3`），截图 `member-edit-modal-dark.png`。结尾输出 `MATRIX <路由> light= dark= flip=` 汇总表与 `RESULT failures=N`。
 

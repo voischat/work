@@ -28,6 +28,7 @@ interface ThemeProbe {
   scrollWidth: number
   innerWidth: number
   hash: string
+  offThemeSurfaces: string[]
 }
 
 declare const CFG: VerifyDarkConfig
@@ -67,18 +68,52 @@ const page = task.page('p1')
 // Navigate to `hash`, pin the theme in localStorage, reload, and let the SPA
 // settle. useLocalStorage only reacts to cross-tab storage events, so the
 // class flip needs the reload; OS prefers-color-scheme never takes part.
+// The surface scan flags paint that ignores the theme: visible surfaces whose
+// background or border stays light in dark mode or near-black in light mode.
+// Accepted constants: AMap canvas and its switcher keep tile contrast,
+// tooltips are dark in both themes, media elements paint their own content.
 const load = (theme: 'light' | 'dark', hash: string): Promise<ThemeProbe> =>
   page.goto(`${CFG.base}/${hash}`, { timeout: 30000 }).then(async () => {
     await page.evaluate((t) => localStorage.setItem('theme', t), theme)
     await page.reload({ timeout: 30000 })
     await page.waitForTimeout(2500)
-    return await page.evaluate<ThemeProbe>(() => ({
-      dark: document.documentElement.classList.contains('dark'),
-      bg1: getComputedStyle(document.documentElement).getPropertyValue('--ui-color-bg-1').trim(),
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-      hash: location.hash,
-    }))
+    return await page.evaluate<ThemeProbe>((expected) => {
+      const lum = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b
+      const parse = (s: string) => {
+        const m = s.match(/rgba?\((\d+), (\d+), (\d+)(?:,\s*([\d.]+))?\)/)
+        return m
+          ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] }
+          : null
+      }
+      const MEDIA = new Set(['VIDEO', 'CANVAS', 'IMG', 'IFRAME', 'SVG'])
+      const offThemeSurfaces: string[] = []
+      for (const el of document.querySelectorAll<HTMLElement>('*')) {
+        if (MEDIA.has(el.tagName) || el.closest('[class*="amap"], .map-type-switcher, .ui-tooltip'))
+          continue
+        const cs = getComputedStyle(el)
+        const rect = el.getBoundingClientRect()
+        if (rect.width <= 24 || rect.height <= 12)
+          continue
+        const border = parse(cs.borderTopColor)
+        if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && border && border.a > 0.3) {
+          const wrongSide = expected === 'dark' ? lum(border.r, border.g, border.b) > 120 : lum(border.r, border.g, border.b) < 60
+          if (wrongSide) offThemeSurfaces.push(`${el.tagName}.${String(el.className).slice(0, 50)} border ${cs.borderTopColor}`)
+        }
+        const bg = parse(cs.backgroundColor)
+        if (bg && bg.a > 0.6) {
+          const wrongSide = expected === 'dark' ? lum(bg.r, bg.g, bg.b) > 150 : lum(bg.r, bg.g, bg.b) < 60
+          if (wrongSide) offThemeSurfaces.push(`${el.tagName}.${String(el.className).slice(0, 50)} bg ${cs.backgroundColor}`)
+        }
+      }
+      return {
+        dark: document.documentElement.classList.contains('dark'),
+        bg1: getComputedStyle(document.documentElement).getPropertyValue('--ui-color-bg-1').trim(),
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        hash: location.hash,
+        offThemeSurfaces: offThemeSurfaces.slice(0, 6),
+      }
+    }, theme)
   })
 
 const closeModals = (): Promise<void> =>
@@ -117,7 +152,9 @@ try {
       note(`${overflowOk ? 'PASS' : 'FAIL'} ${route.label} ${theme} scrollWidth ${p.scrollWidth} <= innerWidth ${p.innerWidth}`)
       const landedOk = p.hash.includes(route.hash.slice(1))
       note(`${landedOk ? 'PASS' : 'FAIL'} ${route.label} ${theme} landed ${p.hash}`)
-      themeOk[theme] = classOk && overflowOk
+      const paintOk = p.offThemeSurfaces.length === 0
+      note(`${paintOk ? 'PASS' : 'FAIL'} ${route.label} ${theme} off-theme surfaces ${p.offThemeSurfaces.length === 0 ? '0' : JSON.stringify(p.offThemeSurfaces)}`)
+      themeOk[theme] = classOk && overflowOk && paintOk
       await page.screenshot({ path: join(shotsDir, `${route.label}-${theme}.png`) })
     }
     const light = probes.light!
