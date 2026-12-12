@@ -6,7 +6,7 @@ import { createNodeCoreHost } from '@vois/weila-sdk-node'
 import { App } from './App'
 import { createAppHost, installProfileResolvers } from './app-host'
 import { createDemoHost } from './demo-host'
-import { installKeys } from './keys'
+import { installKeys, type MessageScroller } from './keys'
 
 async function main(): Promise<void> {
   if (!process.stdout.isTTY) {
@@ -26,6 +26,7 @@ async function main(): Promise<void> {
       })
 
   if (!demo) installProfileResolvers(host)
+  const scroller: MessageScroller = { current: undefined }
   const store = createAppHost(host, {
     defaults: {
       appId: process.env.WEILA_TEST_APP_ID ?? '',
@@ -45,9 +46,9 @@ async function main(): Promise<void> {
     process.exit(0)
   }
 
-  await render(() => <App store={store} />, renderer)
+  await render(() => <App store={store} scroller={scroller} />, renderer)
 
-  installKeys(renderer, store, quit)
+  installKeys(renderer, store, quit, scroller)
 
   process.stdin.once('end', quit)
 }
