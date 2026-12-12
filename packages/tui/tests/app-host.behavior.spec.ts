@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { WL_DataPrepareState, WL_ExtEventID } from '@vois/weila-sdk-node'
 import { createAppHost } from '../src/app-host'
+import type { SavedAccount, SavedAccountKey, SavedLoginInput } from '../src/auth-store'
 import { createFakeHostHarness, textMessage, textOf } from './fake-host'
 
 describe('createAppHost auth flow', () => {
@@ -264,5 +265,166 @@ describe('createAppHost message feed', () => {
     await harness.flush()
 
     expect(store.notice()).toBeUndefined()
+  })
+})
+
+describe('createAppHost saved accounts', () => {
+  const FIRST: SavedAccount = {
+    label: 'qa',
+    appId: 'app-qa',
+    appKey: 'key-qa',
+    account: '70009790',
+    password: 'pw-qa',
+    countryCode: '0',
+    md5: false,
+    webSock: 'wss://stage.example',
+    lastUsedAt: 2000,
+  }
+  const SECOND: SavedAccount = {
+    ...FIRST,
+    label: undefined,
+    appId: 'app-dev',
+    account: '70009791',
+    lastUsedAt: 1000,
+  }
+
+  it('logs in with the saved entry fields through submitSavedLogin and keeps launch-time options', async () => {
+    const harness = createFakeHostHarness()
+    const store = createAppHost(harness.host, {
+      savedAccounts: [FIRST, SECOND],
+      countryCode: '86',
+      md5: true,
+    })
+
+    expect(store.focus()).toBe('saved')
+    expect(store.savedCursor()).toBe(0)
+
+    store.submitSavedLogin()
+
+    await harness.flush()
+
+    expect(harness.loginCalls).toEqual([
+      { account: '70009790', password: 'pw-qa', countryCode: '86', options: { md5: true } },
+    ])
+    expect(harness.authInfoCalls).toEqual([{ appId: 'app-qa', appKey: 'key-qa' }])
+  })
+
+  it('submits the picked saved entry index even when another field holds focus', async () => {
+    const harness = createFakeHostHarness()
+    const store = createAppHost(harness.host, { savedAccounts: [FIRST, SECOND] })
+
+    store.setFocus('account')
+    store.submitSavedLogin(1)
+
+    await harness.flush()
+
+    expect(harness.loginCalls).toEqual([
+      { account: '70009791', password: 'pw-qa', countryCode: '0', options: { md5: false } },
+    ])
+  })
+
+  it('fires onLoginSuccess with the submitted credentials on success and not on failure', async () => {
+    const harness = createFakeHostHarness()
+    const seen: SavedLoginInput[] = []
+    const store = createAppHost(harness.host, {
+      countryCode: '86',
+      md5: true,
+      onLoginSuccess: (entry) => {
+        seen.push(entry)
+      },
+    })
+
+    harness.failNextLogin(new Error('密码错误'))
+
+    store.submitLogin({ appId: 'app-1', appKey: 'key-1', account: 'a', password: 'p' })
+
+    await harness.flush()
+
+    expect(seen).toEqual([])
+
+    store.submitLogin({ appId: 'app-1', appKey: 'key-1', account: 'a', password: 'p' })
+
+    await harness.flush()
+
+    expect(seen).toEqual([
+      {
+        appId: 'app-1',
+        appKey: 'key-1',
+        account: 'a',
+        password: 'p',
+        countryCode: '86',
+        md5: true,
+      },
+    ])
+  })
+
+  it('clamps the saved cursor and cycles saved-list first then the manual fields', () => {
+    const store = createAppHost(createFakeHostHarness().host, { savedAccounts: [FIRST, SECOND] })
+
+    store.moveSavedCursor(5)
+    expect(store.savedCursor()).toBe(1)
+
+    store.moveSavedCursor(1)
+    expect(store.savedCursor()).toBe(1)
+
+    store.moveSavedCursor(-5)
+    expect(store.savedCursor()).toBe(0)
+
+    store.cycleFocus(1)
+    expect(store.focus()).toBe('appId')
+
+    store.cycleFocus(-1)
+    expect(store.focus()).toBe('saved')
+
+    store.setFocus('password')
+    store.cycleFocus(1)
+    expect(store.focus()).toBe('saved')
+  })
+
+  it('starts on the account field and keeps the saved target out of the cycle when the list is empty', () => {
+    const store = createAppHost(createFakeHostHarness().host)
+
+    expect(store.focus()).toBe('account')
+
+    store.setFocus('password')
+    store.cycleFocus(1)
+
+    expect(store.focus()).toBe('appId')
+  })
+
+  it('removes the focused saved entry, reports its key and clamps the cursor', () => {
+    const removed: SavedAccountKey[] = []
+    const store = createAppHost(createFakeHostHarness().host, {
+      savedAccounts: [FIRST, SECOND],
+      onRemoveSavedAccount: (key) => {
+        removed.push(key)
+      },
+    })
+
+    store.moveSavedCursor(1)
+    store.removeSavedEntry()
+
+    expect(store.savedAccounts()).toEqual([FIRST])
+    expect(store.savedCursor()).toBe(0)
+    expect(store.focus()).toBe('saved')
+    expect(removed).toEqual([
+      { account: '70009791', appId: 'app-dev', webSock: 'wss://stage.example' },
+    ])
+  })
+
+  it('ignores removal when the saved list does not hold focus', () => {
+    const removed: SavedAccountKey[] = []
+    const store = createAppHost(createFakeHostHarness().host, {
+      savedAccounts: [FIRST],
+      onRemoveSavedAccount: (key) => {
+        removed.push(key)
+      },
+    })
+
+    store.setFocus('account')
+    store.removeSavedEntry()
+
+    expect(store.savedAccounts()).toEqual([FIRST])
+    expect(removed).toEqual([])
   })
 })
