@@ -6,6 +6,7 @@
 
 :root {
   color-scheme: light;
+  --un-default-border-color: var(--ui-color-border-2);
 
   --ui-font-family: Inter, -apple-system, "system-ui", "PingFang SC", "Hiragino Sans GB", "noto sans", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ui-font-size: 14px;
