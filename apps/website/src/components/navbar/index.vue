@@ -5,6 +5,7 @@ import { computed, defineAsyncComponent, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToggleLocales } from '~/composables/useToggleLocales'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
+import { useTheme } from '~/modules/theme'
 import { isDev } from '~/shared'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
@@ -30,6 +31,11 @@ const { logout } = useAuthStore()
 const { isFullscreen, toggle: toggleFullScreen } = useFullscreen()
 
 const { toggle: toggleLocales } = useToggleLocales()
+
+const { resolved, toggle: toggleTheme } = useTheme()
+const themeLabel = computed(() => resolved.value === 'dark'
+  ? t('settings.navbar.theme.toLight')
+  : t('settings.navbar.theme.toDark'))
 
 const selfInfoStore = useSelfInfoStore()
 const { selfInfo } = storeToRefs(selfInfoStore)
@@ -137,6 +143,17 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString()
           </template>
         </UiTooltip>
       </div>
+
+      <UiTooltip :content="themeLabel">
+        <template #trigger="{ props: triggerProps }">
+          <UiButton v-bind="triggerProps" class="nav-btn" variant="outline" shape="circle" :aria-label="themeLabel" @click="toggleTheme">
+            <template #icon>
+              <i v-if="resolved === 'dark'" class="i-carbon-sun" />
+              <i v-else class="i-carbon-moon" />
+            </template>
+          </UiButton>
+        </template>
+      </UiTooltip>
 
       <UiPopover v-model:open="profileOpen" side="bottom" align="start" :side-offset="8">
         <template #trigger="{ props: triggerProps }">
