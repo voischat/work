@@ -12,9 +12,9 @@ const conditional = existsSync(NODE_BUNDLE) ? describe : describe.skip
 conditional('the Node bundle composes a working core', () => {
   it('resolves weila_init from dist/node.mjs', async () => {
     const sdk = await import(NODE_BUNDLE)
-    const core = sdk.createWeilaCore()
+    const host = await sdk.createNodeCoreHost()
 
-    await expect(core.weila_init()).resolves.toBe(true)
-    await expect(core.weila_logout()).resolves.toBe(true)
+    await expect(host.core.weila_init()).resolves.toBe(true)
+    await expect(host.core.weila_logout()).resolves.toBe(true)
   })
 })

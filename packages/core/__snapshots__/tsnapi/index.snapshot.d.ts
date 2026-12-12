@@ -9,7 +9,6 @@ export declare const WL_BUILD_ID: string;
 export * from './sdk-data';
 export { calculateAudioDuration, getErrorMsg } from '@vois/weila-sdk-runtime/main/utils';
 export { createLogger, getLogLevel, setLogLevel } from '@vois/weila-sdk-runtime/log/logger';
-export { createNodeCoreHost } from './node-host';
 export { createWeilaAudioInitController } from '@vois/weila-sdk-runtime/main/audio-init-controller';
 export { createWeilaCore } from './core';
 export type { Logger, LogLevel, LogLevelSetting } from '@vois/weila-sdk-runtime/log/logger';
@@ -17,5 +16,4 @@ export { setConfigData, WL_ConfigID } from '@vois/weila-sdk-runtime/main/config'
 export type { SetConfigDataParam } from '@vois/weila-sdk-runtime/main/config';
 export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions, } from '@vois/weila-sdk-runtime/main/core';
 export type { WL_AudioInitializable, WL_AudioInitController, WL_AudioInitControllerOptions, } from '@vois/weila-sdk-runtime/main/audio-init-controller';
-export type { WL_NodeHost, WL_NodeHostOptions, WlEventRecord } from './node-host';
 // #endregion

@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitAny": true,
+    "strict": true
+  },
+  "include": [
+    "src/**/*",
+    "tests/headless/**/*",
+    "../core/src/loader-modules.d.ts",
+    "../core-runtime/src/loader-modules.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}
