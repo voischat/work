@@ -8,6 +8,7 @@ export var createLogger
 export var createNodeCoreHost
 export var createWeilaAudioInitController
 export var createWeilaCore
+export var dbEnum
 export var getErrorMsg
 export var getLogLevel
 export var inheritSessionProfile
