@@ -57,7 +57,6 @@
     "test:integration": "pnpm run build && playwright test --config playwright.integration.config.ts"
   },
   "dependencies": {
-    "@vois/weila-sdk-runtime": "workspace:*",
     "ali-oss": "catalog:",
     "crypto-js": "catalog:",
     "dexie": "catalog:",
@@ -74,6 +73,7 @@
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
     "@types/node": "catalog:",
+    "@vois/weila-sdk-runtime": "workspace:*",
     "fake-indexeddb": "catalog:",
     "fast-check": "catalog:",
     "gently-copy": "catalog:",

@@ -41,7 +41,6 @@
     "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
-    "@vois/weila-sdk-runtime": "workspace:*",
     "ali-oss": "catalog:",
     "crypto-js": "catalog:",
     "dexie": "catalog:",
@@ -56,6 +55,7 @@
     "@rspack/core": "catalog:",
     "@types/node": "catalog:",
     "@vois/weila-sdk-core": "workspace:*",
+    "@vois/weila-sdk-runtime": "workspace:*",
     "fake-indexeddb": "catalog:",
     "tsrs": "catalog:native",
     "typescript": "catalog:native",

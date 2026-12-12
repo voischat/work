@@ -984,9 +984,6 @@ importers:
 
   packages/core:
     dependencies:
-      '@vois/weila-sdk-runtime':
-        specifier: workspace:*
-        version: link:../core-runtime
       ali-oss:
         specifier: 'catalog:'
         version: 6.23.0(supports-color@10.2.2)
@@ -1030,6 +1027,9 @@ importers:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
+      '@vois/weila-sdk-runtime':
+        specifier: workspace:*
+        version: link:../core-runtime
       fake-indexeddb:
         specifier: 'catalog:'
         version: 6.2.8
@@ -1060,9 +1060,6 @@ importers:
 
   packages/core-node:
     dependencies:
-      '@vois/weila-sdk-runtime':
-        specifier: workspace:*
-        version: link:../core-runtime
       ali-oss:
         specifier: 'catalog:'
         version: 6.23.0(supports-color@10.2.2)
@@ -1100,6 +1097,9 @@ importers:
       '@vois/weila-sdk-core':
         specifier: workspace:*
         version: link:../core
+      '@vois/weila-sdk-runtime':
+        specifier: workspace:*
+        version: link:../core-runtime
       fake-indexeddb:
         specifier: 'catalog:'
         version: 6.2.8
