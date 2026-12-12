@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto'
 import { createCliRenderer } from '@opentui/core'
 import { render } from '@opentui/solid'
 import process from 'node:process'
