@@ -4,8 +4,9 @@ Terminal Weila client: opentui + solid-js rendering over `@vois/weila-sdk-node`.
 `src/app-host.ts` is the single store: a thin projection over the core (signals
 for `auth` / `sessions` / `messages` / `focus` / `draft` / `eventCount`), never
 a second state machine. Components are dumb views; `src/keys.ts` is the only
-global keymap; `src/demo-host.ts` is a canned `TuiHost` for `--demo` (no
-backend, one message of every type in the 消息演示 session).
+global keymap; `src/auth-store.ts` is the only module that touches the file
+system; `src/demo-host.ts` is a canned `TuiHost` for `--demo` (no backend, one
+message of every type in the 消息演示 session).
 
 ## Rich messages
 
@@ -26,6 +27,31 @@ backend, one message of every type in the 消息演示 session).
   system lines. Withdraw copies 你/对方 by sender; service payload copy
   (加入/离开会话, 群聊已解散, 告警 titles) mirrors `packages/ui`'s i18n.
 
+## Saved accounts
+
+Successful real logins persist to `~/.voischat/tui-auth.json` so a relaunch is
+select plus Enter. Tests point `WEILA_TUI_AUTH` at a temp file; that env var
+overrides the path for runs too.
+
+- Each entry under `accounts` carries `label` (optional), `appId`, `appKey`,
+  `account`, `password`, `countryCode`, `md5`, `webSock` (optional) and
+  `lastUsedAt`. Unknown fields survive every rewrite.
+- `recordSuccessfulLogin` upserts on `account` + `appId` + `webSock` with a
+  fresh `lastUsedAt`; a failed login never writes, and `--demo` never touches
+  the file. Writes go through a temp file plus rename at mode 0600.
+- A missing or corrupt file reads as an empty list. The next successful save
+  overwrites it. `loadSavedAccounts` sorts by `lastUsedAt` descending, so the
+  login screen focuses entry 0 first.
+- `webSock`, `countryCode` and `md5` are recorded for reference only. A
+  saved-entry login replays the launch-time host and options: the backend is
+  created once in `main.tsx`, so `webSock` comes from `WEILA_TEST_WSS` at
+  launch, not from the entry.
+- Login screen: rows show `label (account)` plus a masked password, highlight
+  on focus or hover, and log in on click or Enter. With entries present the
+  focus starts on `saved` at cursor 0; Tab cycles saved → appId → appKey →
+  account → password and wraps. `d` on the saved list deletes the focused
+  entry through `removeSavedAccount`.
+
 ## Session list sourcing
 
 The sessionList subscription hands over the in-memory list; the store applies
@@ -41,9 +67,10 @@ resolver is wired in — the console does exactly that with its own API.
 
 - `src/keys.ts` handles Tab (cycle focus), Ctrl+C (quit), Esc (refocus the
   session list), PageUp/PageDown (scroll the messages scrollbox one viewport),
-  arrows and `q` on the session list, and ArrowUp/ArrowDown in the composer
-  (recall sent messages, last 50 kept in the store via `recallSent`). The
-  scrollbox hands its renderable to the keymap through the `MessageScroller`
+  arrows and `q` on the session list, ArrowUp/ArrowDown in the composer
+  (recall sent messages, last 50 kept in the store via `recallSent`), and
+  before login ArrowUp/ArrowDown, Enter and `d` on the saved-account list.
+  The scrollbox hands its renderable to the keymap through the `MessageScroller`
   holder created in `main.tsx`.
 - The composer draft lives in the store (`draft` / `setDraft`); the input's
   `onInput` ignores echoes of programmatic value changes, otherwise recall
