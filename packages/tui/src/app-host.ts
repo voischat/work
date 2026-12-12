@@ -1,13 +1,15 @@
 import { createSignal, type Accessor } from 'solid-js'
-import type {
-  WL_ExtEventCallback,
-  WL_IDbMsgData,
-  WL_IDbSession,
-  WL_IDbUserInfo,
-  WL_LoginOptions,
-  WL_SubscribeMap,
-  WL_SubscribeTopic,
-  WlEventRecord,
+import {
+  WL_DataPrepareState,
+  WL_ExtEventID,
+  type WL_ExtEventCallback,
+  type WL_IDbMsgData,
+  type WL_IDbSession,
+  type WL_IDbUserInfo,
+  type WL_LoginOptions,
+  type WL_SubscribeMap,
+  type WL_SubscribeTopic,
+  type WlEventRecord,
 } from '@vois/weila-sdk-node'
 
 type AuthStatus = 'idle' | 'initializing' | 'ready' | 'logging-in' | 'logged-in' | 'error'
@@ -75,6 +77,7 @@ export interface TuiStore {
   focus: Accessor<FocusTarget>
   eventCount: Accessor<number>
   notice: Accessor<string | undefined>
+  synced: Accessor<boolean>
   defaults: Partial<LoginCredentials>
   submitLogin(credentials: LoginCredentials): void
   moveSessionCursor(delta: number): void
@@ -105,6 +108,15 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+function isPrepareDone(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'state' in value &&
+    value.state === WL_DataPrepareState.PREPARE_SUCC_END
+  )
+}
+
 export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore {
   const [auth, setAuth] = createSignal<AuthState>({ status: 'ready' })
   const [sessions, setSessions] = createSignal<WL_IDbSession[]>([])
@@ -113,6 +125,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
   const [focus, setFocus] = createSignal<FocusTarget>('account')
   const [eventCount, setEventCount] = createSignal(0)
   const [notice, setNotice] = createSignal<string | undefined>(undefined)
+  const [synced, setSynced] = createSignal(false)
 
   let unsubscribeMessages: (() => void) | undefined
   let selectionToken = 0
@@ -165,8 +178,12 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
   }
 
   function wirePostLogin(): void {
-    host.core.weila_onEvent(() => {
+    host.core.weila_onEvent((eventId, eventData) => {
       setEventCount(host.events.length)
+
+      if (eventId === WL_ExtEventID.WL_EXT_DATA_PREPARE_IND && isPrepareDone(eventData)) {
+        setSynced(true)
+      }
     })
 
     host.core.weila_subscribe(
@@ -194,6 +211,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
     if (current.status === 'logging-in' || current.status === 'logged-in') return
 
+    setSynced(false)
     setAuth({ status: 'logging-in' })
 
     if (credentials.appId !== '' && credentials.appKey !== '') {
@@ -245,6 +263,12 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
     if (!session || content === '') return
 
+    if (!synced()) {
+      setNotice('会话数据同步中，请稍候再发')
+
+      return
+    }
+
     setNotice(undefined)
 
     host.core
@@ -265,6 +289,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     focus,
     eventCount,
     notice,
+    synced,
     defaults: options.defaults ?? {},
     submitLogin,
     moveSessionCursor,

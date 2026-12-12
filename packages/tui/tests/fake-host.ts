@@ -1,7 +1,10 @@
 import {
+  WL_ExtEventID,
   WL_IDbMsgDataType,
   WL_IDbMsgDataStatus,
   WL_IDbSessionType,
+  type WL_ExtEventCallback,
+  type WL_ExtEventPayload,
   type WL_IDbMsgData,
   type WL_IDbSession,
   type WL_IDbUserInfo,
@@ -56,6 +59,7 @@ export interface FakeHostHarness {
   failNextLogin(error: Error): void
   setSendResult(result: boolean): void
   emitMessage(msg: WL_IDbMsgData): void
+  emitEvent(eventId: WL_ExtEventID, payload: WL_ExtEventPayload): void
   flush(): Promise<void>
 }
 
@@ -141,6 +145,7 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
   const sendCalls: FakeHostHarness['sendCalls'] = []
   const subscriptions: FakeHostHarness['subscriptions'] = []
   const sessionSubscribers: WL_SubscribeMap['sessionList']['callback'][] = []
+  const eventListeners: WL_ExtEventCallback[] = []
   const messageSubscribers: Array<{
     filter: WL_MessagesFilter
     callback: WL_SubscribeMap['messages']['callback']
@@ -211,7 +216,9 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
       }
     },
 
-    weila_onEvent: () => {},
+    weila_onEvent: (callback) => {
+      eventListeners.push(callback)
+    },
 
     weila_logout: async () => {
       return true
@@ -243,6 +250,9 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
           subscriber.callback(msg)
         }
       }
+    },
+    emitEvent(eventId: WL_ExtEventID, payload: WL_ExtEventPayload): void {
+      for (const listener of eventListeners) listener(eventId, payload)
     },
     flush(): Promise<void> {
       return new Promise((resolve) => {
