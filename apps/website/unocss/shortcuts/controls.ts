@@ -20,7 +20,7 @@ export const controlShortcuts: [string, string][] = [
   ['ui-btn-icon', 'inline-flex flex-none items-center justify-center'],
   ['ui-btn-spinner', 'w-3.5 h-3.5 border-2 border-solid border-current border-r-transparent rounded-full animate-spin'],
 
-  ['ui-input', 'flex items-center box-border text-text-1 bg-fill-2 border border-solid border-transparent rounded-sm transition-colors duration-100 ease-linear [&:hover:not(.ui-input-disabled)]:bg-fill-3 [&.ui-input-focused]:bg-bg-2 [&.ui-input-focused]:border-primary [&:focus-within]:bg-bg-2 [&:focus-within]:border-primary [&.ui-input-disabled]:text-text-4 [&.ui-input-disabled]:bg-fill-2 [&.ui-input-disabled]:cursor-not-allowed [&.ui-input-disabled_.ui-input-inner]:text-text-4 [&.ui-input-disabled_.ui-input-inner]:cursor-not-allowed [&:hover_.ui-input-clear]:visible [&:focus-within_.ui-input-clear]:visible'],
+  ['ui-input', 'flex items-center box-border text-text-1 bg-inset border border-solid border-transparent rounded-sm transition-colors duration-100 ease-linear [&:hover:not(.ui-input-disabled)]:bg-fill-3 [&.ui-input-focused]:bg-bg-2 [&.ui-input-focused]:border-primary [&:focus-within]:bg-bg-2 [&:focus-within]:border-primary [&.ui-input-disabled]:text-text-4 [&.ui-input-disabled]:bg-fill-2 [&.ui-input-disabled]:cursor-not-allowed [&.ui-input-disabled_.ui-input-inner]:text-text-4 [&.ui-input-disabled_.ui-input-inner]:cursor-not-allowed [&:hover_.ui-input-clear]:visible [&:focus-within_.ui-input-clear]:visible'],
   ['ui-input-mini', 'h-6 px-2 max-md:h-9'],
   ['ui-input-small', 'h-7 px-3 max-md:h-9'],
   ['ui-input-medium', 'h-8 px-3 max-md:h-9'],

@@ -1,5 +1,5 @@
 export const overlayShortcuts: [string, string][] = [
-  ['ui-modal-layout', 'fixed! inset-0! z-[var(--ui-z-modal)] flex flex-col w-full max-w-lg h-fit max-h-[calc(100dvh-2.5rem)] m-auto! p-0 overflow-hidden text-text-1 leading-normal text-left whitespace-normal bg-bg-3 border-0 rounded-md outline-none shadow-lg transition duration-200 ease-out'],
+  ['ui-modal-layout', 'fixed! inset-0! z-[var(--ui-z-modal)] flex flex-col w-full max-w-lg h-fit max-h-[calc(100dvh-2.5rem)] m-auto! p-0 overflow-hidden text-text-1 leading-normal text-left whitespace-normal bg-bg-3 border border-border-2 rounded-md outline-none shadow-lg transition duration-200 ease-out'],
   ['ui-modal-mobile', 'w-[calc(100vw-2rem)]! max-w-lg max-h-[calc(100dvh-4rem)] h-fit m-auto! rounded-md'],
   ['ui-modal', '[&[data-slot=dialog-content]]:ui-modal-layout [&[data-ending-style]]:opacity-0 [&[data-ending-style]]:-translate-y-3 max-md:[&[data-slot=dialog-content]]:ui-modal-mobile'],
   ['ui-modal-mask', 'fixed inset-0 z-[calc(var(--ui-z-modal)_-_1)] bg-black/60 transition-opacity duration-200 ease-out [&[data-ending-style]]:opacity-0'],

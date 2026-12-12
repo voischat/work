@@ -48,6 +48,7 @@
   --ui-color-fill-2: #f2f3f5;
   --ui-color-fill-3: #e5e6eb;
   --ui-color-fill-4: #c9cdd4;
+  --ui-color-inset: #f2f3f5;
   --ui-color-bg-1: #fff;
   --ui-color-bg-2: #fff;
   --ui-color-bg-3: #fff;
@@ -108,9 +109,10 @@ html.dark {
   --ui-color-fill-2: rgb(255 255 255 / 8%);
   --ui-color-fill-3: rgb(255 255 255 / 12%);
   --ui-color-fill-4: rgb(255 255 255 / 16%);
+  --ui-color-inset: #0d0d10;
   --ui-color-bg-1: #09090b;
   --ui-color-bg-2: #18181b;
-  --ui-color-bg-3: #27272a;
+  --ui-color-bg-3: #111113;
   --ui-color-bg-4: #34343a;
   --ui-color-bg-5: #404048;
   --ui-color-border-1: rgb(255 255 255 / 8%);
