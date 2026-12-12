@@ -34,7 +34,7 @@ it('renders the login form, reaches the main view after submit and swaps panels 
 
     await t.renderOnce()
 
-    expect(t.captureCharFrame()).toContain('微喇终端登录')
+    expect(t.captureCharFrame()).toContain('微喇终端')
 
     t.mockInput.pressEnter()
     await t.waitFor(() => store.auth().status === 'logged-in')
@@ -51,7 +51,7 @@ it('renders the login form, reaches the main view after submit and swaps panels 
 
     expect(loggedInFrame).toContain('会话')
     expect(loggedInFrame).toContain('王工 的第二条')
-    expect(loggedInFrame).toContain('已登录 | 测试账号')
+    expect(loggedInFrame).toContain('已登录 · 测试账号')
     expect(store.activeSession()?.sessionId).toBe('2001')
 
     await t.mockInput.pressKeys(['ARROW_DOWN'])

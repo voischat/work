@@ -87,9 +87,9 @@ it('scrolls the messages panel with pageup and pagedown', async () => {
     await h.t.renderOnce()
     await h.t.renderOnce()
 
-    expect(stuck).toBe(30)
-    expect(up).toBe(10)
-    expect(box.scrollTop).toBe(30)
+    expect(stuck).toBe(29)
+    expect(up).toBe(8)
+    expect(box.scrollTop).toBe(29)
   } finally {
     await h.dispose()
   }
@@ -210,7 +210,7 @@ it('scrolls the messages panel with the mouse wheel', async () => {
 
     if (box === undefined) throw new Error('messages scrollbox missing')
 
-    expect(box.scrollTop).toBe(30)
+    expect(box.scrollTop).toBe(29)
 
     await h.t.mockInput.pressKeys(['\x1b[<64;60;10M'])
     await h.t.renderOnce()
@@ -222,7 +222,7 @@ it('scrolls the messages panel with the mouse wheel', async () => {
     await h.t.renderOnce()
 
     expect(up).toBeGreaterThan(0)
-    expect(box.scrollTop).toBe(30)
+    expect(box.scrollTop).toBe(29)
   } finally {
     await h.dispose()
   }

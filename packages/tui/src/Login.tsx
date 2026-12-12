@@ -1,5 +1,6 @@
 import { createSignal, For, Show, type JSX } from 'solid-js'
 import { LOGIN_FIELDS, type LoginField, type TuiStore } from './app-host'
+import { HINTS_LOGIN, THEME } from './theme'
 
 const FIELD_LABELS: Record<LoginField, string> = {
   appId: 'appId',
@@ -50,28 +51,25 @@ export function Login(props: { store: TuiStore }): JSX.Element {
     <box
       style={{
         flexDirection: 'column',
-        border: true,
-        borderColor: 'cyan',
-        paddingLeft: 3,
-        paddingRight: 3,
+        paddingLeft: 2,
+        paddingRight: 2,
         paddingTop: 1,
-        paddingBottom: 1,
         gap: 1,
       }}
-      title="微喇终端登录"
-      width={64}
+      flexGrow={1}
     >
-      <Show when={props.store.auth().status === 'error'} fallback={<text content="" />}>
-        <text content={`登录失败: ${props.store.auth().error ?? '未知错误'}`} fg="red" />
+      <text content="● 微喇终端" fg={THEME.accent} />
+      <text content="选择帐号登录，或 Tab 手动输入" fg={THEME.dim} />
+      <Show when={props.store.auth().status === 'error'} fallback={<box height={1} />}>
+        <text content={`登录失败: ${props.store.auth().error ?? '未知错误'}`} fg={THEME.warn} />
       </Show>
       <Show when={saved().length > 0}>
-        <text content="已保存的帐号" fg="gray" />
+        <text content="已保存的帐号" fg={THEME.dim} />
         <For each={saved()}>
           {(entry, index) => {
             const focused = () =>
               props.store.focus() === 'saved' && props.store.savedCursor() === index()
             const highlighted = () => focused() || hovered() === index()
-            const rowColor = () => (highlighted() ? 'cyan' : 'white')
             const handlers = {
               onMouseDown: () => props.store.submitSavedLogin(index()),
               onMouseOver: () => setHovered(index()),
@@ -79,11 +77,19 @@ export function Login(props: { store: TuiStore }): JSX.Element {
             }
 
             return (
-              <box style={{ flexDirection: 'row' }} width="100%" height={1} {...handlers}>
-                <text content={focused() ? '▸' : ' '} fg={rowColor()} {...handlers} />
+              <box
+                style={{
+                  flexDirection: 'row',
+                  backgroundColor: highlighted() ? THEME.selectBg : '#00000000',
+                }}
+                width="100%"
+                height={1}
+                {...handlers}
+              >
+                <text content={focused() ? '▸ ' : '  '} fg={THEME.accent} {...handlers} />
                 <text
                   content={` ${displayName(entry)}  ${passwordHint(entry.password)}`}
-                  fg={rowColor()}
+                  fg={highlighted() ? THEME.bright : THEME.fg}
                   flexGrow={1}
                   {...handlers}
                 />
@@ -96,13 +102,14 @@ export function Login(props: { store: TuiStore }): JSX.Element {
         {(field) => (
           <box style={{ flexDirection: 'row' }} height={1}>
             <text
-              content={`${FIELD_LABELS[field]}: `}
-              width={8}
-              fg={props.store.focus() === field ? 'cyan' : 'white'}
+              content={`${FIELD_LABELS[field]} >`}
+              width={10}
+              fg={props.store.focus() === field ? THEME.accent : THEME.dim}
             />
             <input
               flexGrow={1}
               focused={props.store.focus() === field}
+              backgroundColor="#00000000"
               value={drafts()[field]}
               onInput={(value: string) => setDrafts({ ...drafts(), [field]: value })}
               onSubmit={() => submit()}
@@ -112,9 +119,9 @@ export function Login(props: { store: TuiStore }): JSX.Element {
       </For>
       <Show
         when={saved().length > 0}
-        fallback={<text content="Tab 切换输入项, Enter 登录" fg="gray" />}
+        fallback={<text content="Tab 切换输入项, Enter 登录" fg={THEME.dimmer} />}
       >
-        <text content="Tab 切换, ↑↓ 选择帐号, Enter 登录, d 删除所选" fg="gray" />
+        <text content={HINTS_LOGIN} fg={THEME.dimmer} />
       </Show>
     </box>
   )

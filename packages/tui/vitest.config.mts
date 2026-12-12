@@ -31,6 +31,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    fileParallelism: false,
     include: ['tests/**/*.spec.ts', 'tests/**/*.spec.tsx'],
     execArgv: ['--conditions=browser', '--experimental-ffi'],
   },

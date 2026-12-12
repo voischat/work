@@ -125,7 +125,7 @@ it('logs in with the clicked row and with arrowed selection', async () => {
     await t.renderOnce()
     expect(store.savedCursor()).toBe(0)
 
-    await t.mockMouse.click(30, 8)
+    await t.mockMouse.click(30, 11)
     await t.waitFor(() => store.auth().status === 'logged-in')
 
     expect(harness.loginCalls).toEqual([
