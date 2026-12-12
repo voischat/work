@@ -39,7 +39,7 @@ Every change must keep `.github/workflows/gates.yml` green; run the same command
 
 ## Releases and deployments
 
-Tags drive `release.yml`: `vX.Y.Z` releases the console, and `@vois/weila-sdk-core@X.Y.Z` / `@vois/weila-sdk-ui@X.Y.Z` release the packages. `pnpm release`, `pnpm release:core` and `pnpm release:ui` bump, commit, tag and push through bumpp. npm is not a release channel; package tags attach the packed tarball and console tags attach `weila-work-web_X.Y.Z.tar.gz`, both as GitHub Release assets.
+Tags drive `release.yml`: `vX.Y.Z` releases the console, and `@vois/weila-sdk-core@X.Y.Z` / `@vois/weila-sdk-node@X.Y.Z` / `@vois/weila-sdk-ui@X.Y.Z` release the packages. `pnpm release`, `pnpm release:core`, `pnpm release:node` and `pnpm release:ui` bump, commit, tag and push through bumpp. npm is not a release channel; package tags attach the packed tarball and console tags attach `weila-work-web_X.Y.Z.tar.gz`, both as GitHub Release assets.
 
 `deploy.yml` builds and deploys all four sites after Gates succeeds on `main`; production only, no per-PR previews. The SPA workers proxy `/v1/*` and `/v2/*` to `https://api.voischat.cn` through `infra/cloudflare/proxy-worker.ts`.
 
