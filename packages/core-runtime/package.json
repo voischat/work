@@ -1,0 +1,51 @@
+{
+  "name": "@vois/weila-sdk-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "description": "环境无关的微喇 SDK 运行时：FSM、protobuf、IndexedDB 与领域服务，以 workspace 源码被 core 与 CLI 消费",
+  "type": "module",
+  "exports": {
+    "./audio/audio-data": "./src/audio/audio-data.ts",
+    "./database/db-data": "./src/database/db-data.ts",
+    "./database/db-enum": "./src/database/db-enum.ts",
+    "./log/logger": "./src/log/logger.ts",
+    "./main/audio-init-controller": "./src/main/audio-init-controller.ts",
+    "./main/config": "./src/main/config.ts",
+    "./main/core": "./src/main/core.ts",
+    "./main/external-data": "./src/main/external-data.ts",
+    "./main/internal-data": "./src/main/internal-data.ts",
+    "./main/utils": "./src/main/utils.ts",
+    "./proto/pb-wrapper-data": "./src/proto/pb-wrapper-data.ts",
+    "./sdk-data": "./src/sdk-data.ts",
+    "./sdk-log": "./src/sdk-log.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "mutation": "stryker run",
+    "typecheck": "tsrs --noEmit --fast"
+  },
+  "dependencies": {
+    "ali-oss": "catalog:",
+    "crypto-js": "catalog:",
+    "dexie": "catalog:",
+    "long": "catalog:",
+    "protobufjs": "catalog:",
+    "tiny-emitter": "catalog:",
+    "tiny-pinyin": "catalog:",
+    "xstate": "catalog:"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
+    "@types/ali-oss": "catalog:",
+    "@types/crypto-js": "catalog:",
+    "@types/node": "catalog:",
+    "fake-indexeddb": "catalog:",
+    "fast-check": "catalog:",
+    "jsdom": "catalog:",
+    "protobufjs-cli": "catalog:",
+    "tsrs": "catalog:native",
+    "typescript": "catalog:native",
+    "vitest": "catalog:"
+  }
+}

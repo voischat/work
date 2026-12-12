@@ -1,6 +1,6 @@
-import { createWeilaCore } from './main/core'
-import { setLogLevel } from './log/logger'
-import type { WL_InitOptions, WeilaCore } from './main/core'
+import { createWeilaCore } from './core'
+import { setLogLevel } from '@vois/weila-sdk-runtime/log/logger'
+import type { WL_InitOptions, WeilaCore } from '@vois/weila-sdk-runtime/main/core'
 
 export interface WL_NodeHostOptions {
   appId?: string

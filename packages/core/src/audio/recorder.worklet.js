@@ -1,7 +1,7 @@
-import { WLAudioRecorderEvent } from './audio-data'
+import { WLAudioRecorderEvent } from '@vois/weila-sdk-runtime/audio/audio-data'
 import { WeilaRingBuffer } from './ring-buffer'
 import opus from './opus.js'
-import { createLogger } from 'log/logger'
+import { createLogger } from '@vois/weila-sdk-runtime/log/logger'
 
 const log = createLogger('AUDIO:recorder_worker')
 

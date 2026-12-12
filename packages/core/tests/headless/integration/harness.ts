@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DATA_PREPARE_EVENT } from '../../integration/constants'
-import { WL_ConfigID, setConfigData } from '../../../src/main/config'
+import { WL_ConfigID, setConfigData } from '@vois/weila-sdk-runtime/main/config'
 import { createNodeCoreHost, type WL_NodeHost } from '../../../src/node-host'
-import type { WeilaCore } from '../../../src/main/core'
+import type { WeilaCore } from '@vois/weila-sdk-runtime/main/core'
 import type { AccountCredentials, IntegrationEnv } from '../../integration/env'
 import type {
   AccountSummary,
@@ -16,11 +16,12 @@ import { waitFor } from '../../integration/adapter'
 import { PeerCore } from './peer'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..')
+const RUNTIME_ASSETS = join(ROOT, '../core-runtime/src/assets')
 
 const INDIVIDUAL_SESSION_TYPE = 17
 
 function dataUrl(file: string, mime: string): string {
-  return `data:${mime};base64,${readFileSync(join(ROOT, 'src/assets', file)).toString('base64')}`
+  return `data:${mime};base64,${readFileSync(join(RUNTIME_ASSETS, file)).toString('base64')}`
 }
 
 function setupInlineResources(): void {

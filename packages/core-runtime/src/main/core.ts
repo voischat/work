@@ -63,8 +63,7 @@ import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from './utils'
 import { isCallable, isNumber, isRecord, isString } from './type-guards'
 import { createLoginModule } from './login'
 import { createSessionModule } from './session'
-import { WLAudio } from '../audio/audio-manager'
-import WeilaRingPlayer from '../audio/ring-player'
+import type { WL_AudioPort, WLRingPlayer } from './ptt-fsm'
 import { createFriendModule } from './friend'
 import { createGroupModule } from './group'
 import { createLocationModule } from './location'
@@ -230,7 +229,7 @@ async function weila_get_token(): Promise<string> {
   return isString(tokenItem?.data) ? tokenItem.data : ''
 }
 
-export function createWeilaCore() {
+export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
   const maxRetryLoginTimes = 2
   const emitter = new TinyEmitter()
   let isLoginReady = false
@@ -270,7 +269,7 @@ export function createWeilaCore() {
   const friendModule = createFriendModule(coreInterface)
   const groupModule = createGroupModule(coreInterface)
   const businessModule = createBusinessModule(coreInterface)
-  const sessionModule = createSessionModule(coreInterface, new WLAudio(), WeilaRingPlayer)
+  const sessionModule = createSessionModule(coreInterface, audio, ring)
   const locationModule = createLocationModule(coreInterface)
   const userModule = createUserModule(coreInterface)
 

@@ -1,8 +1,8 @@
 import opus from './opus'
-import { WLAudioPlayerEvent } from './audio-data'
+import { WLAudioPlayerEvent } from '@vois/weila-sdk-runtime/audio/audio-data'
 import CompoUint8Array from './compositor-array'
 import { WeilaRingBuffer } from './ring-buffer'
-import { createLogger } from 'log/logger'
+import { createLogger } from '@vois/weila-sdk-runtime/log/logger'
 
 const log = createLogger('AUDIO:play_worker')
 

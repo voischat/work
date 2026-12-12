@@ -52,6 +52,8 @@
         "vitest.stryker.config.mts",
         "tests/headless/integration/peer.worker.ts",
       ],
+    },
+    "packages/core-runtime": {
       // weilapb.js is generated protocol code; its default export is unused.
       "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.

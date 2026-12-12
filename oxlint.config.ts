@@ -68,7 +68,7 @@ export default defineConfig({
     'pnpm-lock.yaml',
     'packages/core/src/audio/opus.js',
     'packages/core/src/audio/*.worklet.js',
-    'packages/core/src/proto/weilapb.js',
+    'packages/core-runtime/src/proto/weilapb.js',
     'packages/oxlint-config/src/anti-slop/**',
     'apps/website/**',
     '.claude/**',
@@ -89,7 +89,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/src/database/**'],
+      files: ['packages/core-runtime/src/database/**'],
       rules: {
         'unicorn/no-array-reverse': 'off',
       },
@@ -138,7 +138,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/**'],
+      files: ['packages/core/**', 'packages/core-runtime/**'],
       rules: {
         'anti-slop/no-array-filter-map': 'warn',
         'anti-slop/no-chained-type-assertions': 'error',

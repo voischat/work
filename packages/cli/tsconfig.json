@@ -6,10 +6,10 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["node"],
-    "lib": ["esnext"],
+    "lib": ["esnext", "dom", "dom.iterable"],
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "../core-runtime/src/loader-modules.d.ts"]
 }
