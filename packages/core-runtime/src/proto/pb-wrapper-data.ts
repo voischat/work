@@ -91,13 +91,13 @@ interface WLLocationControl {
 }
 
 export {
-  WLMsgHeader,
-  WLBuildMsgRet,
-  WLGroupMemberInfo,
-  WLChangeUserInfoData,
-  WLGroupAttributeInfo,
-  WLChangeFriendInfo,
-  WLLocationInfo,
-  WLSessionInfo,
-  WLLocationControl,
+  type WLMsgHeader,
+  type WLBuildMsgRet,
+  type WLGroupMemberInfo,
+  type WLChangeUserInfoData,
+  type WLGroupAttributeInfo,
+  type WLChangeFriendInfo,
+  type WLLocationInfo,
+  type WLSessionInfo,
+  type WLLocationControl,
 }

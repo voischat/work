@@ -12,7 +12,7 @@ You own this codebase and will keep working in it over time. Leave each area bet
 - `apps/website/AGENTS.md` covers the console's stack, UI, mobile layout and Chrome 70 floor.
 - `TESTING.md` is the test contract.
 
-`packages/shared`, `packages/vite-plugin-compat` and `packages/oxlint-config` are internal-only: consumed as workspace source and never published. `vite-plugin-compat` pins JS/CSS build targets and, given a polyfill module, bundles it with Oxc into a classic inline `<head>` script. `oxlint-config` holds the self-made lint rules: the anti-slop Oxlint plugin, the shared no-comments rule and the no-ref rule.
+`packages/shared`, `packages/core-runtime`, `packages/vite-plugin-compat` and `packages/oxlint-config` are internal-only: consumed as workspace source and never published. `packages/core-runtime` owns the environment-neutral SDK runtime (database, fsm, log, main services, proto, `sdk-data`/`sdk-log` and the default assets); `@vois/weila-sdk-core` keeps the browser face and composes the audio concretions in its zero-arg `createWeilaCore()`. `vite-plugin-compat` pins JS/CSS build targets and, given a polyfill module, bundles it with Oxc into a classic inline `<head>` script. `oxlint-config` holds the self-made lint rules: the anti-slop Oxlint plugin, the shared no-comments rule and the no-ref rule.
 
 ## Toolchain
 

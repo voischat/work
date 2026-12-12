@@ -1,3 +1,1 @@
-export * from './database/db-data'
-
-export * from './main/external-data'
+export * from '@vois/weila-sdk-runtime/sdk-data'

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 
-const CORE_ASSETS = 'packages/core/src/assets'
+const CORE_ASSETS = 'packages/core-runtime/src/assets'
 const RING_TONES = ['start_player.wav', 'start_record.wav', 'stop_player.wav', 'stop_record.wav']
 const APP_PUBLIC_DIRS = ['apps/website/public', 'apps/playground-vue3/public']
 

@@ -1,4 +1,4 @@
-import { WLConfig, WL_ConfigID } from '../main/config'
+import { WLConfig, WL_ConfigID } from '@vois/weila-sdk-runtime/main/config'
 
 let ringAudio: HTMLAudioElement | null = null
 

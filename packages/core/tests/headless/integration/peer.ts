@@ -1,8 +1,8 @@
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
-import { WL_ExtEventID } from '../../../src/main/external-data'
-import { WL_IDbMsgDataType } from '../../../src/database/db-data'
+import { WL_ExtEventID } from '@vois/weila-sdk-runtime/main/external-data'
+import { WL_IDbMsgDataType } from '@vois/weila-sdk-runtime/database/db-data'
 import type { AccountCredentials, IntegrationEnv } from '../../integration/env'
 
 const WORKER_FILE = join(dirname(fileURLToPath(import.meta.url)), 'peer.worker.ts')

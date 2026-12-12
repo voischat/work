@@ -62,14 +62,8 @@
     "test:integration": "pnpm run build && playwright test --config playwright.integration.config.ts"
   },
   "dependencies": {
-    "ali-oss": "catalog:",
-    "crypto-js": "catalog:",
-    "dexie": "catalog:",
-    "long": "catalog:",
-    "protobufjs": "catalog:",
-    "tiny-emitter": "catalog:",
-    "tiny-pinyin": "catalog:",
-    "xstate": "catalog:"
+    "@vois/weila-sdk-runtime": "workspace:*",
+    "tiny-emitter": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -77,15 +71,12 @@
     "@rspack/core": "catalog:",
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
-    "@types/ali-oss": "catalog:",
-    "@types/crypto-js": "catalog:",
     "@types/node": "catalog:",
     "fake-indexeddb": "catalog:",
     "fast-check": "catalog:",
     "gently-copy": "catalog:",
     "jsdom": "catalog:",
     "playwright": "catalog:",
-    "protobufjs-cli": "catalog:",
     "tsrs": "catalog:native",
     "typescript": "catalog:native",
     "vitest": "catalog:",
