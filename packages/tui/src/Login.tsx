@@ -17,10 +17,21 @@ function emptyDrafts(defaults: Partial<Record<LoginField, string>>): Record<Logi
   }
 }
 
+function displayName(entry: { label?: string; account: string }): string {
+  return entry.label !== undefined && entry.label !== ''
+    ? `${entry.label} (${entry.account})`
+    : entry.account
+}
+
+function passwordHint(password: string): string {
+  return '•'.repeat(Math.min(password.length, 8))
+}
+
 export function Login(props: { store: TuiStore }): JSX.Element {
   const [drafts, setDrafts] = createSignal<Record<LoginField, string>>(
     emptyDrafts(props.store.defaults),
   )
+  const [hovered, setHovered] = createSignal<number | undefined>(undefined)
 
   function submit(): void {
     const values = drafts()
@@ -32,6 +43,8 @@ export function Login(props: { store: TuiStore }): JSX.Element {
       password: values.password,
     })
   }
+
+  const saved = () => props.store.savedAccounts()
 
   return (
     <box
@@ -51,6 +64,34 @@ export function Login(props: { store: TuiStore }): JSX.Element {
       <Show when={props.store.auth().status === 'error'} fallback={<text content="" />}>
         <text content={`登录失败: ${props.store.auth().error ?? '未知错误'}`} fg="red" />
       </Show>
+      <Show when={saved().length > 0}>
+        <text content="已保存的帐号" fg="gray" />
+        <For each={saved()}>
+          {(entry, index) => {
+            const focused = () =>
+              props.store.focus() === 'saved' && props.store.savedCursor() === index()
+            const highlighted = () => focused() || hovered() === index()
+            const rowColor = () => (highlighted() ? 'cyan' : 'white')
+            const handlers = {
+              onMouseDown: () => props.store.submitSavedLogin(index()),
+              onMouseOver: () => setHovered(index()),
+              onMouseOut: () => setHovered(undefined),
+            }
+
+            return (
+              <box style={{ flexDirection: 'row' }} width="100%" height={1} {...handlers}>
+                <text content={focused() ? '▸' : ' '} fg={rowColor()} {...handlers} />
+                <text
+                  content={` ${displayName(entry)}  ${passwordHint(entry.password)}`}
+                  fg={rowColor()}
+                  flexGrow={1}
+                  {...handlers}
+                />
+              </box>
+            )
+          }}
+        </For>
+      </Show>
       <For each={LOGIN_FIELDS}>
         {(field) => (
           <box style={{ flexDirection: 'row' }} height={1}>
@@ -69,7 +110,12 @@ export function Login(props: { store: TuiStore }): JSX.Element {
           </box>
         )}
       </For>
-      <text content="Tab 切换输入项, Enter 登录" fg="gray" />
+      <Show
+        when={saved().length > 0}
+        fallback={<text content="Tab 切换输入项, Enter 登录" fg="gray" />}
+      >
+        <text content="Tab 切换, ↑↓ 选择帐号, Enter 登录, d 删除所选" fg="gray" />
+      </Show>
     </box>
   )
 }
