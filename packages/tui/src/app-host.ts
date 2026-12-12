@@ -1,0 +1,274 @@
+import { createSignal, type Accessor } from 'solid-js'
+import type {
+  WL_ExtEventCallback,
+  WL_IDbMsgData,
+  WL_IDbSession,
+  WL_IDbUserInfo,
+  WL_LoginOptions,
+  WL_SubscribeMap,
+  WL_SubscribeTopic,
+  WlEventRecord,
+} from '@vois/weila-sdk-node'
+
+type AuthStatus = 'idle' | 'initializing' | 'ready' | 'logging-in' | 'logged-in' | 'error'
+
+interface AuthState {
+  status: AuthStatus
+  user?: WL_IDbUserInfo
+  error?: string
+}
+
+interface LoginCredentials {
+  appId: string
+  appKey: string
+  account: string
+  password: string
+}
+
+export interface AppOptions {
+  defaults?: Partial<LoginCredentials>
+  countryCode?: string
+  md5?: boolean
+}
+
+export interface TuiCorePort {
+  getLoginUserInfo(): WL_IDbUserInfo
+  weila_login(
+    account: string,
+    password: string,
+    countryCode: string,
+    options?: WL_LoginOptions,
+  ): Promise<WL_IDbUserInfo>
+  weila_setAuthInfo(appId: string, appKey: string): void
+  weila_getMsgDatas(
+    sessionId: string,
+    sessionType: number,
+    fromMsgId: number,
+    count: number,
+  ): Promise<WL_IDbMsgData[]>
+  weila_sendTextMsg(sessionId: string, sessionType: number, text: string): Promise<boolean>
+  weila_subscribe<T extends WL_SubscribeTopic>(
+    topic: T,
+    callback: WL_SubscribeMap[T]['callback'],
+    options?: WL_SubscribeMap[T]['options'],
+  ): () => void
+  weila_onEvent(callback: WL_ExtEventCallback): void
+  weila_logout(): Promise<boolean>
+}
+
+export interface TuiHost {
+  core: TuiCorePort
+  events: WlEventRecord[]
+}
+
+export type LoginField = 'appId' | 'appKey' | 'account' | 'password'
+
+type FocusTarget = 'sessions' | 'composer' | LoginField
+
+export const LOGIN_FIELDS: readonly LoginField[] = ['appId', 'appKey', 'account', 'password']
+
+export interface TuiStore {
+  auth: Accessor<AuthState>
+  sessions: Accessor<WL_IDbSession[]>
+  activeSession: Accessor<WL_IDbSession | undefined>
+  messages: Accessor<WL_IDbMsgData[]>
+  focus: Accessor<FocusTarget>
+  eventCount: Accessor<number>
+  notice: Accessor<string | undefined>
+  defaults: Partial<LoginCredentials>
+  submitLogin(credentials: LoginCredentials): void
+  moveSessionCursor(delta: number): void
+  cycleFocus(direction: number): void
+  sendMessage(text: string): void
+}
+
+const HISTORY_COUNT = 20
+
+function isLoginField(target: FocusTarget): target is LoginField {
+  return LOGIN_FIELDS.some((field) => field === target)
+}
+
+export function sameSession(a: WL_IDbSession | undefined, b: WL_IDbSession | undefined): boolean {
+  return (
+    a !== undefined &&
+    b !== undefined &&
+    a.sessionId === b.sessionId &&
+    a.sessionType === b.sessionType
+  )
+}
+
+function byAscendingMsgId(a: WL_IDbMsgData, b: WL_IDbMsgData): number {
+  return a.msgId - b.msgId
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore {
+  const [auth, setAuth] = createSignal<AuthState>({ status: 'ready' })
+  const [sessions, setSessions] = createSignal<WL_IDbSession[]>([])
+  const [activeSession, setActiveSession] = createSignal<WL_IDbSession | undefined>(undefined)
+  const [messages, setMessages] = createSignal<WL_IDbMsgData[]>([])
+  const [focus, setFocus] = createSignal<FocusTarget>('account')
+  const [eventCount, setEventCount] = createSignal(0)
+  const [notice, setNotice] = createSignal<string | undefined>(undefined)
+
+  let unsubscribeMessages: (() => void) | undefined
+  let selectionToken = 0
+
+  function mergeMessages(incoming: WL_IDbMsgData[]): void {
+    setMessages((current) => {
+      const byMsgId = new Map(current.map((msg) => [msg.msgId, msg]))
+
+      for (const msg of incoming) byMsgId.set(msg.msgId, msg)
+
+      return [...byMsgId.values()].toSorted(byAscendingMsgId)
+    })
+  }
+
+  function dropActiveSession(): void {
+    unsubscribeMessages?.()
+    unsubscribeMessages = undefined
+    selectionToken++
+    setActiveSession(undefined)
+    setMessages([])
+  }
+
+  function selectSession(session: WL_IDbSession | undefined): void {
+    if (!session || sameSession(session, activeSession())) return
+
+    dropActiveSession()
+    setActiveSession(session)
+
+    const filter = { sessionId: session.sessionId, sessionType: session.sessionType }
+    const token = selectionToken
+
+    unsubscribeMessages = host.core.weila_subscribe(
+      'messages',
+      (msgData) => {
+        mergeMessages([msgData])
+      },
+      { filter },
+    )
+
+    host.core
+      .weila_getMsgDatas(filter.sessionId, filter.sessionType, 0, HISTORY_COUNT)
+      .then((history) => {
+        if (token !== selectionToken) return
+
+        mergeMessages(history)
+      })
+      .catch((error: unknown) => {
+        if (token === selectionToken) setNotice(`历史消息加载失败: ${errorText(error)}`)
+      })
+  }
+
+  function wirePostLogin(): void {
+    host.core.weila_onEvent(() => {
+      setEventCount(host.events.length)
+    })
+
+    host.core.weila_subscribe(
+      'sessionList',
+      (list) => {
+        setSessions(list)
+
+        const kept = list.find((session) => sameSession(session, activeSession()))
+
+        if (kept) {
+          setActiveSession(kept)
+          return
+        }
+
+        dropActiveSession()
+
+        if (list.length > 0) selectSession(list[0])
+      },
+      { immediately: true },
+    )
+  }
+
+  function submitLogin(credentials: LoginCredentials): void {
+    const current = auth()
+
+    if (current.status === 'logging-in' || current.status === 'logged-in') return
+
+    setAuth({ status: 'logging-in' })
+
+    if (credentials.appId !== '' && credentials.appKey !== '') {
+      host.core.weila_setAuthInfo(credentials.appId, credentials.appKey)
+    }
+
+    host.core
+      .weila_login(credentials.account, credentials.password, options.countryCode ?? '0', {
+        md5: options.md5 === true,
+      })
+      .then((user) => {
+        setAuth({ status: 'logged-in', user })
+        setFocus('sessions')
+        wirePostLogin()
+      })
+      .catch((error: unknown) => {
+        setAuth({ status: 'error', error: errorText(error) })
+      })
+  }
+
+  function moveSessionCursor(delta: number): void {
+    const list = sessions()
+
+    if (list.length === 0) return
+
+    const index = list.findIndex((session) => sameSession(session, activeSession()))
+    const next = index === -1 ? 0 : Math.min(list.length - 1, Math.max(0, index + delta))
+
+    selectSession(list[next])
+  }
+
+  function cycleFocus(direction: number): void {
+    if (auth().status === 'logged-in') {
+      setFocus(focus() === 'sessions' ? 'composer' : 'sessions')
+      return
+    }
+
+    const target = focus()
+    const current = isLoginField(target) ? LOGIN_FIELDS.indexOf(target) : 0
+    const count = LOGIN_FIELDS.length
+    const next = (current + direction + count) % count
+
+    setFocus(LOGIN_FIELDS[next])
+  }
+
+  function sendMessage(text: string): void {
+    const session = activeSession()
+    const content = text.trim()
+
+    if (!session || content === '') return
+
+    setNotice(undefined)
+
+    host.core
+      .weila_sendTextMsg(session.sessionId, session.sessionType, content)
+      .then((sent) => {
+        if (!sent) setNotice(`消息未送达 ${session.sessionName}`)
+      })
+      .catch((error: unknown) => {
+        setNotice(`发送失败: ${errorText(error)}`)
+      })
+  }
+
+  return {
+    auth,
+    sessions,
+    activeSession,
+    messages,
+    focus,
+    eventCount,
+    notice,
+    defaults: options.defaults ?? {},
+    submitLogin,
+    moveSessionCursor,
+    cycleFocus,
+    sendMessage,
+  }
+}
