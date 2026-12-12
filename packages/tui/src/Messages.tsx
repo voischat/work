@@ -1,6 +1,7 @@
 import type { ScrollBoxRenderable } from '@opentui/core'
 import type { WL_IDbMsgData } from '@vois/weila-sdk-node'
 import { For, Show, type JSX } from 'solid-js'
+import { THEME } from './theme'
 import type { TuiStore } from './app-host'
 import { MESSAGE_RENDERERS, type MessageFrame } from './messages/registry'
 import type { MessageScroller } from './keys'
@@ -13,21 +14,10 @@ function timeLabel(created: number): string {
 
 export function Messages(props: { store: TuiStore; scroller: MessageScroller }): JSX.Element {
   return (
-    <box
-      title={props.store.activeSession()?.sessionName ?? '未选择会话'}
-      style={{
-        flexDirection: 'column',
-        border: true,
-        borderColor: 'gray',
-        paddingLeft: 1,
-        paddingRight: 1,
-      }}
-      flexGrow={1}
-      height="100%"
-    >
+    <box style={{ flexDirection: 'column' }} flexGrow={1} height="100%" paddingLeft={2}>
       <Show
         when={props.store.activeSession()}
-        fallback={<text content="← 选择一个会话" fg="gray" />}
+        fallback={<text content="← 选择一个会话开始对话" fg={THEME.dimmer} />}
       >
         <scrollbox
           ref={(box: ScrollBoxRenderable) => {

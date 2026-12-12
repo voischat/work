@@ -6,6 +6,7 @@ import {
 } from '@vois/weila-sdk-node'
 import { createSignal, type JSX } from 'solid-js'
 import { audioDuration, formatFileSize, imageSourceUrl } from './format'
+import { THEME } from '../theme'
 
 export interface MessageFrame {
   mine: boolean
@@ -24,15 +25,15 @@ const IMAGE_CELLS = { width: 28, height: 12 }
 
 function BodyLine(props: { frame: MessageFrame; body: string }): JSX.Element {
   return (
-    <text
-      content={`${props.frame.time} ${props.frame.sender}: ${props.body}`}
-      fg={props.frame.mine ? 'cyan' : 'white'}
-    />
+    <box style={{ flexDirection: 'row' }} width="100%">
+      <text content={`${props.frame.time} ${props.frame.sender}  `} fg={THEME.dim} />
+      <text content={props.body} fg={props.frame.mine ? THEME.fg : THEME.bright} />
+    </box>
   )
 }
 
-function SystemLine(props: { body: string }): JSX.Element {
-  return <text content={props.body} fg="gray" />
+function SystemLine(props: { body: string | undefined }): JSX.Element {
+  return <text content={`· ${props.body ?? '[系统消息]'}`} fg={THEME.dim} />
 }
 
 function joinedParts(parts: Array<string | undefined>): string {
