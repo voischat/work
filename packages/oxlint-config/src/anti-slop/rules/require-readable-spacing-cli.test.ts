@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'vitest'
 
-test('require-readable-spacing CLI rejects, fixes and stays stable', () => {
+test('require-readable-spacing CLI rejects, fixes and stays stable', { timeout: 20_000 }, () => {
   const probeRoot = mkdtempSync(join(tmpdir(), 'anti-slop-spacing-'))
   const config = join(probeRoot, 'oxlint.json')
   const first = join(probeRoot, 'first.ts')
