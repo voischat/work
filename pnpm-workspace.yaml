@@ -76,6 +76,8 @@ catalog:
   '@antfu/eslint-config': ^10.0.0
   '@antfu/utils': ^9.3.0
   '@e2e-dev/core': ^0.26.1
+  '@vitest/browser': ^5.1.2
+  '@vitest/browser-playwright': ^5.1.2
   '@e2e-dev/web': ^0.17.2
   '@iconify-json/carbon': ^1.2.30
   '@iconify-json/ph': ^1.2.2
@@ -192,6 +194,7 @@ catalog:
   vite-plugin-vue-layouts-next: ^3.3.1
   vitepress: ^2.0.0-alpha.21
   vitest: ^5.1.2
+  vitest-browser-vue: ^3.1.0
   void: 1.11.0
   vue: ^3.5.46
   vue-i18n: ^11.4.23

@@ -74,6 +74,8 @@
     "@types/node": "catalog:",
     "@types/nprogress": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
+    "@vitest/browser": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@vois/shared": "workspace:*",
     "@vois/vite-plugin-compat": "workspace:*",
     "@vois/weila-sdk-core": "workspace:*",
@@ -97,6 +99,7 @@
     "vite-plugin-mkcert": "catalog:",
     "vite-plugin-vue-layouts-next": "catalog:",
     "vitest": "catalog:",
+    "vitest-browser-vue": "catalog:",
     "vue-tsc": "catalog:",
     "zod": "catalog:"
   }

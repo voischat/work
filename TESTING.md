@@ -14,6 +14,18 @@ name says which.
 (`packages/core/scripts`, `packages/oxlint-config`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
 
+## Visual tests
+
+`apps/website/testing/*.visual.behavior.test.ts` run in the Vitest browser
+project (chromium, `pnpm -C apps/website exec vitest run --project browser`)
+and pin rendered pixels of the theme-critical primitives in light and dark
+against committed baselines under `testing/__screenshots__/`. Baselines are
+per OS — the filename carries the platform; the suite skips platforms whose
+baselines were never committed. After an intentional visual change, run
+`vitest run --project browser -u` and commit the regenerated files together
+with the change; failure artifacts land in `.vitest/attachments/` (ignored).
+These are product tests of observable paint, kept in the behavior tier.
+
 ## End-to-end tests
 
 `apps/website/tests/*.e2e.ts` run with the e2e runner (`pnpm -C apps/website
