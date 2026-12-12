@@ -578,7 +578,7 @@ async function handlePttStop() {
 
 <template>
   <div class="wl-chat-panel flex flex-1 h-full overflow-hidden">
-    <div class="w-80 border-r border-neutral-200 overflow-hidden flex flex-col bg-white">
+    <div class="w-80 border-r border-(--wl-border) overflow-hidden flex flex-col bg-(--wl-surface)">
       <SessionList
         v-if="core"
         :sessions="sessions"
@@ -599,7 +599,7 @@ async function handlePttStop() {
           <slot name="session-footer" />
         </template>
       </SessionList>
-      <div v-else class="flex items-center justify-center h-full text-neutral-500">
+      <div v-else class="flex items-center justify-center h-full text-(--wl-text-secondary)">
         {{ t('chat.loadingSdk') }}
       </div>
     </div>
@@ -624,12 +624,12 @@ async function handlePttStop() {
         <div class="relative flex min-h-0 flex-1 flex-col">
           <div
             v-if="realtimePttMessage"
-            class="absolute left-3 right-3 top-3 z-10 flex items-center gap-3 rounded-lg border border-blue-100 bg-blue-50/95 px-3 py-2 text-blue-700 shadow-sm backdrop-blur"
+            class="absolute left-3 right-3 top-3 z-10 flex items-center gap-3 rounded-lg border border-(--wl-accent-border) bg-(--wl-accent-surface) px-3 py-2 text-(--wl-accent-strong) shadow-sm backdrop-blur"
           >
             <span class="icon-[carbon--volume-up-filled] size-5 shrink-0" />
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ realtimePttTitle }}</p>
-              <p class="text-xs text-blue-600">
+              <p class="text-xs text-(--wl-accent-text)">
                 {{
                   realtimePttPlaying ? t('chat.realtimePttPlaying') : t('chat.realtimePttFinishing')
                 }}
@@ -639,7 +639,7 @@ async function handlePttStop() {
               <span
                 v-for="index in 5"
                 :key="index"
-                class="wl-realtime-ptt-bar h-2.5 w-1 rounded-full bg-blue-500"
+                class="wl-realtime-ptt-bar h-2.5 w-1 rounded-full bg-(--wl-accent)"
                 :class="{ 'wl-realtime-ptt-bar-paused': !realtimePttPlaying }"
                 :style="{ animationDelay: `${index * 90}ms` }"
               />
@@ -648,7 +648,7 @@ async function handlePttStop() {
 
           <WlMsgList
             ref="wlMsgListRef"
-            class="min-h-0 flex-1 bg-neutral-100"
+            class="min-h-0 flex-1 bg-(--wl-well)"
             :messages="messages"
             :current-user-id="currentUserId"
             :sender-infos="messageSenderInfos"
@@ -692,7 +692,7 @@ async function handlePttStop() {
           @ptt-stop="handlePttStop"
         />
       </div>
-      <div v-else class="flex h-full items-center justify-center text-neutral-400">
+      <div v-else class="flex h-full items-center justify-center text-(--wl-text-muted)">
         <p>{{ t('chat.selectSession') }}</p>
       </div>
     </div>

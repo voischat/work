@@ -9,7 +9,7 @@ const meta: Meta<typeof WlTextBubble> = {
   tags: ['autodocs'],
   decorators: [
     () => ({
-      template: '<div class="p-6 bg-neutral-100 flex flex-col gap-4"><story /></div>',
+      template: '<div class="p-6 bg-(--wl-well) flex flex-col gap-4"><story /></div>',
     }),
   ],
   argTypes: {

@@ -58,18 +58,20 @@ function handleRefresh() {
 
 <template>
   <div class="session-list flex flex-col h-full">
-    <div class="header flex items-center justify-between px-4 py-3 border-b border-neutral-100">
-      <h3 class="font-semibold text-neutral-900">{{ t('session.title') }}</h3>
+    <div
+      class="header flex items-center justify-between px-4 py-3 border-b border-(--wl-border-soft)"
+    >
+      <h3 class="font-semibold text-(--wl-text)">{{ t('session.title') }}</h3>
       <div class="flex items-center gap-1">
         <slot name="header-actions" />
         <button
           @click="handleRefresh"
-          class="p-1.5 rounded hover:bg-neutral-100 transition-colors"
+          class="p-1.5 rounded hover:bg-(--wl-fill-2) transition-colors"
           :title="t('session.refresh')"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="h-5 w-5 text-neutral-400"
+            class="h-5 w-5 text-(--wl-text-muted)"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -86,15 +88,15 @@ function handleRefresh() {
     </div>
 
     <div v-if="loading" class="flex-1 flex items-center justify-center py-8">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-(--wl-accent)"></div>
     </div>
 
     <div v-else-if="error" class="flex-1 flex flex-col items-center justify-center py-8 px-4">
-      <p class="text-red-500 mb-2">{{ t('session.failedToLoad') }}</p>
-      <p class="text-sm text-neutral-500">{{ error.message }}</p>
+      <p class="text-(--wl-danger) mb-2">{{ t('session.failedToLoad') }}</p>
+      <p class="text-sm text-(--wl-text-secondary)">{{ error.message }}</p>
       <button
         @click="handleRefresh"
-        class="mt-3 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+        class="mt-3 px-4 py-2 bg-(--wl-accent) text-(--wl-on-accent) rounded hover:bg-(--wl-accent-hover) transition-colors"
       >
         {{ t('session.retry') }}
       </button>
@@ -104,7 +106,7 @@ function handleRefresh() {
       v-else-if="filteredSessions.length === 0"
       class="flex-1 flex items-center justify-center py-8"
     >
-      <p class="text-neutral-500">{{ t('session.empty') }}</p>
+      <p class="text-(--wl-text-secondary)">{{ t('session.empty') }}</p>
     </div>
 
     <div v-else class="flex-1 overflow-y-auto">
@@ -123,7 +125,7 @@ function handleRefresh() {
       />
     </div>
 
-    <div v-if="$slots.footer" class="border-t border-neutral-100 p-3">
+    <div v-if="$slots.footer" class="border-t border-(--wl-border-soft) p-3">
       <slot name="footer" />
     </div>
   </div>
@@ -131,6 +133,6 @@ function handleRefresh() {
 
 <style scoped>
 .session-list {
-  background-color: white;
+  background-color: var(--wl-surface);
 }
 </style>

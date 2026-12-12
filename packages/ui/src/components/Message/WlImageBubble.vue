@@ -44,7 +44,7 @@ function handleClick() {
 <template>
   <div
     class="max-w-[200px] rounded-xl overflow-hidden"
-    :class="isSelf ? 'bg-blue-500' : 'bg-white'"
+    :class="isSelf ? 'bg-(--wl-accent)' : 'bg-(--wl-surface)'"
   >
     <img
       v-if="thumbnailUrl && !loadFailed"
@@ -61,9 +61,12 @@ function handleClick() {
     >
       <span
         class="icon-[carbon--image] size-8"
-        :class="isSelf ? 'text-blue-100' : 'text-neutral-400'"
+        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-muted)'"
       />
-      <span class="text-xs" :class="isSelf ? 'text-blue-100' : 'text-neutral-500'">
+      <span
+        class="text-xs"
+        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
+      >
         {{ t('message.imageLoadFailed') }}
       </span>
     </div>
@@ -72,10 +75,13 @@ function handleClick() {
         class="size-8"
         :class="[
           isUploadFailed() ? 'icon-[carbon--warning]' : 'icon-[carbon--image]',
-          isSelf ? 'text-blue-100' : 'text-neutral-400',
+          isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-muted)',
         ]"
       />
-      <span class="text-xs" :class="isSelf ? 'text-blue-100' : 'text-neutral-500'">
+      <span
+        class="text-xs"
+        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
+      >
         {{ isUploadFailed() ? t('message.uploadFailed') : t('message.uploading') }}
       </span>
     </div>

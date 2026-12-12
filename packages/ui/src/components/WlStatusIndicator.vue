@@ -39,20 +39,20 @@ const statusClass = computed(() => `wl-status--${props.status}`)
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #999;
+  background-color: var(--wl-status-idle);
 }
 
 .wl-status--connecting .wl-status-indicator__dot {
-  background-color: #f59e0b;
+  background-color: var(--wl-warning);
   animation: pulse 1.5s infinite;
 }
 
 .wl-status--connected .wl-status-indicator__dot {
-  background-color: #22c55e;
+  background-color: var(--wl-success);
 }
 
 .wl-status--error .wl-status-indicator__dot {
-  background-color: #ef4444;
+  background-color: var(--wl-danger);
 }
 
 @keyframes pulse {

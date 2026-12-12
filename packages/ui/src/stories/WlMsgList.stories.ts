@@ -798,7 +798,7 @@ const meta: Meta<typeof WlMsgList> = {
   decorators: [
     () => ({
       template:
-        '<div class="h-[600px] w-[480px] border border-gray-200 rounded-lg overflow-hidden"><story /></div>',
+        '<div class="h-[600px] w-[480px] border border-(--wl-control-hover) rounded-lg overflow-hidden"><story /></div>',
     }),
   ],
   args: {

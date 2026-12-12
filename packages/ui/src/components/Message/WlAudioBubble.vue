@@ -71,12 +71,12 @@ const animating = computed(() => props.playing && !props.paused)
 <template>
   <div
     class="rounded-xl overflow-hidden cursor-pointer"
-    :class="isSelf ? 'bg-blue-500' : 'bg-white'"
+    :class="isSelf ? 'bg-(--wl-accent)' : 'bg-(--wl-surface)'"
     @click="handleClick"
   >
     <div
       class="flex items-center gap-2 px-3 py-2 text-sm select-none transition-colors group w-fit"
-      :class="isSelf ? 'text-white flex-row-reverse' : 'text-neutral-900 flex-row'"
+      :class="isSelf ? 'text-(--wl-on-accent) flex-row-reverse' : 'text-(--wl-text) flex-row'"
     >
       <div class="shrink-0 flex items-center justify-center">
         <span v-if="animating" class="icon-[carbon--pause-filled] size-5"></span>
@@ -91,8 +91,8 @@ const animating = computed(() => props.playing && !props.paused)
           class="wl-audio-bar"
           :class="{
             'wl-audio-bar-playing': animating,
-            'bg-white': isSelf,
-            'bg-neutral-900': !isSelf,
+            'bg-(--wl-on-accent)': isSelf,
+            'bg-(--wl-text)': !isSelf,
           }"
           style="--wl-delay: 0s"
         ></div>
@@ -100,8 +100,8 @@ const animating = computed(() => props.playing && !props.paused)
           class="wl-audio-bar"
           :class="{
             'wl-audio-bar-playing': animating,
-            'bg-white': isSelf,
-            'bg-neutral-900': !isSelf,
+            'bg-(--wl-on-accent)': isSelf,
+            'bg-(--wl-text)': !isSelf,
           }"
           style="--wl-delay: -0.2s"
         ></div>
@@ -109,8 +109,8 @@ const animating = computed(() => props.playing && !props.paused)
           class="wl-audio-bar"
           :class="{
             'wl-audio-bar-playing': animating,
-            'bg-white': isSelf,
-            'bg-neutral-900': !isSelf,
+            'bg-(--wl-on-accent)': isSelf,
+            'bg-(--wl-text)': !isSelf,
           }"
           style="--wl-delay: -0.4s"
         ></div>
@@ -118,8 +118,8 @@ const animating = computed(() => props.playing && !props.paused)
           class="wl-audio-bar"
           :class="{
             'wl-audio-bar-playing': animating,
-            'bg-white': isSelf,
-            'bg-neutral-900': !isSelf,
+            'bg-(--wl-on-accent)': isSelf,
+            'bg-(--wl-text)': !isSelf,
           }"
           style="--wl-delay: -0.6s"
         ></div>

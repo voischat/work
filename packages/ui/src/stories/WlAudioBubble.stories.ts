@@ -8,7 +8,7 @@ const meta: Meta<typeof WlAudioBubble> = {
   decorators: [
     () => ({
       template:
-        '<div class="p-6 bg-neutral-100 flex items-center justify-center min-h-[120px]"><story /></div>',
+        '<div class="p-6 bg-(--wl-well) flex items-center justify-center min-h-[120px]"><story /></div>',
     }),
   ],
   argTypes: {

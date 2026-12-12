@@ -47,7 +47,7 @@ const meta: Meta<typeof SessionList> = {
   decorators: [
     () => ({
       template:
-        '<div class="h-96 border border-gray-200 rounded-lg overflow-hidden"><story /></div>',
+        '<div class="h-96 border border-(--wl-control-hover) rounded-lg overflow-hidden"><story /></div>',
     }),
   ],
   argTypes: {
