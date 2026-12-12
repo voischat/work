@@ -91,6 +91,12 @@ jobs:
       - run: pnpm run lint:web
       - run: pnpm exec turbo run typecheck --filter=weila-work-web --filter=@vois/playground-vue3
       - run: pnpm exec turbo run dark:check --filter=weila-work-web
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec turbo run test --filter=weila-work-web -- --passWithNoTests
 
   web-build:
