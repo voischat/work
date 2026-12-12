@@ -26,7 +26,7 @@ const filesize = computed(() => {
       <div max-w-80 break-words text-wrap text-lg>
         {{ content.file_name }}
       </div>
-      <div text-lg class="text-[var(--ui-color-text-3)]">
+      <div text-lg class="text-text-3">
         {{ filesize }}
       </div>
     </section>

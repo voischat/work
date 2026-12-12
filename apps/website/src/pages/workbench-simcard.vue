@@ -383,12 +383,12 @@ watch(() => renewalState.value.kind, (kind) => {
               type="button"
               class="flex flex-col items-start gap-1 rounded-sm border px-4 py-3 text-left transition-colors max-md:px-3 max-md:py-2"
               :class="!searching && cardType === tile.type
-                ? 'border-[var(--ui-color-primary)] bg-[var(--ui-color-link-light-1)]'
-                : 'border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-2)] hover:border-[var(--ui-color-primary)]'"
+                ? 'border-primary bg-link-light-1'
+                : 'border-border-2 bg-bg-2 hover:border-primary'"
               @click="onTileClick(tile.type)"
             >
-              <span class="text-xs text-[var(--ui-color-text-3)]">{{ t(tile.label) }}</span>
-              <span class="text-2xl font-medium leading-none text-[var(--ui-color-text-1)]">{{ tile.count }}</span>
+              <span class="text-xs text-text-3">{{ t(tile.label) }}</span>
+              <span class="text-2xl font-medium leading-none text-text-1">{{ tile.count }}</span>
             </button>
           </div>
 
@@ -402,7 +402,7 @@ watch(() => renewalState.value.kind, (kind) => {
             </template>
             <template #actions>
               <div class="flex flex-wrap items-center justify-end gap-2 max-md:w-full">
-                <span class="text-xs text-[var(--ui-color-text-3)]">
+                <span class="text-xs text-text-3">
                   {{ t('simcard.selection.selected', { count: cardsSelectedCount }) }}
                 </span>
                 <UiButton size="small" :loading="cardsSelecting" :disabled="cardsTotal === 0" @click="toggleAllCards">
@@ -477,7 +477,7 @@ watch(() => renewalState.value.kind, (kind) => {
           <TableToolbar class="mb-3 flex items-center">
             <template #actions>
               <div class="flex flex-wrap items-center justify-end gap-2 max-md:w-full">
-                <span class="text-xs text-[var(--ui-color-text-3)]">
+                <span class="text-xs text-text-3">
                   {{ t('simcard.selection.selected', { count: ordersSelectedCount }) }}
                 </span>
                 <UiButton size="small" :loading="ordersSelecting" :disabled="ordersTotal === 0" @click="toggleAllOrders">

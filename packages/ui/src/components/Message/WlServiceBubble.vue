@@ -157,11 +157,7 @@ function handleLocationClick() {
 <template>
   <div
     class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all"
-    :class="
-      isSelf
-        ? 'bg-(--wl-accent) text-(--wl-accent-soft)'
-        : 'bg-(--wl-surface) text-(--wl-text-muted)'
-    "
+    :class="isSelf ? 'bg-wl-accent text-wl-accent-soft' : 'bg-wl-surface text-wl-text-muted'"
   >
     <div v-if="qrcode" class="flex flex-col gap-1.5">
       <img
@@ -179,26 +175,20 @@ function handleLocationClick() {
       >
         <span
           class="icon-[carbon--image] size-8"
-          :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-muted)'"
+          :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-muted'"
         />
-        <span
-          class="text-xs"
-          :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
-        >
+        <span class="text-xs" :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-secondary'">
           {{ t('message.imageLoadFailed') }}
         </span>
       </div>
       <div
         v-if="qrcode.name"
         class="font-medium"
-        :class="isSelf ? 'text-(--wl-on-accent)' : 'text-(--wl-text)'"
+        :class="isSelf ? 'text-wl-on-accent' : 'text-wl-text'"
       >
         {{ qrcode.name }}
       </div>
-      <div
-        v-if="qrcode.desc"
-        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
-      >
+      <div v-if="qrcode.desc" :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-secondary'">
         {{ qrcode.desc }}
       </div>
     </div>
@@ -208,26 +198,20 @@ function handleLocationClick() {
     <div v-else-if="payload?.type === 'group-destroy'">{{ t('message.groupDestroyed') }}</div>
 
     <div v-else-if="alarmPayload" class="flex flex-col gap-1">
-      <div class="font-medium" :class="isSelf ? 'text-(--wl-on-accent)' : 'text-(--wl-text)'">
+      <div class="font-medium" :class="isSelf ? 'text-wl-on-accent' : 'text-wl-text'">
         {{ alarmTitle }}
       </div>
-      <div
-        v-if="alarmUser"
-        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
-      >
+      <div v-if="alarmUser" :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-secondary'">
         {{ alarmUser }}
       </div>
-      <div
-        v-if="alarmDetail"
-        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
-      >
+      <div v-if="alarmDetail" :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-secondary'">
         {{ alarmDetail }}
       </div>
       <button
         v-if="alarmLocation"
         type="button"
         class="mt-1 self-start text-xs font-medium underline"
-        :class="isSelf ? 'text-(--wl-on-accent)' : 'text-(--wl-accent)'"
+        :class="isSelf ? 'text-wl-on-accent' : 'text-wl-accent'"
         @click="handleLocationClick"
       >
         {{ t('message.viewLocation') }}

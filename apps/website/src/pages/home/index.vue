@@ -33,7 +33,7 @@ const selfInfoStore = useSelfInfoStore()
       <UiSkeleton v-if="isLoading" :animation="true" class="w-full overflow-hidden rounded-lg bg-base">
         <div class="border p-6 max-md:p-4">
           <div class="flex items-center gap-4">
-            <div class="h-[70px] w-[70px] flex-none rounded-xl bg-[var(--ui-color-fill-2)] max-md:h-[56px] max-md:w-[56px]" />
+            <div class="h-[70px] w-[70px] flex-none rounded-xl bg-fill-2 max-md:h-[56px] max-md:w-[56px]" />
             <div class="min-w-0 flex-1">
               <UiSkeletonLine :rows="1" :widths="['45%']" />
               <UiSkeletonLine :rows="1" :widths="['28%']" />

@@ -151,7 +151,7 @@ const getLocShareTooltip = computed(() => () =>
         <UiInput v-model="form.phone" :maxlength="11" show-word-limit />
       </UiFormItem>
       <details class="mb-5">
-        <summary class="flex cursor-pointer list-none select-none items-center text-sm text-[var(--ui-color-text-2)]">
+        <summary class="flex cursor-pointer list-none select-none items-center text-sm text-text-2">
           <span class="flex flex-[0_0_calc(100%*5/24)] items-center justify-end gap-1 overflow-hidden pr-4 whitespace-nowrap max-md:flex-none max-md:justify-start max-md:pr-0">
             <i class="i-carbon-chevron-down text-xs" />
             {{ t('advanced-settings') }}

@@ -60,15 +60,6 @@ export default antfu(
       ],
     },
   },
-  // The visual-test gallery is fixture content with demo labels, not UI copy.
-  // Cannot fold this into the vueI18n map's ignores: an object without files
-  // plus ignores acts as a global ignore and unregisters the plugin.
-  {
-    files: ['**/testing/**/*.vue'],
-    rules: {
-      '@intlify/vue-i18n/no-raw-text': 'off',
-    },
-  },
   {
     settings: {
       'vue-i18n': {

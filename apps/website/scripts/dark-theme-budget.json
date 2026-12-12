@@ -19,6 +19,7 @@
     "apps/website/src/pages/mobile.vue": 18,
     "apps/website/src/pages/workbench-message.vue": 7,
     "apps/website/src/pages/workbench-simcard.vue": 8,
+    "apps/website/testing/VisualGallery.vue": 5,
     "apps/website/unocss/shortcuts/controls.ts": 10,
     "apps/website/unocss/shortcuts/display.ts": 5,
     "apps/website/unocss/shortcuts/overlay.ts": 2

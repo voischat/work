@@ -661,3 +661,14 @@ table:
   ok: OK
   reset: Reset
   select-page: Select page
+testing:
+  gallery:
+    primary-action: Primary action
+    secondary-action: Secondary action
+    outline-action: Outlined button
+    disabled-action: Disabled button
+    input-placeholder: Input placeholder
+    input-filled: Filled input
+    input-disabled: Disabled input
+    checkbox: Checkbox
+    link: Link

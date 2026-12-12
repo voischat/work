@@ -20,9 +20,7 @@ const parsedText = computed(() => parseTextWithEmoji(props.msg.textData))
 <template>
   <div
     class="rounded-xl px-3 py-2 text-sm break-all whitespace-pre-wrap overflow-hidden"
-    :class="
-      isSelf ? 'bg-(--wl-accent) text-(--wl-on-accent)' : 'bg-(--wl-surface) text-(--wl-text)'
-    "
+    :class="isSelf ? 'bg-wl-accent text-wl-on-accent' : 'bg-wl-surface text-wl-text'"
   >
     <span v-for="(token, index) in parsedText" :key="index">
       <WLEmoji v-if="token.type === 'emoji'" :name="token.value" :size="24" />

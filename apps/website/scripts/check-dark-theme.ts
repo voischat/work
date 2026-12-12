@@ -55,13 +55,18 @@ const NON_COLOR_TOKENS = [
 
 const HEX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b/gi
 const NAMED = new RegExp(`(?<![\\w$@-])(?:${NAMED_COLORS.join('|')})(?![\\w-])`, 'gi')
-const UTILITY = /\b(?:bg|text|border|ring|outline|decoration|divide|shadow|fill|stroke|from|via|to)-(?:white|black|red|blue|green|orange|yellow|purple|pink|gray|grey|slate|zinc|stone|neutral|amber|lime|emerald|teal|cyan|sky|indigo|violet|fuchsia|rose)(?:-\d{2,3})?(?:\/\d{1,3})?\b/gi
+const UTILITY = /\b(?:bg|text|border|ring|outline|decoration|divide|shadow|fill|stroke|from|via|to)-(?:white|black|red|blue|green|orange|yellow|pink|gray|grey|slate|zinc|stone|neutral|amber|lime|emerald|teal|cyan|sky|indigo|violet|fuchsia|rose)(?:-\d{2,3})?(?:\/\d{1,3})?\b/gi
 const STRING = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g
 const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/g
 const UI_TOKEN = /--ui-[a-z0-9-]+(?=\s*:)/g
 const CSS_COMMENT = /\/\*[\s\S]*?\*\//g
 const HTML_COMMENT = /<!--[\s\S]*?-->/g
 const CHROME70_PATTERNS = [/light-dark\s*\(/g, /:has\s*\(/g]
+const VAR_IN_CLASS = [
+  /(?<=[A-Za-z][\w-]*)-\[var\(--ui-color-(?!rgb)[a-z0-9-]+\)\]/g,
+  /shadow-\[var\(--ui-shadow-popup\)\]/g,
+  /(?<=[A-Za-z][\w-]*)-\(--wl-[a-z0-9-]+\)/g,
+]
 
 function walk(dir: string, accept: (name: string) => boolean, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -82,6 +87,7 @@ function collectFiles(): string[] {
     ...walk(join(WEBSITE, 'unocss'), name => name.endsWith('.ts')),
     join(WEBSITE, 'unocss.config.ts'),
     join(WEBSITE, 'index.html'),
+    ...walk(join(WEBSITE, 'testing'), name => /\.(?:vue|ts)$/.test(name)),
     ...walk(join(REPO, 'packages/ui/src'), name => /\.(?:vue|ts|css)$/.test(name)),
   ]
 }
@@ -253,6 +259,25 @@ function chrome70Problems(files: string[]): string[] {
   return problems
 }
 
+function varInClassProblems(files: string[]): string[] {
+  const problems: string[] = []
+  for (const file of files) {
+    if (/\.(?:css|less)$/.test(file))
+      continue
+    const text = readFileSync(file, 'utf8')
+    for (const pattern of VAR_IN_CLASS) {
+      const re = new RegExp(pattern.source, 'g')
+      let match = re.exec(text)
+      while (match) {
+        const line = text.slice(0, match.index).split('\n').length
+        problems.push(`${relative(REPO, file).split(sep).join('/')}:${line} ${match[0].trim()}`)
+        match = re.exec(text)
+      }
+    }
+  }
+  return problems
+}
+
 function readBudget(): Budget {
   const empty: Budget = { website: {}, ui: {} }
   let raw: string
@@ -305,6 +330,7 @@ function main(): void {
 
   const parityProblems = checkParity()
   const chrome70 = chrome70Problems(files)
+  const varInClass = varInClassProblems(files)
 
   const rows: Row[] = []
   const problems: string[] = []
@@ -343,9 +369,10 @@ function main(): void {
   printTable(rows.sort((a, b) => a.file.localeCompare(b.file)))
   for (const problem of parityProblems) console.error(`parity: ${problem}`)
   for (const problem of chrome70) console.error(`chrome70: ${problem}`)
+  for (const problem of varInClass) console.error(`varclass: ${problem}`)
   for (const problem of problems) console.error(`budget: ${problem}`)
 
-  const failed = !seed && (parityProblems.length > 0 || chrome70.length > 0 || problems.length > 0)
+  const failed = !seed && (parityProblems.length > 0 || chrome70.length > 0 || varInClass.length > 0 || problems.length > 0)
   if (seed) {
     if (parityProblems.length > 0)
       console.log('note: token parity is failing on the current tree; budget written anyway')
