@@ -324,6 +324,10 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     setFocusSignal(LOGIN_FIELDS[next])
   }
 
+  function setFocus(target: FocusTarget): void {
+    setFocusSignal(target)
+  }
+
   function setDraft(text: string): void {
     recallIndex = Number.POSITIVE_INFINITY
     setDraftSignal(text)
@@ -400,9 +404,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     moveSessionCursor,
     selectSession,
     cycleFocus,
-    setFocus(target: FocusTarget): void {
-      setFocusSignal(target)
-    },
+    setFocus,
     setDraft,
     recallSent,
     sendMessage,

@@ -2,9 +2,9 @@ import { For, createSignal, type JSX } from 'solid-js'
 import { sameSession, type TuiStore } from './app-host'
 
 interface RowMouseHandlers {
-  onMouseDown: (event: unknown) => void
-  onMouseOver: (event: unknown) => void
-  onMouseOut: (event: unknown) => void
+  onMouseDown: () => void
+  onMouseOver: () => void
+  onMouseOut: () => void
 }
 
 function preview(session: { lastMsgData?: { textData?: string; msgType: number } }): string {
