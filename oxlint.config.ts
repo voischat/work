@@ -180,7 +180,15 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/tests/**', 'packages/core-node/tests/**'],
+      files: ['packages/tui/src/demo-host.ts', 'packages/tui/tests/fake-host.ts'],
+      rules: {
+        'typescript/no-unsafe-type-assertion': 'off',
+        'typescript/no-unsafe-enum-comparison': 'off',
+        'typescript/no-unsafe-enum-assignment': 'off',
+      },
+    },
+    {
+      files: ['packages/core/tests/**', 'packages/core-node/tests/**', 'packages/tui/tests/**'],
       rules: {
         'anti-slop/no-unknown-parameters': 'off',
         'typescript/no-unsafe-enum-comparison': 'off',
