@@ -72,24 +72,38 @@ describe('filterRows', () => {
 })
 
 describe('pageItems', () => {
-  it('matches the paging strip snapshot', () => {
-    const cases: Array<[number, number]> = [
-      [1, 1],
-      [1, 7],
-      [1, 12],
-      [6, 12],
-      [12, 12],
-      [15, 12],
-      [3, 8],
-      [8, 8],
-      [2, 20],
-      [19, 20],
-    ]
+  it('renders every page when there are seven or fewer', () => {
+    expect(pageItems(1, 1)).toEqual([1])
+    expect(pageItems(1, 7)).toEqual([1, 2, 3, 4, 5, 6, 7])
+  })
 
-    expect(cases.map(([current, count]) => ({
-      current,
-      count,
-      items: pageItems(current, count),
-    }))).toMatchSnapshot()
+  it('keeps first and last pages with a window of two around the current page', () => {
+    expect(pageItems(1, 12)).toEqual([1, 2, 3, 'ellipsis', 12])
+    expect(pageItems(6, 12)).toEqual([
+      1,
+      'ellipsis',
+      4,
+      5,
+      6,
+      7,
+      8,
+      'ellipsis',
+      12,
+    ])
+    expect(pageItems(12, 12)).toEqual([1, 'ellipsis', 10, 11, 12])
+  })
+
+  it('clamps the current page into the page range', () => {
+    expect(pageItems(15, 12)).toEqual([1, 'ellipsis', 10, 11, 12])
+  })
+
+  it('drops the leading ellipsis when the window touches page two', () => {
+    expect(pageItems(3, 8)).toEqual([1, 2, 3, 4, 5, 'ellipsis', 8])
+    expect(pageItems(8, 8)).toEqual([1, 'ellipsis', 6, 7, 8])
+    expect(pageItems(2, 20)).toEqual([1, 2, 3, 4, 'ellipsis', 20])
+  })
+
+  it('keeps the leading ellipsis when only the tail touches the edge', () => {
+    expect(pageItems(19, 20)).toEqual([1, 'ellipsis', 17, 18, 19, 20])
   })
 })
