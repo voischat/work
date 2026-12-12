@@ -60,6 +60,8 @@ export interface FakeHostHarness {
   setSendResult(result: boolean): void
   emitMessage(msg: WL_IDbMsgData): void
   emitEvent(eventId: WL_ExtEventID, payload: WL_ExtEventPayload): void
+  seedHistory(msg: WL_IDbMsgData): void
+  emitSessionUpdate(): void
   flush(): Promise<void>
 }
 
@@ -259,6 +261,12 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
     },
     emitEvent(eventId: WL_ExtEventID, payload: WL_ExtEventPayload): void {
       for (const listener of eventListeners) listener(eventId, payload)
+    },
+    seedHistory(msg: WL_IDbMsgData): void {
+      historyBySession.set(msg.sessionId, [...(historyBySession.get(msg.sessionId) ?? []), msg])
+    },
+    emitSessionUpdate(): void {
+      for (const subscriber of sessionSubscribers) subscriber(sessions)
     },
     flush(): Promise<void> {
       return new Promise((resolve) => {

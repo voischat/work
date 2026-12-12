@@ -141,6 +141,31 @@ describe('createAppHost session feed', () => {
 
     expect(store.messages().some((msg) => textOf(msg) === '迟到消息')).toBe(false)
   })
+
+  it('re-pulls the open session history when the list refreshes so offline-synced messages surface', async () => {
+    const harness = createFakeHostHarness()
+    const store = createAppHost(harness.host)
+    const sessionType = harness.sessions[0].sessionType
+
+    store.submitLogin({ appId: '', appKey: '', account: 'a', password: 'p' })
+
+    await harness.flush()
+
+    harness.seedHistory(textMessage('2001', sessionType, 5, '离线期间的语音'))
+
+    expect(store.messages().some((msg) => textOf(msg) === '离线期间的语音')).toBe(false)
+
+    harness.emitSessionUpdate()
+
+    await harness.flush()
+
+    expect(store.activeSession()?.sessionId).toBe('2001')
+    expect(store.messages().map((msg) => textOf(msg))).toEqual([
+      '王工 的第一条',
+      '王工 的第二条',
+      '离线期间的语音',
+    ])
+  })
 })
 
 describe('createAppHost message feed', () => {
