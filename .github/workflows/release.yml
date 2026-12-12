@@ -5,6 +5,7 @@ on:
     tags:
       - v*
       - '@vois/weila-sdk-core@*'
+      - '@vois/weila-sdk-node@*'
       - '@vois/weila-sdk-ui@*'
 
 env:

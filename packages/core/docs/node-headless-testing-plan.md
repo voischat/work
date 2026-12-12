@@ -261,46 +261,63 @@ branch is split).
 3. **Chrome 70 runtime behavior of fetch-based `loadResource`** — the static gate
    PASSed on the final branch; the full skill run (driving the console on a real
    Chromium 70) remains scheduled insurance.
-4. **The two post-merge simplifications** — the shared node host (CLI, headless
-   harness, and the future TUI consuming one `createCoreHost`) and the smoke
-   specs' shared resource helper — land after the merge, per the operator.
+4. **The two post-merge simplifications** — DONE (merged as 9f5c538a):
+   `createNodeCoreHost` is the shared host and the smoke specs share the
+   resource helper. The remaining open item in this space is the
+   declaration-tarball honesty note in the split section below.
 
 ## Roadmap
 
-### The package split (core/runtime, core/browser, core/node)
+### The package split — DONE
 
-The precondition is done: **the audio dependency is inverted**. `ptt-fsm`
-defines the ports it consumes (`WL_AudioPort`, `WLRingPlayer`) and takes them
-as required parameters; `session` threads them through; only
-`createWeilaCore` (the composition root) constructs the concrete `WLAudio`
-and `WeilaRingPlayer`. The runtime modules no longer import any audio
-concretion — a future `core/runtime` package carries no browser-only audio
-code.
+Both triggers fired (the audio inversion had landed; `packages/tui` became the
+real Node consumer). The split shipped on the `core-package-split` branch as
+three packages with one-way boundaries:
 
-Trigger conditions for the split (either one):
+- `packages/core-runtime` (`@vois/weila-sdk-runtime`, private) — everything
+  environment-neutral: database, fsm, log, main services, proto, sdk-data/
+  sdk-log, `audio-data.ts`, and the default assets. Consumed as workspace
+  source (the `packages/shared` pattern), never built, never published.
+  `createWeilaCore(audio, ring)` takes both ports as required parameters.
+- `packages/core` (`@vois/weila-sdk-core`, unchanged name and export face) —
+  the audio concretion, worklets, and the zero-arg browser composition root.
+  ui/website/playground did not change.
+- `packages/core-node` (`@vois/weila-sdk-node`) — `createNodeCoreHost` with
+  injectable `audio`/`ring` options behind an honest NoAudio default (every
+  call resolves false/0, never hangs); `tests/headless/` moved here; the CLI
+  consumes this face; a release tag row exists.
 
-1. A real Node consumer of the npm package whose types or bundle size demand
-   honest per-environment packages.
-2. The audio boundary grows (more browser-only capabilities woven into the
-   runtime), making the inversion maintenance heavier than the split.
+Measured effect: the node bundle dropped from 5,449,368 B to 5,243,292 B
+(-206 KB, the browser audio concretion: worklet blob factories, mic path,
+WLAudio — verified by marker grep, not inference); the opus decode path stays
+because audio-message receive needs it. Equivalence held: same per-file test
+results, same mutation scores (core audio 93.94, runtime proto 92.59), and
+the api:snapshot drift was module specifiers only.
 
-When triggered, the split is directory surgery: `runtime` = everything except
-`src/audio`, `browser` = the audio concretion + the browser build config,
-`node` = the node build config. No import rewrites (the imports are already
-relative), no type work (the ports already exist).
+Known limitation (declaration honesty): the published d.ts re-exports through
+`@vois/weila-sdk-runtime/...` specifiers, which are absent from the release
+tarball, so external tarball consumers resolve those re-exports as `any` —
+the same class of issue the alias-removal wave fixed for in-repo consumers.
+In-repo consumers resolve everything through workspace source. Fixing the
+tarball means either publishing the runtime or bundling declarations; decide
+when an external consumer actually exists.
 
 ### packages/tui — the first real Node consumer
 
-A terminal-UI client in `packages/tui` consuming `@vois/weila-sdk-core/node`.
-It is the validation vehicle the plan has been missing: a real Node consumer
-exercising the honest per-environment types, the bundle size, and — once the
-split triggers — the package that pins `core/node`'s exported shape. The CLI
-is the command surface; the TUI is the living surface.
+A terminal-UI client in `packages/tui` consuming `@vois/weila-sdk-node`.
+It pins the node face's exported shape and exercises the honest types and
+bundle size in real use. The CLI is the command surface; the TUI is the
+living surface.
 
-Sequence: after this PR merges, land the two post-merge simplifications first
-(the shared node host that the CLI, the headless harness and the TUI all
-consume; the smoke specs' shared resource helper), then stand up `packages/tui`
-against that host.
+Compatibility prototype verdict (measured, scratch probe): `@opentui/core` +
+`@opentui/solid` at 0.9.17 with `solid-js` 1.9.x run on plain Node >= 26.4.0
+through `node:ffi` (`--experimental-ffi`); no Bun requirement (the `bun:ffi`
+path is guarded). Two traps: `--conditions=browser` is load-bearing (without
+it solid-js resolves its server runtime and the UI wedges after one frame,
+silently), and non-TTY stdout wedges — the entry must refuse without a TTY.
+Headless rendering exists for tests (`testRender` with `captureCharFrame`).
+Repo mise pins Node 24, so the TUI carries its own Node 26.4 pin (package
+mise file + a dedicated CI gate job) instead of moving the whole workspace.
 
 ## Worktree notes
 

@@ -32,7 +32,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run build --force --filter=@vois/weila-sdk-core --filter=@vois/weila-sdk-ui
-      - run: pnpm exec pkg-pr-new publish --pnpm --previewVersion --peerDeps --packageManager=pnpm ./packages/core ./packages/ui
+      - run: pnpm exec pkg-pr-new publish --pnpm --previewVersion --peerDeps --packageManager=pnpm ./packages/core ./packages/core-node ./packages/ui
       - if: github.event_name == 'pull_request'
         run: pnpm run build:web
       - if: github.event_name == 'pull_request'
