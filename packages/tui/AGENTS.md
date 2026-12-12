@@ -26,6 +26,17 @@ backend, one message of every type in the 消息演示 session).
   system lines. Withdraw copies 你/对方 by sender; service payload copy
   (加入/离开会话, 群聊已解散, 告警 titles) mirrors `packages/ui`'s i18n.
 
+## Session list sourcing
+
+The sessionList subscription hands over the in-memory list; the store applies
+that payload immediately and then enriches from `weila_getSessionsFromDb`
+(lastMsgData, profile-resolved names). The enrichment retries once after
+1.5 s because the sync's prepare-done trigger can land before the session
+rows are committed to Dexie. Known limitation: the SDK sync carries no peer
+user profiles (`weila_getUserInfos` stays empty for them), so unknown
+senders and sessions render as raw numeric ids until a corp profile
+resolver is wired in — the console does exactly that with its own API.
+
 ## Input and mouse
 
 - `src/keys.ts` handles Tab (cycle focus), Ctrl+C (quit), Esc (refocus the

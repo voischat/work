@@ -128,6 +128,12 @@ function isPrepareDone(value: unknown): boolean {
   )
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+}
+
 export function installProfileResolvers(host: TuiHost): void {
   host.core.weila_setProfileResolver(async (userId: number) => {
     const [info] = await host.core.weila_getUserInfos([userId])
@@ -237,9 +243,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     pullHistory(session)
   }
 
-  async function refreshSessions(): Promise<void> {
-    const list = await host.core.weila_getSessionsFromDb()
-
+  function applySessions(list: WL_IDbSession[]): void {
     setSessions(list)
 
     const kept = list.find((session) => sameSession(session, activeSession()))
@@ -255,6 +259,26 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
     if (list.length > 0) selectSession(list[0])
   }
 
+  async function enrichSessionsFromDb(retried: boolean): Promise<void> {
+    const fromDb = await host.core.weila_getSessionsFromDb().catch(() => [])
+
+    if (fromDb.length > 0) {
+      applySessions(fromDb)
+      return
+    }
+
+    if (!retried) {
+      await delay(1500)
+      await enrichSessionsFromDb(true)
+    }
+  }
+
+  function refreshSessions(trigger: WL_IDbSession[]): void {
+    applySessions(trigger)
+
+    void enrichSessionsFromDb(false)
+  }
+
   function wirePostLogin(): void {
     host.core.weila_onEvent((eventId, eventData) => {
       setEventCount(host.events.length)
@@ -266,8 +290,8 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
 
     host.core.weila_subscribe(
       'sessionList',
-      () => {
-        void refreshSessions()
+      (list) => {
+        refreshSessions(list ?? [])
       },
       { immediately: true },
     )
