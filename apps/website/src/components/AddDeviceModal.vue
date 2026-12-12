@@ -10,7 +10,6 @@ import { useLocShareGate } from '~/composables/useLocShareGate'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
-import { useAppStore } from '~/stores/app'
 import { useAuthStore } from '~/stores/auth'
 import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
@@ -22,7 +21,6 @@ interface Props {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
-const { themeColor } = useAppStore()
 const formRef = useTemplateRef('formRef')
 
 const open = defineModel('open', { default: false })
@@ -159,8 +157,8 @@ const getLocShareTooltip = computed(() => () =>
         >
           <UiSwitch
             v-model="form.loc_share" v-tips="getLocShareTooltip"
-            :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
-            :disabled="isLocShareLocked" unchecked-color="#ddd"
+            :checked-value="1" :unchecked-value="0"
+            :disabled="isLocShareLocked"
           />
         </UiFormItem>
         <UiFormItem v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">

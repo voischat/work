@@ -52,7 +52,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
   <ModalTrigger v-model:open="open" :trigger="{ variant: 'primary' }" :title=" t('button.add-group-member') ">
     <template #content>
       <div class="group-member-picker">
-        <div v-if="isGroupMembersError" class="flex flex-col items-center justify-center gap-3 py-10 text-sm text-neutral-500">
+        <div v-if="isGroupMembersError" class="flex flex-col items-center justify-center gap-3 py-10 text-sm text-[var(--ui-color-text-3)]">
           <span>{{ t('load-error') }}</span>
           <UiButton size="small" @click="() => refetch()">
             {{ t('retry') }}
@@ -61,7 +61,7 @@ const { mutate, isPending } = useWeilaMutation('corp/group/add-group-members', {
         <OrgTree
           v-else
           v-model:selected="selectedMembers"
-          class="rounded border border-neutral-200"
+          class="rounded border border-[var(--ui-color-border-2)]"
           select-mode="multi"
           :disabled-member-ids="disabledMemberIds"
           :disabled-member-ids-loading="isGroupMembersPending"

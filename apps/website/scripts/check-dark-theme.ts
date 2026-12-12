@@ -21,6 +21,7 @@ const WEBSITE = dirname(SCRIPT_DIR)
 const REPO = dirname(dirname(WEBSITE))
 const BUDGET_FILE = join(SCRIPT_DIR, 'dark-theme-budget.json')
 const TOKENS_FILE = join(WEBSITE, 'src/styles/tokens.css')
+const UI_TOKENS_FILE = join(REPO, 'packages/ui/src/style.postcss.css')
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git'])
 
 const NAMED_COLORS = [
@@ -130,7 +131,7 @@ function stringNamedCount(text: string): number {
 }
 
 function scanFile(file: string): number {
-  if (file === TOKENS_FILE)
+  if (file === TOKENS_FILE || file === UI_TOKENS_FILE)
     return 0
   const raw = readFileSync(file, 'utf8')
   const isVue = file.endsWith('.vue')

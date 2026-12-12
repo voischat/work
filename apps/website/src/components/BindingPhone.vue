@@ -57,7 +57,7 @@ const { data: verifyImageData, refetch: refreshImageCode } = useWeilaFetch<{ id:
       <div>{{ t('binding-phone-form.title') }}</div>
     </template>
 
-    <p mx4 mb8 text-neutral>
+    <p mx4 mb8 class="text-[var(--ui-color-text-2)]">
       {{ $t('binding-phone-hint') }}
     </p>
 

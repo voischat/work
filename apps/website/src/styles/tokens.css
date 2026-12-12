@@ -15,8 +15,13 @@
   --ui-color-primary-rgb: 22, 93, 255;
   --ui-color-primary-hover: #4080ff;
   --ui-color-primary-active: #0e42d2;
+  --ui-color-primary-light-1: #e8f3ff;
   --ui-color-primary-light-2: #bedaff;
   --ui-color-primary-light-3: #94bfff;
+  --ui-color-magenta: #ec4899;
+  --ui-color-magenta-light-1: #fdf2f8;
+  --ui-color-purple: #a855f8;
+  --ui-color-purple-light-1: #fdf4ff;
   --ui-color-danger: #f53f3f;
   --ui-color-danger-rgb: 245, 63, 63;
   --ui-color-danger-hover: #f76560;
@@ -70,8 +75,13 @@ html.dark {
   --ui-color-primary-rgb: 22, 93, 255;
   --ui-color-primary-hover: #4080ff;
   --ui-color-primary-active: #0e42d2;
+  --ui-color-primary-light-1: rgb(22 93 255 / 12%);
   --ui-color-primary-light-2: rgb(22 93 255 / 25%);
   --ui-color-primary-light-3: rgb(22 93 255 / 45%);
+  --ui-color-magenta: #ec4899;
+  --ui-color-magenta-light-1: rgb(236 72 153 / 12%);
+  --ui-color-purple: #a855f8;
+  --ui-color-purple-light-1: rgb(168 85 248 / 12%);
   --ui-color-danger: #f53f3f;
   --ui-color-danger-rgb: 245, 63, 63;
   --ui-color-danger-hover: #f76560;

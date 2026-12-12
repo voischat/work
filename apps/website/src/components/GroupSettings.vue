@@ -122,14 +122,14 @@ function getBurstModeLabel(mode?: number) {
     </div>
 
     <div flex-1 min-h-0 of-y-auto p-4>
-      <div v-if="groupError" class="flex items-center gap-3 py-4 text-sm text-neutral-500">
+      <div v-if="groupError" class="flex items-center gap-3 py-4 text-sm text-[var(--ui-color-text-3)]">
         <span>{{ t('load-error') }}</span>
         <UiButton size="small" @click="() => refetchGroup()">
           {{ t('retry') }}
         </UiButton>
       </div>
       <UiSpin v-else :loading="!group" class="w-full">
-        <div class="flex items-start gap-4 pb-4 border-b border-neutral-200">
+        <div class="flex items-start gap-4 pb-4 border-b border-[var(--ui-color-border-2)]">
           <ChannelAvatar :src="group?.avatar" :name="group?.name" size="lg" />
           <div flex-1 min-w-0>
             <div class="flex items-center gap-2">
@@ -140,10 +140,10 @@ function getBurstModeLabel(mode?: number) {
                 {{ getBurstModeLabel(group?.burst_mode) }}
               </UiTag>
             </div>
-            <div class="mt-1 text-sm text-neutral-500">
+            <div class="mt-1 text-sm text-[var(--ui-color-text-3)]">
               {{ t('group.settings.member-count', { count: memberCount }) }}
             </div>
-            <div class="mt-1 text-sm text-neutral-500">
+            <div class="mt-1 text-sm text-[var(--ui-color-text-3)]">
               {{ t('group.settings.created', { date: formatCreatedTime(group?.created) }) }}
             </div>
           </div>
@@ -172,7 +172,7 @@ function getBurstModeLabel(mode?: number) {
           {{ t('group.settings.members-count', { count: filteredMembers.length }) }}
         </div>
 
-        <div v-if="membersError" class="flex items-center gap-3 py-4 text-sm text-neutral-500">
+        <div v-if="membersError" class="flex items-center gap-3 py-4 text-sm text-[var(--ui-color-text-3)]">
           <span>{{ t('load-error') }}</span>
           <UiButton size="small" @click="() => refetchMembers()">
             {{ t('retry') }}
@@ -202,14 +202,14 @@ function getBurstModeLabel(mode?: number) {
                       {{ t('button.edit') }}
                     </UiDoption>
                     <UiDoption @click="memberToDelete = member; isDeleteModalOpen = true">
-                      <span class="text-red-6">{{ t('button.delete') }}</span>
+                      <span class="text-[var(--ui-color-danger)]">{{ t('button.delete') }}</span>
                     </UiDoption>
                   </template>
                 </UiDropdown>
               </template>
             </OrgTreeMemberItem>
           </div>
-          <div v-else class="py-10 text-center text-neutral-400">
+          <div v-else class="py-10 text-center text-[var(--ui-color-text-4)]">
             {{ t('no-data') }}
           </div>
         </UiSpin>

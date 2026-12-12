@@ -686,7 +686,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
       content: () => h('div', { class: 'flex items-center gap-1' }, [
         h('span', '转发成功，'),
         h('a', {
-          class: 'text-blue-600 hover:text-blue-700 hover:underline cursor-pointer',
+          class: 'text-[var(--ui-color-primary)] hover:text-[var(--ui-color-primary-hover)] hover:underline cursor-pointer',
           href: 'javascript:;',
           onClick: (e: Event) => {
             e.preventDefault()
@@ -719,7 +719,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
     <div h-full>
       <div v-if="sdkInitState === 'initializing'" class="chat-skeleton flex h-full" aria-busy="true">
         <span class="sr-only">{{ t('chat.sdk-loading') }}</span>
-        <div class="w-[280px] flex-none border-r border-neutral-200 p-3 max-md:hidden">
+        <div class="w-[280px] flex-none border-r border-[var(--ui-color-border-2)] p-3 max-md:hidden">
           <UiSkeleton :animation="true">
             <UiSkeletonLine v-for="index in 8" :key="index" :rows="2" :widths="['72%', '48%']" />
           </UiSkeleton>
@@ -732,13 +732,13 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
           </UiSkeleton>
         </div>
       </div>
-      <div v-else-if="sdkInitState === 'missing-credentials'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
+      <div v-else-if="sdkInitState === 'missing-credentials'" class="flex flex-col items-center justify-center h-full gap-3 text-[var(--ui-color-text-3)]">
         <span>{{ t('chat.sdk-missing-credentials') }}</span>
         <UiButton variant="primary" @click="relogin">
           {{ t('chat.sdk-relogin') }}
         </UiButton>
       </div>
-      <div v-else-if="sdkInitState === 'login-failed'" class="flex flex-col items-center justify-center h-full gap-3 text-neutral-500">
+      <div v-else-if="sdkInitState === 'login-failed'" class="flex flex-col items-center justify-center h-full gap-3 text-[var(--ui-color-text-3)]">
         <span>{{ t('chat.sdk-login-failed') }}</span>
         <div class="flex gap-2">
           <UiButton variant="primary" @click="initSdk">
@@ -802,7 +802,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
               id="location"
               min-size="320px"
               max-size="600px"
-              class="side-panel h-full border-l border-neutral-200 bg-white of-visible"
+              class="side-panel h-full border-l border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] of-visible"
             >
               <div h-full flex flex-col>
                 <div class="flex justify-between items-center p-3 border-b">
@@ -823,7 +823,7 @@ async function handleForwardTargetSelect(target: SessionSelectPayload) {
               id="group-settings"
               min-size="320px"
               max-size="600px"
-              class="side-panel h-full border-l border-neutral-200 bg-white"
+              class="side-panel h-full border-l border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)]"
             >
               <GroupSettings
                 :group-id="selectedGroupId"

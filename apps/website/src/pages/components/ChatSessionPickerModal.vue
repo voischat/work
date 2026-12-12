@@ -143,13 +143,13 @@ function handleSelectGroup(group: GroupModel) {
         class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-sm"
       >
         <UiSpin tip-size="24" />
-        <span class="text-sm text-neutral-500">{{ loadingText }}</span>
+        <span class="text-sm text-[var(--ui-color-text-3)]">{{ loadingText }}</span>
       </div>
 
       <UiTabs v-model:active-key="currentActiveType">
         <UiTabPane key="individual" title="个人对话">
           <OrgTree
-            class="max-h-[52vh] overflow-y-auto rounded border border-neutral-200"
+            class="max-h-[52vh] overflow-y-auto rounded border border-[var(--ui-color-border-2)]"
             :disabled-member-ids="disabledUserIds"
             @select-member="handleSelectMember"
           />
@@ -175,7 +175,7 @@ function handleSelectGroup(group: GroupModel) {
                 <UiListItem
                   v-for="group in groups"
                   :key="group.id"
-                  class="cursor-pointer hover:bg-neutral-50"
+                  class="cursor-pointer hover:bg-[var(--ui-color-fill-1)]"
                   @click="handleSelectGroup(group)"
                 >
                   <UiListItemMeta>
@@ -191,7 +191,7 @@ function handleSelectGroup(group: GroupModel) {
                 </UiListItem>
               </UiList>
 
-              <div v-if="groups.length === 0" class="py-6 text-center text-sm text-neutral-400">
+              <div v-if="groups.length === 0" class="py-6 text-center text-sm text-[var(--ui-color-text-4)]">
                 {{ $t('chat.empty-groups') }}
               </div>
 
@@ -207,7 +207,7 @@ function handleSelectGroup(group: GroupModel) {
               </CreateGroupModal>
             </UiSpin>
 
-            <div class="flex justify-end gap-2 pt-2 border-t border-neutral-100">
+            <div class="flex justify-end gap-2 pt-2 border-t border-[var(--ui-color-border-1)]">
               <UiButton
                 size="mini"
                 :disabled="groupPage <= 0"

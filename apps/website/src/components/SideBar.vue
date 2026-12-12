@@ -109,7 +109,7 @@ function goTo(path: string) {
           <button
             v-bind="triggerProps"
             type="button"
-            class="w-full cursor-pointer bg-transparent text-left text-neutral-500 px4 py2 hover:bg-neutral-200:50 rounded border mb4 mt2 flex items-center justify-between"
+            class="w-full cursor-pointer bg-transparent text-left text-[var(--ui-color-text-3)] px4 py2 hover:bg-[var(--ui-color-fill-3)] rounded border mb4 mt2 flex items-center justify-between"
             @click="goTo('/home')"
           >
             <div flex gap-2 items-center min-w-0>
@@ -124,7 +124,7 @@ function goTo(path: string) {
             <i class="i-carbon-chevron-right" />
           </button>
         </template>
-        <div bg-white border p4 rounded-lg space-y-4>
+        <div border p4 rounded-lg space-y-4 class="bg-[var(--ui-color-bg-1)]">
           <UiDescriptions
             :column="1"
             :data="[

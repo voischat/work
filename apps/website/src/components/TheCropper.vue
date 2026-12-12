@@ -93,7 +93,7 @@ function save() {
       <span class="my-auto ml-0.5 mr-[10px] inline-flex h-[25px] items-center truncate rounded px-[5px] text-[13px] leading-none text-primary">
         {{ fileName }}
       </span>
-      <ToolbarSeparator class="mx-[10px] w-[1px] bg-gray" />
+      <ToolbarSeparator class="mx-[10px] w-[1px] bg-[var(--ui-color-border-2)]" />
       <ToolbarButton>
         <template #render="{ props: toolbarProps }">
           <UiButton v-bind="toolbarProps" class="ml-auto" variant="primary" rounded :loading="isLoading" @click="save">

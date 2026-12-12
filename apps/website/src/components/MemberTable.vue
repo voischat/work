@@ -7,7 +7,6 @@ import { useI18n } from 'vue-i18n'
 import { TrackType } from '~/api/contact'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
-import { useAppStore } from '~/stores/app'
 
 const props = withDefaults(defineProps<{
   members: Member[]
@@ -29,7 +28,6 @@ const emit = defineEmits<{
 const page = defineModel<number>('page', { required: true })
 
 const { t } = useI18n()
-const { themeColor } = useAppStore()
 const qc = useQueryClient()
 
 const { data: depts } = useWeilaFetch<{
@@ -227,8 +225,6 @@ async function toggleMemberState(record: Member, value: string | number | boolea
         :disabled="record.type === 255"
         :checked-value="0"
         :unchecked-value="1"
-        :checked-color="themeColor"
-        unchecked-color="#ddd"
         :aria-label="switchValue(record) === 1 ? t('member-state.paused') : t('member-state.enabled')"
         @change="value => toggleMemberState(record, value)"
       />

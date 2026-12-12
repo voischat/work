@@ -306,9 +306,9 @@ function onRowSelect(row: Row, checked: boolean): void {
       </div>
     </div>
 
-    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-[#e5e6eb]" :class="loading && visibleRows.length ? 'opacity-60' : ''" @scroll.passive="closeFilter">
+    <div v-else class="data-table-scroll overflow-x-auto border-t border-l border-r border-[var(--ui-color-border-2)]" :class="loading && visibleRows.length ? 'opacity-60' : ''" @scroll.passive="closeFilter">
       <table
-        class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-[#1d2129]"
+        class="data-table-element w-full min-w-full border-separate border-spacing-0 text-[14px] leading-[22px] text-[var(--ui-color-text-1)]"
         :class="fixedLayout ? 'table-fixed' : 'table-auto'"
       >
         <colgroup>
@@ -323,7 +323,7 @@ function onRowSelect(row: Row, checked: boolean): void {
           <tr>
             <th
               v-if="selectionActive"
-              class="data-table-th data-table-select-head relative border-b border-[#e5e6eb] bg-[#f2f3f5] p-0 text-left font-medium"
+              class="data-table-th data-table-select-head relative border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-fill-2)] p-0 text-left font-medium"
             >
               <div class="flex items-center px-[12px]" :class="paddingClass" @click.stop>
                 <UiCheckbox
@@ -336,7 +336,7 @@ function onRowSelect(row: Row, checked: boolean): void {
             <th
               v-for="column in columns"
               :key="column.key"
-              class="data-table-th relative border-b border-[#e5e6eb] bg-[#f2f3f5] p-0 text-left font-medium"
+              class="data-table-th relative border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-fill-2)] p-0 text-left font-medium"
               :class="{ 'sticky right-0 z-20': column.fixedRight }"
             >
               <div class="flex items-center gap-1 px-[16px]" :class="paddingClass">
@@ -344,7 +344,7 @@ function onRowSelect(row: Row, checked: boolean): void {
                 <button
                   v-if="column.filter"
                   type="button"
-                  class="data-table-filter inline-flex h-[24px] w-[24px] flex-none items-center justify-center text-[#4e5969] transition-colors hover:bg-[#e5e6eb]"
+                  class="data-table-filter inline-flex h-[24px] w-[24px] flex-none items-center justify-center text-[var(--ui-color-text-2)] transition-colors hover:bg-[var(--ui-color-fill-3)]"
                   :class="{ 'data-table-filter-active text-primary': isFilterActive(column.key) }"
                   :aria-expanded="popup?.key === column.key"
                   aria-haspopup="dialog"
@@ -362,7 +362,7 @@ function onRowSelect(row: Row, checked: boolean): void {
             <tr v-for="index in pageSize" :key="`skeleton-${index}`" aria-hidden="true">
               <td
                 v-if="selectionActive"
-                class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle"
+                class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle"
               >
                 <div class="flex items-center px-[12px]" :class="paddingClass">
                   <UiSkeletonLine :rows="1" :widths="['16px']" />
@@ -371,7 +371,7 @@ function onRowSelect(row: Row, checked: boolean): void {
               <td
                 v-for="(column, columnIndex) in columns"
                 :key="column.key"
-                class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle"
+                class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle"
               >
                 <div class="data-table-cell flex items-center px-[16px]" :class="paddingClass">
                   <UiSkeletonLine :rows="1" :widths="[skeletonWidth(columnIndex)]" />
@@ -380,9 +380,9 @@ function onRowSelect(row: Row, checked: boolean): void {
             </tr>
           </template>
           <tr v-else-if="showError">
-            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
-              <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
-                <i class="i-carbon-warning-alt text-[42px] text-[#f53f3f]" />
+            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] px-[16px] py-[16px]">
+              <div class="flex flex-col items-center justify-center gap-[8px] text-[var(--ui-color-text-3)]">
+                <i class="i-carbon-warning-alt text-[42px] text-[var(--ui-color-danger)]" />
                 <span>{{ t('load-error') }}</span>
                 <UiButton size="small" @click="emit('retry')">
                   {{ t('retry') }}
@@ -391,9 +391,9 @@ function onRowSelect(row: Row, checked: boolean): void {
             </td>
           </tr>
           <tr v-else-if="!visibleRows.length">
-            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-[#e5e6eb] bg-white px-[16px] py-[16px]">
-              <div class="flex flex-col items-center justify-center gap-[8px] text-[#86909c]">
-                <i class="i-carbon-data-table text-[42px] text-[#c9cdd4]" />
+            <td :colspan="columns.length + (selectionActive ? 1 : 0)" class="data-table-empty border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] px-[16px] py-[16px]">
+              <div class="flex flex-col items-center justify-center gap-[8px] text-[var(--ui-color-text-3)]">
+                <i class="i-carbon-data-table text-[42px] text-[var(--ui-color-text-4)]" />
                 <span>{{ t('no-data') }}</span>
               </div>
             </td>
@@ -406,7 +406,7 @@ function onRowSelect(row: Row, checked: boolean): void {
           >
             <td
               v-if="selectionActive"
-              class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle group-hover:bg-[#f7f8fa]"
+              class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle group-hover:bg-[var(--ui-color-fill-1)]"
             >
               <div class="flex items-center px-[12px]" :class="paddingClass" @click.stop>
                 <UiCheckbox
@@ -418,7 +418,7 @@ function onRowSelect(row: Row, checked: boolean): void {
             <td
               v-for="column in columns"
               :key="column.key"
-              class="data-table-td border-b border-[#e5e6eb] bg-white p-0 align-middle group-hover:bg-[#f7f8fa]"
+              class="data-table-td border-b border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] p-0 align-middle group-hover:bg-[var(--ui-color-fill-1)]"
               :class="{ 'sticky right-0 z-10': column.fixedRight }"
             >
               <div class="data-table-cell flex items-center px-[16px]" :class="paddingClass">
@@ -435,7 +435,7 @@ function onRowSelect(row: Row, checked: boolean): void {
     <div v-if="visibleRows.length" class="data-table-pager mt-[12px] flex items-center justify-end gap-[4px]">
       <button
         type="button"
-        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[#4e5969] transition-colors hover:bg-[#f2f3f5] disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[var(--ui-color-text-2)] transition-colors hover:bg-[var(--ui-color-fill-2)] disabled:cursor-not-allowed disabled:opacity-40"
         :disabled="page === 0"
         aria-label="previous page"
         @click="goToPage(page - 1)"
@@ -444,14 +444,14 @@ function onRowSelect(row: Row, checked: boolean): void {
       </button>
 
       <template v-for="(item, index) in pagerItems" :key="index">
-        <span v-if="item === 'ellipsis'" class="flex h-[32px] w-[32px] items-center justify-center text-[#86909c]">
+        <span v-if="item === 'ellipsis'" class="flex h-[32px] w-[32px] items-center justify-center text-[var(--ui-color-text-3)]">
           …
         </span>
         <button
           v-else
           type="button"
-          class="data-table-page flex h-[32px] min-w-[32px] items-center justify-center rounded-[2px] px-[4px] text-[14px] transition-colors hover:bg-[#f2f3f5]"
-          :class="item === page + 1 ? 'bg-[#e8f3ff] font-medium text-primary' : 'text-[#4e5969]'"
+          class="data-table-page flex h-[32px] min-w-[32px] items-center justify-center rounded-[2px] px-[4px] text-[14px] transition-colors hover:bg-[var(--ui-color-fill-2)]"
+          :class="item === page + 1 ? 'bg-[var(--ui-color-link-light-1)] font-medium text-primary' : 'text-[var(--ui-color-text-2)]'"
           :data-page="item"
           @click="goToPage(item - 1)"
         >
@@ -461,7 +461,7 @@ function onRowSelect(row: Row, checked: boolean): void {
 
       <button
         type="button"
-        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[#4e5969] transition-colors hover:bg-[#f2f3f5] disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex h-[32px] w-[32px] items-center justify-center rounded-[2px] text-[var(--ui-color-text-2)] transition-colors hover:bg-[var(--ui-color-fill-2)] disabled:cursor-not-allowed disabled:opacity-40"
         :disabled="page >= pageCount - 1"
         aria-label="next page"
         @click="goToPage(page + 1)"
@@ -473,7 +473,7 @@ function onRowSelect(row: Row, checked: boolean): void {
     <div
       v-if="popup && activeFilter"
       ref="popupElement"
-      class="data-table-filter-popup fixed z-[1002] rounded-[2px] border border-[#e5e6eb] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.1)]"
+      class="data-table-filter-popup fixed z-[1002] rounded-[2px] border border-[var(--ui-color-border-2)] bg-[var(--ui-color-bg-1)] shadow-[var(--ui-shadow-popup)]"
       :style="{ left: `${popup.left}px`, top: `${popup.top}px`, width: `${popupWidth}px` }"
       :data-filter-key="popup.key"
     >
@@ -505,10 +505,10 @@ function onRowSelect(row: Row, checked: boolean): void {
           </label>
         </li>
       </ul>
-      <div class="data-table-filter-actions flex h-[38px] items-center border-t border-[#e5e6eb] px-[12px]">
+      <div class="data-table-filter-actions flex h-[38px] items-center border-t border-[var(--ui-color-border-2)] px-[12px]">
         <button
           type="button"
-          class="mr-[8px] h-[24px] rounded-[2px] bg-[#f2f3f5] px-[8px] text-[12px] text-[#1d2129] hover:bg-[#e5e6eb]"
+          class="mr-[8px] h-[24px] rounded-[2px] bg-[var(--ui-color-fill-2)] px-[8px] text-[12px] text-[var(--ui-color-text-1)] hover:bg-[var(--ui-color-fill-3)]"
           @click="resetFilter(popup.key)"
         >
           {{ t('table.reset') }}
@@ -532,21 +532,21 @@ function onRowSelect(row: Row, checked: boolean): void {
 }
 
 .data-table-scroll::-webkit-scrollbar-track {
-  background: #f7f8fa;
+  background: var(--ui-color-fill-1);
 }
 
 .data-table-scroll::-webkit-scrollbar-thumb {
-  background: #c9cdd4;
-  border: 2px solid #f7f8fa;
+  background: var(--ui-color-fill-4);
+  border: 2px solid var(--ui-color-fill-1);
   border-radius: 6px;
 }
 
 .data-table-scroll::-webkit-scrollbar-thumb:hover {
-  background: #86909c;
+  background: var(--ui-color-text-3);
 }
 
 .data-table-scroll::-webkit-scrollbar-corner {
-  background: #f7f8fa;
+  background: var(--ui-color-fill-1);
 }
 
 .data-table-mobile-filters {
@@ -562,16 +562,16 @@ function onRowSelect(row: Row, checked: boolean): void {
   align-items: center;
   height: 32px;
   padding: 0 12px;
-  color: #4e5969;
+  color: var(--ui-color-text-2);
   font-size: 13px;
-  background: #f7f8fa;
-  border: 1px solid #e5e6eb;
+  background: var(--ui-color-fill-1);
+  border: 1px solid var(--ui-color-border-2);
   border-radius: 16px;
 }
 
 .data-table-mobile-filter.data-table-filter-active {
   color: var(--ui-color-primary);
-  background: #e8f3ff;
+  background: var(--ui-color-link-light-1);
   border-color: var(--ui-color-primary);
 }
 
@@ -587,21 +587,21 @@ function onRowSelect(row: Row, checked: boolean): void {
   gap: 8px;
   align-items: center;
   padding: 32px 16px;
-  color: #86909c;
-  background: #fff;
-  border: 1px solid #e5e6eb;
+  color: var(--ui-color-text-3);
+  background: var(--ui-color-bg-1);
+  border: 1px solid var(--ui-color-border-2);
   border-radius: 8px;
 }
 
 .data-table-card-empty .i-carbon-data-table {
-  color: #c9cdd4;
+  color: var(--ui-color-text-4);
   font-size: 42px;
 }
 
 .data-table-card {
   padding: 12px;
-  background: #fff;
-  border: 1px solid #e5e6eb;
+  background: var(--ui-color-bg-1);
+  border: 1px solid var(--ui-color-border-2);
   border-radius: 8px;
 }
 
@@ -610,7 +610,7 @@ function onRowSelect(row: Row, checked: boolean): void {
   gap: 8px;
   align-items: center;
   padding-bottom: 8px;
-  border-bottom: 1px solid #f2f3f5;
+  border-bottom: 1px solid var(--ui-color-border-1);
 }
 
 .data-table-card-avatar {
@@ -653,7 +653,7 @@ function onRowSelect(row: Row, checked: boolean): void {
   display: flex;
   gap: 2px;
   align-items: center;
-  color: #86909c;
+  color: var(--ui-color-text-3);
   font-size: 12px;
   line-height: 18px;
 }
@@ -664,7 +664,7 @@ function onRowSelect(row: Row, checked: boolean): void {
   justify-content: center;
   width: 20px;
   height: 20px;
-  color: #86909c;
+  color: var(--ui-color-text-3);
   background: none;
   border: 0;
 }
@@ -674,7 +674,7 @@ function onRowSelect(row: Row, checked: boolean): void {
 }
 
 .data-table-card-value {
-  color: #1d2129;
+  color: var(--ui-color-text-1);
   font-size: 14px;
   line-height: 20px;
   overflow-wrap: anywhere;
@@ -686,7 +686,7 @@ function onRowSelect(row: Row, checked: boolean): void {
   justify-content: flex-end;
   padding-top: 10px;
   margin-top: 10px;
-  border-top: 1px solid #f2f3f5;
+  border-top: 1px solid var(--ui-color-border-1);
 }
 
 @media (max-width: 767.98px) {

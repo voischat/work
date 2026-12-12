@@ -18,7 +18,7 @@ watch(() => route.fullPath, () => {
     </div>
     <div flex of-hidden relative>
       <div
-        :class="sidebarCollapsed ? 'w-0 border-r-0' : 'w-[200px] border-r border-neutral-200'"
+        :class="sidebarCollapsed ? 'w-0 border-r-0' : 'w-[200px] border-r border-[var(--ui-color-border-2)]'"
         class="app-sidebar transition-all duration-300 overflow-hidden shrink-0"
       >
         <SideBar />

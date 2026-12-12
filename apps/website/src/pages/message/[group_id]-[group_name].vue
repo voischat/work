@@ -95,8 +95,8 @@ $inspect(data)
       <ul
         v-else
         ref="messageContainerEl" relative flex grow-1 flex-col flex-col-reverse of-scroll overflow-y-auto
-        scroll-smooth bg-neutral-1 p-4 space-y-4
-        dark:bg-dark-800
+        scroll-smooth p-4 space-y-4
+        class="bg-[var(--ui-color-fill-2)]"
       >
         <template v-for="page in data?.pages">
           <li v-for="message in page.messages" id="message-list" :key="message.msg_id" flex gap1 p-3>
@@ -106,7 +106,7 @@ $inspect(data)
               </UiAvatar>
             </section>
             <section>
-              <div color-neutral>
+              <div class="text-[var(--ui-color-text-3)]">
                 <div space-x-2>
                   <span>
                     {{ users[message.user_id]?.name }}({{ users[message.user_id]?.user_num }})
@@ -133,6 +133,6 @@ $inspect(data)
 
 <style scoped>
 .content > * {
-  --uno: bg-white dark-bg-neutral-8 op85 hover-op100;
+  --uno: bg-[var(--ui-color-bg-1)] dark:bg-[var(--ui-color-bg-2)] op85 hover-op100;
 }
 </style>
