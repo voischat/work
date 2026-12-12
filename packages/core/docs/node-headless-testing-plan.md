@@ -108,8 +108,9 @@ branch is split).
   - [x] Dist: `pnpm test:dist` green.
   - [x] Live: headless login prototype against the real backend (measured 2026-12-11,
         ~140 ms over Node's native WebSocket).
-  - [ ] Perf: `pnpm run bench:load` cold-load comparison against trunk. The fetch swap
-        touches the init path. Fail if cold load regresses more than 10%.
+  - [x] Perf: `pnpm run bench:load` on the final branch: median 2344.8 ms vs the
+        2338 ms baseline (+0.3%, inside noise), transfer 401.1 KB vs 398 KB.
+        Recorded in `docs/perf-load.md`.
 
 ### PR2 `core-node-bundle` — `dist/node.mjs` behind `./node`
 
@@ -144,11 +145,9 @@ branch is split).
   - [x] Live: init, login, sessions, `call weila_getOnlineFriends` verified against
         the real backend (2026-12-11).
   - [ ] Perf: n/a (not a runtime surface).
-- Known limitation inherited from the SDK's declaration emit: `dist/main/*.d.ts`
-  imports internal aliases and TS7 native emit renames some imports to `n`, so
-  consumer types degrade to `any` unless the consumer maps the aliases. The CLI's
-  tsconfig maps them (six paths entries). A consumer-facing fix (rewriting the
-  declaration import specifiers at build) is a separate future PR.
+- The consumer-type limitation was later fixed at the root: the path aliases
+  were removed from the source and the declarations emit with tsrs (see the
+  follow-up commits), so consumer types are complete with no workaround.
 
 ### PR4 `headless-test-lane` — vitest projects: jsdom + node
 
@@ -236,6 +235,12 @@ branch is split).
   runs the full scenario set (14/14) with `realMic` and `audioSystem` true;
   the headless tier runs 13 plus a `realMic`-gated skip of the recorded burst
   (the fake audio answers control requests but records no frames).
+  Follow-up commits: the path aliases were removed at the source (the
+  declarations emit with tsrs, consumer types complete with no workaround;
+  the CLI's tsconfig paths workaround is gone) and the audio dependency was
+  inverted behind ports (`WL_AudioPort`/`WLRingPlayer` owned by `ptt-fsm`,
+  only `createWeilaCore` constructs the concretions), which unblocks the
+  package-split roadmap below.
 - Fixes uncovered while converging: the Playwright harness's `close()` sent an
   explicit logout, which hit whatever session owned the account afterward and
   killed newer workers' cores (removed; the browser close drops the socket).
@@ -254,19 +259,48 @@ branch is split).
 2. **`ali-oss` upload in Node** — not planned; headless tests inject a fake
    `fileUploader`. The upload path stays Chromium-covered by dist-smoke only.
 3. **Chrome 70 runtime behavior of fetch-based `loadResource`** — the static gate
-   (`verify-chrome70-compat` script) and the full skill run are scheduled after PR1.
-4. **`bench:load` cold-load comparison** — the PR1 perf box needs the trunk baseline
-   measured before the PR lands.
-5. **Chromium cross-account scenarios** — fail server-side (duplicate client type
-   kick) regardless of the SDK changes; retirement (PR7) resolves it.
-6. **`ali-oss` upload in Node** — not planned; headless tests inject a fake
-   `fileUploader`. The upload path stays Chromium-covered by dist-smoke only.
-7. **Chrome 70 runtime behavior of fetch-based `loadResource`** — the static gate
-   (`verify-chrome70-compat` script) and the full skill run are scheduled after PR1.
-   `fetch` and `response.blob()` exist in Chrome 70; the risk is small but the skill
-   run is cheap insurance.
-8. **`bench:load` cold-load comparison** — the PR1 perf box needs the trunk baseline
-   measured before the PR lands.
+   PASSed on the final branch; the full skill run (driving the console on a real
+   Chromium 70) remains scheduled insurance.
+4. **The two post-merge simplifications** — the shared node host (CLI, headless
+   harness, and the future TUI consuming one `createCoreHost`) and the smoke
+   specs' shared resource helper — land after the merge, per the operator.
+
+## Roadmap
+
+### The package split (core/runtime, core/browser, core/node)
+
+The precondition is done: **the audio dependency is inverted**. `ptt-fsm`
+defines the ports it consumes (`WL_AudioPort`, `WLRingPlayer`) and takes them
+as required parameters; `session` threads them through; only
+`createWeilaCore` (the composition root) constructs the concrete `WLAudio`
+and `WeilaRingPlayer`. The runtime modules no longer import any audio
+concretion — a future `core/runtime` package carries no browser-only audio
+code.
+
+Trigger conditions for the split (either one):
+
+1. A real Node consumer of the npm package whose types or bundle size demand
+   honest per-environment packages.
+2. The audio boundary grows (more browser-only capabilities woven into the
+   runtime), making the inversion maintenance heavier than the split.
+
+When triggered, the split is directory surgery: `runtime` = everything except
+`src/audio`, `browser` = the audio concretion + the browser build config,
+`node` = the node build config. No import rewrites (the imports are already
+relative), no type work (the ports already exist).
+
+### packages/tui — the first real Node consumer
+
+A terminal-UI client in `packages/tui` consuming `@vois/weila-sdk-core/node`.
+It is the validation vehicle the plan has been missing: a real Node consumer
+exercising the honest per-environment types, the bundle size, and — once the
+split triggers — the package that pins `core/node`'s exported shape. The CLI
+is the command surface; the TUI is the living surface.
+
+Sequence: after this PR merges, land the two post-merge simplifications first
+(the shared node host that the CLI, the headless harness and the TUI all
+consume; the smoke specs' shared resource helper), then stand up `packages/tui`
+against that host.
 
 ## Worktree notes
 
@@ -274,6 +308,6 @@ branch is split).
 - T3 worktrees do not receive `tests/integration/.env.integration` (only Claude Code
   worktrees honor `.worktreeinclude`). Copy it from the main checkout or run
   `pnpm env:setup`.
-- PR1-PR4 are implemented on this branch, uncommitted. The headless specs, CLI, and
-  both builds are verified; the plan's remaining boxes (bench:load baseline, audio
-  fakes, integration suite) run when the branch is split into PRs.
+- PR1-PR7 are committed on this branch as seven commits mapping the plan
+  sections; the follow-ups (the alias removal, the tsrs declarations emit, the
+  audio inversion) are committed after them.
