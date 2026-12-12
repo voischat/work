@@ -28,13 +28,26 @@ const COLUMNS: SheetColumn[] = [
 ]
 
 describe('cardRows', () => {
-  it('matches the card row snapshot', () => {
-    expect(cardRows([CARD])).toMatchSnapshot()
+  it('maps one row per card in sheet column order', () => {
+    expect(cardRows([CARD])).toEqual([
+      [
+        '89860000000000000001',
+        '2027-01-01',
+        'CF03',
+        '860000000000001',
+        '70015888',
+        'tester',
+      ],
+    ])
+  })
+
+  it('keeps empty input empty', () => {
+    expect(cardRows([])).toEqual([])
   })
 })
 
 describe('orderRows', () => {
-  it('matches the order row snapshot', () => {
+  it('maps one row per order with yuan amounts and status labels', () => {
     const rows = orderRows([
       ORDER,
       { ...ORDER, amountFen: 1, orderNo: 'RENEW-2' },
@@ -43,7 +56,26 @@ describe('orderRows', () => {
       charge: () => '已充值',
     })
 
-    expect(rows).toMatchSnapshot()
+    expect(rows).toEqual([
+      [
+        'RENEW-1',
+        '89860000000000000001',
+        36,
+        '已支付',
+        '已充值',
+        '流量卡续费',
+        '2026-12-02 10:00:00',
+      ],
+      [
+        'RENEW-2',
+        '89860000000000000001',
+        0.01,
+        '已支付',
+        '已充值',
+        '流量卡续费',
+        '2026-12-02 10:00:00',
+      ],
+    ])
   })
 })
 
@@ -55,20 +87,42 @@ describe('exportFileName', () => {
 })
 
 describe('buildSheet', () => {
-  it('matches the sheet snapshot with data rows', () => {
+  it('leads with the bold header row and formats numbers to two decimals', () => {
     const sheet = buildSheet(COLUMNS, [
       ['89860000000000000001', 36],
     ])
 
+    const types = JSON.parse(JSON.stringify(
+      sheet,
+      (_key, value) => typeof value === 'function'
+        ? value.name
+        : value,
+    ))
+    expect(types).toEqual([
+      [
+        { value: 'ICCID', type: 'String', fontWeight: 'bold' },
+        { value: 'IMEI', type: 'String', fontWeight: 'bold' },
+      ],
+      [
+        { value: '89860000000000000001', type: 'String' },
+        { value: 36, type: 'Number', format: '0.00' },
+      ],
+    ])
+  })
+
+  it('returns only the header row when there are no data rows', () => {
+    const sheet = buildSheet(COLUMNS, [])
+    expect(sheet).toHaveLength(1)
     expect(JSON.parse(JSON.stringify(
       sheet,
       (_key, value) => typeof value === 'function'
         ? value.name
         : value,
-    ))).toMatchSnapshot()
-  })
-
-  it('returns only the header row when there are no data rows', () => {
-    expect(buildSheet(COLUMNS, [])).toMatchSnapshot()
+    ))).toEqual([
+      [
+        { value: 'ICCID', type: 'String', fontWeight: 'bold' },
+        { value: 'IMEI', type: 'String', fontWeight: 'bold' },
+      ],
+    ])
   })
 })
