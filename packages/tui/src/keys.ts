@@ -24,7 +24,27 @@ export function installKeys(
       return
     }
 
-    if (store.auth().status !== 'logged-in') return
+    if (store.auth().status !== 'logged-in') {
+      if (store.focus() === 'saved') {
+        if (event.name === 'up') {
+          event.preventDefault()
+          store.moveSavedCursor(-1)
+        } else if (event.name === 'down') {
+          event.preventDefault()
+          store.moveSavedCursor(1)
+        } else if (event.name === 'return') {
+          event.preventDefault()
+          event.stopPropagation()
+          store.submitSavedLogin()
+        } else if (event.name === 'd') {
+          event.preventDefault()
+          event.stopPropagation()
+          store.removeSavedEntry()
+        }
+      }
+
+      return
+    }
 
     if (event.name === 'escape') {
       event.preventDefault()
