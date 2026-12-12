@@ -202,7 +202,7 @@ export const All: Story = {
       <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 16px;">
         <div v-for="emoji in emojis" :key="emoji" style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
           <WLEmoji :name="emoji" :size="32" />
-          <span style="font-size: 10px; color: #666;">{{ emoji }}</span>
+          <span style="font-size: 10px; color: var(--wl-text-dim);">{{ emoji }}</span>
         </div>
       </div>
     `,

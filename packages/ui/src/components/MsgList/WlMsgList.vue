@@ -320,19 +320,19 @@ watch(
 <template>
   <div
     ref="listRef"
-    class="flex flex-col h-full bg-neutral-100 overflow-y-auto px-4 py-3"
+    class="flex flex-col h-full bg-(--wl-well) overflow-y-auto px-4 py-3"
     @scroll="onScroll"
   >
     <div
       v-if="warning"
-      class="sticky top-0 z-10 mb-2 w-full flex shrink-0 items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-orange-700 shadow-sm"
+      class="sticky top-0 z-10 mb-2 w-full flex shrink-0 items-center gap-2 rounded-md border border-(--wl-warning-border) bg-(--wl-warning-surface) px-3 py-2 text-(--wl-warning-text) shadow-sm"
     >
       <span class="icon-[carbon--warning-filled] size-5 shrink-0" />
       <span class="flex-1 text-sm">{{ warning }}</span>
       <button
         v-if="hasMore"
         type="button"
-        class="shrink-0 text-sm font-medium hover:text-orange-800"
+        class="shrink-0 text-sm font-medium hover:text-(--wl-warning-text-hover)"
         @click="requestLoadMore"
       >
         {{ t('session.retry') }}
@@ -341,10 +341,10 @@ watch(
 
     <div v-if="loading" class="sticky top-0 z-10 h-0">
       <div
-        class="absolute left-1/2 top-2 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full bg-white/90 shadow"
+        class="absolute left-1/2 top-2 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full bg-(--wl-overlay-chip) shadow"
       >
         <span
-          class="icon-[carbon--rotate] size-4 text-neutral-400 animate-spin [animation-direction:reverse]"
+          class="icon-[carbon--rotate] size-4 text-(--wl-text-muted) animate-spin [animation-direction:reverse]"
         />
       </div>
     </div>
@@ -368,25 +368,29 @@ watch(
         <div class="wl-msg__bubble-row">
           <span
             v-if="getStatusIcon(msg) === 'sending'"
-            class="wl-msg__status icon-[carbon--rotate] animate-spin [animation-direction:reverse] text-neutral-400"
+            class="wl-msg__status icon-[carbon--rotate] animate-spin [animation-direction:reverse] text-(--wl-text-muted)"
           />
           <span
             v-else-if="getStatusIcon(msg) === 'unsent' || getStatusIcon(msg) === 'error'"
-            class="wl-msg__status icon-[carbon--warning] text-orange-400"
+            class="wl-msg__status icon-[carbon--warning] text-(--wl-warning-icon)"
           />
           <span
             v-else-if="getStatusIcon(msg) === 'read'"
-            class="wl-msg__status icon-[carbon--checkmark] text-green-500"
+            class="wl-msg__status icon-[carbon--checkmark] text-(--wl-success)"
           />
           <span
             v-else-if="getStatusIcon(msg) === 'sent'"
-            class="wl-msg__status icon-[carbon--checkmark] text-neutral-400"
+            class="wl-msg__status icon-[carbon--checkmark] text-(--wl-text-muted)"
           />
 
           <div
             v-if="isWithdrawMsg(msg)"
             class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all italic"
-            :class="isSelf(msg) ? 'bg-blue-500 text-blue-100' : 'bg-white text-neutral-400'"
+            :class="
+              isSelf(msg)
+                ? 'bg-(--wl-accent) text-(--wl-accent-soft)'
+                : 'bg-(--wl-surface) text-(--wl-text-muted)'
+            "
           >
             <div>
               {{ isSelf(msg) ? t('message.withdrawnByMe') : t('message.withdrawnByOther') }}
@@ -464,7 +468,7 @@ watch(
           <button
             v-if="canShowWithdraw(msg)"
             type="button"
-            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-(--wl-text-muted) hover:text-(--wl-text-hover) transition-colors"
             :title="t('message.withdraw')"
             @click.stop="emit('withdraw', msg)"
           >
@@ -473,7 +477,7 @@ watch(
           <button
             v-if="canShowForward(msg)"
             type="button"
-            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
+            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-(--wl-text-muted) hover:text-(--wl-text-hover) transition-colors"
             :title="t('message.forward')"
             @click.stop="emit('forward', msg)"
           >
@@ -482,8 +486,8 @@ watch(
           <button
             v-if="canShowCopy(msg)"
             type="button"
-            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-600 transition-colors"
-            :class="{ 'text-green-500': isCopied(msg) }"
+            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-(--wl-text-muted) hover:text-(--wl-text-hover) transition-colors"
+            :class="{ 'text-(--wl-success)': isCopied(msg) }"
             :title="t('message.copy')"
             @click.stop="handleCopyText(msg)"
           >
@@ -501,7 +505,7 @@ watch(
 
     <button
       v-if="showScrollButton"
-      class="absolute bottom-4 right-4 w-10 h-10 bg-blue-500 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-600"
+      class="absolute bottom-4 right-4 w-10 h-10 bg-(--wl-accent) text-(--wl-on-accent) rounded-full shadow-lg flex items-center justify-center hover:bg-(--wl-accent-hover)"
       @click="() => scrollToBottom()"
     >
       ↓
@@ -540,7 +544,7 @@ watch(
   height: var(--wl-msg-name-height);
   font-size: 12px;
   line-height: 16px;
-  color: #737373;
+  color: var(--wl-text-secondary);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -574,7 +578,7 @@ watch(
   height: 28px;
   font-size: 12px;
   line-height: 16px;
-  color: #737373;
+  color: var(--wl-text-secondary);
   white-space: nowrap;
   opacity: 1;
   transition: opacity 120ms ease-out;

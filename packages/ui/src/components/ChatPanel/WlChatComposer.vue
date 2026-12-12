@@ -76,7 +76,7 @@ function triggerVideoPicker() {
   <div class="wl-chat-composer mt-4">
     <Dropdown class="media-dropdown wl-chat-composer__plus" :distance="8" placement="top-start">
       <button
-        class="wl-chat-composer__plus-button border-0 bg-transparent rounded-lg hover:bg-neutral-100 disabled:opacity-50"
+        class="wl-chat-composer__plus-button border-0 bg-transparent rounded-lg hover:bg-(--wl-fill-2) disabled:opacity-50"
         type="button"
         :disabled="disabled"
       >
@@ -86,28 +86,28 @@ function triggerVideoPicker() {
         <div class="py-1 min-w-36">
           <button
             type="button"
-            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-neutral-50 flex items-center gap-2"
+            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-(--wl-fill-1) flex items-center gap-2"
             @click="pickImage(hide)"
           >
             <span class="icon-[carbon--image]"></span> {{ t('chat.sendImage') }}
           </button>
           <button
             type="button"
-            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-neutral-50 flex items-center gap-2"
+            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-(--wl-fill-1) flex items-center gap-2"
             @click="pickFile(hide)"
           >
             <span class="icon-[carbon--document]"></span> {{ t('chat.sendFile') }}
           </button>
           <button
             type="button"
-            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-neutral-50 flex items-center gap-2"
+            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-(--wl-fill-1) flex items-center gap-2"
             @click="pickVideo(hide)"
           >
             <span class="icon-[carbon--video]"></span> {{ t('chat.sendVideo') }}
           </button>
           <button
             type="button"
-            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-neutral-50 flex items-center gap-2"
+            class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-(--wl-fill-1) flex items-center gap-2"
             @click="pickMap(hide)"
           >
             <span class="icon-[carbon--location]"></span> {{ t('chat.sendLocation') }}
@@ -122,7 +122,7 @@ function triggerVideoPicker() {
         :value="modelValue"
         type="text"
         :placeholder="t('chat.inputPlaceholder')"
-        class="wl-chat-composer__input min-w-0 pl-3 pr-12 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        class="wl-chat-composer__input min-w-0 pl-3 pr-12 py-2 border border-(--wl-border-strong) rounded-lg focus:outline-none focus:ring-2 focus:ring-(--wl-accent)"
         :disabled="disabled"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
         @keyup.enter="emit('send')"
@@ -268,8 +268,8 @@ function triggerVideoPicker() {
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: 0.5rem;
-  background-color: #3b82f6;
-  color: #fff;
+  background-color: var(--wl-accent);
+  color: var(--wl-on-accent);
   cursor: pointer;
   font: inherit;
   line-height: 1.5;
@@ -277,7 +277,7 @@ function triggerVideoPicker() {
 }
 
 .wl-chat-composer__send-button:hover:not(:disabled) {
-  background-color: #2563eb;
+  background-color: var(--wl-accent-hover);
 }
 
 .wl-chat-composer__send-button:disabled {

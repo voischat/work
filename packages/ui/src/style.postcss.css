@@ -1,3 +1,109 @@
 @import 'tailwindcss/theme';
 @import 'tailwindcss/utilities';
 @plugin "@iconify/tailwind4";
+
+:root {
+  --wl-surface: #fff;
+  --wl-well: oklch(97% 0 none);
+  --wl-fill-1: oklch(98.5% 0 none);
+  --wl-fill-2: oklch(97% 0 none);
+  --wl-fill-3: oklch(92.2% 0 none);
+  --wl-fill-4: oklch(87% 0 none);
+  --wl-control: oklch(96.7% 0.003 264.542);
+  --wl-control-hover: oklch(92.8% 0.006 264.531);
+  --wl-control-icon: oklch(55.1% 0.027 264.364);
+  --wl-control-processing: oklch(96.2% 0.059 95.617);
+  --wl-border: oklch(92.2% 0 none);
+  --wl-border-soft: oklch(97% 0 none);
+  --wl-border-strong: oklch(87% 0 none);
+  --wl-text: oklch(20.5% 0 none);
+  --wl-text-secondary: oklch(55.6% 0 none);
+  --wl-text-muted: oklch(70.8% 0 none);
+  --wl-text-hover: oklch(43.9% 0 none);
+  --wl-text-dim: #666666;
+  --wl-overlay-chip: rgb(255 255 255 / 90%);
+  --wl-overlay-icon: oklch(26.9% 0 none);
+  --wl-accent: oklch(62.3% 0.214 259.815);
+  --wl-accent-hover: oklch(54.6% 0.245 262.881);
+  --wl-accent-soft: oklch(93.2% 0.032 255.585);
+  --wl-accent-soft-2: oklch(88.2% 0.059 254.128);
+  --wl-accent-surface: rgb(239 246 255 / 95%);
+  --wl-accent-border: oklch(93.2% 0.032 255.585);
+  --wl-accent-strong: oklch(48.8% 0.243 264.376);
+  --wl-accent-text: oklch(54.6% 0.245 262.881);
+  --wl-on-accent: #fff;
+  --wl-on-media: #fff;
+  --wl-danger: oklch(63.7% 0.237 25.331);
+  --wl-danger-hover: oklch(57.7% 0.245 27.325);
+  --wl-danger-surface: oklch(97.1% 0.013 17.38);
+  --wl-danger-ring: oklch(70.4% 0.191 22.216);
+  --wl-warning: oklch(76.9% 0.188 70.08);
+  --wl-warning-icon: oklch(75% 0.183 55.934);
+  --wl-warning-surface: oklch(98% 0.016 73.684);
+  --wl-warning-border: oklch(90.1% 0.076 70.697);
+  --wl-warning-text: oklch(55.3% 0.195 38.402);
+  --wl-warning-text-hover: oklch(47% 0.157 37.304);
+  --wl-success: oklch(72.3% 0.219 149.579);
+  --wl-status-idle: #999999;
+  --wl-mask: rgb(0 0 0 / 30%);
+  --wl-mask-hover: rgb(0 0 0 / 40%);
+  --wl-mask-soft: rgb(0 0 0 / 20%);
+  --wl-mask-caption: rgb(0 0 0 / 60%);
+  --wl-scrim-image: rgb(0 0 0 / 85%);
+  --wl-scrim-video: rgb(0 0 0 / 90%);
+  --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 10%);
+  --wl-ptt-pulse: rgb(239 68 68 / 40%);
+  --wl-ptt-pulse-clear: rgb(239 68 68 / 0%);
+}
+
+html.dark {
+  --wl-surface: #232324;
+  --wl-well: #17171a;
+  --wl-fill-1: rgb(255 255 255 / 4%);
+  --wl-fill-2: rgb(255 255 255 / 8%);
+  --wl-fill-3: rgb(255 255 255 / 12%);
+  --wl-fill-4: rgb(255 255 255 / 16%);
+  --wl-control: rgb(255 255 255 / 8%);
+  --wl-control-hover: rgb(255 255 255 / 12%);
+  --wl-control-icon: rgb(255 255 255 / 65%);
+  --wl-control-processing: rgb(245 158 11 / 12%);
+  --wl-border: rgb(255 255 255 / 12%);
+  --wl-border-soft: rgb(255 255 255 / 8%);
+  --wl-border-strong: rgb(255 255 255 / 24%);
+  --wl-text: rgb(255 255 255 / 90%);
+  --wl-text-secondary: rgb(255 255 255 / 65%);
+  --wl-text-muted: rgb(255 255 255 / 45%);
+  --wl-text-hover: rgb(255 255 255 / 65%);
+  --wl-text-dim: rgb(255 255 255 / 65%);
+  --wl-overlay-chip: rgb(255 255 255 / 20%);
+  --wl-overlay-icon: rgb(255 255 255 / 90%);
+  --wl-accent-surface: rgb(59 130 246 / 15%);
+  --wl-accent-border: rgb(59 130 246 / 30%);
+  --wl-accent-strong: #93c5fd;
+  --wl-accent-text: #60a5fa;
+  --wl-danger-hover: #f87171;
+  --wl-danger-surface: rgb(239 68 68 / 12%);
+  --wl-warning-surface: rgb(255 125 0 / 12%);
+  --wl-warning-border: rgb(255 125 0 / 25%);
+  --wl-warning-text: #fdba74;
+  --wl-warning-text-hover: #fb923c;
+  --wl-mask: rgb(0 0 0 / 60%);
+  --wl-mask-hover: rgb(0 0 0 / 70%);
+  --wl-mask-soft: rgb(0 0 0 / 60%);
+  --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 45%);
+}
+
+html.dark .v-popper--theme-dropdown .v-popper__inner {
+  background: var(--wl-surface);
+  color: var(--wl-text);
+  border-color: var(--wl-border);
+  box-shadow: var(--wl-shadow-popover);
+}
+
+html.dark .v-popper--theme-dropdown .v-popper__arrow-inner {
+  border-color: var(--wl-surface);
+}
+
+html.dark .v-popper--theme-dropdown .v-popper__arrow-outer {
+  border-color: var(--wl-border);
+}

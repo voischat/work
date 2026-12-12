@@ -49,7 +49,7 @@ function handleSelect(emoji: string) {
 }
 
 .emoji-trigger:hover {
-  background-color: rgb(243 244 246);
+  background-color: var(--wl-control);
 }
 
 .emoji-grid {
@@ -74,7 +74,7 @@ function handleSelect(emoji: string) {
 }
 
 .emoji-item:hover {
-  background-color: rgb(243 244 246);
+  background-color: var(--wl-control);
 }
 </style>
 

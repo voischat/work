@@ -35,7 +35,7 @@ function handleClick() {
 <template>
   <div
     class="max-w-[240px] rounded-xl overflow-hidden cursor-pointer"
-    :class="isSelf ? 'bg-blue-500' : 'bg-white'"
+    :class="isSelf ? 'bg-(--wl-accent)' : 'bg-(--wl-surface)'"
     @click="handleClick"
   >
     <img
@@ -48,14 +48,14 @@ function handleClick() {
       <div
         v-if="msg.location.name"
         class="text-sm font-medium truncate"
-        :class="isSelf ? 'text-white' : 'text-neutral-900'"
+        :class="isSelf ? 'text-(--wl-on-accent)' : 'text-(--wl-text)'"
       >
         {{ msg.location.name }}
       </div>
       <div
         v-if="msg.location.address"
         class="text-xs truncate"
-        :class="isSelf ? 'text-blue-100' : 'text-neutral-500'"
+        :class="isSelf ? 'text-(--wl-accent-soft)' : 'text-(--wl-text-secondary)'"
       >
         {{ msg.location.address }}
       </div>

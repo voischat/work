@@ -39,7 +39,7 @@ function formatFileSize(bytes?: number): string {
     v-if="msg.fileInfo.fileName"
     class="rounded-xl overflow-hidden"
     :class="[
-      isSelf ? 'bg-blue-500' : 'bg-white',
+      isSelf ? 'bg-(--wl-accent)' : 'bg-(--wl-surface)',
       msg.fileInfo.fileUrl ? 'cursor-pointer' : 'opacity-60',
     ]"
     @click="msg.fileInfo.fileUrl && emit('click', msg.fileInfo.fileUrl)"
@@ -51,17 +51,23 @@ function formatFileSize(bytes?: number): string {
         class="size-10 object-contain shrink-0"
         alt=""
       />
-      <div v-else class="size-10 shrink-0 rounded bg-neutral-100 flex items-center justify-center">
-        <span class="icon-[carbon--document] size-5 text-neutral-400" />
+      <div
+        v-else
+        class="size-10 shrink-0 rounded bg-(--wl-fill-2) flex items-center justify-center"
+      >
+        <span class="icon-[carbon--document] size-5 text-(--wl-text-muted)" />
       </div>
       <div class="min-w-0 flex-1">
         <div
           class="text-sm font-medium truncate"
-          :class="isSelf ? 'text-white' : 'text-neutral-900'"
+          :class="isSelf ? 'text-(--wl-on-accent)' : 'text-(--wl-text)'"
         >
           {{ msg.fileInfo.fileName || t('message.file') }}
         </div>
-        <div class="text-xs mt-0.5" :class="isSelf ? 'text-blue-200' : 'text-neutral-400'">
+        <div
+          class="text-xs mt-0.5"
+          :class="isSelf ? 'text-(--wl-accent-soft-2)' : 'text-(--wl-text-muted)'"
+        >
           {{
             msg.fileInfo.fileUrl
               ? formatFileSize(msg.fileInfo.fileSize)

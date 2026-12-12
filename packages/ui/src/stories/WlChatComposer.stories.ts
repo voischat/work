@@ -9,7 +9,7 @@ const meta: Meta<typeof WlChatComposer> = {
   decorators: [
     () => ({
       template:
-        '<div class="p-6 bg-neutral-100 min-h-[160px]"><div class="bg-white p-4 rounded-lg"><story /></div></div>',
+        '<div class="p-6 bg-(--wl-well) min-h-[160px]"><div class="bg-(--wl-surface) p-4 rounded-lg"><story /></div></div>',
     }),
   ],
   argTypes: {

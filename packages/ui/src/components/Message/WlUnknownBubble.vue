@@ -19,7 +19,11 @@ const { t } = useWeilaUiI18n()
 <template>
   <div
     class="rounded-xl px-3 py-2 text-sm overflow-hidden break-all"
-    :class="isSelf ? 'bg-blue-500 text-blue-100' : 'bg-white text-neutral-400'"
+    :class="
+      isSelf
+        ? 'bg-(--wl-accent) text-(--wl-accent-soft)'
+        : 'bg-(--wl-surface) text-(--wl-text-muted)'
+    "
   >
     <div v-if="msg.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_WITHDRAW" class="italic">
       {{ isSelf ? t('message.withdrawnByMe') : t('message.withdrawnByOther') }}

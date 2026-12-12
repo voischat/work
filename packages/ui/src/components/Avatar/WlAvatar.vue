@@ -13,8 +13,8 @@ withDefaults(defineProps<WlAvatarProps>(), {
   name: '',
   sizeClass: 'size-9',
   roundedClass: 'rounded-lg',
-  bgClass: 'bg-neutral-300',
-  fallbackClass: 'text-sm font-medium text-neutral-500',
+  bgClass: 'bg-(--wl-fill-4)',
+  fallbackClass: 'text-sm font-medium text-(--wl-text-secondary)',
 })
 
 function getFallback(name: string) {

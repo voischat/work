@@ -43,7 +43,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0, 0, 0, 0.85);
+  background-color: var(--wl-scrim-image);
   cursor: pointer;
 }
 
