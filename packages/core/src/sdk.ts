@@ -1,28 +1,29 @@
-export { createWeilaCore } from './main/core'
+export { createWeilaCore } from './core'
 
-export { createNodeCoreHost } from './node-host'
+export type {
+  WeilaCore,
+  WL_FileUploader,
+  WL_InitOptions,
+  WL_LoginOptions,
+} from '@vois/weila-sdk-runtime/main/core'
 
-export type { WL_NodeHost, WL_NodeHostOptions, WlEventRecord } from './node-host'
-
-export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions } from './main/core'
-
-export { createWeilaAudioInitController } from './main/audio-init-controller'
+export { createWeilaAudioInitController } from '@vois/weila-sdk-runtime/main/audio-init-controller'
 
 export type {
   WL_AudioInitializable,
   WL_AudioInitController,
   WL_AudioInitControllerOptions,
-} from './main/audio-init-controller'
+} from '@vois/weila-sdk-runtime/main/audio-init-controller'
 
-export { calculateAudioDuration, getErrorMsg } from './main/utils'
+export { calculateAudioDuration, getErrorMsg } from '@vois/weila-sdk-runtime/main/utils'
 
-export type { SetConfigDataParam } from './main/config'
+export type { SetConfigDataParam } from '@vois/weila-sdk-runtime/main/config'
 
-export { setConfigData, WL_ConfigID } from './main/config'
+export { setConfigData, WL_ConfigID } from '@vois/weila-sdk-runtime/main/config'
 
-export { createLogger, getLogLevel, setLogLevel } from './log/logger'
+export { createLogger, getLogLevel, setLogLevel } from '@vois/weila-sdk-runtime/log/logger'
 
-export type { Logger, LogLevel, LogLevelSetting } from './log/logger'
+export type { Logger, LogLevel, LogLevelSetting } from '@vois/weila-sdk-runtime/log/logger'
 
 export * from './sdk-data'
 

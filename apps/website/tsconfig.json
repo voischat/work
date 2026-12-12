@@ -6,6 +6,7 @@
       "DOM",
       "ESNext"
     ],
+    "experimentalDecorators": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
@@ -29,6 +30,12 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
+  "include": [
+    "src/**/*",
+    "*.ts",
+    "*.d.ts",
+    "../../packages/core-runtime/src/loader-modules.d.ts"
+  ],
   "exclude": [
     "dist",
     "node_modules",

@@ -68,7 +68,7 @@ export default defineConfig({
     'pnpm-lock.yaml',
     'packages/core/src/audio/opus.js',
     'packages/core/src/audio/*.worklet.js',
-    'packages/core/src/proto/weilapb.js',
+    'packages/core-runtime/src/proto/weilapb.js',
     'packages/oxlint-config/src/anti-slop/**',
     'apps/website/**',
     '.claude/**',
@@ -89,7 +89,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/src/database/**'],
+      files: ['packages/core-runtime/src/database/**'],
       rules: {
         'unicorn/no-array-reverse': 'off',
       },
@@ -138,7 +138,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/**'],
+      files: ['packages/core/**', 'packages/core-runtime/**'],
       rules: {
         'anti-slop/no-array-filter-map': 'warn',
         'anti-slop/no-chained-type-assertions': 'error',
@@ -171,8 +171,8 @@ export default defineConfig({
     },
     {
       files: [
-        'packages/core/tests/headless/integration/peer.worker.ts',
-        'packages/core/tests/headless/integration/peer.ts',
+        'packages/core-node/tests/headless/integration/peer.worker.ts',
+        'packages/core-node/tests/headless/integration/peer.ts',
       ],
       rules: {
         'unicorn/require-post-message-target-origin': 'off',
@@ -180,7 +180,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/core/tests/**'],
+      files: ['packages/core/tests/**', 'packages/core-node/tests/**'],
       rules: {
         'anti-slop/no-unknown-parameters': 'off',
         'typescript/no-unsafe-enum-comparison': 'off',

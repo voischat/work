@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import process from 'node:process'
 
@@ -9,6 +9,10 @@ interface TestNamingRule {
 
 const RULES: TestNamingRule[] = [
   { directory: 'packages/core/src', allowed: /\.(behavior|property|functional)\.spec\.ts$/ },
+  {
+    directory: 'packages/core-runtime/src',
+    allowed: /\.(behavior|property|functional)\.spec\.ts$/,
+  },
   { directory: 'packages/ui/src', allowed: /\.(behavior|property|functional)\.spec\.ts$/ },
   { directory: 'apps/website/src', allowed: /\.(behavior|property|functional)\.test\.ts$/ },
 ]
@@ -39,7 +43,11 @@ function walk(directory: string): void {
   }
 }
 
-for (const rule of RULES) walk(join(root, rule.directory))
+for (const rule of RULES) {
+  const directory = join(root, rule.directory)
+
+  if (existsSync(directory)) walk(directory)
+}
 
 if (violations.length > 0) {
   process.stderr.write(`${violations.join('\n')}\n`)

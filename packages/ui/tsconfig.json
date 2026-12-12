@@ -11,6 +11,11 @@
     "declaration": false,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "env.d.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "env.d.ts",
+    "../core-runtime/src/loader-modules.d.ts"
+  ],
   "exclude": ["node_modules", "dist", "src/stories"]
 }

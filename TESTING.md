@@ -10,7 +10,8 @@ name says which.
 | Property   | `*.property.spec.ts`   | `*.property.test.ts`   | Does the rule hold for every input, not just the examples?        |
 
 `scripts/lint-tests.ts` enforces these suffixes for product tests under
-`packages/core/src`, `packages/ui/src` and `apps/website/src`. Tooling tests
+`packages/core/src`, `packages/core-runtime/src`, `packages/ui/src` and
+`apps/website/src`. Tooling tests
 (`packages/core/scripts`, `packages/oxlint-config`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
 
@@ -36,15 +37,16 @@ systems. The Playwright suites are the functional tier:
 - `packages/core/tests/dist-smoke.spec.ts` runs on every gate against the built
   bundle.
 - `packages/core/tests/integration/*.spec.ts` and
-  `packages/core/tests/headless/integration/*.spec.ts` run the SAME scenario
-  registry (`tests/integration/scenarios/`) against the real backend through two
-  environment-aware runners: the Chromium runner drives the built bundle in a
-  page, the headless runner composes the real core in plain Node (native
-  WebSocket and fetch, fake-indexeddb, audio fakes) with the peer account in a
-  `worker_thread`. Each scenario declares its capability requirements
-  (`crossAccount`, `realMic`, `audioSystem`); runners skip scenarios their
-  environment cannot satisfy and print the reason. Both tiers skip when
-  `tests/integration/.env.integration` is absent.
+  `packages/core-node/tests/headless/integration/*.spec.ts` run the SAME scenario
+  registry (`packages/core/tests/integration/scenarios/`) against the real
+  backend through two environment-aware runners: the Chromium runner drives the
+  built bundle in a page, the headless runner composes the runtime in plain Node
+  through `@vois/weila-sdk-node` (native WebSocket and fetch, fake-indexeddb,
+  core's real audio concretion injected for the audio scenarios, NoAudio
+  elsewhere) with the peer account in a `worker_thread`. Each scenario declares
+  its capability requirements (`crossAccount`, `realMic`, `audioSystem`); runners
+  skip scenarios their environment cannot satisfy and print the reason. Both
+  tiers skip when `packages/core/tests/integration/.env.integration` is absent.
 
 A Vitest file may be functional when it composes real modules across a boundary,
 for example the gateway, dispatcher and session module handling one encoded

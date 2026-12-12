@@ -9,10 +9,11 @@ You own this codebase and will keep working in it over time. Leave each area bet
 ## Area guides
 
 - `packages/core/AGENTS.md` covers the SDK internals, aliases and build steps.
+- `packages/core-node/AGENTS.md` covers the Node face, the NoAudio default and the headless tier.
 - `apps/website/AGENTS.md` covers the console's stack, UI, mobile layout and Chrome 70 floor.
 - `TESTING.md` is the test contract.
 
-`packages/shared`, `packages/vite-plugin-compat` and `packages/oxlint-config` are internal-only: consumed as workspace source and never published. `vite-plugin-compat` pins JS/CSS build targets and, given a polyfill module, bundles it with Oxc into a classic inline `<head>` script. `oxlint-config` holds the self-made lint rules: the anti-slop Oxlint plugin, the shared no-comments rule and the no-ref rule.
+`packages/shared`, `packages/core-runtime`, `packages/vite-plugin-compat` and `packages/oxlint-config` are internal-only: consumed as workspace source and never published. `packages/core-runtime` owns the environment-neutral SDK runtime (database, fsm, log, main services, proto, `sdk-data`/`sdk-log` and the default assets); `@vois/weila-sdk-core` keeps the browser face and composes the audio concretions in its zero-arg `createWeilaCore()`. `@vois/weila-sdk-node` owns the Node face: `createNodeCoreHost` composes the runtime with injectable `WL_AudioPort`/`WLRingPlayer` ports behind an honest NoAudio default, and its `tests/headless/` runs the real-backend integration tier in plain Node (`packages/cli` consumes the same face). `vite-plugin-compat` pins JS/CSS build targets and, given a polyfill module, bundles it with Oxc into a classic inline `<head>` script. `oxlint-config` holds the self-made lint rules: the anti-slop Oxlint plugin, the shared no-comments rule and the no-ref rule.
 
 ## Toolchain
 
@@ -38,7 +39,7 @@ Every change must keep `.github/workflows/gates.yml` green; run the same command
 
 ## Releases and deployments
 
-Tags drive `release.yml`: `vX.Y.Z` releases the console, and `@vois/weila-sdk-core@X.Y.Z` / `@vois/weila-sdk-ui@X.Y.Z` release the packages. `pnpm release`, `pnpm release:core` and `pnpm release:ui` bump, commit, tag and push through bumpp. npm is not a release channel; package tags attach the packed tarball and console tags attach `weila-work-web_X.Y.Z.tar.gz`, both as GitHub Release assets.
+Tags drive `release.yml`: `vX.Y.Z` releases the console, and `@vois/weila-sdk-core@X.Y.Z` / `@vois/weila-sdk-node@X.Y.Z` / `@vois/weila-sdk-ui@X.Y.Z` release the packages. `pnpm release`, `pnpm release:core`, `pnpm release:node` and `pnpm release:ui` bump, commit, tag and push through bumpp. npm is not a release channel; package tags attach the packed tarball and console tags attach `weila-work-web_X.Y.Z.tar.gz`, both as GitHub Release assets.
 
 `deploy.yml` builds and deploys all four sites after Gates succeeds on `main`; production only, no per-PR previews. The SPA workers proxy `/v1/*` and `/v2/*` to `https://api.voischat.cn` through `infra/cloudflare/proxy-worker.ts`.
 

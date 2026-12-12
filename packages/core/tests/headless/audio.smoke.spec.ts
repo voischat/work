@@ -4,15 +4,15 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { stubAudioGlobals } from '../../src/audio/audio-fakes'
-import { WL_ConfigID, setConfigData } from '../../src/main/config'
-import { createWeilaCore } from '../../src/main/core'
+import { WL_ConfigID, setConfigData } from '@vois/weila-sdk-runtime/main/config'
+import { createWeilaCore } from '../../src/core'
 
 stubAudioGlobals()
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
 function dataUrl(file: string, mime: string): string {
-  return `data:${mime};base64,${readFileSync(join(ROOT, 'src/assets', file)).toString('base64')}`
+  return `data:${mime};base64,${readFileSync(join(ROOT, '../core-runtime/src/assets', file)).toString('base64')}`
 }
 
 beforeAll(() => {

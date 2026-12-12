@@ -1,12 +1,13 @@
 # @vois/weila-cli
 
-在 Node 里直接驱动 `@vois/weila-sdk-core` 的测试 CLI。它消费 core 的 Node 构建产物
-`@vois/weila-sdk-core/node`（`dist/node.mjs`），IndexedDB 用 `fake-indexeddb`，
+在 Node 里直接驱动 `@vois/weila-sdk-node` 的测试 CLI。它消费
+`@vois/weila-sdk-node`（`dist/node.mjs`，包内 `createNodeCoreHost` 组合
+runtime 并默认 NoAudio），IndexedDB 用 `fake-indexeddb`，
 WebSocket/fetch 用 Node 原生实现，不需要浏览器。
 
 ## 运行前提
 
-1. `packages/core` 先构建出 `dist/node.mjs`（根目录 `pnpm run build:sdk` 会自动完成）。
+1. `packages/core-node` 先构建出 `dist/node.mjs`（根目录 `pnpm run build:sdk` 会自动完成）。
 2. 凭证走环境变量（与 `packages/core/tests/integration/.env.integration` 同名）：
    `WEILA_TEST_ACCOUNT`、`WEILA_TEST_PASSWORD`、`WEILA_TEST_APP_ID`、
    `WEILA_TEST_APP_KEY`、`WEILA_TEST_WSS`、`WEILA_TEST_COUNTRY_CODE`、
@@ -53,11 +54,12 @@ pnpm exec weila call weila_getOnlineFriends --json
 
 ## 设计说明
 
-- 网络层来自 core 源码的内联 `Network` 类：Node 没有 Web Worker，core 在
-  `self` 不存在时以内联模式运行同一个类（见 core 的 `network.worker.ts`）。
+- 网络层来自 runtime 源码的内联 `Network` 类：Node 没有 Web Worker，core 在
+  `self` 不存在时以内联模式运行同一个类（见 runtime 的 `network.worker.ts`）。
 - 内置的 wav/wasm 资源在 Node 构建里内联为 data URL，`weila_init` 的
   `loadResource` 不需要任何静态服务器。
-- 音频（AudioContext/AudioWorklet/麦克风）在 Node 里不可用；消息类命令不碰音频。
-  对讲（requestTalk）与播放要等 headless audio fake 落地。
-- CLI 自己的行为冒烟在 `packages/core/tests/headless/cli.smoke.spec.ts`，没有
-  `dist/node.mjs` 时跳过。
+- 音频（AudioContext/AudioWorklet/麦克风）在 Node 里不可用，host 默认 NoAudio；
+  消息类命令不碰音频。对讲（requestTalk）与播放要注入真实音频
+  （见 `packages/core-node` 的 headless audio 注入）。
+- CLI 自己的行为冒烟在 `packages/core-node/tests/headless/cli.smoke.spec.ts`，
+  没有 `dist/node.mjs` 时跳过。

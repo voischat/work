@@ -50,8 +50,43 @@
         "scripts/post-copy.ts",
         "scripts/*.spec.ts",
         "vitest.stryker.config.mts",
-        "tests/headless/integration/peer.worker.ts",
       ],
+      // The browser build bundles the runtime deps into dist/sdk.mjs; they are
+      // declared so the ali-oss external resolves from the published package.
+      // The source imports live in core-runtime.
+      "ignoreDependencies": [
+        "ali-oss",
+        "crypto-js",
+        "dexie",
+        "long",
+        "protobufjs",
+        "tiny-emitter",
+        "tiny-pinyin",
+        "xstate",
+      ],
+    },
+    "packages/core-node": {
+      // The peer core runs in a worker_thread spawned by path, which knip
+      // cannot resolve from a package import.
+      "entry": ["tests/headless/integration/peer.worker.ts"],
+      // The headless audio specs inject core's audio concretion through
+      // relative source imports (../../../../core/src/...), never by name.
+      // The rspack node build bundles the runtime deps into dist/node.mjs;
+      // they are declared for the future release target. ali-oss stays
+      // external in that build, so it must resolve from the consumer.
+      "ignoreDependencies": [
+        "@vois/weila-sdk-core",
+        "ali-oss",
+        "crypto-js",
+        "dexie",
+        "long",
+        "protobufjs",
+        "tiny-emitter",
+        "tiny-pinyin",
+        "xstate",
+      ],
+    },
+    "packages/core-runtime": {
       // weilapb.js is generated protocol code; its default export is unused.
       "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.

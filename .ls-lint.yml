@@ -6,7 +6,19 @@ ls:
     .js: kebab-case
     .worklet.js: kebab-case
     .d.ts: kebab-case
+  packages/core-runtime/src:
+    .dir: kebab-case | snake_case
+    .ts: kebab-case
+    .spec.ts: kebab-case
+    .js: kebab-case
+    .d.ts: kebab-case
   packages/core/tests:
+    .dir: kebab-case
+    .ts: kebab-case
+  packages/core-node/src:
+    .dir: kebab-case
+    .ts: kebab-case
+  packages/core-node/tests:
     .dir: kebab-case
     .ts: kebab-case
   packages/core/scripts:

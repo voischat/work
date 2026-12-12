@@ -37,8 +37,8 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "api:snapshot": "tsnapi packages/core",
-    "api:snapshot:update": "tsnapi packages/core -u",
+    "api:snapshot": "tsnapi packages/core && tsnapi packages/core-node",
+    "api:snapshot:update": "tsnapi packages/core -u && tsnapi packages/core-node -u",
     "contract:baseline": "node packages/core/scripts/artifact-contract.ts --write",
     "contract:check": "node packages/core/scripts/artifact-contract.ts",
     "prepare": "simple-git-hooks",
@@ -52,6 +52,7 @@
     "lint:workflows": "node scripts/lint-workflows.ts",
     "release": "bumpp apps/website/package.json --tag 'v{version}' --commit 'chore: release v{version}'",
     "release:core": "bumpp packages/core/package.json --tag '@vois/weila-sdk-core@{version}' --commit 'chore(release): @vois/weila-sdk-core@{version}'",
+    "release:node": "bumpp packages/core-node/package.json --tag '@vois/weila-sdk-node@{version}' --commit 'chore(release): @vois/weila-sdk-node@{version}'",
     "release:ui": "bumpp packages/ui/package.json --tag '@vois/weila-sdk-ui@{version}' --commit 'chore(release): @vois/weila-sdk-ui@{version}'",
     "mock": "pnpm -C apps/mock run dev"
   },
