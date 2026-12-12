@@ -5,6 +5,7 @@ import process from 'node:process'
 import { createNodeCoreHost } from '@vois/weila-sdk-node'
 import { App } from './App'
 import { createAppHost, installProfileResolvers } from './app-host'
+import { loadSavedAccounts, recordSuccessfulLogin, removeSavedAccount } from './auth-store'
 import { createDemoHost } from './demo-host'
 import { installKeys, type MessageScroller } from './keys'
 
@@ -35,6 +36,13 @@ async function main(): Promise<void> {
       password: process.env.WEILA_TEST_PASSWORD ?? (demo ? 'demo' : ''),
     },
     md5: process.env.WEILA_TEST_MD5 === 'true',
+    savedAccounts: demo ? [] : loadSavedAccounts(),
+    onLoginSuccess: demo
+      ? undefined
+      : (entry) => {
+          recordSuccessfulLogin({ ...entry, webSock: process.env.WEILA_TEST_WSS })
+        },
+    onRemoveSavedAccount: demo ? undefined : removeSavedAccount,
   })
 
   function quit(): void {
