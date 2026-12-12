@@ -173,6 +173,12 @@ export function createDemoHost(): TuiHost {
 
     weila_setAuthInfo: () => {},
 
+    weila_getSessionsFromDb: async () => sessions,
+
+    weila_getUserInfos: async () => [],
+
+    weila_setProfileResolver: () => {},
+
     weila_getMsgDatas: async (sessionId, sessionType, fromMsgId, count) => {
       return messages
         .filter((msg) => msg.sessionId === sessionId && msg.sessionType === sessionType)
