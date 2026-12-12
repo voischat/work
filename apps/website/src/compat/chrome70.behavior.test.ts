@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import {
   AggregateErrorShim,
@@ -25,26 +26,17 @@ describe('chrome70 polyfills', () => {
     expect(() => queueMicrotaskImpl(null as any)).toThrow(TypeError)
   })
 
-  it('replaceChildren clears existing children before appending', () => {
-    const calls: unknown[][] = []
-    const child = {}
-    const node = {
-      firstChild: child as unknown,
-      removeChild(removed: unknown) {
-        calls.push(['remove', removed])
-        this.firstChild = null
-      },
-      append(...children: unknown[]) {
-        calls.push(['append', ...children])
-      },
-    }
+  it('replaceChildren leaves exactly the given children', () => {
+    const node = document.createElement('div')
+    node.append('old-1', 'old-2')
 
-    replaceChildrenImpl.call(node as any, 'a', 'b')
+    replaceChildrenImpl.call(node, 'a', 'b')
 
-    expect(calls).toEqual([
-      ['remove', child],
-      ['append', 'a', 'b'],
-    ])
+    expect([...node.childNodes].map(n => n.textContent)).toEqual(['a', 'b'])
+
+    replaceChildrenImpl.call(node)
+
+    expect(node.childNodes).toHaveLength(0)
   })
 
   it('getAnimations reports no running animations', () => {

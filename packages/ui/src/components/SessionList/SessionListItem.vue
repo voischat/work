@@ -136,7 +136,7 @@ function handleDelete() {
 <template>
   <div
     class="session-list-item group flex shrink-0 items-center gap-3 p-3 cursor-pointer rounded-lg transition-colors"
-    :class="[active ? 'bg-neutral-100' : 'hover:bg-neutral-50']"
+    :class="[active ? 'bg-(--wl-fill-2)' : 'hover:bg-(--wl-fill-1)']"
     @click="handleClick"
   >
     <WlAvatar
@@ -144,8 +144,8 @@ function handleDelete() {
       :name="sessionName"
       size-class="w-12 h-12"
       rounded-class="rounded-full"
-      bg-class="bg-neutral-200"
-      fallback-class="text-lg font-medium text-neutral-400"
+      bg-class="bg-(--wl-fill-3)"
+      fallback-class="text-lg font-medium text-(--wl-text-muted)"
     />
 
     <div class="flex-1 min-w-0">
@@ -153,30 +153,30 @@ function handleDelete() {
         <span class="flex items-center gap-1 min-w-0">
           <span
             class="text-sm font-medium truncate"
-            :class="disabled ? 'text-neutral-400 line-through' : 'text-neutral-900'"
+            :class="disabled ? 'text-(--wl-text-muted) line-through' : 'text-(--wl-text)'"
           >
             {{ sessionName }}
           </span>
           <span
-            class="text-xs text-neutral-400 flex-shrink-0"
+            class="text-xs text-(--wl-text-muted) flex-shrink-0"
             :class="isIndividual ? 'icon-[carbon--user]' : isGroup ? 'icon-[carbon--group]' : ''"
           />
-          <span v-if="isGroup" class="text-xs text-neutral-400 flex-shrink-0"
+          <span v-if="isGroup" class="text-xs text-(--wl-text-muted) flex-shrink-0"
             >({{ memberCount }})</span
           >
         </span>
-        <span class="text-xs text-neutral-500 flex-shrink-0 ml-2">
+        <span class="text-xs text-(--wl-text-secondary) flex-shrink-0 ml-2">
           {{ lastMessageTime }}
         </span>
       </div>
 
       <div class="flex items-center justify-between mt-0.5">
-        <span class="text-xs text-neutral-500 truncate">
+        <span class="text-xs text-(--wl-text-secondary) truncate">
           {{ messagePreview }}
         </span>
         <span
           v-if="unreadCount > 0"
-          class="flex-shrink-0 min-w-5 h-5 flex items-center justify-center bg-red-500 text-white text-xs rounded-full px-1.5"
+          class="flex-shrink-0 min-w-5 h-5 flex items-center justify-center bg-(--wl-danger) text-(--wl-on-accent) text-xs rounded-full px-1.5"
         >
           {{ unreadCount > 99 ? '99+' : unreadCount }}
         </span>
@@ -185,7 +185,7 @@ function handleDelete() {
 
     <button
       type="button"
-      class="delete-button flex-shrink-0 w-8 h-8 inline-flex items-center justify-center rounded text-neutral-400 hover:text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:cursor-not-allowed disabled:opacity-60"
+      class="delete-button flex-shrink-0 w-8 h-8 inline-flex items-center justify-center rounded text-(--wl-text-muted) hover:text-(--wl-danger-hover) hover:bg-(--wl-danger-surface) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--wl-danger-ring) disabled:cursor-not-allowed disabled:opacity-60"
       :disabled="deleting"
       :title="deleting ? t('session.deleting') : t('session.deleteSession')"
       @click.stop="handleDelete"
@@ -207,7 +207,7 @@ function handleDelete() {
       </svg>
       <span
         v-else
-        class="h-4 w-4 rounded-full border-2 border-neutral-300 border-t-red-500 animate-spin"
+        class="h-4 w-4 rounded-full border-2 border-(--wl-border-strong) border-t-red-500 animate-spin"
         aria-hidden="true"
       ></span>
     </button>

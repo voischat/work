@@ -31,7 +31,7 @@ setup(
     const { app } = ctx
     createWeilaUi({ locale: 'zh-CN' }).install(app as any)
 
-    Object.values(import.meta.glob<{ install: UserModule }>('./modules/*.ts', { eager: true }))
+    Object.values(import.meta.glob<{ install: UserModule }>(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true }))
       .forEach(i => i.install?.(ctx))
 
     app.config.errorHandler = (error: any, instance, info) => {

@@ -80,12 +80,12 @@ const handleContextMenu = (e: Event) => {
   border-radius: 50%;
   cursor: pointer;
   transition: all 0.2s ease;
-  background-color: #f3f4f6;
-  color: #6b7280;
+  background-color: var(--wl-control);
+  color: var(--wl-control-icon);
 }
 
 .wl-ptt-button:hover:not(:disabled) {
-  background-color: #e5e7eb;
+  background-color: var(--wl-control-hover);
 }
 
 .wl-ptt-button:active:not(:disabled) {
@@ -125,8 +125,8 @@ const handleContextMenu = (e: Event) => {
 }
 
 .wl-ptt-button--recording {
-  background-color: #fef2f2;
-  color: #ef4444;
+  background-color: var(--wl-danger-surface);
+  color: var(--wl-danger);
   animation: wl-ptt-pulse 1s ease-in-out infinite;
 }
 
@@ -135,8 +135,8 @@ const handleContextMenu = (e: Event) => {
 }
 
 .wl-ptt-button--processing {
-  background-color: #fef3c7;
-  color: #f59e0b;
+  background-color: var(--wl-control-processing);
+  color: var(--wl-warning);
 }
 
 .wl-ptt-button__icon--processing {
@@ -146,10 +146,10 @@ const handleContextMenu = (e: Event) => {
 @keyframes wl-ptt-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    box-shadow: 0 0 0 0 var(--wl-ptt-pulse);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+    box-shadow: 0 0 0 8px var(--wl-ptt-pulse-clear);
   }
 }
 

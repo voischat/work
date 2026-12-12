@@ -17,7 +17,7 @@ const carouselItem = computed(() => [
   <div class="banner" w-550px>
     <div class="banner-inner">
       <UiCarousel class="carousel">
-        <UiCarouselItem v-for="item in carouselItem" :key="item.slogan" flex items-center bg="#f7f7f7">
+        <UiCarouselItem v-for="item in carouselItem" :key="item.slogan" class="flex items-center bg-[var(--ui-color-fill-1)]">
           <img :src="item.image">
         </UiCarouselItem>
       </UiCarousel>

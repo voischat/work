@@ -12,7 +12,6 @@ import { useLocShareGate } from '~/composables/useLocShareGate'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
-import { useAppStore } from '~/stores/app'
 import { useAuthStore } from '~/stores/auth'
 import { useSelfInfoStore } from '~/stores/selfInfo'
 import { useWeilaStore } from '~/stores/weila'
@@ -28,7 +27,6 @@ const props = defineProps<Props>()
 const emits = defineEmits(['success'])
 
 const { t } = useI18n()
-const { themeColor } = useAppStore()
 const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRef')
 
 const open = defineModel('open', { default: false })
@@ -178,14 +176,13 @@ const getLocShareTooltip = computed(() => () =>
           >
             <UiSwitch
               v-model="form.loc_share" v-tips="getLocShareTooltip"
-              :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
-              :disabled="isLocShareLocked" unchecked-color="#ddd"
+              :checked-value="1" :unchecked-value="0"
+              :disabled="isLocShareLocked"
             />
           </UiFormItem>
           <UiFormItem v-if="member?.type !== 1" field="is_dept_admin" :label="t('dept-manager')">
             <UiSwitch
-              v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
-              unchecked-color="#ddd"
+              v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0"
               :disabled="!selfInfoStore.isOwner"
             />
           </UiFormItem>

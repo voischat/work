@@ -5,6 +5,9 @@
 }
 
 :root {
+  color-scheme: light;
+  --un-default-border-color: var(--ui-color-border-2);
+
   --ui-font-family: Inter, -apple-system, "system-ui", "PingFang SC", "Hiragino Sans GB", "noto sans", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ui-font-size: 14px;
   --ui-line-height: 21px;
@@ -13,8 +16,13 @@
   --ui-color-primary-rgb: 22, 93, 255;
   --ui-color-primary-hover: #4080ff;
   --ui-color-primary-active: #0e42d2;
+  --ui-color-primary-light-1: #e8f3ff;
   --ui-color-primary-light-2: #bedaff;
   --ui-color-primary-light-3: #94bfff;
+  --ui-color-magenta: #ec4899;
+  --ui-color-magenta-light-1: #fdf2f8;
+  --ui-color-purple: #a855f8;
+  --ui-color-purple-light-1: #fdf4ff;
   --ui-color-danger: #f53f3f;
   --ui-color-danger-rgb: 245, 63, 63;
   --ui-color-danger-hover: #f76560;
@@ -59,4 +67,56 @@
   --ui-z-dropdown: 1000;
   --ui-z-modal: 1001;
   --ui-z-toast: 3000;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --ui-color-primary: #165dff;
+  --ui-color-primary-rgb: 22, 93, 255;
+  --ui-color-primary-hover: #4080ff;
+  --ui-color-primary-active: #0e42d2;
+  --ui-color-primary-light-1: rgb(22 93 255 / 12%);
+  --ui-color-primary-light-2: rgb(22 93 255 / 25%);
+  --ui-color-primary-light-3: rgb(22 93 255 / 45%);
+  --ui-color-magenta: #ec4899;
+  --ui-color-magenta-light-1: rgb(236 72 153 / 12%);
+  --ui-color-purple: #a855f8;
+  --ui-color-purple-light-1: rgb(168 85 248 / 12%);
+  --ui-color-danger: #f53f3f;
+  --ui-color-danger-rgb: 245, 63, 63;
+  --ui-color-danger-hover: #f76560;
+  --ui-color-danger-active: #cb272d;
+  --ui-color-danger-light-1: rgb(245 63 63 / 12%);
+  --ui-color-danger-light-2: rgb(245 63 63 / 25%);
+  --ui-color-danger-light-3: rgb(245 63 63 / 45%);
+  --ui-color-success: #00b42a;
+  --ui-color-success-rgb: 0, 180, 42;
+  --ui-color-success-light-1: rgb(0 180 42 / 12%);
+  --ui-color-success-light-2: rgb(0 180 42 / 25%);
+  --ui-color-warning: #ff7d00;
+  --ui-color-warning-rgb: 255, 125, 0;
+  --ui-color-warning-light-1: rgb(255 125 0 / 12%);
+  --ui-color-warning-light-2: rgb(255 125 0 / 25%);
+  --ui-color-link-light-1: rgb(22 93 255 / 12%);
+
+  --ui-color-text-1: rgb(255 255 255 / 90%);
+  --ui-color-text-2: rgb(255 255 255 / 65%);
+  --ui-color-text-3: rgb(255 255 255 / 45%);
+  --ui-color-text-4: rgb(255 255 255 / 30%);
+  --ui-color-fill-1: rgb(255 255 255 / 4%);
+  --ui-color-fill-2: rgb(255 255 255 / 8%);
+  --ui-color-fill-3: rgb(255 255 255 / 12%);
+  --ui-color-fill-4: rgb(255 255 255 / 16%);
+  --ui-color-bg-1: #17171a;
+  --ui-color-bg-2: #232324;
+  --ui-color-bg-3: #2a2a2b;
+  --ui-color-bg-4: #313132;
+  --ui-color-bg-5: #373738;
+  --ui-color-border-1: rgb(255 255 255 / 8%);
+  --ui-color-border-2: rgb(255 255 255 / 12%);
+  --ui-color-border-3: rgb(255 255 255 / 24%);
+  --ui-color-border-4: rgb(255 255 255 / 32%);
+
+  --ui-shadow-popup: 0 4px 10px rgb(0 0 0 / 45%);
 }

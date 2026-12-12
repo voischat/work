@@ -44,7 +44,7 @@ const meta: Meta<typeof WlVideoBubble> = {
   tags: ['autodocs'],
   decorators: [
     () => ({
-      template: '<div class="p-6 bg-neutral-100"><story /></div>',
+      template: '<div class="p-6 bg-(--wl-well)"><story /></div>',
     }),
   ],
 }

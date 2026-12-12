@@ -42,11 +42,11 @@ function openInAmap() {
 <template>
   <div relative h-full w-full>
     <ElAmap :center="center" :zoom="15" absolute inset-0 @init="handleInit" />
-    <div v-if="name || address" absolute left-4 top-4 rounded-lg bg-white:90 p3 shadow backdrop-blur-sm>
+    <div v-if="name || address" absolute left-4 top-4 rounded-lg p3 shadow backdrop-blur-sm class="bg-[var(--ui-color-bg-1)]">
       <div v-if="name" text-sm font-bold truncate max-w="60vw">
         {{ name }}
       </div>
-      <div v-if="address && address !== name" text-xs text-neutral-500 truncate max-w="60vw">
+      <div v-if="address && address !== name" text-xs truncate max-w="60vw" class="text-[var(--ui-color-text-3)]">
         {{ address }}
       </div>
     </div>

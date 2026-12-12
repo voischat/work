@@ -8,7 +8,7 @@ const meta: Meta<typeof WlPttButton> = {
   decorators: [
     () => ({
       template:
-        '<div class="p-6 bg-neutral-100 flex items-center justify-center min-h-[120px] gap-8"><story /></div>',
+        '<div class="p-6 bg-(--wl-well) flex items-center justify-center min-h-[120px] gap-8"><story /></div>',
     }),
   ],
   argTypes: {
@@ -81,19 +81,19 @@ export const AllStates: Story = {
     template: `
       <div class="flex flex-col gap-6">
         <div class="flex items-center gap-4">
-          <span class="text-sm text-gray-500 w-20">Idle</span>
+          <span class="text-sm text-(--wl-control-icon) w-20">Idle</span>
           <WlPttButton status="idle" />
         </div>
         <div class="flex items-center gap-4">
-          <span class="text-sm text-gray-500 w-20">Recording</span>
+          <span class="text-sm text-(--wl-control-icon) w-20">Recording</span>
           <WlPttButton status="recording" />
         </div>
         <div class="flex items-center gap-4">
-          <span class="text-sm text-gray-500 w-20">Processing</span>
+          <span class="text-sm text-(--wl-control-icon) w-20">Processing</span>
           <WlPttButton status="processing" />
         </div>
         <div class="flex items-center gap-4">
-          <span class="text-sm text-gray-500 w-20">Disabled</span>
+          <span class="text-sm text-(--wl-control-icon) w-20">Disabled</span>
           <WlPttButton status="idle" disabled />
         </div>
       </div>
@@ -108,15 +108,15 @@ export const AllSizes: Story = {
       <div class="flex items-end gap-6">
         <div class="flex flex-col items-center gap-2">
           <WlPttButton size="sm" />
-          <span class="text-xs text-gray-500">sm (32px)</span>
+          <span class="text-xs text-(--wl-control-icon)">sm (32px)</span>
         </div>
         <div class="flex flex-col items-center gap-2">
           <WlPttButton size="md" />
-          <span class="text-xs text-gray-500">md (48px)</span>
+          <span class="text-xs text-(--wl-control-icon)">md (48px)</span>
         </div>
         <div class="flex flex-col items-center gap-2">
           <WlPttButton size="lg" />
-          <span class="text-xs text-gray-500">lg (64px)</span>
+          <span class="text-xs text-(--wl-control-icon)">lg (64px)</span>
         </div>
       </div>
     `,

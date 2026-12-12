@@ -1,0 +1,27 @@
+{
+  "website": {
+    "apps/website/src/components/CertificationTag.vue": 3,
+    "apps/website/src/components/DataTable.vue": 1,
+    "apps/website/src/components/LocationViewer.vue": 2,
+    "apps/website/src/components/MapPicker.vue": 2,
+    "apps/website/src/components/MapStatusCapsule.vue": 1,
+    "apps/website/src/components/MapTypeSwitcher.vue": 4,
+    "apps/website/src/components/MemberTable.vue": 6,
+    "apps/website/src/components/MessageVideoContent.vue": 1,
+    "apps/website/src/components/navbar/index.vue": 3,
+    "apps/website/src/components/OrgTreeMemberItem.vue": 4,
+    "apps/website/src/components/ui/UiTag.vue": 1,
+    "apps/website/src/composables/useMapInteraction.ts": 1,
+    "apps/website/src/composables/useRealtimeMapInteraction.ts": 6,
+    "apps/website/src/layout/default.vue": 2,
+    "apps/website/src/pages/components/ChatSessionPickerModal.vue": 1,
+    "apps/website/src/pages/contact/group-[group_id]-[group_name].vue": 4,
+    "apps/website/src/pages/mobile.vue": 18,
+    "apps/website/src/pages/workbench-message.vue": 7,
+    "apps/website/src/pages/workbench-simcard.vue": 8,
+    "apps/website/unocss/shortcuts/controls.ts": 10,
+    "apps/website/unocss/shortcuts/display.ts": 5,
+    "apps/website/unocss/shortcuts/overlay.ts": 2
+  },
+  "ui": {}
+}

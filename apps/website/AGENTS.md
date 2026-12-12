@@ -6,6 +6,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 
 - UI 全部使用 `src/components/ui` 下的 `Ui*` 组件和 `src/styles/tokens.css` 的 `--ui-*` 令牌。Arco Design Vue 已于 2026-11-29 完全移除，`pnpm arco:usage --gate` 在 CI 拦截标签、类型、导入和 `.arco-*` 选择器回归。
 - 规格来源：Arco 运行时计算样式已固化进 tokens 和 UnoCSS shortcuts（32px 控件、2px 圆角、`#165DFF` 主色、Modal 垂直居中、水平表单标签列 100px）。API 使用自有命名（`variant`/`intent`/`clearable`/`htmlType`/`maxlength`/`showWordLimit`）。
+- 主题：单标记是 `<html>` 的 `.dark` class（UnoCSS `dark:` 默认 class 模式，直接可用）。`tokens.css` 用 `:root`（light，含 `color-scheme: light`）和 `html.dark`（dark，Arco dark 色板）双块声明同一组 `--ui-color-*`；非颜色令牌只在 light。`index.html` head 内联 ES5 脚本在绘制前按 localStorage `theme`（`light`/`dark`，缺省跟随系统）预置 class，`src/modules/theme.ts` 是唯一状态机：override 存于 `theme`，`toggle()` 只在点击时求值（目标 == system 则删除 override，否则写入；OS 变化不改 override），navbar 的图标按钮桌面/手机共用。颜色一律走令牌（`dark:check` 门禁拦字面量）；`packages/ui` 的组件用自带的 `--wl-*` 令牌（light 默认 + `html.dark` 覆盖，宿主只负责挂 `.dark`）。双主题运行时验证用 `.claude/skills/verify-dark-mode/SKILL.md`。
 - HTTP：`@wl/network` client（`.fetch` 是 ofetch，`.request` 是 axios）。读走 `useWeilaFetch` 或 `fetchWeilaQuery`/`fetchWeilaV1Query`，写走 `useWeilaMutation`，上传走 `utils/upload.ts`；不要在已记录例外（auth refresh、CDN blob 下载、流量卡续费状态机）之外直接调用 `v2.fetch`。组织数据变更后用 `invalidateOrgData(qc)` 失效缓存，让成员/部门/群组缓存和计数一起更新。
 - 桌面端按 1440×900 逐页和逐弹窗截图；不追 1px 或动画时长完全一致，布局位移和横向溢出不可接受。
 
@@ -19,6 +20,7 @@ Vue 3 + TS 企业管理台（`apps/website`）。企业通讯：通讯录、消�
 - `tokens.css` 顶部声明 `@layer ui-sdk`，并提供 `[data-slot][hidden]` 规则；不要 import `@ui-sdk/core/web.css` 的默认视觉。
 - `components/ui` 样式在 `apps/website/unocss/shortcuts/{display,controls,overlay,navigation}.ts`，组件内不再保留 `<style>`。根字号固定 16px，`body` 仍用 `--ui-font-size:14px`；`unocss.config.ts` 把 spacing、字号、行高、圆角和容器宽度统一成 px 主题（4px 步进）。shortcut 不要用 px arbitrary value；颜色、阴影和尺寸令牌继续用 `var(--ui-*)`；动态变体类必须写成静态 class map，UnoCSS 不扫描模板字符串。
 - 新增页面/布局组件只用 UnoCSS utilities 或 `unocss.config.ts` 的 shortcuts，不再新增 scoped `<style>`。
+- 暗色主题由 `pnpm dark:check` 静态门禁守护（`scripts/check-dark-theme.ts`）：校验 tokens.css 的 `:root`/`html.dark` 令牌集合 parity（字体/圆角/高度/z-index 令牌可只在 light）和双侧 `color-scheme`，扫描网站与 `packages/ui/src` 的硬编码颜色字面量（hex、rgb/hsl 函数、CSS 具名色；`rgb(var(--ui-*-rgb))` 是消费 `-rgb` 令牌的合法写法），并拦截 `light-dark()`/`:has()`。容忍量记在 `scripts/dark-theme-budget.json`；清掉某文件的字面量后跑 `node scripts/check-dark-theme.ts --seed` 重算，预算只许收缩不许膨胀。
 
 ## Mobile
 
@@ -67,3 +69,5 @@ Log in with `ego-browser` (ego lite). The shared helpers in `.claude/skills/lib/
 ## 更新用户手册流程
 
 `docs` 是 VitePress 用户手册。功能变更需要同步文档或截图时，按 `.claude/skills/update-user-manual/SKILL.md` 执行。
+
+End-to-end tests use e2e; read .agents/skills/e2e/SKILL.md before writing or running one.

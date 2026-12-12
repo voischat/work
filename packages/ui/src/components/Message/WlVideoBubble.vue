@@ -39,7 +39,7 @@ function isUploadFailed() {
 <template>
   <div
     class="rounded-xl overflow-hidden"
-    :class="isSelf ? 'bg-blue-500' : 'bg-white'"
+    :class="isSelf ? 'bg-(--wl-accent)' : 'bg-(--wl-surface)'"
     @click="msg.fileInfo.fileUrl && emit('click', msg.fileInfo.fileUrl)"
   >
     <div
@@ -53,20 +53,20 @@ function isUploadFailed() {
         alt="video thumbnail"
         @error="loadFailed = true"
       />
-      <div v-else class="w-[200px] h-[150px] bg-neutral-300 flex items-center justify-center">
-        <span class="icon-[carbon--video] size-12 text-neutral-500" />
+      <div v-else class="w-[200px] h-[150px] bg-(--wl-fill-4) flex items-center justify-center">
+        <span class="icon-[carbon--video] size-12 text-(--wl-text-secondary)" />
       </div>
 
       <div
         v-if="msg.fileInfo.fileUrl"
-        class="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
+        class="absolute inset-0 flex items-center justify-center bg-(--wl-mask) hover:bg-(--wl-mask-hover) transition-colors"
       >
-        <div class="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
-          <span class="icon-[carbon--play-filled] size-6 text-neutral-800 ml-1" />
+        <div class="w-12 h-12 rounded-full bg-(--wl-overlay-chip) flex items-center justify-center">
+          <span class="icon-[carbon--play-filled] size-6 text-(--wl-overlay-icon) ml-1" />
         </div>
       </div>
-      <div v-else class="absolute inset-0 flex items-center justify-center bg-black/20">
-        <div class="flex flex-col items-center gap-2 text-white">
+      <div v-else class="absolute inset-0 flex items-center justify-center bg-(--wl-mask-soft)">
+        <div class="flex flex-col items-center gap-2 text-(--wl-on-media)">
           <span v-if="isUploadFailed()" class="icon-[carbon--warning] size-6" />
           <span
             v-else
@@ -80,9 +80,9 @@ function isUploadFailed() {
 
       <div
         v-if="msg.fileInfo.fileName"
-        class="absolute bottom-0 left-0 right-0 px-2 py-1 bg-gradient-to-t from-black/60 to-transparent"
+        class="absolute bottom-0 left-0 right-0 px-2 py-1 bg-gradient-to-t from-(--wl-mask-caption) to-transparent"
       >
-        <div class="text-xs text-white truncate">
+        <div class="text-xs text-(--wl-on-media) truncate">
           {{ msg.fileInfo.fileName }}
         </div>
       </div>

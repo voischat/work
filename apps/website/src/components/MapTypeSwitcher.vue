@@ -68,7 +68,7 @@ function selectType(type: MapType) {
 
 .map-type-switcher__item:focus-visible,
 .map-type-switcher__item--active {
-  border-color: #2f80ff;
+  border-color: var(--ui-color-primary);
 }
 
 .map-type-switcher__thumb {

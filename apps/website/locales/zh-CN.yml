@@ -500,6 +500,9 @@ settings:
     screen:
       toFull: 点击切换全屏模式
       toExit: 点击退出全屏模式
+    theme:
+      toDark: 切换到深色模式
+      toLight: 切换到浅色模式
 simcard:
   no-permission: 仅企业主可以管理流量卡
   export:

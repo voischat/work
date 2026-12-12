@@ -11,7 +11,6 @@ import { useLocShareGate } from '~/composables/useLocShareGate'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
-import { useAppStore } from '~/stores/app'
 import { useAuthStore } from '~/stores/auth'
 import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
@@ -21,7 +20,6 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { themeColor } = useAppStore()
 const avatarUploaderRef = useTemplateRef<AvatarUploaderExpose>('avatarUploaderRef')
 const authStore = useAuthStore()
 
@@ -169,13 +167,13 @@ const getLocShareTooltip = computed(() => () =>
             >
               <UiSwitch
                 v-model="form.loc_share" v-tips="getLocShareTooltip"
-                :checked-value="1" :unchecked-value="0" :checked-color="themeColor"
-                :disabled="isLocShareLocked" unchecked-color="#ddd"
+                :checked-value="1" :unchecked-value="0"
+                :disabled="isLocShareLocked"
               />
             </UiFormItem>
 
             <UiFormItem field="is_dept_admin" :label="t('dept-manager')">
-              <UiSwitch v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" :checked-color="themeColor" unchecked-color="#ddd" />
+              <UiSwitch v-model="form.is_dept_admin" :checked-value="1" :unchecked-value="0" />
             </UiFormItem>
             <UiFormItem v-if="authStore.vip?.supports.track" field="track" :label="t('change-member.form.track.label')">
               <UiRadioGroup v-model="form.track" type="button">
