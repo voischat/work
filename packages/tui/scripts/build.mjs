@@ -3,21 +3,11 @@ import { dirname, join, relative } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { transformFileAsync } from '@babel/core'
+import { babelOptions } from './babel-options.mjs'
 
 const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const sourceDir = join(packageRoot, 'src')
 const outDir = join(packageRoot, 'dist')
-
-const babelOptions = {
-  babelrc: false,
-  browserslistConfigFile: false,
-  configFile: false,
-  sourceType: 'module',
-  presets: [
-    ['babel-preset-solid', { moduleName: '@opentui/solid', generate: 'universal' }],
-    ['@babel/preset-typescript', {}],
-  ],
-}
 
 async function collectSources(directory) {
   const entries = await readdir(directory, { withFileTypes: true })
