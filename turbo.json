@@ -16,6 +16,7 @@
     "typecheck:tsc": {
       "dependsOn": ["^build"]
     },
+    "dark:check": {},
     "test": {
       "dependsOn": ["^build"]
     },
