@@ -229,10 +229,13 @@ branch is split).
   same-account double logins). Chromium runs 12/13 scenarios (audioSystem-gated
   talk signaling skips; no mic flags on the shared worker), headless runs 14/14.
 - The `CoreSession` and `NodeCoreSession` adapters now implement one
-  `IntegrationSession` interface; the deleted Chromium-only wrappers
-  (`coreAudio`, the recorded-burst scenario) are recorded here: real-mic
-  recording needs a solo browser login and is a manual scenario until a runner
-  provides the `realMic` capability.
+  `IntegrationSession` interface. The old `coreAudio` fixture (a second login
+  of the same account, which self-kicked) is gone: the recorded-burst scenario
+  runs on the core fixture itself, whose Chromium launches carry the
+  fake-device microphone flags — a solo login with a synthetic mic. Chromium
+  runs the full scenario set (14/14) with `realMic` and `audioSystem` true;
+  the headless tier runs 13 plus a `realMic`-gated skip of the recorded burst
+  (the fake audio answers control requests but records no frames).
 - Fixes uncovered while converging: the Playwright harness's `close()` sent an
   explicit logout, which hit whatever session owned the account afterward and
   killed newer workers' cores (removed; the browser close drops the socket).
@@ -245,10 +248,9 @@ branch is split).
 
 ## Unproven
 
-1. **PTT recorded-burst delivery (real microphone).** The scenario is gone from
-   both tiers: the fake recorder emits no PCM frames and the shared browser
-   worker has no mic flags. Real-mic recording needs a solo login with
-   fake-device flags and is a manual scenario until a `realMic` runner exists.
+1. **PTT recorded-burst delivery outside Chromium.** The scenario automates in
+   Chromium through the synthetic microphone (verified: 1.7 s, frameCount ≥ 25
+   stored). The headless fake audio records no frames, so that tier skips it.
 2. **`ali-oss` upload in Node** — not planned; headless tests inject a fake
    `fileUploader`. The upload path stays Chromium-covered by dist-smoke only.
 3. **Chrome 70 runtime behavior of fetch-based `loadResource`** — the static gate

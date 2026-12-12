@@ -17,7 +17,7 @@ function isEventPayload(value: unknown): value is WL_ExtEventPayload {
 export const CHROMIUM_CAPABILITIES: Capabilities = {
   crossAccount: true,
   realMic: true,
-  audioSystem: false,
+  audioSystem: true,
 }
 
 export { readIntegrationEnv, type AccountCredentials, type IntegrationEnv } from './env'
