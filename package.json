@@ -95,13 +95,13 @@
   "nano-staged": {
     "packages/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}": [
       "ls-lint",
-      "oxlint --type-aware",
+      "node scripts/oxlint-staged.mjs --type-aware",
       "oxfmt --check"
     ],
     "packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}": "oxfmt --check",
     "apps/playground-vue3/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}": [
       "ls-lint",
-      "oxlint --type-aware",
+      "node scripts/oxlint-staged.mjs --type-aware",
       "oxfmt --check"
     ],
     "apps/website/**/*.{js,jsx,ts,tsx,mjs,cjs,vue,md,mdx,css,pcss,html,json,jsonc,yml,yaml}": [
