@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { Member } from '~/types/api'
-import md5 from 'md5'
 import * as v from 'valibot'
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { md5 } from '~/utils/md5'
 
 const props = defineProps<{
   member?: Member

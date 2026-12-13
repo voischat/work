@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { SendVerifySmsBody } from '~/api/verify-sms'
-import md5 from 'md5'
 import * as v from 'valibot'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -9,6 +8,7 @@ import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaFetch } from '~/composables/useWeilaFetch'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { md5 } from '~/utils/md5'
 
 definePage({
   meta: {

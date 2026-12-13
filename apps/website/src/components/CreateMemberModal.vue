@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { AvatarUploaderExpose } from '~/types'
 import { useQueryClient } from '@tanstack/vue-query'
-import md5 from 'md5'
 import * as v from 'valibot'
 import { computed, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -14,6 +13,7 @@ import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { useAuthStore } from '~/stores/auth'
 import { invalidateOrgData } from '~/utils/invalidateOrgData'
 import { isRemoteImage } from '~/utils/is'
+import { md5 } from '~/utils/md5'
 
 const props = defineProps<{
   deptId?: number

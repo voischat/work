@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { objectEntries } from '@antfu/utils'
-import md5 from 'md5'
 import * as v from 'valibot'
 import { useI18n } from 'vue-i18n'
 import { toast } from '~/components/ui/toast'
 import { useValibotForm } from '~/composables/useValibotForm'
 import { useWeilaMutation } from '~/composables/useWeilaMutation'
+import { md5 } from '~/utils/md5'
 
 const { t } = useI18n()
 
