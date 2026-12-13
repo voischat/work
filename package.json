@@ -112,8 +112,8 @@
     "**/{package.json,pnpm-workspace.yaml}": "pnpm run manifests"
   },
   "engines": {
-    "node": ">=22.18",
+    "node": ">=26.4",
     "pnpm": ">=12"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.29.0"
 }
