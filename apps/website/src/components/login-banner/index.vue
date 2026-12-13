@@ -25,51 +25,51 @@ const carouselItem = computed(() => [
   </div>
 </template>
 
-<style lang="less" scoped>
+<style scoped>
 .banner {
   display: flex;
   align-items: center;
   justify-content: center;
+}
 
-  &-inner {
-    flex: 1;
-    height: 100%;
-  }
+.banner-inner {
+  flex: 1;
+  height: 100%;
 }
 
 .carousel {
   height: 100%;
+}
 
-  &-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-  }
+.carousel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
 
-  &-title {
-    color: var(--ui-color-fill-1);
-    font-weight: 500;
-    font-size: 20px;
-    line-height: 28px;
-  }
+.carousel-title {
+  color: var(--ui-color-fill-1);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+}
 
-  &-sub-title {
-    margin-top: 8px;
-    color: var(--ui-color-text-3);
-    font-size: 14px;
-    line-height: 22px;
-  }
+.carousel-sub-title {
+  margin-top: 8px;
+  color: var(--ui-color-text-3);
+  font-size: 14px;
+  line-height: 22px;
+}
 
-  &-image {
-    width: 320px;
-    margin-top: 30px;
-  }
+.carousel-image {
+  width: 320px;
+  margin-top: 30px;
 }
 </style>
 
-<style lang="less" scoped>
+<style scoped>
 @media (max-width: 767.98px) {
   .banner {
     display: none;

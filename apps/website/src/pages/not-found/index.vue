@@ -27,7 +27,7 @@ function back() {
   </div>
 </template>
 
-<style scoped lang="less">
+<style scoped>
 .content {
   position: absolute;
   top: 50%;

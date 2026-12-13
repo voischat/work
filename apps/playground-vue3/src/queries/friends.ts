@@ -1,4 +1,4 @@
-import { defineQuery, useQuery } from '@pinia/colada'
+import { useQuery } from '@tanstack/vue-query'
 import { useWeilaStore } from '../stores/weila'
 import { storeToRefs } from 'pinia'
 import { watch } from 'vue'
@@ -6,12 +6,12 @@ import type { WL_IDbFriend } from '@vois/weila-sdk-core'
 import { WL_ExtEventID } from '@vois/weila-sdk-core'
 import type { WL_ExtEventCallback } from '@vois/weila-sdk-core'
 
-export const useFriends = defineQuery(() => {
+export function useFriends() {
   const { core } = storeToRefs(useWeilaStore())
 
   const queryReturn = useQuery({
-    key: ['friends'],
-    query: async () => {
+    queryKey: ['friends'],
+    queryFn: async () => {
       if (!core.value) return [] as WL_IDbFriend[]
       return core.value.weila_getFriends()
     },
@@ -38,4 +38,4 @@ export const useFriends = defineQuery(() => {
   )
 
   return queryReturn
-})
+}

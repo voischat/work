@@ -15,7 +15,7 @@ import '@unocss/reset/tailwind.css'
 import 'virtual:uno.css'
 import 'cropperjs/dist/cropper.min.css'
 import '~/styles/tokens.css'
-import '~/assets/style/global.less'
+import '~/assets/style/global.css'
 import '~/styles/main.css'
 
 setup(

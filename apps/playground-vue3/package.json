@@ -11,7 +11,7 @@
     "typecheck": "vue-tsc -b"
   },
   "dependencies": {
-    "@pinia/colada": "catalog:",
+    "@tanstack/vue-query": "catalog:",
     "@vois/weila-sdk-core": "workspace:*",
     "@vois/weila-sdk-ui": "workspace:*",
     "@vueuse/core": "catalog:",

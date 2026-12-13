@@ -25,14 +25,16 @@ const { t } = useI18n()
   </UiBreadcrumb>
 </template>
 
-<style scoped lang="less">
+<style scoped>
   .container-breadcrumb {
   margin: 16px 0;
-  :deep(.ui-breadcrumb-item) {
-    color: var(--ui-color-text-3);
-    &:last-child {
-      color: var(--ui-color-text-2);
-    }
-  }
+}
+
+.container-breadcrumb :deep(.ui-breadcrumb-item) {
+  color: var(--ui-color-text-3);
+}
+
+.container-breadcrumb :deep(.ui-breadcrumb-item:last-child) {
+  color: var(--ui-color-text-2);
 }
 </style>

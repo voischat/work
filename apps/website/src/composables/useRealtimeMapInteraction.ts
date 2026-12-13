@@ -3,6 +3,7 @@ import type { RealtimeLocationModel } from '~/api/realtime-location'
 import type { RegeoModel } from '~/api/track'
 import { isNumber } from '@antfu/utils'
 import { nanoid } from 'nanoid'
+
 import { nextTick, shallowRef, triggerRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUserInfoStore } from '~/composables/useUserInfoStore'

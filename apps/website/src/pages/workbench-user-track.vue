@@ -3,7 +3,6 @@ import type { OrgTreeSelectedItem } from '~/components/orgTreeSelection'
 import { ElAmap, ElAmapLayerSatellite } from '@vuemap/vue-amap'
 import { ElAmapLoca, ElAmapLocaLine } from '@vuemap/vue-amap-loca'
 import { useRouteQuery } from '@vueuse/router'
-import dayjs from 'dayjs'
 import { computed, shallowRef, triggerRef, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
@@ -135,7 +134,7 @@ watch(map, (m) => {
   <UiPageHeader :title="$t($route.meta.name || '')" flush @back="$router.back">
     <div class="track-layout flex h-full min-h-0">
       <div class="track-toolbar md:hidden">
-        <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
+        <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => new Date(current).getTime() > Date.now()" />
         <UiButton variant="outline" class="track-picker-trigger" @click="pickerOpen = true">
           <template #icon>
             <i class="i-carbon-user" />
@@ -149,7 +148,7 @@ watch(map, (m) => {
             {{ t('user-track') }}
           </div>
           <div class="flex gap-2">
-            <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => dayjs(current).isAfter(dayjs())" />
+            <UiDatePicker v-model="selectedDate" class="min-w-0 flex-1" :disabled-date="(current: any) => new Date(current).getTime() > Date.now()" />
           </div>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto">
