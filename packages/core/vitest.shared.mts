@@ -25,7 +25,7 @@ const workletAsBlobUrl = {
   load(id: string) {
     const file = id.split('?')[0]
 
-    return file.endsWith('.worklet.js')
+    return file.endsWith('.worklet.ts')
       ? `export default ${JSON.stringify(`blob:${path.basename(file)}`)}`
       : undefined
   },

@@ -1,6 +1,7 @@
 import { WLAudioRecorderEvent } from '@vois/weila-sdk-runtime/audio/audio-data'
 import { WeilaRingBuffer } from './ring-buffer'
-import opus from './opus.js'
+import opus from './opus'
+import type { WLOpusModule, WLOpusModuleOptions } from './opus'
 import { createLogger } from '@vois/weila-sdk-runtime/log/logger'
 
 const log = createLogger('AUDIO:recorder_worker')
@@ -14,8 +15,38 @@ const RECORD_STARTED = 5
 const RECORD_STOPPING = 9
 const RECORD_STOPPED = 10
 
+interface WorkletRecorderOptions {
+  processorOptions: {
+    wasmData: Uint8Array
+    transportWithList?: boolean
+  }
+}
+
+interface WorkletRecorderMessageData {
+  sampleRate: number
+  bitRate: number
+}
+
+interface WorkletRecorderMessage {
+  event: WLAudioRecorderEvent
+  data: WorkletRecorderMessageData | null
+}
+
 class WLRecorderWorklet extends AudioWorkletProcessor {
-  constructor(options) {
+  declare private state: number
+  declare private wasmData: Uint8Array
+  declare private opusModule: WLOpusModule | null
+  declare private encoder: number
+  declare private pcmBuffer: number
+  declare private encodedData: number
+  declare private sampleRate: number
+  declare private bitRate: number
+  declare private pcmArray: Int16Array | null
+  declare private frameRingBuffer: WeilaRingBuffer | null
+  declare private transportWithList: boolean | undefined
+  declare private processFrameCount: number
+
+  constructor(options: WorkletRecorderOptions) {
     super(options)
     this.state = RECORD_CLOSED
     this.wasmData = options.processorOptions.wasmData
@@ -32,49 +63,52 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
     log.info('传输类型:%s', this.transportWithList ? '数组' : '缓存')
   }
 
-  reportRspEvent(event, result, errorMsg) {
+  private reportRspEvent(event: WLAudioRecorderEvent, result: boolean, errorMsg?: string): void {
     this.port.postMessage({ event: event, data: { result: result, errorMsg: errorMsg } })
   }
 
-  reset() {
+  private reset(): void {
     if (this.encoder) {
-      this.opusModule._Opus_destroyEncoder(this.encoder)
+      this.opusModule!._Opus_destroyEncoder(this.encoder)
       this.encoder = 0
     }
 
     if (this.pcmBuffer) {
-      this.opusModule._free(this.pcmBuffer)
+      this.opusModule!._free(this.pcmBuffer)
       this.pcmBuffer = 0
     }
 
     if (this.encodedData) {
-      this.opusModule._free(this.encodedData)
+      this.opusModule!._free(this.encodedData)
       this.encodedData = 0
     }
   }
 
-  initEncoder() {
-    this.encoder = this.opusModule._Opus_initEncoder(this.sampleRate, 1, this.bitRate)
+  private initEncoder(): void {
+    this.encoder = this.opusModule!._Opus_initEncoder(this.sampleRate, 1, this.bitRate)
 
     if (!this.encoder) {
       this.reset()
       this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_OPEN_RSP, false, '编码器初始化失败')
+
       return
     }
 
-    this.pcmBuffer = this.opusModule._malloc(this.processFrameCount * Int16Array.BYTES_PER_ELEMENT)
+    this.pcmBuffer = this.opusModule!._malloc(this.processFrameCount * Int16Array.BYTES_PER_ELEMENT)
 
     if (!this.pcmBuffer) {
       this.reset()
       this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_OPEN_RSP, false, '申请内存失败')
+
       return
     }
 
-    this.encodedData = this.opusModule._malloc(256)
+    this.encodedData = this.opusModule!._malloc(256)
 
     if (!this.encodedData) {
       this.reset()
       this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_OPEN_RSP, false, '申请内存失败')
+
       return
     }
 
@@ -82,14 +116,15 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
     this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_OPEN_RSP, true)
   }
 
-  onMessage(event) {
+  private onMessage(event: MessageEvent<WorkletRecorderMessage>): void {
     const ev = event.data
     log.info('录音器收到事件:%d', ev.event)
+
     switch (ev.event) {
       case WLAudioRecorderEvent.WL_WORKLET_NODE_OPEN_REQ:
         {
-          this.sampleRate = ev.data.sampleRate
-          this.bitRate = ev.data.bitRate
+          this.sampleRate = ev.data!.sampleRate
+          this.bitRate = ev.data!.bitRate
           this.state = RECORD_OPENING
 
           this.frameRingBuffer = new WeilaRingBuffer(this.sampleRate * 60, false)
@@ -97,12 +132,13 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
           this.pcmArray = new Int16Array(this.processFrameCount)
 
           if (this.opusModule == null) {
-            const Module = {}
+            const Module: WLOpusModuleOptions = {}
             Module['wasmBinary'] = this.wasmData
             opus(Module)
               .then((value) => {
                 if (this.state === RECORD_CLOSING || this.state === RECORD_CLOSED) {
                   this.reset()
+
                   return
                 }
 
@@ -121,18 +157,21 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
             this.initEncoder()
           }
         }
+
         break
 
       case WLAudioRecorderEvent.WL_WORKLET_NODE_START_REQ:
         {
           this.state = RECORD_STARTING
         }
+
         break
 
       case WLAudioRecorderEvent.WL_WORKLET_NODE_STOP_REQ:
         {
           this.state = RECORD_STOPPING
         }
+
         break
 
       case WLAudioRecorderEvent.WL_WORKLET_NODE_CLOSE_REQ:
@@ -144,11 +183,12 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
             this.closeRecorder()
           }
         }
+
         break
     }
   }
 
-  static get parameterDescriptors() {
+  static get parameterDescriptors(): AudioParamDescriptor[] {
     return [
       {
         name: 'gainChannel_0',
@@ -167,27 +207,29 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
     ]
   }
 
-  encodeData() {
+  private encodeData(): void {
     if (this.state === RECORD_STARTED) {
-      this.frameRingBuffer.pull(this.pcmArray)
-      const bytesBuffer = new Uint8Array(this.pcmArray.buffer)
-      this.opusModule.writeArrayToMemory(bytesBuffer, this.pcmBuffer)
-      const encodedLen = this.opusModule._Opus_encode(
+      this.frameRingBuffer!.pull(this.pcmArray!)
+      const bytesBuffer = new Uint8Array(this.pcmArray!.buffer)
+      this.opusModule!.writeArrayToMemory(bytesBuffer, this.pcmBuffer)
+
+      const encodedLen = this.opusModule!._Opus_encode(
         this.encoder,
         this.pcmBuffer,
         this.processFrameCount,
         this.encodedData,
         128,
       )
+
       if (encodedLen > 0) {
         const dataBuffer = new Uint8Array(
-          this.opusModule.HEAPU8.buffer,
+          this.opusModule!.HEAPU8.buffer,
           this.encodedData,
           encodedLen,
         )
 
         if (this.transportWithList) {
-          const dataList = []
+          const dataList: number[] = []
           dataBuffer.forEach((value) => {
             dataList.push(value)
           })
@@ -207,7 +249,7 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
             )
           } catch (e) {
             this.transportWithList = true
-            const dataList = []
+            const dataList: number[] = []
             dataBuffer.forEach((value) => {
               dataList.push(value)
             })
@@ -222,8 +264,9 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
     }
   }
 
-  closeRecorder() {
+  private closeRecorder(): void {
     this.reset()
+
     if (this.frameRingBuffer) {
       this.frameRingBuffer.clear()
       this.frameRingBuffer = null
@@ -234,15 +277,19 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
     this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_CLOSE_RSP, true)
   }
 
-  process(inputs, outputs, params) {
+  public process(
+    inputs: Float32Array[][],
+    _outputs: Float32Array[][],
+    params: Record<string, Float32Array>,
+  ): boolean {
     if (this.state !== RECORD_STARTED) {
       if (this.state === RECORD_STARTING) {
-        this.frameRingBuffer.clear()
+        this.frameRingBuffer!.clear()
         this.state = RECORD_STARTED
         this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_START_RSP, true)
       } else if (this.state === RECORD_STOPPING) {
         this.state = RECORD_STOPPED
-        this.frameRingBuffer.clear()
+        this.frameRingBuffer!.clear()
         this.reportRspEvent(WLAudioRecorderEvent.WL_WORKLET_NODE_STOP_RSP, true)
       } else if (this.state === RECORD_CLOSING) {
         this.closeRecorder()
@@ -253,6 +300,8 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
 
     const inputBuffer = inputs[0][0]
     const gain = params['gainChannel_0']
+    void gain
+
     if (this.frameRingBuffer == null) {
       return true
     }
@@ -274,3 +323,5 @@ class WLRecorderWorklet extends AudioWorkletProcessor {
 }
 
 registerProcessor('weila_recorder_processor', WLRecorderWorklet)
+
+export default 'weila_recorder_processor'
