@@ -10,7 +10,7 @@ The product rules live in `apps/website/AGENTS.md` under "Chrome 70 兼容". Thi
 ## Prerequisites
 
 - macOS. The pinned Chromium 70 build is macOS-only; the download is checked against a sha256 and cached in `~/.cache/weila-compat`.
-- Node 24 and a built website: `pnpm build:web`.
+- Node 26 and a built website: `pnpm build:web`.
 - Stage QA credentials: `source ~/.voischat/env.sh` (`WEILA_QA_ACCOUNT`, `WEILA_QA_PASSWORD`).
 - A preview server, or pass `--url`. Start one with:
 

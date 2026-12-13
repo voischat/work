@@ -87,11 +87,9 @@ resolver is wired in — the console does exactly that with its own API.
 
 ## Runtime contract
 
-- Node >= 26.4.0 (opentui loads its renderer through `node:ffi`); the subtree
-  pins it in `.mise.toml`, and mise applies it by directory: run commands as
-  `mise -C packages/tui exec -- pnpm run start` (or `cd packages/tui` first).
-  Bare `pnpm -C packages/tui …` from the repo root still resolves the root's
-  Node 24 and the workers die on the ffi flag.
+- Node >= 26.4.0 (opentui loads its renderer through `node:ffi`); the root
+  `mise.toml` and every CI job already pin a 26.x that satisfies it, so plain
+  `pnpm -C packages/tui …` works from anywhere. Keep the floor in `engines`.
 - `--conditions=browser` is load-bearing: without it solid-js resolves its
   server runtime and the UI wedges after one frame, silently. `start`, `demo`
   and the vitest workers bake the flag in; never launch `dist/main.js` bare.

@@ -4,7 +4,7 @@ title: 本地开发环境
 
 # 本地开发环境
 
-需要 Node >= 22.18 与 pnpm 12；`mise.toml` 已固定 Node 24.22.3、pnpm 12.23.0。
+需要 Node >= 26.4 与 pnpm 12；`mise.toml` 已固定 Node 26.15.0、pnpm 12.29.0。整个仓库用同一个 Node（opentui 的 `node:ffi` 要求 >= 26.4，此前 Node 24 + tui 子树 26.4 的双版本布局已拆除）。
 
 ```bash
 curl https://mise.run | sh        # 或 brew install mise

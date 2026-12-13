@@ -1,4 +1,8 @@
 [tools]
-node = "24.22.3"
-pnpm = "12.23.0"
+# One Node for the whole repo. opentui (packages/tui) loads its renderer
+# through node:ffi and needs >= 26.4; the root pin used to sit on 24, which
+# forced a subtree .mise.toml and PATH dances. 26 is Active LTS.
+node = "26.15.0"
+# Matches packageManager in the root package.json; pnpm self-switches to it.
+pnpm = "12.29.0"
 "github:jdx/jactionlint" = "v2.7.0"
