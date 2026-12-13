@@ -21,8 +21,9 @@
     "./sdk-log": "./src/sdk-log.ts"
   },
   "scripts": {
-    "typecheck": "tsrs --noEmit --fast",
-    "build:declarations": "tsc -p tsconfig.build.json --emitDeclarationOnly && cp src/proto/weilapb.d.ts dist/proto/ && cp src/loader-modules.d.ts dist/"
+    "build:declarations": "tsc -p tsconfig.build.json --emitDeclarationOnly && cp src/proto/weilapb.d.ts dist/proto/ && cp src/loader-modules.d.ts dist/",
+    "mutation": "stryker run",
+    "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
     "ali-oss": "catalog:",

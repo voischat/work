@@ -96,13 +96,13 @@
     "packages/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}": [
       "ls-lint",
       "node scripts/oxlint-staged.mjs --type-aware",
-      "oxfmt --check"
+      "node scripts/oxfmt-staged.mjs --check"
     ],
-    "packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}": "oxfmt --check",
+    "packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}": "node scripts/oxfmt-staged.mjs --check",
     "apps/playground-vue3/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}": [
       "ls-lint",
       "node scripts/oxlint-staged.mjs --type-aware",
-      "oxfmt --check"
+      "node scripts/oxfmt-staged.mjs --check"
     ],
     "apps/website/**/*.{js,jsx,ts,tsx,mjs,cjs,vue,md,mdx,css,pcss,html,json,jsonc,yml,yaml}": [
       "ls-lint",

@@ -7,13 +7,13 @@ export declare const WL_BUILD_ID: string;
 
 // #region Re-exports
 export * from './sdk-data';
-export { calculateAudioDuration, getErrorMsg } from '@vois/weila-sdk-runtime/main/utils';
-export { createLogger, getLogLevel, setLogLevel } from '@vois/weila-sdk-runtime/log/logger';
-export { createWeilaAudioInitController } from '@vois/weila-sdk-runtime/main/audio-init-controller';
+export { calculateAudioDuration, getErrorMsg } from './runtime/main/utils';
+export { createLogger, getLogLevel, setLogLevel } from './runtime/log/logger';
+export { createWeilaAudioInitController } from './runtime/main/audio-init-controller';
 export { createWeilaCore } from './core';
-export type { Logger, LogLevel, LogLevelSetting } from '@vois/weila-sdk-runtime/log/logger';
-export { setConfigData, WL_ConfigID } from '@vois/weila-sdk-runtime/main/config';
-export type { SetConfigDataParam } from '@vois/weila-sdk-runtime/main/config';
-export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions, } from '@vois/weila-sdk-runtime/main/core';
-export type { WL_AudioInitializable, WL_AudioInitController, WL_AudioInitControllerOptions, } from '@vois/weila-sdk-runtime/main/audio-init-controller';
+export type { Logger, LogLevel, LogLevelSetting } from './runtime/log/logger';
+export { setConfigData, WL_ConfigID } from './runtime/main/config';
+export type { SetConfigDataParam } from './runtime/main/config';
+export type { WeilaCore, WL_FileUploader, WL_InitOptions, WL_LoginOptions, } from './runtime/main/core';
+export type { WL_AudioInitializable, WL_AudioInitController, WL_AudioInitControllerOptions, } from './runtime/main/audio-init-controller';
 // #endregion
