@@ -37,7 +37,7 @@
   "scripts": {
     "test": "vitest run",
     "build": "rspack build --config rspack.node.config.mts && pnpm run build:declarations",
-    "build:declarations": "tsrs -p tsconfig.build.json --emitDeclarationOnly && mv dist/sdk.d.ts dist/node.d.mts && node ../../scripts/vendor-runtime-declarations.mts .",
+    "build:declarations": "pnpm --filter @vois/weila-sdk-runtime run build:declarations && tsrs -p tsconfig.build.json --emitDeclarationOnly && mv dist/sdk.d.ts dist/node.d.mts && node ../../scripts/vendor-runtime-declarations.mts .",
     "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {
