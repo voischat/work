@@ -23,7 +23,7 @@ const WEBSITE = dirname(SCRIPT_DIR)
 const REPO = dirname(dirname(WEBSITE))
 const BUDGET_FILE = join(SCRIPT_DIR, 'dark-theme-budget.json')
 const TOKENS_FILE = join(WEBSITE, 'src/styles/tokens.css')
-const UI_TOKENS_FILE = join(REPO, 'packages/ui/src/style.postcss.css')
+const UI_TOKENS_FILE = join(REPO, 'packages/ui/src/style.css')
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git'])
 
 const NAMED_COLORS = [

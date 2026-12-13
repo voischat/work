@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/vue3-vite'
+import UnoCSS from 'unocss/vite'
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
@@ -11,6 +12,12 @@ const config: StorybookConfig = {
   framework: '@storybook/vue3-vite',
   docs: {
     autodocs: 'tag',
+  },
+  async viteFinal(viteConfig) {
+    return {
+      ...viteConfig,
+      plugins: [...(viteConfig.plugins ?? []), UnoCSS()],
+    }
   },
 }
 

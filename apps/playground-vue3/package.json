@@ -22,12 +22,11 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@iconify/tailwind4": "catalog:",
-    "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
+    "@unocss/reset": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
-    "tailwindcss": "catalog:",
     "typescript": "catalog:",
+    "unocss": "catalog:",
     "vite": "catalog:",
     "vue-tsc": "catalog:"
   }

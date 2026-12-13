@@ -3,7 +3,6 @@ import type { SendVerifySmsBody } from '~/api/verify-sms'
 import type { AuthModel } from '~/stores/auth'
 import type { Corp } from '~/types'
 import { useToggle } from '@vueuse/core'
-import md5 from 'md5'
 import * as v from 'valibot'
 import { nextTick, shallowRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -17,6 +16,7 @@ import { useWeilaMutation } from '~/composables/useWeilaMutation'
 import { autoLogin, tempAccount } from '~/shared/states'
 import { useAuthStore } from '~/stores/auth'
 import { $inspect } from '~/utils/inspect'
+import { md5 } from '~/utils/md5'
 
 definePage({
   meta: {

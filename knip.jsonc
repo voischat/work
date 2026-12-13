@@ -54,15 +54,7 @@
       // The browser build bundles the runtime deps into dist/sdk.mjs; they are
       // declared so the ali-oss external resolves from the published package.
       // The source imports live in core-runtime.
-      "ignoreDependencies": [
-        "ali-oss",
-        "crypto-js",
-        "dexie",
-        "long",
-        "protobufjs",
-        "tiny-pinyin",
-        "xstate",
-      ],
+      "ignoreDependencies": ["ali-oss", "crypto-js", "dexie", "tiny-pinyin"],
     },
     "packages/core-node": {
       // The peer core runs in a worker_thread spawned by path, which knip
@@ -78,11 +70,8 @@
         "ali-oss",
         "crypto-js",
         "dexie",
-        "long",
-        "protobufjs",
         "tiny-emitter",
         "tiny-pinyin",
-        "xstate",
       ],
     },
     "packages/core-runtime": {
@@ -102,9 +91,6 @@
       "ignore": ["src/anti-slop/vendor/**"],
     },
     "packages/ui": {
-      // Icons are resolved at build time from CSS: `@plugin "@iconify/tailwind4"`
-      // auto-discovers installed @iconify-json/* packages (see style.postcss.css)
-      "ignoreDependencies": ["@iconify-json/carbon"],
       "entry": [
         // read by `void deploy`
         "void.config.ts",

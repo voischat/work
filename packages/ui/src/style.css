@@ -1,7 +1,3 @@
-@import 'tailwindcss/theme';
-@import 'tailwindcss/utilities';
-@plugin "@iconify/tailwind4";
-
 :root {
   --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 10%);
   --wl-surface: #fff;
@@ -106,57 +102,4 @@ html.dark .v-popper--theme-dropdown .v-popper__arrow-inner {
 
 html.dark .v-popper--theme-dropdown .v-popper__arrow-outer {
   border-color: var(--wl-border);
-}
-
-@theme inline {
-  --color-wl-accent: var(--wl-accent);
-  --color-wl-accent-border: var(--wl-accent-border);
-  --color-wl-accent-hover: var(--wl-accent-hover);
-  --color-wl-accent-soft: var(--wl-accent-soft);
-  --color-wl-accent-soft-2: var(--wl-accent-soft-2);
-  --color-wl-accent-strong: var(--wl-accent-strong);
-  --color-wl-accent-surface: var(--wl-accent-surface);
-  --color-wl-accent-text: var(--wl-accent-text);
-  --color-wl-border: var(--wl-border);
-  --color-wl-border-soft: var(--wl-border-soft);
-  --color-wl-border-strong: var(--wl-border-strong);
-  --color-wl-control: var(--wl-control);
-  --color-wl-control-hover: var(--wl-control-hover);
-  --color-wl-control-icon: var(--wl-control-icon);
-  --color-wl-control-processing: var(--wl-control-processing);
-  --color-wl-danger: var(--wl-danger);
-  --color-wl-danger-hover: var(--wl-danger-hover);
-  --color-wl-danger-ring: var(--wl-danger-ring);
-  --color-wl-danger-surface: var(--wl-danger-surface);
-  --color-wl-fill-1: var(--wl-fill-1);
-  --color-wl-fill-2: var(--wl-fill-2);
-  --color-wl-fill-3: var(--wl-fill-3);
-  --color-wl-fill-4: var(--wl-fill-4);
-  --color-wl-mask: var(--wl-mask);
-  --color-wl-mask-caption: var(--wl-mask-caption);
-  --color-wl-mask-hover: var(--wl-mask-hover);
-  --color-wl-mask-soft: var(--wl-mask-soft);
-  --color-wl-on-accent: var(--wl-on-accent);
-  --color-wl-on-media: var(--wl-on-media);
-  --color-wl-overlay-chip: var(--wl-overlay-chip);
-  --color-wl-overlay-icon: var(--wl-overlay-icon);
-  --color-wl-ptt-pulse: var(--wl-ptt-pulse);
-  --color-wl-ptt-pulse-clear: var(--wl-ptt-pulse-clear);
-  --color-wl-scrim-image: var(--wl-scrim-image);
-  --color-wl-scrim-video: var(--wl-scrim-video);
-  --color-wl-status-idle: var(--wl-status-idle);
-  --color-wl-success: var(--wl-success);
-  --color-wl-surface: var(--wl-surface);
-  --color-wl-text: var(--wl-text);
-  --color-wl-text-dim: var(--wl-text-dim);
-  --color-wl-text-hover: var(--wl-text-hover);
-  --color-wl-text-muted: var(--wl-text-muted);
-  --color-wl-text-secondary: var(--wl-text-secondary);
-  --color-wl-warning: var(--wl-warning);
-  --color-wl-warning-border: var(--wl-warning-border);
-  --color-wl-warning-icon: var(--wl-warning-icon);
-  --color-wl-warning-surface: var(--wl-warning-surface);
-  --color-wl-warning-text: var(--wl-warning-text);
-  --color-wl-warning-text-hover: var(--wl-warning-text-hover);
-  --color-wl-well: var(--wl-well);
 }
