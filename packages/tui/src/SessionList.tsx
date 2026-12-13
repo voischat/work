@@ -1,5 +1,6 @@
 import { For, createSignal, type JSX } from 'solid-js'
 import { THEME } from './theme'
+import { previewLabel } from './messages/format'
 import { sameSession, type TuiStore } from './app-host'
 
 interface RowMouseHandlers {
@@ -11,7 +12,7 @@ interface RowMouseHandlers {
 function preview(session: { lastMsgData?: { textData?: string; msgType: number } }): string {
   const text = session.lastMsgData?.textData
 
-  return text !== undefined && text !== '' ? text : `[消息 ${session.lastMsgData?.msgType ?? '-'}]`
+  return text !== undefined && text !== '' ? text : previewLabel(session.lastMsgData?.msgType)
 }
 
 export function SessionList(props: { store: TuiStore }): JSX.Element {

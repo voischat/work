@@ -15,7 +15,11 @@ void test('staged SDK code runs ls-lint, oxlint and oxfmt --check', () => {
     'packages/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}',
     'apps/playground-vue3/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}',
   ]) {
-    assert.deepEqual(staged[glob], ['ls-lint', 'oxlint --type-aware', 'oxfmt --check'])
+    assert.deepEqual(staged[glob], [
+      'ls-lint',
+      'node scripts/oxlint-staged.mjs --type-aware',
+      'oxfmt --check',
+    ])
   }
   assert.equal(staged['packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}'], 'oxfmt --check')
 })
