@@ -865,6 +865,9 @@ importers:
       pinia:
         specifier: 'catalog:'
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3))
+      postcss:
+        specifier: ^8.5.34
+        version: 8.5.34
       qrcode:
         specifier: 'catalog:'
         version: 1.5.4

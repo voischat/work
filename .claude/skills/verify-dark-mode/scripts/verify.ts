@@ -90,10 +90,10 @@ const load = (theme: 'light' | 'dark', hash: string): Promise<ThemeProbe> =>
       for (const el of document.querySelectorAll<HTMLElement>('*')) {
         if (MEDIA.has(el.tagName) || el.closest('[class*="amap"], .map-type-switcher, .ui-tooltip'))
           continue
-        const cs = getComputedStyle(el)
         const rect = el.getBoundingClientRect()
         if (rect.width <= 24 || rect.height <= 12)
           continue
+        const cs = getComputedStyle(el)
         const border = parse(cs.borderTopColor)
         if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && border && border.a > 0.3) {
           const wrongSide = expected === 'dark' ? lum(border.r, border.g, border.b) > 120 : lum(border.r, border.g, border.b) < 60
@@ -154,7 +154,7 @@ try {
       note(`${landedOk ? 'PASS' : 'FAIL'} ${route.label} ${theme} landed ${p.hash}`)
       const paintOk = p.offThemeSurfaces.length === 0
       note(`${paintOk ? 'PASS' : 'FAIL'} ${route.label} ${theme} off-theme surfaces ${p.offThemeSurfaces.length === 0 ? '0' : JSON.stringify(p.offThemeSurfaces)}`)
-      themeOk[theme] = classOk && overflowOk && paintOk
+      themeOk[theme] = classOk && overflowOk && landedOk && paintOk
       await page.screenshot({ path: join(shotsDir, `${route.label}-${theme}.png`) })
     }
     const light = probes.light!
