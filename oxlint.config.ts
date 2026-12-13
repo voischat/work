@@ -67,14 +67,13 @@ export default defineConfig({
     '*.d.ts',
     'pnpm-lock.yaml',
     'packages/core/src/audio/opus.js',
-    'packages/core/src/audio/*.worklet.js',
     'packages/core-runtime/src/proto/weilapb.js',
     'packages/oxlint-config/src/anti-slop/**',
     'apps/website/**',
     '.claude/**',
     'docs/**',
     'qa/**',
-    'eslint.config.mjs',
+    'eslint.config.ts',
     '**/__snapshots__/tsnapi/**',
   ],
   overrides: [
@@ -185,6 +184,28 @@ export default defineConfig({
         'typescript/no-unsafe-type-assertion': 'off',
         'typescript/no-unsafe-enum-comparison': 'off',
         'typescript/no-unsafe-enum-assignment': 'off',
+      },
+    },
+    {
+      files: ['packages/core/src/audio/*.worklet.ts'],
+      rules: {
+        'no-underscore-dangle': [
+          'warn',
+          {
+            allow: [
+              '_Opus_initEncoder',
+              '_Opus_encode',
+              '_Opus_destroyEncoder',
+              '_Opus_initDecoder',
+              '_Opus_decode',
+              '_Opus_destroyDecoder',
+              '_malloc',
+              '_free',
+            ],
+          },
+        ],
+        'no-unused-vars': ['warn', { caughtErrors: 'none' }],
+        'unicorn/prefer-add-event-listener': 'off',
       },
     },
     {

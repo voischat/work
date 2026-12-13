@@ -4,7 +4,7 @@ ls:
     .ts: kebab-case
     .spec.ts: kebab-case
     .js: kebab-case
-    .worklet.js: kebab-case
+    .worklet.ts: kebab-case
     .d.ts: kebab-case
   packages/core-runtime/src:
     .dir: kebab-case | snake_case
@@ -31,7 +31,7 @@ ls:
     .ts: kebab-case
   packages/tui/scripts:
     .dir: kebab-case
-    .mjs: kebab-case
+    .ts: kebab-case
   packages/core/scripts:
     .dir: kebab-case
     .ts: kebab-case

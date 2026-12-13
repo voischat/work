@@ -3,7 +3,7 @@ import { dirname, join, relative } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { transformFileAsync } from '@babel/core'
-import { babelOptions } from './babel-options.mjs'
+import { babelOptions } from './babel-options.ts'
 
 const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const sourceDir = join(packageRoot, 'src')

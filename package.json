@@ -22,7 +22,7 @@
     "typecheck:strict-budget": "node packages/core/scripts/strict-budget.ts",
     "test": "turbo run test",
     "test:scripts": "node --test packages/core/scripts/*.spec.ts scripts/*.spec.ts scripts/release/*.spec.ts",
-    "lint": "pnpm run lint:names && pnpm run lint:tests && pnpm run lint:web && pnpm run lint:sdk && pnpm run lint:comments",
+    "lint": "pnpm run lint:names && pnpm run lint:tests && pnpm run lint:web && pnpm run lint:sdk && pnpm run lint:comments && pnpm run lint:no-js",
     "lint:names": "ls-lint",
     "lint:tests": "node scripts/lint-tests.ts",
     "lint:web": "eslint apps/website --max-warnings 0",
@@ -49,6 +49,7 @@
     "build:sdk": "turbo run build --filter='./packages/*' --filter='!@vois/weila-tui'",
     "test:sdk": "turbo run test --filter='./packages/*' --filter='!@vois/weila-tui'",
     "lint:comments": "node scripts/no-comments.ts",
+    "lint:no-js": "node scripts/no-js-files.ts",
     "lint:workflows": "node scripts/lint-workflows.ts",
     "release": "bumpp apps/website/package.json --tag 'v{version}' --commit 'chore: release v{version}'",
     "release:core": "bumpp packages/core/package.json --tag '@vois/weila-sdk-core@{version}' --commit 'chore(release): @vois/weila-sdk-core@{version}'",
@@ -95,14 +96,14 @@
   "nano-staged": {
     "packages/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}": [
       "ls-lint",
-      "node scripts/oxlint-staged.mjs --type-aware",
-      "node scripts/oxfmt-staged.mjs --check"
+      "node scripts/oxlint-staged.ts --type-aware",
+      "node scripts/oxfmt-staged.ts --check"
     ],
-    "packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}": "node scripts/oxfmt-staged.mjs --check",
+    "packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}": "node scripts/oxfmt-staged.ts --check",
     "apps/playground-vue3/**/*.{js,jsx,ts,tsx,mjs,cjs,vue}": [
       "ls-lint",
-      "node scripts/oxlint-staged.mjs --type-aware",
-      "node scripts/oxfmt-staged.mjs --check"
+      "node scripts/oxlint-staged.ts --type-aware",
+      "node scripts/oxfmt-staged.ts --check"
     ],
     "apps/website/**/*.{js,jsx,ts,tsx,mjs,cjs,vue,md,mdx,css,pcss,html,json,jsonc,yml,yaml}": [
       "ls-lint",

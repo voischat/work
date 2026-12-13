@@ -97,7 +97,7 @@ resolver is wired in — the console does exactly that with its own API.
   renderer; the app refuses with exit 1 instead.
 - Build compiles TSX with babel-preset-solid (`moduleName: @opentui/solid`,
   `generate: universal`) plus `@babel/preset-typescript`, ESM out, no bundler.
-  `scripts/build.mjs` also resolves relative import specifiers to `.js` for
+  `scripts/build.ts` also resolves relative import specifiers to `.js` for
   plain Node ESM and prepends the bin shebang on `dist/main.js`.
 - JSX types come from `@opentui/solid/jsx-runtime` (`jsxImportSource` in
   tsconfig), while the babel transform emits imports from `@opentui/solid`;

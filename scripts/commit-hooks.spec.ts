@@ -17,13 +17,13 @@ void test('staged SDK code runs ls-lint, oxlint and oxfmt --check', () => {
   ]) {
     assert.deepEqual(staged[glob], [
       'ls-lint',
-      'node scripts/oxlint-staged.mjs --type-aware',
-      'node scripts/oxfmt-staged.mjs --check',
+      'node scripts/oxlint-staged.ts --type-aware',
+      'node scripts/oxfmt-staged.ts --check',
     ])
   }
   assert.equal(
     staged['packages/**/*.{json,jsonc,md,mdx,css,pcss,html,yml,yaml}'],
-    'node scripts/oxfmt-staged.mjs --check',
+    'node scripts/oxfmt-staged.ts --check',
   )
 })
 

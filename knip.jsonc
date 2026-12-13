@@ -81,7 +81,7 @@
       "ignoreDependencies": ["protobufjs-cli"],
     },
     "packages/tui": {
-      // The babel presets are referenced by name strings in scripts/babel-options.mjs,
+      // The babel presets are referenced by name strings in scripts/babel-options.ts,
       // shared with the vitest inline transform.
       "ignoreDependencies": ["@babel/preset-typescript", "babel-preset-solid"],
     },
