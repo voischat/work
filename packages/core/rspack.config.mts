@@ -87,7 +87,7 @@ export default {
       },
       {
         test: /\.ts$/,
-        exclude: /node_modules/,
+        exclude: [/node_modules/, /\.worklet\.ts$/],
         use: [
           {
             loader: 'builtin:swc-loader',
@@ -102,7 +102,7 @@ export default {
         ],
       },
       {
-        test: /\.worklet\.js$/,
+        test: /\.worklet\.ts$/,
         include: SRC,
         type: 'javascript/esm',
         use: [{ loader: path.resolve(ROOT, 'worklet-inline-loader.ts') }],

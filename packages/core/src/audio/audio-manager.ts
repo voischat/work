@@ -1,7 +1,5 @@
-/* oxlint-disable import/default -- worklet-inline-loader emits these as URL strings */
-import PlayerWorklet from './player.worklet.js'
-import RecorderWorklet from './recorder.worklet.js'
-/* oxlint-enable import/default */
+import PlayerWorklet from './player.worklet'
+import RecorderWorklet from './recorder.worklet'
 
 import {
   WLAudioEvent,

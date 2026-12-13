@@ -14,8 +14,8 @@
   "include": [
     "src/**/*",
     "tests/headless/**/*",
-    "../core/src/loader-modules.d.ts",
-    "../core-runtime/src/loader-modules.d.ts"
+    "../core-runtime/src/loader-modules.d.ts",
+    "../core/src/audio/worklet-globals.d.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

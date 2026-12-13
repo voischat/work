@@ -11,8 +11,8 @@ packages/core/src/audio/
 ├── audio-manager.ts          # 核心音频管理类
 ├── audio-data.ts     # 事件和类型定义
 ├── audio-manager.ts  # 音频管理器（上层封装）
-├── player.worklet.js # 播放工作线程
-└── recorder.worklet.js # 录音工作线程
+├── player.worklet.ts # 播放工作线程
+└── recorder.worklet.ts # 录音工作线程
 ```
 
 ---

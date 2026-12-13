@@ -32,7 +32,7 @@
          │ AudioWorklet     │            │ AudioWorklet     │
          │ (Player)         │            │ (Recorder)       │
          │ weila_player     │            │ weila_recorder  │
-         │ _worklet.js      │            │ _worklet.js     │
+         │ _worklet.ts      │            │ _worklet.ts     │
          └──────────────────┘            └──────────────────┘
                     │                               │
                     ▼                               ▼
@@ -131,9 +131,9 @@ public async init(): Promise<boolean> {
 ```typescript
 // packages/core/src/audio/audio-manager.ts:1-4
 // @ts-ignore
-import PlayerWorklet from './player.worklet.js'
+import PlayerWorklet from './player.worklet.ts'
 // @ts-ignore
-import RecorderWorklet from './recorder.worklet.js'
+import RecorderWorklet from './recorder.worklet.ts'
 ```
 
 ---
@@ -252,7 +252,7 @@ public async openPlayer(playerType: WLPlayerType, sampleRate: number): Promise<b
 #### Worklet 接收 OPEN_REQ
 
 ```javascript
-// packages/core/src/audio/player.worklet.js:108
+// packages/core/src/audio/player.worklet.ts:108
 case WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_REQ:
   {
     this.sampleRate = ev.data.sampleRate
@@ -371,7 +371,7 @@ case WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_REQ:
 
 AudioWorklet 只接受 URL，处理器代码必须在 worklet 自己的全局作用域里执行。SDK 的处理方式：
 
-1. `rspack.worklets.config.mts` 把 `player.worklet.js` 和 `recorder.worklet.js` 打成自包含 IIFE，输出到 `dist/worklets/`。
+1. `rspack.worklets.config.mts` 把 `player.worklet.ts` 和 `recorder.worklet.ts` 打成自包含 IIFE，输出到 `dist/worklets/`。
 2. `worklet-inline-loader.ts` 在主包构建时读取这两个文件，把源码嵌入 `sdk.mjs`，并在模块求值时创建 Blob URL。
 3. `WLAudio.init()` 把这两个 Blob URL 传给 `audioContext.audioWorklet.addModule()`。
 
@@ -390,7 +390,7 @@ worklet 依赖 Emscripten 的 Opus glue。IIFE 把依赖全部内联，所以 Bl
 | 会话模块       | `packages/core/src/main/session.ts:788`     |
 | FSM 状态机     | `packages/core/src/main/ptt-fsm.ts:815`     |
 | 音频管理器     | `packages/core/src/audio/audio-manager.ts`  |
-| Player Worklet | `packages/core/src/audio/player.worklet.js` |
+| Player Worklet | `packages/core/src/audio/player.worklet.ts` |
 | 配置加载       | `packages/core/src/main/config.ts:96`       |
 
 ---
@@ -434,7 +434,7 @@ worklet 依赖 Emscripten 的 Opus glue。IIFE 把依赖全部内联，所以 Bl
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                  player.worklet.js                        │
+│                  player.worklet.ts                        │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  1. constructor(options)                                       │

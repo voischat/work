@@ -7,7 +7,7 @@ interface LoaderContext {
 }
 
 module.exports = function workletInlineLoader(this: LoaderContext): string {
-  const name = `${path.basename(this.resourcePath, '.js')}.iife.js`
+  const name = `${path.basename(this.resourcePath, '.ts')}.iife.js`
   const file = path.resolve(__dirname, 'dist/worklets', name)
   const source = fs.readFileSync(file, 'utf8')
   this.cacheable(true)

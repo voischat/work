@@ -16,7 +16,7 @@ Services are factories (`createLoginModule(coreInterface)`, `createSessionModule
 
 Imports inside the package use relative paths (the path aliases were removed: declaration emit and every consumer resolve them natively); imports into `packages/core-runtime` use the `@vois/weila-sdk-runtime/<subpath>` specifier, and every consumed subpath must exist in its exports map.
 
-Worker files use the `.worker.ts` suffix and are imported through `main/network.worker`; the module declaration lives in `src/loader-modules.d.ts`. Worklets use `.worklet.js`; `rspack.worklets.config.mts` builds each as a standalone IIFE and `worklet-inline-loader.ts` embeds it as a Blob URL factory.
+Worker files (`network.worker.ts`) live in `packages/core-runtime/src/main`. Worklets use `.worklet.ts`; `rspack.worklets.config.mts` builds each as a standalone IIFE and `worklet-inline-loader.ts` embeds it as a Blob URL factory.
 
 `ali-oss` stays externalized and dynamically imported so it never enters the eager bundle; `tests/dist-smoke.spec.ts` fails if it reappears in `dist/sdk.mjs`, and `pnpm run bench:load` measures cold load in Chromium under Fast 3G and 4x CPU throttling. Record load changes in `docs/perf-load.md`.
 

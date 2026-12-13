@@ -11,8 +11,6 @@ export const PURE_JS_ALLOWLIST: Record<string, string> = {
   'packages/core/__snapshots__/tsnapi/log.snapshot.js': 'tsnapi output from pnpm api:snapshot',
   'packages/core-node/__snapshots__/tsnapi/index.snapshot.js':
     'tsnapi output from pnpm api:snapshot',
-  'packages/core/src/audio/player.worklet.js': 'pending conversion on ban-js-enforce-typescript',
-  'packages/core/src/audio/recorder.worklet.js': 'pending conversion on ban-js-enforce-typescript',
 }
 
 export function auditPureJs(tracked: string[]): { unexpected: string[]; stale: string[] } {
