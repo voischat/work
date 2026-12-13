@@ -89,7 +89,7 @@ handshake can stay a behavior regression test.
 ## Mutation testing
 
 `pnpm -C packages/core run mutation` runs Stryker over the modules listed in
-`packages/core/stryker.config.mjs` and fails below the configured break
+`packages/core/stryker.config.mts` and fails below the configured break
 threshold. Add a test before adding a branch to those modules. The `mutation`
 job in `gates.yml` runs this in CI.
 

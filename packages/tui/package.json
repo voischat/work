@@ -8,7 +8,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.ts",
     "start": "node --conditions=browser --experimental-ffi dist/main.js",
     "demo": "node --conditions=browser --experimental-ffi dist/main.js --demo",
     "typecheck": "tsrs --noEmit --fast",

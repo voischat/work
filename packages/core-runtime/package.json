@@ -22,7 +22,7 @@
   },
   "scripts": {
     "build:declarations": "tsc -p tsconfig.build.json --emitDeclarationOnly && cp src/proto/weilapb.d.ts dist/proto/ && cp src/loader-modules.d.ts dist/",
-    "mutation": "stryker run",
+    "mutation": "stryker run stryker.config.mts",
     "typecheck": "tsrs --noEmit --fast"
   },
   "dependencies": {

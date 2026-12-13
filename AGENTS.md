@@ -19,6 +19,7 @@ You own this codebase and will keep working in it over time. Leave each area bet
 ## Toolchain
 
 - Dependencies use `catalog:` in `pnpm-workspace.yaml`; `pnpm run manifests` rejects a literal range, a duplicate dependency, or an unknown catalog. The two-catalog split and the Oxlint pin carry their reasons beside the versions in that file.
+- Source files are TypeScript only: `pnpm run lint:no-js` bans every tracked `.js`/`.mjs`/`.cjs`, with generator outputs (pbjs, emscripten, tsnapi) exempted by reason in `scripts/no-js-files.ts`. Node 26 runs TypeScript directly, so scripts and configs need no build step.
 - Software composition analysis runs through Dependabot alerts; its update and security-PR jobs are disabled because it cannot edit pnpm catalog entries. Bump with `pnpm up` or a catalog edit, then run the full gates and the Chrome 70 static gate (`node .claude/skills/verify-chrome70-compat/verify.ts`). Pin transitive security floors in the `overrides` block; `pnpm audit` must stay clean.
 
 ## Local environment

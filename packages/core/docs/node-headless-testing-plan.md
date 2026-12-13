@@ -153,7 +153,7 @@ branch is split).
 
 - [ ] Depends on: PR1 (PR3 for the CLI smoke).
 - Files: `vitest.shared.mts` (new), `vitest.config.mts` (projects),
-  `vitest.stryker.config.mts` (new; stryker.config.mjs points at it),
+  `vitest.stryker.config.mts` (new; stryker.config.mts points at it),
   `playwright.config.ts` (`testIgnore` gains `headless/**`),
   `tests/headless/core-init.smoke.spec.ts`.
 - One change: `pnpm -C packages/core test` runs both environments in one invocation.

@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import { transformAsync } from '@babel/core'
-import { babelOptions } from './scripts/babel-options.mjs'
+import { babelOptions } from './scripts/babel-options.ts'
 import { defineConfig } from 'vitest/config'
 
 const solidEntry = createRequire(import.meta.url).resolve('solid-js/dist/solid.js')
