@@ -2,7 +2,6 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path, { resolve } from 'node:path'
 import process from 'node:process'
 import { compatPlugin } from '@vois/vite-plugin-compat'
-import Unused from 'unplugin-unused/vite'
 import { defineConfig } from 'vite'
 import mkcert from 'vite-plugin-mkcert'
 import Layouts from 'vite-plugin-vue-layouts-next'
@@ -122,10 +121,6 @@ export default defineConfig(() => {
       }),
 
       mkcert(),
-
-      Unused({
-        ignore: ['axios', 'ofetch'],
-      }),
 
       {
         name: 'vite-plugin-build-info',

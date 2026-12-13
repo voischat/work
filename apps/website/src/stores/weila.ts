@@ -1,7 +1,7 @@
 import type { WeilaCore, WL_AudioInitController, WL_IDbUserInfo } from '@vois/weila-sdk-core'
 import { defineStore } from 'pinia'
 import { computed, shallowRef } from 'vue'
-import { useWeilaApi } from '~/composables/useWeilaApi'
+import { getApiBaseUrl } from '~/composables/useWeilaApi'
 import { appid, appkey } from '~/shared/const'
 import { tempAccount } from '~/shared/states'
 import { uploadFile } from '~/utils/upload'
@@ -90,10 +90,9 @@ export const useWeilaStore = defineStore('weila', () => {
       appKey: appkey.value,
     })
 
-    const weilaApi = useWeilaApi()
     instance.weila_setFileUploader(async (file, fileName) => {
       const raw = await uploadFile(file, { fileName })
-      return toChatSafeUploadUrl(raw, weilaApi.value.v2.request.defaults.baseURL || window.location.href)
+      return toChatSafeUploadUrl(raw, getApiBaseUrl())
     })
 
     core.value = instance

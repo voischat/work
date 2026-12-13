@@ -30,7 +30,9 @@ packages:
   - packages/*
 overrides:
   '@intlify/message-compiler': ^11.4.24
-  '@wl/network': npm:@vois/weila-network@^0.0.7
+  # Pinned pkg.pr.new build of kvoon3/wl-network@ca5dcc3: the axios request
+  # surface is gone and ofetch/crypto-js moved from peers to dependencies.
+  '@wl/network': https://pkg.pr.new/kvoon3/wl-network/@weila/network@ca5dcc37861b6a9c2fed348afe9342896e00cace
   # Wrangler's cloudflare package otherwise keeps a second @types/node 18.
   '@types/node': ^26.6.11
   # Security floors for transitive runtime dependencies (Dependabot alerts; the
@@ -133,7 +135,6 @@ catalog:
   '@wl/network': npm:@vois/weila-network@^0.0.7
   ai: ^7.1.5
   ali-oss: ^6.23.0
-  axios: ^1.21.1
   browser-image-compression: ^2.0.2
   babel-preset-solid: ^1.9.19
   bumpp: ^12.3.0
@@ -161,7 +162,6 @@ catalog:
   nano-staged: ^1.0.2
   nanoid: ^6.0.2
   nprogress: ^0.2.0
-  ofetch: ^1.5.1
   oxfmt: ^0.81.0
   # 1.95.0 enables typescript/no-unsafe-class-instance-assignment, which its
   # required oxlint-tsgolint 7.0.2008 does not implement; --type-aware fails.
@@ -187,7 +187,6 @@ catalog:
   ufo: ^1.6.4
   unocss: ^66.13.0
   unocss-preset-extra: ^1.0.0
-  unplugin-unused: ^0.6.0
   unplugin-vue: ^8.0.1
   unplugin-vue-components: ^32.1.0
   valibot: ^1.5.0

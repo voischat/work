@@ -3,7 +3,7 @@ import { getRootUrl } from '@kvoon/utils'
 import { WeilaApi as WeilaApiClass } from '@wl/network'
 import { shallowRef } from 'vue'
 import { appid, appkey } from '~/shared/const'
-import { isHttpResponseContext, rethrowAxiosErrors } from '~/utils/networkErrors'
+import { isHttpResponseContext } from '~/utils/networkErrors'
 
 export const appname = 'weila-work-web'
 
@@ -39,9 +39,6 @@ const api = new WeilaApiClass(
 api.fetch = withHttpErrorHook(api, api.fetch)
 api.v1.fetch = withHttpErrorHook(api, api.v1.fetch)
 api.v2.fetch = withHttpErrorHook(api, api.v2.fetch)
-rethrowAxiosErrors(api.request)
-rethrowAxiosErrors(api.v1.request)
-rethrowAxiosErrors(api.v2.request)
 
 const weilaApi = shallowRef(api)
 
