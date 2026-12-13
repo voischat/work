@@ -27,7 +27,7 @@ Worker files (`network.worker.ts`) live in `packages/core-runtime/src/main`. Wor
 - Do not prefix file names with `weila_` or suffix them with `module`.
 - Variables and functions are `camelCase`; classes, interfaces and types are `PascalCase`; constants and enums are `SCREAMING_SNAKE_CASE`; Weila-specific types carry the `WL_` prefix.
 - Import order: external libraries, then internal types/interfaces, then internal modules; do not alphabetize within groups.
-- Annotate function parameters and return types. Prefer `interface` for object shapes and `type` for unions/intersections. Avoid `as any` and `@ts-ignore`; declare loader-produced modules in `src/loader-modules.d.ts` instead.
+- Annotate function parameters and return types. Prefer `interface` for object shapes and `type` for unions/intersections. Avoid `as any` and `@ts-ignore`; declare loader-produced modules in a `loader-modules.d.ts` file instead.
 - Class methods use the `function` keyword with visibility modifiers; callbacks and inline functions use arrow functions; prefer `async/await` over raw Promises.
 - Errors: wrap async operations in try/catch, log with `log.error()` before rejecting or throwing, and reject with `Promise.reject(new Error(message))`. Use the structured message form `"RET_CODE:${code}-MESSAGE:${msg}:END"` and standard `Error` objects, not custom error classes.
 - No `console.log`; use `createLogger` from `log/logger`.

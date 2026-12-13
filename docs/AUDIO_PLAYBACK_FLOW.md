@@ -129,11 +129,9 @@ public async init(): Promise<boolean> {
 **关键点**: `PlayerWorklet` 和 `RecorderWorklet` 是通过 webpack 的 `worklet-loader` 加载的：
 
 ```typescript
-// packages/core/src/audio/audio-manager.ts:1-4
-// @ts-ignore
-import PlayerWorklet from './player.worklet.ts'
-// @ts-ignore
-import RecorderWorklet from './recorder.worklet.ts'
+// packages/core/src/audio/audio-manager.ts:1-2
+import PlayerWorklet from './player.worklet'
+import RecorderWorklet from './recorder.worklet'
 ```
 
 ---
@@ -252,7 +250,7 @@ public async openPlayer(playerType: WLPlayerType, sampleRate: number): Promise<b
 #### Worklet 接收 OPEN_REQ
 
 ```javascript
-// packages/core/src/audio/player.worklet.ts:108
+// packages/core/src/audio/player.worklet.ts:190
 case WLAudioPlayerEvent.WL_WORKLET_NODE_OPEN_REQ:
   {
     this.sampleRate = ev.data.sampleRate
