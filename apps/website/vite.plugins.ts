@@ -1,3 +1,5 @@
+import process from 'node:process'
+
 import ViteYaml from '@modyfi/vite-plugin-yaml'
 import Vue from '@vitejs/plugin-vue'
 import { VueAmapResolver } from '@vuemap/unplugin-resolver'
@@ -9,7 +11,7 @@ export function sharedVitePlugins() {
     Components({
       extensions: ['vue', 'md'],
       include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
-      dts: 'src/components.d.ts',
+      dts: process.env.VITEST ? false : 'src/components.d.ts',
       resolvers: [
         VueAmapResolver(),
       ],

@@ -46,6 +46,25 @@ describe('theme', { session: 'qa' }, () => {
     await expect.poll(() => storedTheme(browser)).toBe(null)
   })
 
+  test('paints the stored theme before the app bundle executes', async ({ app, browser }) => {
+    await browser.emulateMedia({ colorScheme: 'light' })
+    await browser.addInitScript(() => localStorage.setItem('theme', 'dark'))
+    const appAssets = [
+      '**/src/**',
+      '**/@vite/**',
+      '**/node_modules/**',
+      '**/@fs/**',
+      '**/*.css',
+      '**/*.woff',
+      '**/*.woff2',
+    ]
+    for (const pattern of appAssets)
+      await browser.route(pattern, route => route.abort())
+    await app.open('/#/home')
+
+    await expect.poll(() => resolvedDark(browser)).toBe(true)
+  })
+
   test('keeps the override when the system preference changes', async ({ app, screen, browser }) => {
     await browser.emulateMedia({ colorScheme: 'dark' })
     await browser.addInitScript(() => localStorage.setItem('theme', 'light'))

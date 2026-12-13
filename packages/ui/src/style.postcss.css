@@ -3,6 +3,7 @@
 @plugin "@iconify/tailwind4";
 
 :root {
+  --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 10%);
   --wl-surface: #fff;
   --wl-well: oklch(97% 0 none);
   --wl-fill-1: oklch(98.5% 0 none);
@@ -51,12 +52,12 @@
   --wl-mask-caption: rgb(0 0 0 / 60%);
   --wl-scrim-image: rgb(0 0 0 / 85%);
   --wl-scrim-video: rgb(0 0 0 / 90%);
-  --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 10%);
   --wl-ptt-pulse: rgb(239 68 68 / 40%);
   --wl-ptt-pulse-clear: rgb(239 68 68 / 0%);
 }
 
 html.dark {
+  --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 45%);
   --wl-surface: #111113;
   --wl-well: #0e0e11;
   --wl-fill-1: rgb(255 255 255 / 4%);
@@ -90,7 +91,6 @@ html.dark {
   --wl-mask: rgb(0 0 0 / 60%);
   --wl-mask-hover: rgb(0 0 0 / 70%);
   --wl-mask-soft: rgb(0 0 0 / 60%);
-  --wl-shadow-popover: 0 6px 30px rgb(0 0 0 / 45%);
 }
 
 html.dark .v-popper--theme-dropdown .v-popper__inner {
@@ -108,7 +108,7 @@ html.dark .v-popper--theme-dropdown .v-popper__arrow-outer {
   border-color: var(--wl-border);
 }
 
-@theme {
+@theme inline {
   --color-wl-accent: var(--wl-accent);
   --color-wl-accent-border: var(--wl-accent-border);
   --color-wl-accent-hover: var(--wl-accent-hover);
@@ -144,7 +144,6 @@ html.dark .v-popper--theme-dropdown .v-popper__arrow-outer {
   --color-wl-ptt-pulse-clear: var(--wl-ptt-pulse-clear);
   --color-wl-scrim-image: var(--wl-scrim-image);
   --color-wl-scrim-video: var(--wl-scrim-video);
-  --color-wl-shadow-popover: var(--wl-shadow-popover);
   --color-wl-status-idle: var(--wl-status-idle);
   --color-wl-success: var(--wl-success);
   --color-wl-surface: var(--wl-surface);
