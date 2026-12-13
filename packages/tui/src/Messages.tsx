@@ -1,5 +1,5 @@
 import type { ScrollBoxRenderable } from '@opentui/core'
-import type { WL_IDbMsgData } from '@vois/weila-sdk-node'
+import { isIndividualSessionType, type WL_IDbMsgData } from '@vois/weila-sdk-node'
 import { For, Show, type JSX } from 'solid-js'
 import { THEME } from './theme'
 import type { TuiStore } from './app-host'
@@ -30,11 +30,20 @@ export function Messages(props: { store: TuiStore; scroller: MessageScroller }):
           <For each={props.store.messages()}>
             {(msg: WL_IDbMsgData) => {
               const mine = msg.senderId === props.store.auth().user?.userId
+              const session = props.store.activeSession()
+              const individualPeer =
+                !mine &&
+                session !== undefined &&
+                isIndividualSessionType(session.sessionType) &&
+                session.sessionId === msg.sessionId
               const frame: MessageFrame = {
                 mine,
                 sender: mine
                   ? '我'
-                  : (props.store.senderNames()[msg.senderId] ?? String(msg.senderId)),
+                  : (props.store.senderNames()[msg.senderId] ??
+                    (individualPeer
+                      ? session?.sessionName || String(msg.senderId)
+                      : String(msg.senderId))),
                 time: timeLabel(msg.created),
               }
 
