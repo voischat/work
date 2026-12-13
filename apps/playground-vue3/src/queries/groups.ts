@@ -1,4 +1,4 @@
-import { defineQuery, useQuery } from '@pinia/colada'
+import { useQuery } from '@tanstack/vue-query'
 import { useWeilaStore } from '../stores/weila'
 import { storeToRefs } from 'pinia'
 import { watch } from 'vue'
@@ -25,12 +25,12 @@ function mapGroupToItem(group: WL_IDbGroup): GroupItem {
   }
 }
 
-export const useGroups = defineQuery(() => {
+export function useGroups() {
   const { core } = storeToRefs(useWeilaStore())
 
   const queryReturn = useQuery({
-    key: ['groups'],
-    query: async () => {
+    queryKey: ['groups'],
+    queryFn: async () => {
       if (!core.value) return [] as GroupItem[]
       const groups = await core.value.weila_getAllGroups()
       return groups.map(mapGroupToItem)
@@ -59,4 +59,4 @@ export const useGroups = defineQuery(() => {
   )
 
   return queryReturn
-})
+}

@@ -202,17 +202,15 @@ function handleImageCodeCancel() {
   </div>
 </template>
 
-<style lang="less" scoped>
-.reset-password-form {
-  &-wrapper {
-    width: 320px;
-  }
+<style scoped>
+.reset-password-form-wrapper {
+  width: 320px;
+}
 
-  &-title {
-    color: var(--ui-color-text-1);
-    font-weight: 500;
-    font-size: 24px;
-    line-height: 32px;
-  }
+.reset-password-form-title {
+  color: var(--ui-color-text-1);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 32px;
 }
 </style>

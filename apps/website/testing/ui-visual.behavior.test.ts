@@ -7,7 +7,7 @@ import VisualGallery from './VisualGallery.vue'
 import '@unocss/reset/tailwind.css'
 import 'virtual:uno.css'
 import '~/styles/tokens.css'
-import '~/assets/style/global.less'
+import '~/assets/style/global.css'
 import '~/styles/main.css'
 
 declare const __VISUAL_BASELINES__: boolean

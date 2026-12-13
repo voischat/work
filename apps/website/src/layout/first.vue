@@ -55,26 +55,26 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
   </div>
 </template>
 
-<style lang="less" scoped>
+<style scoped>
 .container {
   display: flex;
   height: 100vh;
+}
 
-  .content {
-    position: relative;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    padding-bottom: 40px;
-  }
+.container .content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 40px;
+}
 
-  .footer {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-  }
+.container .footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
 }
 
 .logo {
@@ -84,17 +84,17 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
   z-index: 1;
   display: inline-flex;
   align-items: center;
+}
 
-  &-text {
-    margin-right: 4px;
-    margin-left: 4px;
-    color: var(--ui-color-fill-1);
-    font-size: 20px;
-  }
+.logo-text {
+  margin-right: 4px;
+  margin-left: 4px;
+  color: var(--ui-color-fill-1);
+  font-size: 20px;
 }
 </style>
 
-<style lang="less" scoped>
+<style scoped>
 @media (max-width: 767.98px) {
   .container {
     display: block;
@@ -119,16 +119,16 @@ const { data: appGuideUrl } = useWeilaFetch<string>('common/guide', {
   .logo {
     top: calc(12px + env(safe-area-inset-top));
     left: 12px;
+  }
 
-    &-text {
-      color: var(--ui-color-text-1);
-      font-size: 16px;
-    }
+  .logo-text {
+    color: var(--ui-color-text-1);
+    font-size: 16px;
+  }
 
-    img {
-      width: 28px;
-      height: 28px;
-    }
+  .logo img {
+    width: 28px;
+    height: 28px;
   }
 
   .login-links {

@@ -1,16 +1,24 @@
 <script lang="ts" setup>
-import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
+import type { Component } from 'vue'
 import { v2Query } from '@wl/network'
 import { storeToRefs } from 'pinia'
-import { stringifyQuery } from 'ufo'
+import { defineAsyncComponent } from 'vue'
 import { toast } from '~/components/ui/toast'
 import ToastHost from '~/components/ui/ToastHost.vue'
 import { appname, useWeilaApi } from '~/composables/useWeilaApi'
 import { useAuthStore } from '~/stores/auth'
 import { isDefinitiveRefreshFailure, refreshAuth } from '~/utils/authRefresh'
+import { stringifyQuery } from '~/utils/queryString'
 import { reportRequestError } from '~/utils/requestError'
 import { getApiBaseUrl } from './composables/useWeilaApi'
 import { appid, appkey } from './shared/const'
+
+const VueQueryDevtools = defineAsyncComponent((): Promise<Component> =>
+  import.meta.env.DEV
+    ? import('@tanstack/vue-query-devtools')
+    : Promise.resolve({
+        render: () => null,
+      }))
 
 const authStore = useAuthStore()
 

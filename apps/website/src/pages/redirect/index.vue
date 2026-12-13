@@ -20,5 +20,3 @@ router.replace({ path: gotoPath })
 <template>
   <div />
 </template>
-
-<style scoped lang="less"></style>

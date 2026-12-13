@@ -309,38 +309,36 @@ const loginBySms = handleSmsLogin((values: any) => {
   </div>
 </template>
 
-<style lang="less" scoped>
-.login-form {
-  &-wrapper {
-    width: 320px;
-  }
+<style scoped>
+.login-form-wrapper {
+  width: 320px;
+}
 
-  &-title {
-    font-weight: 500;
-    font-size: 24px;
-    line-height: 32px;
-  }
+.login-form-title {
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 32px;
+}
 
-  &-sub-title {
-    color: var(--ui-color-text-3);
-    font-size: 16px;
-    line-height: 24px;
-  }
+.login-form-sub-title {
+  color: var(--ui-color-text-3);
+  font-size: 16px;
+  line-height: 24px;
+}
 
-  &-error-msg {
-    height: 32px;
-    color: var(--ui-color-danger);
-    line-height: 32px;
-  }
+.login-form-error-msg {
+  height: 32px;
+  color: var(--ui-color-danger);
+  line-height: 32px;
+}
 
-  &-password-actions {
-    display: flex;
-    justify-content: space-between;
-  }
+.login-form-password-actions {
+  display: flex;
+  justify-content: space-between;
+}
 
-  &-register-btn {
-    color: var(--ui-color-text-3) !important;
-  }
+.login-form-register-btn {
+  color: var(--ui-color-text-3) !important;
 }
 </style>
 
