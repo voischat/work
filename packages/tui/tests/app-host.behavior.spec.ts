@@ -226,6 +226,38 @@ describe('createAppHost message feed', () => {
     ])
   })
 
+  it('applies the saved entry websock to the host before login', async () => {
+    const harness = createFakeHostHarness()
+    const store = createAppHost(harness.host)
+
+    store.submitLogin({
+      appId: 'app-1',
+      appKey: 'key-1',
+      account: 'a',
+      password: 'p',
+      webSock: 'wss://entry.example',
+    })
+
+    await harness.flush()
+
+    expect(harness.webSockCalls).toEqual(['wss://entry.example'])
+  })
+
+  it('routes a saved entry websock through setWebSock ahead of the login', async () => {
+    const harness = createFakeHostHarness()
+    const store = createAppHost(harness.host)
+
+    store.submitLogin({
+      appId: '',
+      appKey: '',
+      account: 'a',
+      password: 'p',
+      webSock: 'wss://via-saved',
+    })
+
+    expect(harness.webSockCalls).toEqual(['wss://via-saved'])
+  })
+
   it('sends from the active session only with non-blank text and reports a failed send as a notice', async () => {
     const harness = createFakeHostHarness()
     const store = createAppHost(harness.host)

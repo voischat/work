@@ -276,6 +276,8 @@ export function createDemoHost(): TuiHost {
 
     weila_setAuthInfo: () => {},
 
+    weila_setWebSock: () => {},
+
     weila_getSessionsFromDb: async () => sessions,
 
     weila_getUserInfos: async () => [],
