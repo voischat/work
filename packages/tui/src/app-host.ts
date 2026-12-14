@@ -27,6 +27,7 @@ interface LoginCredentials {
   appKey: string
   account: string
   password: string
+  webSock?: string
 }
 
 export interface AppOptions {
@@ -47,6 +48,7 @@ export interface TuiCorePort {
     options?: WL_LoginOptions,
   ): Promise<WL_IDbUserInfo>
   weila_setAuthInfo(appId: string, appKey: string): void
+  weila_setWebSock(webSock: string): void
   weila_getMsgDatas(
     sessionId: string,
     sessionType: number,
@@ -319,6 +321,10 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
       host.core.weila_setAuthInfo(credentials.appId, credentials.appKey)
     }
 
+    if (credentials.webSock !== undefined && credentials.webSock !== '') {
+      host.core.weila_setWebSock(credentials.webSock)
+    }
+
     host.core
       .weila_login(credentials.account, credentials.password, options.countryCode ?? '0', {
         md5: options.md5 === true,
@@ -385,6 +391,7 @@ export function createAppHost(host: TuiHost, options: AppOptions = {}): TuiStore
       appKey: entry.appKey,
       account: entry.account,
       password: entry.password,
+      webSock: entry.webSock,
     })
   }
 

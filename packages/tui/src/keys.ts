@@ -32,7 +32,7 @@ export function installKeys(
         } else if (event.name === 'down') {
           event.preventDefault()
           store.moveSavedCursor(1)
-        } else if (event.name === 'return') {
+        } else if (event.name === 'return' || event.name === 'enter') {
           event.preventDefault()
           event.stopPropagation()
           store.submitSavedLogin()

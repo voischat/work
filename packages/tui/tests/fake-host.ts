@@ -50,6 +50,7 @@ export interface FakeHostHarness {
     options: WL_LoginOptions | undefined
   }>
   authInfoCalls: Array<{ appId: string; appKey: string }>
+  webSockCalls: string[]
   sendCalls: Array<{ sessionId: string; sessionType: number; text: string }>
   subscriptions: Array<{
     topic: WL_SubscribeTopic
@@ -144,6 +145,7 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
 
   const loginCalls: FakeHostHarness['loginCalls'] = []
   const authInfoCalls: FakeHostHarness['authInfoCalls'] = []
+  const webSockCalls: FakeHostHarness['webSockCalls'] = []
   const sendCalls: FakeHostHarness['sendCalls'] = []
   const subscriptions: FakeHostHarness['subscriptions'] = []
   const sessionSubscribers: WL_SubscribeMap['sessionList']['callback'][] = []
@@ -173,6 +175,10 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
 
     weila_setAuthInfo: (appId, appKey) => {
       authInfoCalls.push({ appId, appKey })
+    },
+
+    weila_setWebSock: (webSock) => {
+      webSockCalls.push(webSock)
     },
 
     weila_getSessionsFromDb: async () => sessions,
@@ -239,6 +245,7 @@ export function createFakeHostHarness(spec: FakeHostSpec = {}): FakeHostHarness 
     sessions,
     loginCalls,
     authInfoCalls,
+    webSockCalls,
     sendCalls,
     subscriptions,
     failNextLogin(error: Error): void {
