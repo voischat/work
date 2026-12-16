@@ -78,10 +78,10 @@ PTT 对讲状态机。
 五种发送编排 + 发送门槛。
 
 - 输入：`{ getCore: () => Pick<WeilaCore, 'weila_sendTextMsg' | 'weila_sendPosition' | 'weila_sendImage' | 'weila_sendFile' | 'weila_sendVideo'> | null, getSession: () => WL_IDbSession | null | undefined, beforeSend?: (session: WL_IDbSession) => boolean | Promise<boolean>, onBlocked?: () => void, onSent?: () => void }`。
-- 输出：`{ checkSendAllowed(): Promise<boolean>, sendText(text): Promise<'sent' | 'blocked' | 'failed'>, sendLocation(location): Promise<boolean>, sendImage(file): Promise<void>, sendFile(file): Promise<void>, sendVideo(file): Promise<void> }`。
+- 输出：`{ checkSendAllowed(): Promise<boolean>, sendText(text): Promise<'sent' | 'failed'>, sendLocation(location): Promise<boolean>, sendImage(file): Promise<void>, sendFile(file): Promise<void>, sendVideo(file): Promise<void> }`。
 - checkSendAllowed（移植 WlChatPanel.vue 423-428）：无 session 或未配 `beforeSend` → `true`；否则以其结果为准，被拒时回调 `onBlocked`。
 - 五个方法各自内置门槛（被拒 → 不发送、不回调 onSent）：
-  - `sendText`：无 core/session → `'failed'`；过门槛 → `'sent'` / `'failed'`（异常 `console.error` 不外抛）。返回三态是因为薄壳要在“过门槛之后、发送之前”清空输入框，需要区分 blocked 与其它结果。被拒时输入框不清空（与现状一致）。
+  - `sendText`：无 core/session → `'failed'`；发送成功 → `'sent'`，异常 `console.error` 不外抛 → `'failed'`。**不内置门槛**：薄壳（与 headless 消费方）需要“过门槛之后、发送之前”清空 composer 输入框，必须自己先调 `checkSendAllowed()`；sendText 内置门槛会导致 beforeEach 双调用或清空时机漂移。
   - `sendLocation`：无 core/session → `false`；过门槛 → `normalizeLocation`（规则见下）→ `weila_sendPosition` → `onSent` → 返回 API 布尔；异常 `console.error` → `false`。语义与 defineExpose 的现状逐位一致（blocked/无 session/异常都 `false`）。
   - `sendImage` / `sendFile` / `sendVideo`：无 core/session → 返回；过门槛 → `weila_sendXxx(id, type, file.name, file)` → `onSent`；异常 `console.error`。原实现用 `props.core?.` 可选链（core 为空时仍触发滚动），该路径实际不可达（composer 只在有 session 时渲染）；part 改为显式判空直接返回，契约记录此差异。
 - `onSent` 由薄壳接 `() => nextTick(() => wlMsgListRef.value?.scrollToBottom())`，滚动归属 UI。
@@ -119,7 +119,7 @@ PTT 对讲状态机。
 - `selectedSession` / `selectedSessionKey` / `isSelectedSessionInvalid` 计算属性留在壳（选中态是 v-model props 的派生）。
 - `useWeilaMessageHistory(() => props.core, () => selectedSession ?? undefined, { shouldAppendMessage: (msg) => !playback.isRealtimePttMessage(msg) })`。
 - `useWeilaAudioPlayback({ getCore: () => props.core, onRealtimePttFinished: async () => { await loadMore(0); await refreshSessionsSilently() } })`。
-- `useWeilaChatSend({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeSend: props.beforeSend, onBlocked: () => emit('send-blocked'), onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()) })`。
+- `useWeilaChatSend({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeSend: props.beforeSend, onBlocked: () => emit('send-blocked'), onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()) })`。文本发送由壳先调 `send.checkSendAllowed()` 再清空输入、调 `send.sendText(text)`。
 - `useWeilaPtt({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeStart: () => send.checkSendAllowed(), onError: (p) => emit('ptt-error', p) })`。
 - `useWeilaActiveSession({ getCore: () => props.core, getSession: () => selectedSession.value, invalid: () => isSelectedSessionInvalid.value })`。
 - `useWeilaSessionCrud({ getCore: () => props.core, refreshSessions, onDeleted: (s) => { if (s === selectedSession.value) emit('update:selectedSessionId', '') ; emit('update:selectedSessionType', undefined) } })`。

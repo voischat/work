@@ -156,6 +156,17 @@ describe('useWeilaChatSend gate', () => {
     expect(await send.checkSendAllowed()).toBe(false)
     expect(counters.blocked).toBe(1)
   })
+
+  it('propagates a throwing beforeSend to the caller', async () => {
+    const boom = new Error('gate exploded')
+    const { send } = mountSend(new TestCore(), {
+      beforeSend: () => {
+        throw boom
+      },
+    })
+
+    await expect(send.checkSendAllowed()).rejects.toBe(boom)
+  })
 })
 
 describe('useWeilaChatSend sendText', () => {
@@ -179,13 +190,13 @@ describe('useWeilaChatSend sendText', () => {
     expect(counters.blocked).toBe(0)
   })
 
-  it('returns blocked without sending when the gate refuses', async () => {
+  it('sends without consulting the gate, leaving it to the caller', async () => {
     const { core, counters, send } = mountSend(new TestCore(), { beforeSend: () => false })
 
-    expect(await send.sendText('hello')).toBe('blocked')
-    expect(core.sent).toHaveLength(0)
-    expect(counters.blocked).toBe(1)
-    expect(counters.sent).toBe(0)
+    expect(await send.sendText('hello')).toBe('sent')
+    expect(core.sent).toHaveLength(1)
+    expect(counters.blocked).toBe(0)
+    expect(counters.sent).toBe(1)
   })
 
   it('sends the text to the selected session and reports sent', async () => {
@@ -212,18 +223,6 @@ describe('useWeilaChatSend sendText', () => {
 
     expect(await send.sendText('hello')).toBe('failed')
     expect(counters.sent).toBe(0)
-  })
-
-  it('propagates a throwing beforeSend to the caller', async () => {
-    const boom = new Error('gate exploded')
-    const { core, send } = mountSend(new TestCore(), {
-      beforeSend: () => {
-        throw boom
-      },
-    })
-
-    await expect(send.sendText('hello')).rejects.toBe(boom)
-    expect(core.sent).toHaveLength(0)
   })
 })
 

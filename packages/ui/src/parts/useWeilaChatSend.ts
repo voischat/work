@@ -54,11 +54,10 @@ export function useWeilaChatSend({
     return allowSend(session)
   }
 
-  async function sendText(text: string): Promise<'sent' | 'blocked' | 'failed'> {
+  async function sendText(text: string): Promise<'sent' | 'failed'> {
     const core = getCore()
     const session = getSession()
     if (!core || !session) return 'failed'
-    if (!(await allowSend(session))) return 'blocked'
 
     try {
       await core.weila_sendTextMsg(session.sessionId, session.sessionType, text)
