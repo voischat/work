@@ -294,7 +294,9 @@ describe.skipIf(!visualBaselines)('sdk component paint', () => {
       await expect(screen.locator).toMatchScreenshot(`composer-${theme}`)
     },
   )
+})
 
+describe('audio bubble functional checks', () => {
   it('paints the audio play glyph through the real stylesheet', async () => {
     await render(WlAudioBubble, { props: { msg: audioMsg(20, 150), isSelf: false, sender } })
 

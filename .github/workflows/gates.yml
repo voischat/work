@@ -63,6 +63,7 @@ jobs:
           restore-keys: playwright-${{ runner.os }}-
       - run: pnpm -C packages/core exec playwright install --with-deps chromium
       - run: pnpm -C packages/core run test:dist
+      - run: pnpm -C packages/ui run test:visual
       - run: pnpm run build:story
 
   mutation:
