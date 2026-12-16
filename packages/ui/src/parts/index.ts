@@ -12,3 +12,4 @@ export {
   type UseWeilaMessageListScrollOptions,
 } from './useWeilaMessageListScroll'
 export { resolveMessageSenderInfos, type ResolveMessageSenderInfosInput } from './senderInfos'
+export { describeSession, type DescribeSessionInput } from './describeSession'

@@ -36,6 +36,7 @@ const expectedUiExports = [
 ].toSorted()
 
 const expectedPartsExports = [
+  'describeSession',
   'resolveMessageSenderInfos',
   'useWeilaActiveSession',
   'useWeilaAudioPlayback',

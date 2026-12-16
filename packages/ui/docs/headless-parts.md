@@ -141,7 +141,14 @@ PTT 对讲状态机。
 - `useWeilaAudioPlayback` 的 null-core 路径保留源的可选链语义：`play` 仍回写 `audioData` 并置 `playingAudioId`，`pause` 仍置 paused，均不调用 core。面板内不可达，headless 下可达。
 - `useWeilaChatSend.sendText` 不做 trim，发送收到的文本原样交给 `weila_sendTextMsg`；输入框的 trim 与清空是薄壳的 composer 状态逻辑。
 
+## describeSession（src/parts/describeSession.ts，纯函数）
+
+会话展示信息合成（从 SessionListItem 抽出，组件改为组合本函数）。
+
+- 输入：`{ session: Pick<WL_IDbSession, 'sessionId' | 'sessionType' | 'sessionName' | 'lastMsgData'>, t: WeilaUiTranslate }`。
+- 输出：`{ typeName, preview, isIndividual, isGroup }`。typeName 走 `WL_IDbSessionType` 枚举常量的标签表（个人/群组/服务/企业个人/企业群组/企业临时群组，未知类型空串）；preview 按末条消息 msgType 映射（文本原文、六类媒体/对讲标签、file 拼文件名、service payload 二级映射），无消息或未知类型回退 typeName。
+- 纯函数无响应式；消费方自己包 computed。
+
 ## 本切片不做（记录待办）
 
-- SessionListItem 的会话类型/末条消息映射（`sessionTypeLabel` + `messagePreview`）：抽成纯 `describeSession(session, t)` 是 W2 消费方的首个候选，届时改用 core 的 `is*SessionType` 助手，不复制 0x01/0x02/0x08/0x11/0x12/0x13 字面量。W1 不动它。
 - WlPttButton 组件本体不重构；其点击状态机由 `useWeilaPtt.toggle()` 覆盖给 headless 消费方。
