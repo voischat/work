@@ -227,7 +227,7 @@ function handleLocationClick(location: {
       v-if="warning"
       class="sticky top-0 z-10 mb-2 w-full flex shrink-0 items-center gap-2 rounded-md border border-wl-warning-border bg-wl-warning-surface px-3 py-2 text-wl-warning-text shadow-sm"
     >
-      <span class="icon-[carbon--warning-filled] size-5 shrink-0" />
+      <span class="i-carbon-warning-filled size-5 shrink-0" />
       <span class="flex-1 text-sm">{{ warning }}</span>
       <button
         v-if="hasMore"
@@ -244,7 +244,7 @@ function handleLocationClick(location: {
         class="absolute left-1/2 top-2 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full bg-wl-overlay-chip shadow"
       >
         <span
-          class="icon-[carbon--rotate] size-4 text-wl-text-muted animate-spin [animation-direction:reverse]"
+          class="i-carbon-rotate size-4 text-wl-text-muted animate-spin [animation-direction:reverse]"
         />
       </div>
     </div>
@@ -268,19 +268,19 @@ function handleLocationClick(location: {
         <div class="wl-msg__bubble-row">
           <span
             v-if="getStatusIcon(msg) === 'sending'"
-            class="wl-msg__status icon-[carbon--rotate] animate-spin [animation-direction:reverse] text-wl-text-muted"
+            class="wl-msg__status i-carbon-rotate animate-spin [animation-direction:reverse] text-wl-text-muted"
           />
           <span
             v-else-if="getStatusIcon(msg) === 'unsent' || getStatusIcon(msg) === 'error'"
-            class="wl-msg__status icon-[carbon--warning] text-wl-warning-icon"
+            class="wl-msg__status i-carbon-warning text-wl-warning-icon"
           />
           <span
             v-else-if="getStatusIcon(msg) === 'read'"
-            class="wl-msg__status icon-[carbon--checkmark] text-wl-success"
+            class="wl-msg__status i-carbon-checkmark text-wl-success"
           />
           <span
             v-else-if="getStatusIcon(msg) === 'sent'"
-            class="wl-msg__status icon-[carbon--checkmark] text-wl-text-muted"
+            class="wl-msg__status i-carbon-checkmark text-wl-text-muted"
           />
 
           <div
@@ -370,7 +370,7 @@ function handleLocationClick(location: {
             :title="t('message.withdraw')"
             @click.stop="emit('withdraw', msg)"
           >
-            <span class="icon-[carbon--undo] size-4" />
+            <span class="i-carbon-undo size-4" />
           </button>
           <button
             v-if="canShowForward(msg)"
@@ -379,7 +379,7 @@ function handleLocationClick(location: {
             :title="t('message.forward')"
             @click.stop="emit('forward', msg)"
           >
-            <span class="icon-[carbon--share] size-4" />
+            <span class="i-carbon-share size-4" />
           </button>
           <button
             v-if="canShowCopy(msg)"
@@ -389,11 +389,7 @@ function handleLocationClick(location: {
             :title="t('message.copy')"
             @click.stop="handleCopyText(msg)"
           >
-            <span
-              :class="
-                isCopied(msg) ? 'icon-[carbon--checkmark] size-4' : 'icon-[carbon--copy] size-4'
-              "
-            />
+            <span :class="isCopied(msg) ? 'i-carbon-checkmark size-4' : 'i-carbon-copy size-4'" />
           </button>
         </div>
       </div>

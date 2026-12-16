@@ -60,7 +60,7 @@ function handleClick() {
       @click="handleClick"
     >
       <span
-        class="icon-[carbon--image] size-8"
+        class="i-carbon-image size-8"
         :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-muted'"
       />
       <span class="text-xs" :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-secondary'">
@@ -71,7 +71,7 @@ function handleClick() {
       <span
         class="size-8"
         :class="[
-          isUploadFailed() ? 'icon-[carbon--warning]' : 'icon-[carbon--image]',
+          isUploadFailed() ? 'i-carbon-warning' : 'i-carbon-image',
           isSelf ? 'text-wl-accent-soft' : 'text-wl-text-muted',
         ]"
       />

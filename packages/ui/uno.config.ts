@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, presetWind3 } from 'unocss'
+import { defineConfig, presetIcons, presetWind3 } from 'unocss'
 
 const configDir = dirname(fileURLToPath(import.meta.url))
 const tokensCss = readFileSync(resolve(configDir, 'src/style.css'), 'utf8')
@@ -37,5 +37,12 @@ export default defineConfig({
       wl: wlColors,
     },
   },
-  presets: [presetWind3()],
+  presets: [
+    presetIcons({
+      collections: {
+        carbon: () => import('@iconify-json/carbon/icons.json', { with: { type: 'json' } }),
+      },
+    }),
+    presetWind3(),
+  ],
 })

@@ -28,6 +28,20 @@ const sources = await Promise.all(
 )
 const { css: utilitiesCss } = await uno.generate(sources.join('\n'), { preflights: false })
 
+const iconClasses = Array.from(
+  new Set(sources.join('\n').matchAll(/\bi-(?:carbon|ph)-[\w-]+/g)),
+  (match) => match[0],
+)
+const missingIcons = iconClasses.filter(
+  (cls) => !utilitiesCss.includes(cls.replace('[', '\\[').replace(']', '\\]')),
+)
+if (missingIcons.length > 0) {
+  throw new Error(
+    `dist/index.css is missing icon rules for: ${missingIcons.join(', ')}. ` +
+      'Check that the icon collection is installed and presetIcons is enabled in uno.config.ts.',
+  )
+}
+
 await writeFile(
   distCssPath,
   [sourceCss, utilitiesCss, componentCss, floatingVueCss].filter(Boolean).join('\n'),

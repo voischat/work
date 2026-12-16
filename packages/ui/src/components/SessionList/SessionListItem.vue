@@ -159,7 +159,7 @@ function handleDelete() {
           </span>
           <span
             class="text-xs text-wl-text-muted flex-shrink-0"
-            :class="isIndividual ? 'icon-[carbon--user]' : isGroup ? 'icon-[carbon--group]' : ''"
+            :class="isIndividual ? 'i-carbon-user' : isGroup ? 'i-carbon-group' : ''"
           />
           <span v-if="isGroup" class="text-xs text-wl-text-muted flex-shrink-0"
             >({{ memberCount }})</span

@@ -57,16 +57,16 @@ const handleContextMenu = (e: Event) => {
     @click="handleClick"
     @contextmenu="handleContextMenu"
   >
-    <span v-if="status === 'idle'" class="wl-ptt-button__icon icon-[carbon--microphone]"></span>
+    <span v-if="status === 'idle'" class="wl-ptt-button__icon i-carbon-microphone"></span>
 
     <span
       v-else-if="status === 'recording'"
-      class="wl-ptt-button__icon wl-ptt-button__icon--recording icon-[carbon--recording-filled]"
+      class="wl-ptt-button__icon wl-ptt-button__icon--recording i-carbon-recording-filled"
     ></span>
 
     <span
       v-else-if="status === 'processing'"
-      class="wl-ptt-button__icon wl-ptt-button__icon--processing icon-[carbon--renew]"
+      class="wl-ptt-button__icon wl-ptt-button__icon--processing i-carbon-renew"
     ></span>
   </button>
 </template>

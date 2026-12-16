@@ -54,7 +54,7 @@ function isUploadFailed() {
         @error="loadFailed = true"
       />
       <div v-else class="w-[200px] h-[150px] bg-wl-fill-4 flex items-center justify-center">
-        <span class="icon-[carbon--video] size-12 text-wl-text-secondary" />
+        <span class="i-carbon-video size-12 text-wl-text-secondary" />
       </div>
 
       <div
@@ -62,16 +62,13 @@ function isUploadFailed() {
         class="absolute inset-0 flex items-center justify-center bg-wl-mask hover:bg-wl-mask-hover transition-colors"
       >
         <div class="w-12 h-12 rounded-full bg-wl-overlay-chip flex items-center justify-center">
-          <span class="icon-[carbon--play-filled] size-6 text-wl-overlay-icon ml-1" />
+          <span class="i-carbon-play-filled size-6 text-wl-overlay-icon ml-1" />
         </div>
       </div>
       <div v-else class="absolute inset-0 flex items-center justify-center bg-wl-mask-soft">
         <div class="flex flex-col items-center gap-2 text-wl-on-media">
-          <span v-if="isUploadFailed()" class="icon-[carbon--warning] size-6" />
-          <span
-            v-else
-            class="icon-[carbon--rotate] size-6 animate-spin [animation-direction:reverse]"
-          />
+          <span v-if="isUploadFailed()" class="i-carbon-warning size-6" />
+          <span v-else class="i-carbon-rotate size-6 animate-spin [animation-direction:reverse]" />
           <span class="text-xs">{{
             isUploadFailed() ? t('message.uploadFailed') : t('message.uploading')
           }}</span>

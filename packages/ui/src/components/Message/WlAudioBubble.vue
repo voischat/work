@@ -79,8 +79,8 @@ const animating = computed(() => props.playing && !props.paused)
       :class="isSelf ? 'text-wl-on-accent flex-row-reverse' : 'text-wl-text flex-row'"
     >
       <div class="shrink-0 flex items-center justify-center">
-        <span v-if="animating" class="icon-[carbon--pause-filled] size-5"></span>
-        <span v-else class="icon-[carbon--play-filled] size-5"></span>
+        <span v-if="animating" class="i-carbon-pause-filled size-5"></span>
+        <span v-else class="i-carbon-play-filled size-5"></span>
       </div>
 
       <div
