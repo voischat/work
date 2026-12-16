@@ -115,11 +115,11 @@ PTT 对讲状态机。
 
 对外 props/emits/slots/expose/根节点前两层 DOM 全部不变。script 重写为：
 
-- `useWeilaChatSessions(() => props.core, props.batchResolveSessionProfiles)` → 会话列表数据、`invalidSessionKeys`、`invalid-sessions-change` emit（watchEffect 保持 flush post）。
+- `useWeilaChatSessions(() => props.core, () => props.batchResolveSessionProfiles)` → 会话列表数据、`invalidSessionKeys`、`invalid-sessions-change` emit（watchEffect 保持 flush post）。`batchResolveProfiles` 选项收 getter，每次解析时读取，迟到/切换的 prop 即时生效。
 - `selectedSession` / `selectedSessionKey` / `isSelectedSessionInvalid` 计算属性留在壳（选中态是 v-model props 的派生）。
 - `useWeilaMessageHistory(() => props.core, () => selectedSession ?? undefined, { shouldAppendMessage: (msg) => !playback.isRealtimePttMessage(msg) })`。
 - `useWeilaAudioPlayback({ getCore: () => props.core, onRealtimePttFinished: async () => { await loadMore(0); await refreshSessionsSilently() } })`。
-- `useWeilaChatSend({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeSend: props.beforeSend, onBlocked: () => emit('send-blocked'), onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()) })`。文本发送由壳先调 `send.checkSendAllowed()` 再清空输入、调 `send.sendText(text)`。
+- `useWeilaChatSend({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeSend: () => props.beforeSend, onBlocked: () => emit('send-blocked'), onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()) })`。`beforeSend` 选项收 getter；文本发送由壳先调 `send.checkSendAllowed()` 再清空输入、调 `send.sendText(text)`。
 - `useWeilaPtt({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeStart: () => send.checkSendAllowed(), onError: (p) => emit('ptt-error', p) })`。
 - `useWeilaActiveSession({ getCore: () => props.core, getSession: () => selectedSession.value, invalid: () => isSelectedSessionInvalid.value })`。
 - `useWeilaSessionCrud({ getCore: () => props.core, refreshSessions, onDeleted: (s) => { if (selectedSession.value?.sessionId === s.sessionId && selectedSession.value?.sessionType === s.sessionType) { emit('update:selectedSessionId', ''); emit('update:selectedSessionType', undefined) } } })`。

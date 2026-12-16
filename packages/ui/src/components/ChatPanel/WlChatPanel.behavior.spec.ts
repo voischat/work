@@ -107,13 +107,22 @@ function mountPanel(core: PanelFakeCore, extra: Omit<Partial<WlChatPanelProps>, 
   })
 }
 
-async function settleSelected(wrapper: ReturnType<typeof mountPanel>) {
+function makeReadyCore(): PanelFakeCore {
+  const core = new PanelFakeCore()
+  core.sessions = [makeSession('77')]
+  core.msgDatas = [makeMessage(1)]
+  return core
+}
+
+async function mountReadyPanel(extra: Omit<Partial<WlChatPanelProps>, 'core'> = {}) {
+  const core = makeReadyCore()
+  const wrapper = mountPanel(core, extra)
   await vi.waitFor(() => {
     if (!wrapper.text().includes('频道 77')) throw new Error('session list not rendered')
   })
   const composer = wrapper.findComponent(WlChatComposer)
   if (!composer.exists()) throw new Error('composer not mounted')
-  return composer
+  return { wrapper, composer, core }
 }
 
 describe('WlChatPanel dom contract', () => {
@@ -134,11 +143,7 @@ describe('WlChatPanel dom contract', () => {
 
 describe('WlChatPanel shell wiring', () => {
   it('sends the composer text through the core and clears nothing on the shell side', async () => {
-    const core = new PanelFakeCore()
-    core.sessions = [makeSession('77')]
-    core.msgDatas = [makeMessage(1)]
-    const wrapper = mountPanel(core)
-    const composer = await settleSelected(wrapper)
+    const { wrapper, composer, core } = await mountReadyPanel()
 
     await composer.vm.$emit('update:modelValue', '你好')
     await composer.vm.$emit('send')
@@ -153,11 +158,7 @@ describe('WlChatPanel shell wiring', () => {
   })
 
   it('follows a beforeSend prop set after mount and emits send-blocked', async () => {
-    const core = new PanelFakeCore()
-    core.sessions = [makeSession('77')]
-    core.msgDatas = [makeMessage(1)]
-    const wrapper = mountPanel(core)
-    const composer = await settleSelected(wrapper)
+    const { wrapper, composer, core } = await mountReadyPanel()
 
     await composer.vm.$emit('update:modelValue', '你好')
     await composer.vm.$emit('send')
@@ -173,11 +174,7 @@ describe('WlChatPanel shell wiring', () => {
   })
 
   it('routes the ptt start through the send gate and reports errors', async () => {
-    const core = new PanelFakeCore()
-    core.sessions = [makeSession('77')]
-    core.msgDatas = [makeMessage(1)]
-    const wrapper = mountPanel(core, { beforeSend: () => false })
-    const composer = await settleSelected(wrapper)
+    const { wrapper, composer, core } = await mountReadyPanel({ beforeSend: () => false })
 
     await composer.vm.$emit('ptt-start')
     await vi.waitFor(() => expect(wrapper.emitted('send-blocked')).toHaveLength(1))

@@ -101,14 +101,20 @@ class SessionsCore {
 
 const scopes: EffectScope[] = []
 
-function mountSessions(core: SessionsCore, batchResolveProfiles?: BatchSessionProfileResolver) {
+function mountSessions(
+  core: SessionsCore,
+  batchResolveProfiles?: () => BatchSessionProfileResolver | undefined,
+) {
   const coreRef = shallowRef<SessionsCore | null>(core)
   const scope = effectScope()
   scopes.push(scope)
 
   let chat!: ReturnType<typeof useSessions>
   scope.run(() => {
-    chat = useSessions(() => coreRef.value, batchResolveProfiles)
+    chat = useSessions(
+      () => coreRef.value,
+      batchResolveProfiles ? () => batchResolveProfiles() : undefined,
+    )
   })
 
   return { chat, coreRef, scope }
@@ -285,7 +291,7 @@ describe('useSessions profile resolution', () => {
           [groupKey, { invalid: true }],
         ]),
     )
-    const { chat } = mountSessions(core, resolveProfiles)
+    const { chat } = mountSessions(core, () => resolveProfiles)
     await settle()
 
     expect(resolveProfiles).toHaveBeenCalledTimes(1)
@@ -309,7 +315,7 @@ describe('useSessions profile resolution', () => {
     core.dbSessions = [personal]
     const profiles = new Map([[`${personal.sessionId}_${personal.sessionType}`, { invalid: true }]])
     const resolveProfiles: BatchSessionProfileResolver = vi.fn(async () => profiles)
-    const { chat } = mountSessions(core, resolveProfiles)
+    const { chat } = mountSessions(core, () => resolveProfiles)
     await settle()
 
     expect([...chat.invalidSessionKeys]).toEqual([`${personal.sessionId}_${personal.sessionType}`])
@@ -332,7 +338,7 @@ describe('useSessions profile resolution', () => {
       [`${group.sessionId}_${group.sessionType}`, { invalid: true }],
     ])
     const resolveProfiles: BatchSessionProfileResolver = vi.fn(async () => profiles)
-    const { chat } = mountSessions(core, resolveProfiles)
+    const { chat } = mountSessions(core, () => resolveProfiles)
     await settle()
 
     expect([...chat.invalidSessionKeys]).toEqual([`${group.sessionId}_${group.sessionType}`])
