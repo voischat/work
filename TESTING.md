@@ -27,6 +27,17 @@ baselines were never committed. After an intentional visual change, run
 with the change; failure artifacts land in `.vitest/attachments/` (ignored).
 These are product tests of observable paint, kept in the behavior tier.
 
+`packages/ui` runs the same tier for its own components:
+`testing/visual.behavior.spec.ts` renders the message bubbles, message list,
+session list, composer and PTT button through real stylesheets (UnoCSS +
+tokens + floating-vue) in a headless Chromium browser project and pins pixel
+baselines per OS under `testing/__screenshots__/`. `pnpm -C packages/ui run
+test` covers the jsdom tier (`--project dom`); the visual tier runs with
+`pnpm -C packages/ui run test:visual`. Regenerate baselines with
+`VISUAL_BASELINES_FORCE=1 pnpm -C packages/ui run test:visual -u` and commit
+the regenerated files together with the change. The suite skips platforms
+whose baselines were never committed.
+
 ## End-to-end tests
 
 `apps/website/tests/*.e2e.ts` run with the e2e runner (`pnpm -C apps/website

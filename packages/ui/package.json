@@ -46,14 +46,15 @@
     "./dist/index.css": "./dist/index.css"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --project dom",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "build": "tsdown",
     "dev": "tsdown --watch",
     "typecheck": "vue-tsc --noEmit",
     "story": "storybook dev -p 6006",
-    "build:story": "storybook build"
+    "build:story": "storybook build",
+    "test:visual": "vitest run --project browser"
   },
   "devDependencies": {
     "@iconify-json/carbon": "catalog:",
@@ -65,6 +66,7 @@
     "@storybook/vue3-vite": "catalog:",
     "@tsdown/css": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@vois/shared": "workspace:*",
     "@vois/weila-sdk-core": "workspace:*",
     "@vue/test-utils": "catalog:",
@@ -76,6 +78,7 @@
     "unplugin-vue": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
+    "vitest-browser-vue": "catalog:",
     "vue": "catalog:",
     "vue-tsc": "catalog:"
   },
