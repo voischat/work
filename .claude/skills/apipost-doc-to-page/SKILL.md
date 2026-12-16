@@ -9,7 +9,11 @@ The user pastes a `docs.apipost.net` link and asks for a new page. The doc is an
 
 ## 1. Render the doc
 
-Never `WebFetch` or plain-`fetch` an Apipost doc URL; it returns only the app shell. Open it in ego-browser and read the rendered tree, then walk the endpoint tree in the left nav (each endpoint is a row like `POST 创建应用`).
+Never `WebFetch` or plain-`fetch` an Apipost doc URL; it returns only the app shell.
+
+If the pasted share's issueId (the last path segment of the URL) is already a source in `apipost.json`, query the snapshot first with `pnpm dlx https://pkg.pr.new/kvoon9/apipost-diff@2faef8dc69d4040d38a8ef94ddf35b4083c285fb show <word>` or `list`. The snapshot holds the method, path, params, and response fields. The browser render is only needed for a share that is not yet tracked, or to read full body examples not visible in `show`.
+
+Open it in ego-browser and read the rendered tree, then walk the endpoint tree in the left nav (each endpoint is a row like `POST 创建应用`).
 
 ```js
 const task = await taskSpace('weila apipost doc <slug>')
