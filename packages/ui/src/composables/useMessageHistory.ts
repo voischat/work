@@ -38,7 +38,7 @@ function isMsgData(value: unknown): value is WL_IDbMsgData {
   )
 }
 
-interface UseMessageHistoryOptions {
+export interface UseMessageHistoryOptions {
   shouldAppendMessage?: (message: WL_IDbMsgData) => boolean
 }
 

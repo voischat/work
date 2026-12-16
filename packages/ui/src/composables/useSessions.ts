@@ -1,6 +1,6 @@
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
-import type { WeilaCore } from '@vois/weila-sdk-core'
-import type { WL_IDbSession, WL_ExtEventCallback } from '@vois/weila-sdk-core'
+import type { WeilaCore, WL_ExtEventPayload } from '@vois/weila-sdk-core'
+import type { WL_IDbSession } from '@vois/weila-sdk-core'
 import {
   WL_DataPrepareState,
   WL_ExtEventID,
@@ -43,8 +43,20 @@ function isRealtimePttData(data: unknown) {
   )
 }
 
+export type SessionsEventCallback = (
+  eventId: WL_ExtEventID,
+  eventData: WL_ExtEventPayload | undefined,
+) => void
+
+type SessionsCore = Pick<
+  WeilaCore,
+  'weila_getSessionsFromDb' | 'weila_getSessions' | 'weila_offEvent' | 'weila_updateSessionProfile'
+> & {
+  weila_onEvent: (callback: SessionsEventCallback) => void
+}
+
 export function useSessions(
-  getCore: () => WeilaCore | null,
+  getCore: () => SessionsCore | null,
   batchResolveProfiles?: BatchSessionProfileResolver,
 ) {
   const sessions = shallowRef<WL_IDbSession[]>([])
@@ -72,7 +84,7 @@ export function useSessions(
     sortedSessions.value.filter((s) => isGroupSessionType(s.sessionType)),
   )
 
-  async function applyBatchProfiles(core: WeilaCore, fetchedSessions: WL_IDbSession[]) {
+  async function applyBatchProfiles(core: SessionsCore, fetchedSessions: WL_IDbSession[]) {
     if (!batchResolveProfiles || fetchedSessions.length === 0) return
 
     const keys = fetchedSessions
@@ -149,7 +161,7 @@ export function useSessions(
     }, BACKGROUND_REFRESH_DEBOUNCE_MS)
   }
 
-  const handleEvent: WL_ExtEventCallback = (eventId, eventData) => {
+  const handleEvent: SessionsEventCallback = (eventId, eventData) => {
     if (eventId === WL_ExtEventID.WL_EXT_DATA_PREPARE_IND) {
       if (
         !isEventRecord(eventData) ||
