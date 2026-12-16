@@ -73,7 +73,10 @@ export function describeSession({ session, t }: DescribeSessionInput): {
     case WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE:
       return { typeName, preview: t('session.preview.ptt'), isIndividual, isGroup }
     case WL_IDbMsgDataType.WL_DB_MSG_DATA_SERVICE_TYPE: {
-      const serviceKey = servicePreviewTable[msg.servicePayload.type]
+      const payloadType = msg.servicePayload.type
+      const serviceKey = Object.prototype.hasOwnProperty.call(servicePreviewTable, payloadType)
+        ? servicePreviewTable[payloadType]
+        : undefined
       return {
         typeName,
         preview: serviceKey ? t(serviceKey) : t('session.preview.service'),
