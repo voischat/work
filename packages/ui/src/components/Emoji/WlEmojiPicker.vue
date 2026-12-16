@@ -20,7 +20,7 @@ function handleSelect(emoji: string) {
 <template>
   <Dropdown class="emoji-picker-dropdown" :distance="8" placement="top-start">
     <button class="emoji-trigger" type="button">
-      <span class="icon-[carbon--face-neutral] text-xl"></span>
+      <span class="i-carbon-face-neutral text-xl"></span>
     </button>
 
     <template #popper="{ hide }">

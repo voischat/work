@@ -174,7 +174,7 @@ function handleLocationClick() {
         @click="handleQrcodeClick"
       >
         <span
-          class="icon-[carbon--image] size-8"
+          class="i-carbon-image size-8"
           :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-muted'"
         />
         <span class="text-xs" :class="isSelf ? 'text-wl-accent-soft' : 'text-wl-text-secondary'">

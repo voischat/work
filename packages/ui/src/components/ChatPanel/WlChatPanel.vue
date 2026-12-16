@@ -327,7 +327,7 @@ function handleVideoSelected(e: Event) {
             v-if="realtimePttMessage"
             class="absolute left-3 right-3 top-3 z-10 flex items-center gap-3 rounded-lg border border-wl-accent-border bg-wl-accent-surface px-3 py-2 text-wl-accent-strong shadow-sm backdrop-blur"
           >
-            <span class="icon-[carbon--volume-up-filled] size-5 shrink-0" />
+            <span class="i-carbon-volume-up-filled size-5 shrink-0" />
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ realtimePttTitle }}</p>
               <p class="text-xs text-wl-accent-text">

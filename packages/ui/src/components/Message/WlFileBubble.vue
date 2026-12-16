@@ -52,7 +52,7 @@ function formatFileSize(bytes?: number): string {
         alt=""
       />
       <div v-else class="size-10 shrink-0 rounded bg-wl-fill-2 flex items-center justify-center">
-        <span class="icon-[carbon--document] size-5 text-wl-text-muted" />
+        <span class="i-carbon-document size-5 text-wl-text-muted" />
       </div>
       <div class="min-w-0 flex-1">
         <div

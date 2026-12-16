@@ -80,7 +80,7 @@ function triggerVideoPicker() {
         type="button"
         :disabled="disabled"
       >
-        <span class="icon-[carbon--add] text-xl"></span>
+        <span class="i-carbon-add text-xl"></span>
       </button>
       <template #popper="{ hide }">
         <div class="py-1 min-w-36">
@@ -89,28 +89,28 @@ function triggerVideoPicker() {
             class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-wl-fill-1 flex items-center gap-2"
             @click="pickImage(hide)"
           >
-            <span class="icon-[carbon--image]"></span> {{ t('chat.sendImage') }}
+            <span class="i-carbon-image"></span> {{ t('chat.sendImage') }}
           </button>
           <button
             type="button"
             class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-wl-fill-1 flex items-center gap-2"
             @click="pickFile(hide)"
           >
-            <span class="icon-[carbon--document]"></span> {{ t('chat.sendFile') }}
+            <span class="i-carbon-document"></span> {{ t('chat.sendFile') }}
           </button>
           <button
             type="button"
             class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-wl-fill-1 flex items-center gap-2"
             @click="pickVideo(hide)"
           >
-            <span class="icon-[carbon--video]"></span> {{ t('chat.sendVideo') }}
+            <span class="i-carbon-video"></span> {{ t('chat.sendVideo') }}
           </button>
           <button
             type="button"
             class="w-full px-4 py-2 border-0 bg-transparent text-left hover:bg-wl-fill-1 flex items-center gap-2"
             @click="pickMap(hide)"
           >
-            <span class="icon-[carbon--location]"></span> {{ t('chat.sendLocation') }}
+            <span class="i-carbon-location"></span> {{ t('chat.sendLocation') }}
           </button>
         </div>
       </template>
@@ -144,7 +144,7 @@ function triggerVideoPicker() {
       :title="t('chat.send')"
       @click="emit('send')"
     >
-      <span class="wl-chat-composer__send-icon icon-[carbon--send-alt]" aria-hidden="true"></span>
+      <span class="wl-chat-composer__send-icon i-carbon-send-alt" aria-hidden="true"></span>
       <span class="wl-chat-composer__send-text">{{ t('chat.send') }}</span>
     </button>
     <input
@@ -220,8 +220,8 @@ function triggerVideoPicker() {
   padding: 0;
 }
 
-.wl-chat-composer__plus-button .icon-[carbon--add],
-.wl-chat-composer :deep(.emoji-trigger .icon-[carbon--face-neutral]) {
+.wl-chat-composer__plus-button .i-carbon-add,
+.wl-chat-composer :deep(.emoji-trigger .i-carbon-face-neutral) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
