@@ -45,7 +45,7 @@ A new share must be tracked: add `"id": "issueId"` under `sources` in `apipost.j
 
 ## This repo
 
-`apipost.json` tracks three sources: `enterprise` (the 5 `POST /v2/corpapi/msg/*` endpoints), `subuser` (the 46 device, group, and friend endpoints), and `account` (the 12 translation endpoints). These snapshots hold the console's backend contract for building pages.
+`apipost.json` tracks three sources: `enterprise` (the 5 `POST /v2/corpapi/msg/*` endpoints), `subuser` (the 46 device, group, and friend endpoints), and `account` (the 12 translation endpoints). These snapshots hold the console's backend contract for building pages. `pull` regenerates the snapshots; the repo formatter wraps JSON at 80 columns, so run `pnpm fmt` after every `pull` before committing.
 
 When a task starts from a pasted Apipost doc, follow [apipost-doc-to-page](../apipost-doc-to-page/SKILL.md). Its step 1 has a snapshot fast path. Query these snapshots with `show` or `list` first, and render the doc in a browser only when the share is not yet tracked.
 
