@@ -8,6 +8,9 @@ import type {
   WL_TextMsgData,
   WL_VideoMsgData,
 } from '@vois/weila-sdk-core'
+
+const INDIVIDUAL = WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE
+const CORP_GROUP = WL_IDbSessionType.SESSION_CORP_GROUP_TYPE
 import { WL_IDbMsgDataStatus, WL_IDbMsgDataType, WL_IDbSessionType } from '@vois/weila-sdk-core'
 import { describe, expect, it } from 'vitest'
 import { describeSession } from './describeSession'
@@ -194,11 +197,9 @@ const withdrawnTextMsg: WL_TextMsgData = {
 function makeSession(
   sessionType: WL_IDbSession['sessionType'],
   lastMsgData?: WL_IDbMsgData,
-): Pick<WL_IDbSession, 'sessionId' | 'sessionType' | 'sessionName' | 'lastMsgData'> {
+): Pick<WL_IDbSession, 'sessionType' | 'lastMsgData'> {
   return {
-    sessionId: '42',
     sessionType,
-    sessionName: '频道',
     lastMsgData,
   }
 }
@@ -238,27 +239,28 @@ describe('describeSession preview', () => {
     ['location', locationMsg, '[位置]'],
     ['ptt', pttMsg, '[对讲]'],
   ])('previews %s', (_name, msg, expected) => {
-    const result = describeSession({
-      session: makeSession(WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE, msg),
-      t,
-    })
+    const result = describeSession({ session: makeSession(INDIVIDUAL, msg), t })
     expect(result.preview).toBe(expected)
   })
 
   it('appends the file name to the file preview', () => {
-    const result = describeSession({
-      session: makeSession(WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE, fileMsg),
-      t,
-    })
+    const result = describeSession({ session: makeSession(INDIVIDUAL, fileMsg), t })
     expect(result.preview).toBe('[文件] 报表.xlsx')
   })
 
   it('trims the file preview when the file has no name', () => {
-    const result = describeSession({
-      session: makeSession(WL_IDbSessionType.SESSION_INDIVIDUAL_TYPE, unnamedFileMsg),
-      t,
-    })
+    const result = describeSession({ session: makeSession(INDIVIDUAL, unnamedFileMsg), t })
     expect(result.preview).toBe('[文件]')
+  })
+
+  it('falls back to the type label for a message type outside the preview switch', () => {
+    const result = describeSession({ session: makeSession(CORP_GROUP, unknownTypeMsg), t })
+    expect(result.preview).toBe('企业群组')
+  })
+
+  it('keeps the withdrawn message previewable by message type', () => {
+    const result = describeSession({ session: makeSession(INDIVIDUAL, withdrawnTextMsg), t })
+    expect(result.preview).toBe('撤回前内容')
   })
 
   it.each([
@@ -274,14 +276,6 @@ describe('describeSession preview', () => {
       t,
     })
     expect(result.preview).toBe(expected)
-  })
-
-  it('falls back to the type label for a message type outside the preview switch', () => {
-    const result = describeSession({
-      session: makeSession(WL_IDbSessionType.SESSION_CORP_GROUP_TYPE, unknownTypeMsg),
-      t,
-    })
-    expect(result.preview).toBe('企业群组')
   })
 
   it('keeps the withdrawn message previewable by message type', () => {

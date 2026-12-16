@@ -145,7 +145,7 @@ PTT 对讲状态机。
 
 会话展示信息合成（从 SessionListItem 抽出，组件改为组合本函数）。
 
-- 输入：`{ session: Pick<WL_IDbSession, 'sessionId' | 'sessionType' | 'sessionName' | 'lastMsgData'>, t: WeilaUiTranslate }`。
+- 输入：`{ session: Pick<WL_IDbSession, 'sessionType' | 'lastMsgData'>, t: WeilaUiTranslate }`。
 - 输出：`{ typeName, preview, isIndividual, isGroup }`。typeName 走 `WL_IDbSessionType` 枚举常量的标签表（个人/群组/服务/企业个人/企业群组/企业临时群组，未知类型空串）；preview 按末条消息 msgType 映射（文本原文、六类媒体/对讲标签、file 拼文件名、service payload 二级映射），无消息或未知类型回退 typeName。
 - 纯函数无响应式；消费方自己包 computed。
 

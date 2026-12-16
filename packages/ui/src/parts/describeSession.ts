@@ -8,7 +8,7 @@ import {
 } from '@vois/weila-sdk-core'
 
 export interface DescribeSessionInput {
-  session: Pick<WL_IDbSession, 'sessionId' | 'sessionType' | 'sessionName' | 'lastMsgData'>
+  session: Pick<WL_IDbSession, 'sessionType' | 'lastMsgData'>
   t: WeilaUiTranslate
 }
 
@@ -29,14 +29,14 @@ const typeLabelKeys: Partial<Record<number, SessionTypeLabelKey>> = {
   [WL_IDbSessionType.SESSION_CORP_GROUP_TMP_TYPE]: 'corpTempGroup',
 }
 
-const servicePreviewTable: Record<string, string> = {
-  qrcode: 'session.preview.qrcode',
-  'session-member-change': 'session.preview.memberChange',
-  'group-destroy': 'message.groupDestroyed',
-  'alarm-power': 'session.preview.alarm',
-  'alarm-geofence': 'session.preview.alarm',
-  'alarm-sos': 'session.preview.alarm',
-}
+const servicePreviewTable = new Map<string, string>([
+  ['qrcode', 'session.preview.qrcode'],
+  ['session-member-change', 'session.preview.memberChange'],
+  ['group-destroy', 'message.groupDestroyed'],
+  ['alarm-power', 'session.preview.alarm'],
+  ['alarm-geofence', 'session.preview.alarm'],
+  ['alarm-sos', 'session.preview.alarm'],
+])
 
 export function describeSession({ session, t }: DescribeSessionInput): {
   typeName: string
@@ -49,42 +49,39 @@ export function describeSession({ session, t }: DescribeSessionInput): {
   const labelKey = typeLabelKeys[session.sessionType]
   const typeName = labelKey ? t(`session.type.${labelKey}`) : ''
 
+  let preview = typeName
   const msg = session.lastMsgData
-  if (!msg) return { typeName, preview: typeName, isIndividual, isGroup }
 
-  switch (msg.msgType) {
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_TEXT_TYPE:
-      return { typeName, preview: msg.textData || '', isIndividual, isGroup }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE:
-      return { typeName, preview: t('session.preview.voice'), isIndividual, isGroup }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE:
-      return { typeName, preview: t('session.preview.image'), isIndividual, isGroup }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE:
-      return { typeName, preview: t('session.preview.video'), isIndividual, isGroup }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_FILE_TYPE:
-      return {
-        typeName,
-        preview: `${t('session.preview.file')} ${msg.fileInfo.fileName || ''}`.trim(),
-        isIndividual,
-        isGroup,
-      }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_LOCATION_TYPE:
-      return { typeName, preview: t('session.preview.location'), isIndividual, isGroup }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE:
-      return { typeName, preview: t('session.preview.ptt'), isIndividual, isGroup }
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_SERVICE_TYPE: {
-      const payloadType = msg.servicePayload.type
-      const serviceKey = Object.prototype.hasOwnProperty.call(servicePreviewTable, payloadType)
-        ? servicePreviewTable[payloadType]
-        : undefined
-      return {
-        typeName,
-        preview: serviceKey ? t(serviceKey) : t('session.preview.service'),
-        isIndividual,
-        isGroup,
-      }
+  if (msg) {
+    switch (msg.msgType) {
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_TEXT_TYPE:
+        preview = msg.textData || ''
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE:
+        preview = t('session.preview.voice')
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE:
+        preview = t('session.preview.image')
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE:
+        preview = t('session.preview.video')
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_FILE_TYPE:
+        preview = `${t('session.preview.file')} ${msg.fileInfo.fileName || ''}`.trim()
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_LOCATION_TYPE:
+        preview = t('session.preview.location')
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE:
+        preview = t('session.preview.ptt')
+        break
+      case WL_IDbMsgDataType.WL_DB_MSG_DATA_SERVICE_TYPE:
+        preview = t(servicePreviewTable.get(msg.servicePayload.type) ?? 'session.preview.service')
+        break
+      default:
+        preview = typeName
     }
-    default:
-      return { typeName, preview: typeName, isIndividual, isGroup }
   }
+
+  return { typeName, preview, isIndividual, isGroup }
 }
