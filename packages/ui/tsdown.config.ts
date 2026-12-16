@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process'
 import Vue from 'unplugin-vue/rolldown'
 
 export default defineConfig({
-  entry: ['./src/index.ts', './src/i18n.ts'],
+  entry: ['./src/index.ts', './src/i18n.ts', './src/parts/index.ts'],
   format: ['esm', 'cjs'],
   platform: 'neutral',
   css: { fileName: 'component.css' },

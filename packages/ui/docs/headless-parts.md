@@ -35,7 +35,7 @@
 活跃会话同步与 invalid 门槛。
 
 - 输入：`{ getCore: () => Pick<WeilaCore, 'weila_setActiveSession' | 'weila_clearActiveSession'> | null, getSession: () => Pick<WL_IDbSession, 'sessionId' | 'sessionType'> | null | undefined, invalid: () => boolean }`。
-- 行为（移植 WlChatPanel.vue 254-276）：watch `[core, sessionId, sessionType, invalid]`（immediate）：core 为空不动；sessionId 缺失、sessionType undefined 或 invalid → `weila_clearActiveSession()`；否则 `weila_setActiveSession(sessionId, sessionType).catch(console.error)`。
+- 行为（移植 WlChatPanel.vue 254-276）：watch `[core, sessionId, sessionType, invalid]`（immediate）：core 为空不动；无 session 或 invalid → `weila_clearActiveSession()`；否则 `weila_setActiveSession(session.sessionId, session.sessionType).catch(console.error)`。源实现里的 `sessionType === undefined` 分支按类型不可达（`WL_IDbSession['sessionType']` 必填），已删除。
 - 清理：`onScopeDispose(() => getCore()?.weila_clearActiveSession())`。原组件在 `onBeforeUnmount` 清理，composable 用 scope dispose 等价覆盖组件卸载与测试里的 `scope.stop()`。
 - 无事件订阅。
 
@@ -134,6 +134,12 @@ PTT 对讲状态机。
 - `./` 与 `./i18n` 导出面零变化；既有 styled 组件不删不改对外行为。
 - 不动 `@ui-sdk` 依赖；不做消费方改造；不重构气泡/emoji/previews。
 - `dark:check` 继续绿（parts 无样式，天然满足）。
+
+## 行为保真的已记录偏差
+
+- 每个 part 方法入口一次性读取 `getCore()` / `getSession()` 并贯穿使用；源实现在个别路径（send、gate 之后）会重读响应式状态。可观察差异只出现在 `beforeSend`/`requestTalk` 的 await 窗口内会话被替换的竞态。有意为之：发送目标与门槛检查的会话对象保持一致。
+- `useWeilaAudioPlayback` 的 null-core 路径保留源的可选链语义：`play` 仍回写 `audioData` 并置 `playingAudioId`，`pause` 仍置 paused，均不调用 core。面板内不可达，headless 下可达。
+- `useWeilaChatSend.sendText` 不做 trim，发送收到的文本原样交给 `weila_sendTextMsg`；输入框的 trim 与清空是薄壳的 composer 状态逻辑。
 
 ## 本切片不做（记录待办）
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch, nextTick } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import type {
   WL_AudioMsgData,
   WL_IDbMsgData,
@@ -23,9 +23,8 @@ import WlUnknownBubble from '../Message/WlUnknownBubble.vue'
 import WlAvatar from '../Avatar/WlAvatar.vue'
 import { useWeilaUiI18n } from '../../i18n'
 import { formatMsgTime } from '../../utils'
+import { useWeilaMessageListScroll } from '../../parts/useWeilaMessageListScroll'
 
-const showScrollButton = ref(false)
-const hasLoadedMessages = ref(false)
 const { t } = useWeilaUiI18n()
 
 export interface WlMsgListProps {
@@ -73,6 +72,21 @@ const emit = defineEmits<{
 }>()
 
 const listRef = useTemplateRef<HTMLElement>('listRef')
+
+const { showScrollButton, onScroll, requestLoadMore, scrollToBottom, resetScrollState } =
+  useWeilaMessageListScroll({
+    container: listRef,
+    messages: () => props.messages,
+    hasMore: () => props.hasMore,
+    loading: () => props.loading,
+    warning: () => props.warning,
+    onLoadMore: () => emit('load-more'),
+  })
+
+defineExpose({
+  scrollToBottom,
+  resetScrollState,
+})
 
 function getSender(msg: WL_IDbMsgData) {
   return props.senderInfos.get(msg.senderId)
@@ -181,13 +195,6 @@ function isCopied(msg: WL_IDbMsgData) {
   return copiedMsgIds.value.has(msg.combo_id)
 }
 
-defineExpose({
-  scrollToBottom,
-  resetScrollState: () => {
-    hasLoadedMessages.value = false
-  },
-})
-
 function handleImageClick(url: string) {
   emit('image-click', url)
 }
@@ -208,113 +215,6 @@ function handleLocationClick(location: {
 }) {
   emit('location-click', location)
 }
-
-function scrollToBottom(behavior: ScrollBehavior = 'smooth') {
-  if (!listRef.value) return
-  listRef.value.scrollTo({
-    top: listRef.value.scrollHeight,
-    behavior,
-  })
-}
-
-const LOAD_MORE_THRESHOLD = 80
-
-let emitPending = false
-let requestedFirstId: string | null | undefined
-let anchorEl: HTMLElement | null = null
-let anchorTop: number | null = null
-
-function firstMessageRow() {
-  return listRef.value?.querySelector<HTMLElement>('[data-msg-id]') ?? null
-}
-
-function requestLoadMore() {
-  if (!props.hasMore || props.loading || emitPending) return
-
-  requestedFirstId = firstMessageRow()?.dataset.msgId ?? null
-  emitPending = true
-  emit('load-more')
-  nextTick(() => {
-    emitPending = false
-  })
-}
-
-function autoLoadMore() {
-  const el = listRef.value
-  if (!el || el.scrollTop > LOAD_MORE_THRESHOLD) return
-  requestLoadMore()
-}
-
-function onScroll() {
-  const el = listRef.value
-  if (!el) return
-  const { scrollTop, scrollHeight, clientHeight } = el
-  showScrollButton.value = scrollHeight - scrollTop - clientHeight > 100
-  autoLoadMore()
-}
-
-watch(
-  () => props.messages.length,
-  (newLen) => {
-    if (newLen === 0 || hasLoadedMessages.value) return
-    hasLoadedMessages.value = true
-    nextTick(() => scrollToBottom('instant'))
-  },
-  { immediate: true },
-)
-
-watch(
-  () => props.messages.at(-1)?.combo_id,
-  () => {
-    if (!hasLoadedMessages.value || showScrollButton.value) return
-
-    nextTick(() => scrollToBottom())
-  },
-)
-
-const viewportSources = [() => props.messages, () => props.warning, () => props.loading]
-
-function rowOffset(row: HTMLElement) {
-  const el = listRef.value
-  if (!el) return null
-  return row.getBoundingClientRect().top - el.getBoundingClientRect().top
-}
-
-watch(
-  viewportSources,
-  () => {
-    anchorEl = firstMessageRow()
-    anchorTop = anchorEl ? rowOffset(anchorEl) : null
-  },
-  { flush: 'pre' },
-)
-
-watch(
-  viewportSources,
-  () => {
-    const el = listRef.value
-    const offset = anchorEl?.isConnected ? rowOffset(anchorEl) : null
-    if (el && anchorTop != null && offset != null) {
-      el.scrollTop += offset - anchorTop
-    }
-    anchorEl = null
-    anchorTop = null
-  },
-  { flush: 'post' },
-)
-
-watch(
-  () => props.loading,
-  (loading, wasLoading) => {
-    if (loading || !wasLoading) return
-
-    const requested = requestedFirstId !== undefined
-    const grew = firstMessageRow()?.dataset.msgId !== requestedFirstId
-    requestedFirstId = undefined
-    if (!requested || grew) nextTick(autoLoadMore)
-  },
-  { flush: 'post' },
-)
 </script>
 
 <template>

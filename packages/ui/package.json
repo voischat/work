@@ -37,6 +37,11 @@
       "import": "./dist/i18n.js",
       "require": "./dist/i18n.cjs"
     },
+    "./parts": {
+      "types": "./dist/parts/index.d.ts",
+      "import": "./dist/parts/index.js",
+      "require": "./dist/parts/index.cjs"
+    },
     "./index.css": "./dist/index.css",
     "./dist/index.css": "./dist/index.css"
   },
