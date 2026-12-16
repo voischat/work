@@ -7,9 +7,12 @@ import {
   WL_IDbSessionType,
 } from '@vois/weila-sdk-core'
 import { mount } from '@vue/test-utils'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import WlChatComposer from './WlChatComposer.vue'
 import WlChatPanel from './WlChatPanel.vue'
+
+const scrollToDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTo')
+let scrollTo: ReturnType<typeof vi.fn>
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -20,6 +23,17 @@ beforeAll(() => {
       disconnect() {}
     },
   )
+  scrollTo = vi.fn()
+  Object.defineProperty(Element.prototype, 'scrollTo', { configurable: true, value: scrollTo })
+})
+
+afterAll(() => {
+  if (scrollToDescriptor) {
+    Object.defineProperty(Element.prototype, 'scrollTo', scrollToDescriptor)
+  } else {
+    Reflect.deleteProperty(Element.prototype, 'scrollTo')
+  }
+  vi.unstubAllGlobals()
 })
 
 class PanelFakeCore implements PanelCore {
