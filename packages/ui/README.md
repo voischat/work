@@ -1,6 +1,8 @@
 # @vois/weila-sdk-ui
 
-集成了 Weila SDK 的 Vue 3 组件库。
+集成了 Weila SDK 的 Vue 3 组件库与 headless 行为库。
+
+视觉层在主入口（`WlChatPanel` 等组件）；行为与状态在 `./parts` 子路径，供自建 UI 的消费方组合。约定：console（apps/website）与设备端聊天页（app-webview-next）各自构建 UI，视觉不进本包。
 
 ## 安装
 
@@ -40,6 +42,7 @@ pnpm --filter @vois/weila-sdk-ui run typecheck
 | `index.d.cts` | CJS 类型声明                 |
 | `i18n.js`     | `createWeilaUi` 等 i18n 入口 |
 | `i18n.d.ts`   | i18n 入口的类型声明          |
+| `parts/`      | headless parts 入口          |
 
 ## 使用方式
 
@@ -53,6 +56,35 @@ import '@vois/weila-sdk-ui/index.css'
   <WlStatusIndicator status="connected" />
 </template>
 ```
+
+## Headless parts
+
+只 import `./parts` 的消费方不会把组件与样式打进 bundle：
+
+```ts
+import {
+  useWeilaChatSessions,
+  useWeilaMessageHistory,
+  useWeilaChatSend,
+  useWeilaPtt,
+} from '@vois/weila-sdk-ui/parts'
+```
+
+聊天域的 parts（契约见 `docs/headless-parts.md`）：
+
+| 导出                        | 职责                                                       |
+| --------------------------- | ---------------------------------------------------------- |
+| `useWeilaChatSessions`      | 会话列表（时间排序、事件订阅、profile 回写、invalid 标记） |
+| `useWeilaMessageHistory`    | 消息历史（分页、实时合并、撤回、发送者解析）               |
+| `useWeilaActiveSession`     | 活跃会话同步与 invalid 门槛                                |
+| `useWeilaSessionCrud`       | 会话删除编排                                               |
+| `useWeilaPtt`               | 对讲状态机（start/stop/toggle）                            |
+| `useWeilaAudioPlayback`     | 音频播放、进度轮询、实时 PTT 播报                          |
+| `useWeilaChatSend`          | 五种发送（文本/位置/图片/文件/视频）与发送门槛             |
+| `useWeilaMessageListScroll` | 消息列表滚动（贴底、锚位保持、load-more）                  |
+| `resolveMessageSenderInfos` | 发送者信息合成（纯函数）                                   |
+
+`useWeilaChatSessions` / `useWeilaMessageHistory` 是 `useSessions` / `useMessageHistory` 的同名别名（同一函数引用），主入口的原名导出保留。parts 不注册 i18n context，需要文案的展示层由消费方用 `./i18n` 的 `translateWeilaUi` 自行组装。
 
 ## 多语言配置
 
