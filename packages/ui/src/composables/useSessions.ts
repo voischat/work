@@ -57,7 +57,7 @@ type SessionsCore = Pick<
 
 export function useSessions(
   getCore: () => SessionsCore | null,
-  batchResolveProfiles?: BatchSessionProfileResolver,
+  batchResolveProfiles?: () => BatchSessionProfileResolver | undefined,
 ) {
   const sessions = shallowRef<WL_IDbSession[]>([])
   const loading = ref(false)
@@ -85,7 +85,8 @@ export function useSessions(
   )
 
   async function applyBatchProfiles(core: SessionsCore, fetchedSessions: WL_IDbSession[]) {
-    if (!batchResolveProfiles || fetchedSessions.length === 0) return
+    const resolveProfiles = batchResolveProfiles?.()
+    if (!resolveProfiles || fetchedSessions.length === 0) return
 
     const keys = fetchedSessions
       .map((session) => `${session.sessionId}_${session.sessionType}`)
@@ -99,7 +100,7 @@ export function useSessions(
     lastProfileSyncAt = Date.now()
 
     try {
-      const profileMap = await batchResolveProfiles(fetchedSessions)
+      const profileMap = await resolveProfiles(fetchedSessions)
       invalidSessionKeys.clear()
 
       for (const session of fetchedSessions) {

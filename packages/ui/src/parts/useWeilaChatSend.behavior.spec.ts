@@ -91,7 +91,7 @@ function mountSend<C extends TestCore | null>(
     send = useWeilaChatSend({
       getCore: () => core,
       getSession: () => session,
-      beforeSend: initial.beforeSend,
+      beforeSend: initial.beforeSend ? () => initial.beforeSend : undefined,
       onBlocked: () => {
         counters.blocked += 1
       },

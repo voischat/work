@@ -10,7 +10,7 @@ export interface UseWeilaChatSendOptions {
     | 'weila_sendVideo'
   > | null
   getSession: () => WL_IDbSession | null | undefined
-  beforeSend?: (session: WL_IDbSession) => boolean | Promise<boolean>
+  beforeSend?: () => ((session: WL_IDbSession) => boolean | Promise<boolean>) | undefined
   onBlocked?: () => void
   onSent?: () => void
 }
@@ -42,8 +42,9 @@ export function useWeilaChatSend({
   onSent,
 }: UseWeilaChatSendOptions) {
   async function allowSend(session: WL_IDbSession): Promise<boolean> {
-    if (!beforeSend) return true
-    const allowed = await beforeSend(session)
+    const before = beforeSend?.()
+    if (!before) return true
+    const allowed = await before(session)
     if (!allowed) onBlocked?.()
     return allowed
   }

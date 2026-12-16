@@ -106,10 +106,7 @@ const {
   invalidSessionKeys,
 } = useWeilaChatSessions(
   () => props.core,
-  (candidateSessions) =>
-    Promise.resolve(props.batchResolveSessionProfiles?.(candidateSessions)).then(
-      (resolved) => resolved ?? new Map(),
-    ),
+  () => props.batchResolveSessionProfiles,
 )
 
 const selectedSession = computed(() => {
@@ -142,7 +139,7 @@ watchEffect(
 const send = useWeilaChatSend({
   getCore: () => props.core,
   getSession: () => selectedSession.value,
-  beforeSend: (session) => (props.beforeSend ? props.beforeSend(session) : true),
+  beforeSend: () => props.beforeSend,
   onBlocked: () => emit('send-blocked'),
   onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()),
 })
