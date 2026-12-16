@@ -1,28 +1,23 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, toRaw, watch, watchEffect } from 'vue'
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 
-import type {
-  WeilaCore,
-  WL_ExtEventCallback,
-  WL_IDbLocationShared,
-  WL_IDbMsgData,
-  WL_IDbSession,
-  WL_PttPlayInd,
-} from '@vois/weila-sdk-core'
-import {
-  WL_ExtEventID,
-  WL_IDbMsgDataType,
-  WL_PttAudioPlaySource,
-  WL_PttAudioPlayState,
-  isIndividualSessionType,
-} from '@vois/weila-sdk-core'
+import type { WeilaCore, WL_IDbMsgData, WL_IDbSession } from '@vois/weila-sdk-core'
+import type { BatchSessionProfileResolver } from '../../parts'
 import SessionList from '../SessionList/SessionList.vue'
 import WlMsgList from '../MsgList/WlMsgList.vue'
 import WlImagePreview from '../ImagePreview/WlImagePreview.vue'
 import WlVideoPreview from '../VideoPreview/WlVideoPreview.vue'
 import WlChatComposer from './WlChatComposer.vue'
-import { useMessageHistory } from '../../composables/useMessageHistory'
-import { useSessions, type BatchSessionProfileResolver } from '../../composables/useSessions'
+import {
+  resolveMessageSenderInfos,
+  useWeilaActiveSession,
+  useWeilaAudioPlayback,
+  useWeilaChatSend,
+  useWeilaChatSessions,
+  useWeilaMessageHistory,
+  useWeilaPtt,
+  useWeilaSessionCrud,
+} from '../../parts'
 import { useWeilaUiI18n } from '../../i18n'
 
 export interface WlChatPanelProps {
@@ -68,30 +63,11 @@ const emit = defineEmits<{
 }>()
 
 const messageInput = ref('')
-const pttStatus = ref<'idle' | 'recording' | 'processing'>('idle')
-const pttStopping = ref(false)
-const playingAudioId = ref<string | null>(null)
-const pausedAudioId = ref<string | null>(null)
-const playProgressMs = ref<number | null>(null)
-let progressTimer: ReturnType<typeof setInterval> | null = null
-const realtimePttMessage = ref<WL_IDbMsgData | null>(null)
-const realtimePttPlaying = ref(false)
+const wlMsgListRef = ref<InstanceType<typeof WlMsgList>>()
 const previewImage = ref<string | null>(null)
 const previewOpen = ref(false)
 const previewVideo = ref<string | null>(null)
 const previewVideoOpen = ref(false)
-const wlMsgListRef = ref<InstanceType<typeof WlMsgList>>()
-const deletingSessionKey = ref('')
-const realtimePttMessageIds = new Set<string>()
-
-function isRealtimePttMessage(msg: WL_IDbMsgData | undefined) {
-  return Boolean(
-    msg &&
-    (msg.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE ||
-      (msg.msgType === WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE && msg.pttData) ||
-      realtimePttMessageIds.has(msg.combo_id)),
-  )
-}
 
 const {
   sessions,
@@ -100,7 +76,7 @@ const {
   refresh: refreshSessions,
   refreshSilently: refreshSessionsSilently,
   invalidSessionKeys,
-} = useSessions(() => props.core, props.batchResolveSessionProfiles)
+} = useWeilaChatSessions(() => props.core, props.batchResolveSessionProfiles)
 
 const selectedSession = computed(() => {
   if (!props.selectedSessionId) return null
@@ -129,6 +105,77 @@ watchEffect(
   { flush: 'post' },
 )
 
+const send = useWeilaChatSend({
+  getCore: () => props.core,
+  getSession: () => selectedSession.value,
+  beforeSend: props.beforeSend,
+  onBlocked: () => emit('send-blocked'),
+  onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()),
+})
+
+const {
+  status: pttStatus,
+  start: handlePttStart,
+  stop: handlePttStop,
+} = useWeilaPtt({
+  getCore: () => props.core,
+  getSession: () => selectedSession.value,
+  beforeStart: () => send.checkSendAllowed(),
+  onError: (payload) => emit('ptt-error', payload),
+})
+
+useWeilaActiveSession({
+  getCore: () => props.core,
+  getSession: () => selectedSession.value,
+  invalid: () => isSelectedSessionInvalid.value,
+})
+
+const { deletingSessionKey, deleteSession } = useWeilaSessionCrud({
+  getCore: () => props.core,
+  refreshSessions,
+  onDeleted: (session) => {
+    if (
+      selectedSession.value?.sessionId === session.sessionId &&
+      selectedSession.value?.sessionType === session.sessionType
+    ) {
+      emit('update:selectedSessionId', '')
+      emit('update:selectedSessionType', undefined)
+    }
+  },
+})
+
+const {
+  playingAudioId,
+  pausedAudioId,
+  playProgressMs,
+  realtimePttMessage,
+  realtimePttPlaying,
+  play: handleAudioPlay,
+  pause: handleAudioPause,
+  isRealtimePttMessage,
+} = useWeilaAudioPlayback({
+  getCore: () => props.core,
+  onRealtimePttFinished: async () => {
+    await loadMore(0)
+    await refreshSessionsSilently()
+  },
+})
+
+const {
+  messages,
+  senderInfos,
+  hasMore,
+  loading: messagesLoading,
+  error: messagesError,
+  loadMore,
+} = useWeilaMessageHistory(
+  () => props.core,
+  () => selectedSession.value ?? undefined,
+  {
+    shouldAppendMessage: (msg) => !isRealtimePttMessage(msg),
+  },
+)
+
 const realtimePttTitle = computed(() => {
   const msg = realtimePttMessage.value
   const realtimeSession = msg
@@ -143,200 +190,31 @@ const realtimePttTitle = computed(() => {
   )
 })
 
-const messageSenderInfos = computed(() => {
-  const merged = new Map(senderInfos.value)
-  const selected = selectedSession.value
-  const loginUser = props.core?.getLoginUserInfo?.()
-
-  if (loginUser?.userId && !merged.has(loginUser.userId)) {
-    merged.set(loginUser.userId, loginUser)
-  }
-
-  if (!selected) {
-    return merged
-  }
-
-  if (isIndividualSessionType(selected.sessionType)) {
-    const sessionUserId = Number(selected.sessionId)
-    if (!Number.isFinite(sessionUserId) || merged.has(sessionUserId)) {
-      return merged
-    }
-
-    merged.set(sessionUserId, {
-      userId: sessionUserId,
-      weilaNum: selected.sessionId,
-      sex: 0,
-      nick: selected.sessionName || selected.sessionId,
-      pinyinName: '',
-      avatar: selected.sessionAvatar || '',
-      status: 0,
-      userType: 0,
-      created: 0,
-    })
-  }
-
-  return merged
-})
+const messageSenderInfos = computed(() =>
+  resolveMessageSenderInfos({
+    senderInfos: senderInfos.value,
+    loginUser: props.core?.getLoginUserInfo?.(),
+    session: selectedSession.value,
+  }),
+)
 
 watch(selectedSession, () => {
   wlMsgListRef.value?.resetScrollState()
 })
 
-const activeHistorySession = computed(() => selectedSession.value ?? undefined)
-
-const {
-  messages,
-  senderInfos,
-  hasMore,
-  loading: messagesLoading,
-  error: messagesError,
-  loadMore,
-} = useMessageHistory(
-  () => props.core,
-  () => activeHistorySession.value,
-  {
-    shouldAppendMessage: (msg) => !isRealtimePttMessage(msg),
-  },
-)
-
-async function finishRealtimePttPlayback() {
-  const completedMessageId = realtimePttMessage.value?.combo_id
-  realtimePttPlaying.value = false
-
-  if (realtimePttMessage.value) {
-    await loadMore(0)
-    await refreshSessionsSilently()
-  }
-
-  if (completedMessageId) {
-    realtimePttMessageIds.delete(completedMessageId)
-  }
-  if (!completedMessageId || realtimePttMessage.value?.combo_id === completedMessageId) {
-    realtimePttMessage.value = null
-  }
-}
-
-const handleAudioPlayInd = (event: WL_PttPlayInd) => {
-  const { indData, msgData } = event
-
-  if (indData.source === WL_PttAudioPlaySource.PTT_AUDIO_SRC_STREAM && msgData) {
-    realtimePttMessage.value = msgData
-    realtimePttMessageIds.add(msgData.combo_id)
-    realtimePttPlaying.value = indData.state !== WL_PttAudioPlayState.PTT_AUDIO_PLAYING_END
-  }
-
-  if (indData.state === WL_PttAudioPlayState.PTT_AUDIO_PLAYING_END) {
-    playingAudioId.value = null
-    pausedAudioId.value = null
-    playProgressMs.value = null
-    void finishRealtimePttPlayback()
-  }
-}
-
-const handlePttPlayEvent: WL_ExtEventCallback = (eventId, eventData) => {
-  if (eventId === WL_ExtEventID.WL_EXT_PTT_PLAY_IND) {
-    handleAudioPlayInd(eventData as WL_PttPlayInd)
-  }
-}
-
-watch(
-  () => props.core,
-  (core, _oldCore, onCleanup) => {
-    if (!core) return
-    core.weila_onEvent(handlePttPlayEvent)
-    onCleanup(() => {
-      core.weila_offEvent(handlePttPlayEvent)
-    })
-  },
-  { immediate: true },
-)
-
-watch(
-  [
-    () => props.core,
-    () => selectedSession.value?.sessionId,
-    () => selectedSession.value?.sessionType,
-    isSelectedSessionInvalid,
-  ],
-  ([core, sessionId, sessionType, isInvalid]) => {
-    if (!core) return
-
-    if (!sessionId || sessionType === undefined || isInvalid) {
-      core.weila_clearActiveSession()
-      return
-    }
-
-    core.weila_setActiveSession(sessionId, sessionType).catch(console.error)
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  props.core?.weila_clearActiveSession()
+defineExpose({
+  deleteSession,
+  sendLocation: send.sendLocation,
 })
 
-async function handleAudioPlay(msg: WL_IDbMsgData) {
-  if (msg.msgType !== WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE) return
-
-  try {
-    if (pausedAudioId.value === msg.combo_id) {
-      pausedAudioId.value = null
-      props.core?.weila_resumeSingle()
-
-      return
-    }
-
-    const audioMsg = toRaw(msg)
-    await props.core?.weila_stopSingle()
-    const played = await props.core?.weila_playSingle(audioMsg)
-    if (audioMsg.audioData) {
-      msg.audioData = { ...audioMsg.audioData }
-    }
-
-    if (played === false) return
-
-    playingAudioId.value = msg.combo_id
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to play audio:', err)
-  }
+function handleSelectSession(session: WL_IDbSession) {
+  emit('update:selectedSessionId', session.sessionId)
+  emit('update:selectedSessionType', session.sessionType)
 }
 
-function handleAudioPause(msg: WL_IDbMsgData) {
-  if (playingAudioId.value !== msg.combo_id) return
-
-  pausedAudioId.value = msg.combo_id
-  props.core?.weila_pauseSingle()
+function handleDeleteSession(session: WL_IDbSession) {
+  emit('delete-session', session)
 }
-
-function stopProgressPolling() {
-  if (progressTimer !== null) {
-    clearInterval(progressTimer)
-    progressTimer = null
-  }
-}
-
-watch(playingAudioId, (id, _old, onCleanup) => {
-  stopProgressPolling()
-
-  if (!id) {
-    playProgressMs.value = null
-
-    return
-  }
-
-  playProgressMs.value = 0
-  progressTimer = setInterval(() => {
-    props.core
-      ?.weila_getSinglePlayProgress()
-      .then((ms) => {
-        playProgressMs.value = ms
-      })
-      .catch(() => {})
-  }, 250)
-  onCleanup(stopProgressPolling)
-})
-
-onBeforeUnmount(stopProgressPolling)
 
 function openUrl(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer')
@@ -361,110 +239,6 @@ function openLocation(location: {
   emit('location-click', location)
 }
 
-async function deleteSession(session: WL_IDbSession): Promise<boolean> {
-  if (!props.core || deletingSessionKey.value) return false
-  const deletingSessionId = session.sessionId
-  const deletingSessionType = session.sessionType
-
-  deletingSessionKey.value = `${session.sessionId}-${session.sessionType}`
-
-  try {
-    await props.core.weila_deleteSession(deletingSessionId, deletingSessionType)
-
-    if (
-      selectedSession.value?.sessionId === deletingSessionId &&
-      selectedSession.value?.sessionType === deletingSessionType
-    ) {
-      emit('update:selectedSessionId', '')
-      emit('update:selectedSessionType', undefined)
-    }
-
-    await refreshSessions()
-    return true
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to delete session:', err)
-    return false
-  } finally {
-    deletingSessionKey.value = ''
-  }
-}
-
-function handleSelectSession(session: WL_IDbSession) {
-  emit('update:selectedSessionId', session.sessionId)
-  emit('update:selectedSessionType', session.sessionType)
-}
-
-function handleDeleteSession(session: WL_IDbSession) {
-  emit('delete-session', session)
-}
-
-defineExpose({
-  deleteSession,
-  sendLocation,
-})
-
-function normalizeLocation(location: WL_IDbLocationShared): WL_IDbLocationShared {
-  const mapUrl = location.mapUrl?.trim()
-  const hasImageMapUrl =
-    !!mapUrl &&
-    (/\.(?:apng|avif|gif|jpe?g|png|webp)(?:[?#].*)?$/i.test(mapUrl) ||
-      /^https:\/\/restapi\.amap\.com\/v3\/staticmap(?:\?|$)/i.test(mapUrl) ||
-      /^https:\/\/maps\.googleapis\.com\/maps\/api\/staticmap(?:\?|$)/i.test(mapUrl))
-
-  return {
-    ...location,
-    locationType: location.locationType || 'gcj02',
-    name: location.name || location.title || '',
-    address: location.address || '',
-    mapUrl: hasImageMapUrl ? mapUrl : '',
-  }
-}
-
-async function checkSendAllowed(): Promise<boolean> {
-  if (!selectedSession.value || !props.beforeSend) return true
-  const allowed = await props.beforeSend(selectedSession.value)
-  if (!allowed) emit('send-blocked')
-  return allowed
-}
-
-async function sendMessage() {
-  if (!props.core || !selectedSession.value || !messageInput.value.trim()) return
-  if (!(await checkSendAllowed())) return
-
-  const text = messageInput.value.trim()
-  messageInput.value = ''
-
-  try {
-    await props.core.weila_sendTextMsg(
-      selectedSession.value.sessionId,
-      selectedSession.value.sessionType,
-      text,
-    )
-    nextTick(() => wlMsgListRef.value?.scrollToBottom())
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to send message:', err)
-  }
-}
-
-async function sendLocation(location: WL_IDbLocationShared): Promise<boolean> {
-  if (!props.core || !selectedSession.value) return false
-  if (!(await checkSendAllowed())) return false
-  const normalizedLocation = normalizeLocation(location)
-
-  try {
-    const result = await props.core.weila_sendPosition(
-      selectedSession.value.sessionId,
-      selectedSession.value.sessionType,
-      normalizedLocation,
-    )
-    nextTick(() => wlMsgListRef.value?.scrollToBottom())
-    return result
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to send location:', err)
-    return false
-  }
-}
-
 function triggerMapPicker() {
   if (!selectedSession.value) return
   emit('trigger-map-picker')
@@ -474,105 +248,32 @@ function handleEmojiSelect(emoji: string) {
   messageInput.value += emoji
 }
 
-async function handleImageSelected(e: Event) {
+async function sendMessage() {
+  if (!props.core || !selectedSession.value || !messageInput.value.trim()) return
+  if (!(await send.checkSendAllowed())) return
+  const text = messageInput.value.trim()
+  messageInput.value = ''
+  await send.sendText(text)
+}
+
+async function handleFilePicked(e: Event, picked: (file: File) => Promise<void>) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
   if (!file || !selectedSession.value) return
-  if (!(await checkSendAllowed())) return
-
-  try {
-    await props.core?.weila_sendImage(
-      selectedSession.value.sessionId,
-      selectedSession.value.sessionType,
-      file.name,
-      file,
-    )
-    nextTick(() => wlMsgListRef.value?.scrollToBottom())
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to send image:', err)
-  }
+  await picked(file)
 }
 
-async function handleFileSelected(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file || !selectedSession.value) return
-  if (!(await checkSendAllowed())) return
-
-  try {
-    await props.core?.weila_sendFile(
-      selectedSession.value.sessionId,
-      selectedSession.value.sessionType,
-      file.name,
-      file,
-    )
-    nextTick(() => wlMsgListRef.value?.scrollToBottom())
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to send file:', err)
-  }
+function handleImageSelected(e: Event) {
+  return handleFilePicked(e, (file) => send.sendImage(file))
 }
 
-async function handleVideoSelected(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file || !selectedSession.value) return
-  if (!(await checkSendAllowed())) return
-
-  try {
-    await props.core?.weila_sendVideo(
-      selectedSession.value.sessionId,
-      selectedSession.value.sessionType,
-      file.name,
-      file,
-    )
-    nextTick(() => wlMsgListRef.value?.scrollToBottom())
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to send video:', err)
-  }
+function handleFileSelected(e: Event) {
+  return handleFilePicked(e, (file) => send.sendFile(file))
 }
 
-async function handlePttStart() {
-  if (!props.core || !selectedSession.value) {
-    console.warn('[WlChatPanel] No session selected')
-    return
-  }
-  if (!(await checkSendAllowed())) return
-
-  const session = toRaw(selectedSession.value)
-  pttStopping.value = false
-  pttStatus.value = 'processing'
-
-  try {
-    const success = await props.core.weila_requestTalk(session.sessionId, session.sessionType)
-
-    pttStatus.value = success ? 'recording' : 'idle'
-    if (!success && !pttStopping.value) {
-      emit('ptt-error', { session })
-    }
-  } catch (err) {
-    pttStatus.value = 'idle'
-    emit('ptt-error', { session, error: err })
-    console.error('[WlChatPanel] Failed to start PTT:', err)
-  }
-}
-
-async function handlePttStop() {
-  if (!props.core || pttStatus.value === 'idle') return
-
-  pttStopping.value = true
-  pttStatus.value = 'processing'
-
-  try {
-    await props.core.weila_releaseTalk()
-  } catch (err) {
-    console.error('[WlChatPanel] Failed to stop PTT:', err)
-  } finally {
-    pttStatus.value = 'idle'
-    pttStopping.value = false
-  }
+function handleVideoSelected(e: Event) {
+  return handleFilePicked(e, (file) => send.sendVideo(file))
 }
 </script>
 
