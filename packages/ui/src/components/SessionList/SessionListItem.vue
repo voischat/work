@@ -56,14 +56,10 @@ const unreadCount = computed(() => {
   return Math.max(0, props.session.unreadCount || 0)
 })
 
-const isIndividual = computed(() => display.value.isIndividual)
-const isGroup = computed(() => display.value.isGroup)
 const memberCount = computed(() => {
   const count = props.session.extra?.memberCount
   return typeof count === 'number' && Number.isFinite(count) ? count : 0
 })
-
-const messagePreview = computed(() => display.value.preview)
 
 function handleClick() {
   emit('click', props.session)
@@ -101,9 +97,11 @@ function handleDelete() {
           </span>
           <span
             class="text-xs text-wl-text-muted flex-shrink-0"
-            :class="isIndividual ? 'i-carbon-user' : isGroup ? 'i-carbon-group' : ''"
+            :class="
+              display.isIndividual ? 'i-carbon-user' : display.isGroup ? 'i-carbon-group' : ''
+            "
           />
-          <span v-if="isGroup" class="text-xs text-wl-text-muted flex-shrink-0"
+          <span v-if="display.isGroup" class="text-xs text-wl-text-muted flex-shrink-0"
             >({{ memberCount }})</span
           >
         </span>
@@ -114,7 +112,7 @@ function handleDelete() {
 
       <div class="flex items-center justify-between mt-0.5">
         <span class="text-xs text-wl-text-secondary truncate">
-          {{ messagePreview }}
+          {{ display.preview }}
         </span>
         <span
           v-if="unreadCount > 0"
