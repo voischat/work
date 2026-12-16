@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { WL_IDbSession } from '@vois/weila-sdk-core'
-import {
-  isGroupSessionType,
-  isIndividualSessionType,
-  WL_IDbMsgDataType,
-} from '@vois/weila-sdk-core'
 import WlAvatar from '../Avatar/WlAvatar.vue'
+import { describeSession } from '../../parts/describeSession'
 import { useWeilaUiI18n } from '../../i18n'
 
 interface Props {
@@ -33,6 +29,8 @@ const sessionName = computed(() => {
   return props.session.sessionName || t('session.unknown')
 })
 
+const display = computed(() => describeSession({ session: props.session, t }))
+
 const lastMessageTime = computed(() => {
   const time = props.session.latestUpdate
   if (!time) return ''
@@ -58,70 +56,14 @@ const unreadCount = computed(() => {
   return Math.max(0, props.session.unreadCount || 0)
 })
 
-const sessionTypeLabel = computed(() => {
-  switch (props.session.sessionType) {
-    case 0x01:
-      return t('session.type.personal')
-    case 0x02:
-      return t('session.type.group')
-    case 0x08:
-      return t('session.type.service')
-    case 0x11:
-      return t('session.type.corpPersonal')
-    case 0x12:
-      return t('session.type.corpGroup')
-    case 0x13:
-      return t('session.type.corpTempGroup')
-    default:
-      return ''
-  }
-})
-
-const isIndividual = computed(() => isIndividualSessionType(props.session.sessionType))
-const isGroup = computed(() => isGroupSessionType(props.session.sessionType))
+const isIndividual = computed(() => display.value.isIndividual)
+const isGroup = computed(() => display.value.isGroup)
 const memberCount = computed(() => {
   const count = props.session.extra?.memberCount
   return typeof count === 'number' && Number.isFinite(count) ? count : 0
 })
 
-const messagePreview = computed(() => {
-  const msg = props.session.lastMsgData
-  if (!msg) return sessionTypeLabel.value
-
-  switch (msg.msgType) {
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_TEXT_TYPE:
-      return msg.textData || ''
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_IMAGE_TYPE:
-      return t('session.preview.image')
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_AUDIO_TYPE:
-      return t('session.preview.voice')
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_VIDEO_TYPE:
-      return t('session.preview.video')
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_FILE_TYPE:
-      return `${t('session.preview.file')} ${msg.fileInfo.fileName || ''}`.trim()
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_LOCATION_TYPE:
-      return t('session.preview.location')
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_PTT_TYPE:
-      return t('session.preview.ptt')
-    case WL_IDbMsgDataType.WL_DB_MSG_DATA_SERVICE_TYPE:
-      switch (msg.servicePayload.type) {
-        case 'qrcode':
-          return t('session.preview.qrcode')
-        case 'session-member-change':
-          return t('session.preview.memberChange')
-        case 'group-destroy':
-          return t('message.groupDestroyed')
-        case 'alarm-power':
-        case 'alarm-geofence':
-        case 'alarm-sos':
-          return t('session.preview.alarm')
-        default:
-          return t('session.preview.service')
-      }
-    default:
-      return sessionTypeLabel.value
-  }
-})
+const messagePreview = computed(() => display.value.preview)
 
 function handleClick() {
   emit('click', props.session)
