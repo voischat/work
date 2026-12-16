@@ -122,7 +122,7 @@ PTT 对讲状态机。
 - `useWeilaChatSend({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeSend: props.beforeSend, onBlocked: () => emit('send-blocked'), onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()) })`。文本发送由壳先调 `send.checkSendAllowed()` 再清空输入、调 `send.sendText(text)`。
 - `useWeilaPtt({ getCore: () => props.core, getSession: () => selectedSession.value ?? null, beforeStart: () => send.checkSendAllowed(), onError: (p) => emit('ptt-error', p) })`。
 - `useWeilaActiveSession({ getCore: () => props.core, getSession: () => selectedSession.value, invalid: () => isSelectedSessionInvalid.value })`。
-- `useWeilaSessionCrud({ getCore: () => props.core, refreshSessions, onDeleted: (s) => { if (s === selectedSession.value) emit('update:selectedSessionId', '') ; emit('update:selectedSessionType', undefined) } })`。
+- `useWeilaSessionCrud({ getCore: () => props.core, refreshSessions, onDeleted: (s) => { if (selectedSession.value?.sessionId === s.sessionId && selectedSession.value?.sessionType === s.sessionType) { emit('update:selectedSessionId', ''); emit('update:selectedSessionType', undefined) } } })`。
 - `useWeilaMessageListScroll` 由 `WlMsgList` 内部组合，壳不经手。
 - 壳内保留：`messageInput` 与 composer 事件胶水、`realtimePttTitle` 计算属性（需要 t 与 sessions）、`resolveMessageSenderInfos` 的 computed 包装、图片/视频预览状态、`normalizeLocation` 无壳内副本、`defineExpose({ deleteSession, sendLocation })` 直通两个 part。
 

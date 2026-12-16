@@ -66,9 +66,9 @@ export default defineConfig({
                 viewport: { width: 1440, height: 900 },
               },
             ],
-            screenshotDirectory: snapshotDir,
             expect: {
               toMatchScreenshot: {
+                screenshotDirectory: '__screenshots__',
                 comparatorName: 'pixelmatch',
                 comparatorOptions: {
                   threshold: 0.03,

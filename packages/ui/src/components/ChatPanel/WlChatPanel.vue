@@ -20,8 +20,36 @@ import {
 } from '../../parts'
 import { useWeilaUiI18n } from '../../i18n'
 
+export type PanelCore = Pick<
+  WeilaCore,
+  | 'weila_onEvent'
+  | 'weila_offEvent'
+  | 'weila_getSessionsFromDb'
+  | 'weila_getSessions'
+  | 'weila_updateSessionProfile'
+  | 'weila_getGroupMembers'
+  | 'weila_getMsgDatas'
+  | 'weila_getUserInfo'
+  | 'weila_playSingle'
+  | 'weila_stopSingle'
+  | 'weila_pauseSingle'
+  | 'weila_resumeSingle'
+  | 'weila_getSinglePlayProgress'
+  | 'weila_setActiveSession'
+  | 'weila_clearActiveSession'
+  | 'weila_deleteSession'
+  | 'weila_sendTextMsg'
+  | 'weila_sendPosition'
+  | 'weila_sendImage'
+  | 'weila_sendFile'
+  | 'weila_sendVideo'
+  | 'weila_requestTalk'
+  | 'weila_releaseTalk'
+  | 'getLoginUserInfo'
+>
+
 export interface WlChatPanelProps {
-  core: WeilaCore | null
+  core: PanelCore | null
   currentUserId?: number
   selectedSessionId?: string
   selectedSessionType?: number
@@ -76,7 +104,13 @@ const {
   refresh: refreshSessions,
   refreshSilently: refreshSessionsSilently,
   invalidSessionKeys,
-} = useWeilaChatSessions(() => props.core, props.batchResolveSessionProfiles)
+} = useWeilaChatSessions(
+  () => props.core,
+  (candidateSessions) =>
+    Promise.resolve(props.batchResolveSessionProfiles?.(candidateSessions)).then(
+      (resolved) => resolved ?? new Map(),
+    ),
+)
 
 const selectedSession = computed(() => {
   if (!props.selectedSessionId) return null
@@ -108,7 +142,7 @@ watchEffect(
 const send = useWeilaChatSend({
   getCore: () => props.core,
   getSession: () => selectedSession.value,
-  beforeSend: props.beforeSend,
+  beforeSend: (session) => (props.beforeSend ? props.beforeSend(session) : true),
   onBlocked: () => emit('send-blocked'),
   onSent: () => nextTick(() => wlMsgListRef.value?.scrollToBottom()),
 })

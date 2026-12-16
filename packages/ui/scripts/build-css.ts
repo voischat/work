@@ -32,9 +32,7 @@ const iconClasses = Array.from(
   new Set(sources.join('\n').matchAll(/\bi-(?:carbon|ph)-[\w-]+/g)),
   (match) => match[0],
 )
-const missingIcons = iconClasses.filter(
-  (cls) => !utilitiesCss.includes(cls.replace('[', '\\[').replace(']', '\\]')),
-)
+const missingIcons = iconClasses.filter((cls) => !utilitiesCss.includes(`.${cls}{`))
 if (missingIcons.length > 0) {
   throw new Error(
     `dist/index.css is missing icon rules for: ${missingIcons.join(', ')}. ` +
