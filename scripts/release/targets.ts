@@ -11,6 +11,7 @@ const TARGETS: ReleaseTarget[] = [
   { prefix: '@vois/weila-sdk-core@', dir: 'packages/core' },
   { prefix: '@vois/weila-sdk-node@', dir: 'packages/core-node' },
   { prefix: '@vois/weila-sdk-ui@', dir: 'packages/ui' },
+  { prefix: '@vois/polyfill@', dir: 'packages/polyfill' },
 ]
 
 function resolveTarget(tag: string): ResolvedReleaseTarget | null {

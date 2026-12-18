@@ -10,10 +10,23 @@ name says which.
 | Property   | `*.property.spec.ts`   | `*.property.test.ts`   | Does the rule hold for every input, not just the examples?        |
 
 `scripts/lint-tests.ts` enforces these suffixes for product tests under
-`packages/core/src`, `packages/core-runtime/src`, `packages/ui/src` and
-`apps/website/src`. Tooling tests
+`packages/core/src`, `packages/core-runtime/src`, `packages/ui/src`,
+`packages/polyfill/src` and `apps/website/src`. Tooling tests
 (`packages/core/scripts`, `packages/oxlint-config`, `scripts`, `packages/core/tests`)
 keep their own layout because they exercise a tool, not product code.
+
+## WPT conformance runner
+
+`packages/polyfill/scripts/verify/audioworklet-wpt/` vendors the official WPT
+audioworklet tests (messageport, construction, registerprocessor-on-globalthis,
+throw-onmessage) with the 2021-era testharness, and drives them in headless
+chromium 83 with the polyfill force-installed through a CDP preload. It is a
+local tier, not in CI: run
+`node packages/polyfill/scripts/verify/audioworklet-wpt/run.mjs` (chromium 83
+default path `~/.vois/tools/chrome-sweep/browsers/83/chrome-mac/Chromium.app/Contents/MacOS/Chromium`,
+override with `--chrome` or `CHROME_83`); 23/23 assertions across the 5 files
+is the gate. Run it alone — concurrent vitest runs share the pnpm virtual
+store and can flake the runner. `debug.mjs` is the single-page probe.
 
 ## Visual tests
 

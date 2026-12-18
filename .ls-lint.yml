@@ -48,6 +48,11 @@ ls:
     .stories.ts: camelCase | PascalCase
     .json: kebab-case
     .css: regex:^[a-z0-9]+(\.[a-z0-9]+)*$
+  packages/polyfill/src:
+    .dir: kebab-case
+    .ts: kebab-case
+    .spec.ts: kebab-case
+    .d.ts: kebab-case
   apps/website/src:
     .dir: kebab-case | PascalCase
     .d.ts: kebab-case

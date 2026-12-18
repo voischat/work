@@ -143,12 +143,14 @@ describe('audio-worklet polyfill', () => {
   })
 
   it('stays inert when the engine already exposes audioWorklet', () => {
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- the stub must stay inside the test that installs it
     function supportedAudioContext() {}
     Object.defineProperty(supportedAudioContext.prototype, 'audioWorklet', { value: {} })
     Reflect.set(globalThis, 'AudioContext', supportedAudioContext)
     installAudioWorkletPolyfill()
     expect(globalThis).not.toHaveProperty('AudioWorkletNode')
     // SAFETY: reading the stub prototype back only checks the untouched factories.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the function declaration's prototype is the stub surface the test reads back
     const proto = supportedAudioContext.prototype as ContextStubPrototype
     expect(proto.createBufferSource).toBeUndefined()
     expect(proto.createMediaStreamSource).toBeUndefined()
@@ -195,6 +197,7 @@ describe('audio-worklet polyfill', () => {
     expect(connectLog).toEqual([])
 
     // SAFETY: the stub context records the destination reference only; no WebAudio graph runs in jsdom, so a bare object stands in for the AudioNode.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above explains the bare-object stand-in
     const destination = {} as AudioNode
     source.connect(destination)
     expect(connectLog).toEqual([{ kind: 'buffer-source', destination }])
@@ -208,6 +211,7 @@ describe('audio-worklet polyfill', () => {
     const { ctx, connectLog, scriptProcessors } = await installWithSource(echoWorkletSource)
     const node = createNode(ctx, { channelCount: 2 })
     // SAFETY: the stub context records the destination reference only; no WebAudio graph runs in jsdom, so a bare object stands in for the AudioNode.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above explains the bare-object stand-in
     const destination = {} as AudioNode
     node.connect(destination)
     expect(connectLog).toEqual([{ kind: 'script-processor', destination }])
@@ -242,6 +246,7 @@ registerProcessor('mute_processor', MuteProcessor)
     const callCounts: number[] = []
     node.port.addEventListener('message', (event) => {
       // SAFETY: the mute processor reports {calls} on every invocation.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
       callCounts.push((event.data as { calls: number }).calls)
     })
 

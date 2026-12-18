@@ -14,6 +14,7 @@ const RULES: TestNamingRule[] = [
     allowed: /\.(behavior|property|functional)\.spec\.ts$/,
   },
   { directory: 'packages/ui/src', allowed: /\.(behavior|property|functional)\.spec\.ts$/ },
+  { directory: 'packages/polyfill/src', allowed: /\.(behavior|property|functional)\.spec\.ts$/ },
   { directory: 'apps/website/src', allowed: /\.(behavior|property|functional)\.test\.ts$/ },
 ]
 
