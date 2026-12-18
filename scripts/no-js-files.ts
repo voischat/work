@@ -11,6 +11,26 @@ export const PURE_JS_ALLOWLIST: Record<string, string> = {
   'packages/core/__snapshots__/tsnapi/log.snapshot.js': 'tsnapi output from pnpm api:snapshot',
   'packages/core-node/__snapshots__/tsnapi/index.snapshot.js':
     'tsnapi output from pnpm api:snapshot',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/run.mjs':
+    'WPT runner script, migrated as-verified from app-webview-next',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/debug.mjs':
+    'WPT runner script, migrated as-verified from app-webview-next',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/resources/testharness.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/resources/testharnessreport.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/js/helpers.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/resources/audit.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/dummy-processor-globalthis.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/dummy-processor.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/error-processor.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
+  'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/port-processor.js':
+    'vendored WPT audioworklet suite, upstream files kept verbatim',
 }
 
 export function auditPureJs(tracked: string[]): { unexpected: string[]; stale: string[] } {

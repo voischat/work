@@ -68,6 +68,7 @@ export default defineConfig({
     'pnpm-lock.yaml',
     'packages/core/src/audio/opus.js',
     'packages/core-runtime/src/proto/weilapb.js',
+    'packages/polyfill/scripts/verify/audioworklet-wpt/vendor/**',
     'packages/oxlint-config/src/anti-slop/**',
     'apps/website/**',
     '.claude/**',
