@@ -11,9 +11,9 @@ installAudioWorkletPolyfill()
 
 The install is idempotent: engines that already expose `audioWorklet` are left
 untouched. It attaches a shimmed `audioWorklet` (real `MessagePort` pair,
-per-context module registry), publishes a `PolyfilledWorkletNode` global that
-renders through a `ScriptProcessorNode`, and routes source-node connects so the
-shimmed node stays in the render graph.
+per-context module registry), publishes the `PolyfilledWorkletNode` class as
+the global `AudioWorkletNode`, and routes source-node connects so the shimmed
+node renders through a `ScriptProcessorNode` and stays in the render graph.
 
 ## Tests
 

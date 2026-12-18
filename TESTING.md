@@ -25,8 +25,9 @@ local tier, not in CI: run
 `node packages/polyfill/scripts/verify/audioworklet-wpt/run.mjs` (chromium 83
 default path `~/.vois/tools/chrome-sweep/browsers/83/chrome-mac/Chromium.app/Contents/MacOS/Chromium`,
 override with `--chrome` or `CHROME_83`); 23/23 assertions across the 5 files
-is the gate. Run it alone — concurrent vitest runs share the pnpm virtual
-store and can flake the runner. `debug.mjs` is the single-page probe.
+is the gate. Run it alone: the runner binds a fixed CDP port (19971), so two
+runner instances collide, and the handoff lane saw runner-level flake when
+other suites ran on the same checkout. `debug.mjs` is the single-page probe.
 
 ## Visual tests
 
