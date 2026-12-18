@@ -114,6 +114,12 @@ export default defineConfig({
       },
     },
     {
+      files: ['packages/polyfill/src/**'],
+      rules: {
+        'unicorn/require-post-message-target-origin': 'off',
+      },
+    },
+    {
       files: ['packages/core/tests/**'],
       rules: {
         'no-underscore-dangle': ['warn', { allow: ['__sdk', '__ready', '__forwardWeilaEvent'] }],

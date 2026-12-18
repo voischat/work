@@ -88,21 +88,26 @@ function makeProcessEvent(
 }
 
 const flushDelivery = async (rounds = 3) => {
-  for (let i = 0; i < rounds; i += 1) await new Promise((resolve) => setTimeout(resolve, 0))
+  for (let i = 0; i < rounds; i += 1) await new Promise((done) => setTimeout(done, 0))
 }
 
-type WorkletEvent = { event: number; data?: unknown }
+type WorkletEvent = { event: WLAudioRecorderEvent | WLAudioPlayerEvent; data?: unknown }
 
 function collectEvents(node: PolyfilledWorkletNode): WorkletEvent[] {
   const events: WorkletEvent[] = []
   node.port.addEventListener('message', (event) => {
     // SAFETY: every protocol message is the {event, data} body the tests assert on.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
     events.push(event.data as WorkletEvent)
   })
   return events
 }
 
-function eventsFrom(events: WorkletEvent[], eventId: number, fromIndex: number): number {
+function eventsFrom(
+  events: WorkletEvent[],
+  eventId: WLAudioRecorderEvent | WLAudioPlayerEvent,
+  fromIndex: number,
+): number {
   for (let index = fromIndex; index < events.length; index += 1) {
     if (events[index].event === eventId) return index
   }
@@ -111,7 +116,7 @@ function eventsFrom(events: WorkletEvent[], eventId: number, fromIndex: number):
 
 async function waitFor(
   events: WorkletEvent[],
-  eventId: number,
+  eventId: WLAudioRecorderEvent | WLAudioPlayerEvent,
   fromIndex = 0,
   timeoutMs = 10000,
 ): Promise<{ index: number; event: WorkletEvent }> {
@@ -120,13 +125,13 @@ async function waitFor(
     const index = eventsFrom(events, eventId, fromIndex)
     if (index >= 0) return { index, event: events[index] }
     if (Date.now() > deadline) throw new Error(`worklet event ${eventId} never arrived`)
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    await new Promise((done) => setTimeout(done, 20))
   }
 }
 
 function stubWorkletFetch(): void {
   const fetchMock = vi.fn(async (url: string) => {
-    const source = String(url).endsWith('recorder.worklet.iife.js')
+    const source = url.endsWith('recorder.worklet.iife.js')
       ? recorderWorkletSource
       : playerWorkletSource
     return { ok: true, text: async () => source }
@@ -193,6 +198,7 @@ describe('audio-worklet polyfill compat', () => {
       expect(received).toHaveLength(2)
       // SAFETY: the recorder-shaped message carries {type:'buffer', data: view}.
       const frameOf = (index: number) =>
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
         (received[index] as { data: { data: Uint8Array } }).data.data
       const first = frameOf(0)
       const second = frameOf(1)
@@ -224,6 +230,7 @@ describe('audio-worklet polyfill compat', () => {
       })
       await flushDelivery()
       // SAFETY: the echo processor posts the {event, data} body back verbatim.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
       const echoed = (received[0] as WorkletEvent).data as { buffer: ArrayBuffer }
       expect([...new Uint8Array(echoed.buffer)]).toEqual([7, 7, 7, 7])
       expect(echoed.buffer).not.toBe(payload)
@@ -242,6 +249,7 @@ describe('audio-worklet polyfill compat', () => {
       const received: number[] = []
       node.port.addEventListener('message', (event) => {
         // SAFETY: the echo processor posts the {seq} body back verbatim.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
         received.push((event.data as { seq: number }).seq)
       })
       for (let seq = 0; seq < 10; seq += 1) node.port.postMessage({ seq })
@@ -372,9 +380,9 @@ registerProcessor('shape_probe', ShapeProbe)
       const startRsp = await waitFor(events, WLAudioRecorderEvent.WL_WORKLET_NODE_START_RSP)
       expect(startRsp.event.data).toMatchObject({ result: true })
 
-      // SAFETY: every DATA_IND carries {type:'buffer', data: encodedFrame}.
       const dataFrames = events
         .filter((entry) => entry.event === WLAudioRecorderEvent.WL_WORKLET_NODE_DATA_IND)
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
         .map((entry) => entry.data as { data: Uint8Array })
         .map((entry) => entry.data)
       expect(dataFrames.length).toBeGreaterThanOrEqual(50)
@@ -427,9 +435,9 @@ registerProcessor('shape_probe', ShapeProbe)
         await flushDelivery(2)
       }
       await waitFor(recorderEvents, WLAudioRecorderEvent.WL_WORKLET_NODE_START_RSP)
-      // SAFETY: every DATA_IND carries {type:'buffer', data: encodedFrame}.
       const frames = recorderEvents
         .filter((entry) => entry.event === WLAudioRecorderEvent.WL_WORKLET_NODE_DATA_IND)
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
         .map((entry) => entry.data as { data: Uint8Array })
         .map((entry) => entry.data)
       expect(frames.length).toBeGreaterThanOrEqual(50)
@@ -473,6 +481,7 @@ registerProcessor('shape_probe', ShapeProbe)
       player.port.postMessage({ event: WLAudioPlayerEvent.WL_WORKLET_NODE_POS_REQ })
       const posBefore = await waitFor(playerEvents, WLAudioPlayerEvent.WL_WORKLET_NODE_POS_RSP)
       // SAFETY: POS_RSP data always carries {frames}.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
       expect((posBefore.event.data as { frames: number }).frames).toBe(0)
 
       for (let call = 0; call < 10; call += 1) {
@@ -486,6 +495,7 @@ registerProcessor('shape_probe', ShapeProbe)
         posBefore.index + 1,
       )
       // SAFETY: POS_RSP data always carries {frames}.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
       const playedFrames = (posAfter.event.data as { frames: number }).frames
       expect(playedFrames).toBeGreaterThan(0)
       expect(playedFrames).toBeLessThanOrEqual(24000)

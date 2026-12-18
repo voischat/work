@@ -14,6 +14,11 @@ void test('resolveTarget maps SDK tags to packages', () => {
     dir: 'packages/core-node',
     version: '2.0.0',
   })
+  assert.deepEqual(resolveTarget('@vois/polyfill@0.1.0'), {
+    prefix: '@vois/polyfill@',
+    dir: 'packages/polyfill',
+    version: '0.1.0',
+  })
 })
 
 void test('resolveTarget ignores app and unrelated tags', () => {

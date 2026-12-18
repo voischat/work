@@ -32,6 +32,61 @@
         "@e2e-dev/web": {},
         "@vitest/browser": {}
       }
+    },
+    "packages/polyfill/package.json": {
+      "devDependencies": {
+        "@vois/weila-sdk-core": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/run.mjs": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/run.mjs": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/debug.mjs": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/debug.mjs": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/resources/testharness.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/resources/testharness.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/resources/testharnessreport.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/resources/testharnessreport.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/js/helpers.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/js/helpers.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/resources/audit.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/resources/audit.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/dummy-processor-globalthis.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/dummy-processor-globalthis.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/dummy-processor.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/dummy-processor.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/error-processor.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/error-processor.js": {}
+      }
+    },
+    "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/port-processor.js": {
+      "files": {
+        "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/port-processor.js": {}
+      }
     }
   }
 }

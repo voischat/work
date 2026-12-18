@@ -55,6 +55,7 @@
     "release:core": "bumpp packages/core/package.json --tag '@vois/weila-sdk-core@{version}' --commit 'chore(release): @vois/weila-sdk-core@{version}'",
     "release:node": "bumpp packages/core-node/package.json --tag '@vois/weila-sdk-node@{version}' --commit 'chore(release): @vois/weila-sdk-node@{version}'",
     "release:ui": "bumpp packages/ui/package.json --tag '@vois/weila-sdk-ui@{version}' --commit 'chore(release): @vois/weila-sdk-ui@{version}'",
+    "release:polyfill": "bumpp packages/polyfill/package.json --tag '@vois/polyfill@{version}' --commit 'chore(release): @vois/polyfill@{version}'",
     "mock": "pnpm -C apps/mock run dev"
   },
   "devDependencies": {

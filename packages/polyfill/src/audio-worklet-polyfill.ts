@@ -18,16 +18,19 @@ function clonePayload(value: WorkletMessage): WorkletMessage {
   if (value instanceof Float32Array) return new Float32Array(value)
   if (ArrayBuffer.isView(value)) {
     // SAFETY: any other typed-array view copies its viewed range through its own constructor, which is the same thing the concrete branches above do.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above is the type guard the language cannot express
     const ctor = value.constructor as new (view: WorkletMessage) => WorkletMessage
     return new ctor(value)
   }
   if (Array.isArray(value)) return value.map(clonePayload)
   if (value instanceof Object) {
     // SAFETY: only the body shape reaches this branch; entries hands back the same tree the body carried, and the copy re-walks it as WorkletMessage.
+    // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- the cast names the body shape the SAFETY note describes
     const entries = Object.entries(value as WorkletMessageBody)
     const copy: WorkletMessageBody = {}
     for (const [key, entry] of entries) {
       // SAFETY: each leaf re-enters the payload union the tree was built from.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above is the type guard the language cannot express
       copy[key] = clonePayload(entry as WorkletMessage)
     }
     return copy
@@ -174,6 +177,7 @@ export class PolyfilledWorkletNode {
     // SAFETY: the base-class constructor hands each processor a detached port and the sdk worklets attach their receiver there; rehoming that receiver onto the shared pair is what routes node-side postMessages to the processor.
     const basePort = this.processor.port
     this.processor.port = processorPort
+    // oxlint-disable-next-line unicorn/prefer-add-event-listener -- the re-home carries the processor's own onmessage receiver, the delivery contract reads both channels
     if (basePort.onmessage) processorPort.onmessage = basePort.onmessage
     this.node = ctx.createScriptProcessor(4096, 1, options?.channelCount ?? 1)
     if (ctx.destination) this.node.connect(ctx.destination)
@@ -223,6 +227,7 @@ function addModuleSource(ctx: ShimmedAudioContext, source: string, globalPort: M
     registrations.set(name, { ctor, sampleRate: ctx.sampleRate })
   }
   // SAFETY: the page global has no registerProcessor outside this eval window.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the eval window owns the only registerProcessor binding on the page global
   const pageGlobal = globalThis as { registerProcessor?: unknown }
   pageGlobal.registerProcessor = registerProcessor
   try {
@@ -287,6 +292,7 @@ interface AudioContextCtorShim {
 
 export function installAudioWorkletPolyfill(): void {
   // SAFETY: engines without the global provide no AudioContext at all; engines with one but no audioWorklet are exactly the shim's target, and the probe below keeps supported engines untouched.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shimmed surface the install attaches to is the type the rest of the file reads
   const Ctx = globalThis.AudioContext as AudioContextCtorShim | undefined
   if (!Ctx || Reflect.has(Ctx.prototype, 'audioWorklet')) return
 
