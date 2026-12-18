@@ -380,6 +380,7 @@ registerProcessor('shape_probe', ShapeProbe)
       const startRsp = await waitFor(events, WLAudioRecorderEvent.WL_WORKLET_NODE_START_RSP)
       expect(startRsp.event.data).toMatchObject({ result: true })
 
+      // SAFETY: every DATA_IND carries {type:'buffer', data: encodedFrame}.
       const dataFrames = events
         .filter((entry) => entry.event === WLAudioRecorderEvent.WL_WORKLET_NODE_DATA_IND)
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
@@ -435,6 +436,7 @@ registerProcessor('shape_probe', ShapeProbe)
         await flushDelivery(2)
       }
       await waitFor(recorderEvents, WLAudioRecorderEvent.WL_WORKLET_NODE_START_RSP)
+      // SAFETY: every DATA_IND carries {type:'buffer', data: encodedFrame}.
       const frames = recorderEvents
         .filter((entry) => entry.event === WLAudioRecorderEvent.WL_WORKLET_NODE_DATA_IND)
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the SAFETY note above pins the payload shape
