@@ -1,0 +1,48 @@
+{
+  "name": "@vois/polyfill",
+  "version": "0.1.0",
+  "private": false,
+  "description": "AudioWorklet polyfill over ScriptProcessorNode for WebView engines without the API (Chrome 70 floor)",
+  "keywords": [
+    "audio",
+    "audioworklet",
+    "polyfill",
+    "webview",
+    "weila"
+  ],
+  "homepage": "https://github.com/voischat/work#readme",
+  "bugs": {
+    "url": "https://github.com/voischat/work/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voischat/work.git",
+    "directory": "packages/polyfill"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "jsdom": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
