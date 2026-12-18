@@ -40,6 +40,9 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
+    "@vois/weila-sdk-core": "workspace:*",
+    "@vois/weila-sdk-runtime": "workspace:*",
     "jsdom": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

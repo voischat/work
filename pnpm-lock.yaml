@@ -1198,6 +1198,15 @@ importers:
 
   packages/polyfill:
     devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      '@vois/weila-sdk-core':
+        specifier: workspace:*
+        version: link:../core
+      '@vois/weila-sdk-runtime':
+        specifier: workspace:*
+        version: link:../core-runtime
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@noble/hashes@2.4.0)
