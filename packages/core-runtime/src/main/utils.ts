@@ -325,10 +325,6 @@ function packPttPacket(
   }
 }
 
-function getWebsocketAddr(): string {
-  return process.env.WSS ?? ''
-}
-
 async function fetchAudioDataFromUrl(url: string): Promise<WL_IDbAudioData | undefined> {
   const audioData: WL_IDbAudioData = { frameCount: 0 }
 
@@ -508,6 +504,5 @@ export {
   getOpusDataListFromPttData,
   calculateOpusDataFrame,
   calculateAudioDuration,
-  getWebsocketAddr,
   getMsgDataIdByCombo,
 }

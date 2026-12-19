@@ -1,7 +1,7 @@
-import { WLBuildMsgRet, WLMsgHeader } from '../proto/pb-wrapper-data'
-import { WL_IDbUserInfo, WL_AudioMsgData } from '../database/db-data'
+import type { WLBuildMsgRet, WLMsgHeader } from '../proto/pb-wrapper-data'
+import type { WL_IDbUserInfo, WL_AudioMsgData } from '../database/db-data'
 import { WLPlayerType } from '../audio/audio-data'
-import { WL } from '../proto/weilapb'
+import type { WL } from '../proto/weilapb'
 import { WL_ExtEventID, WL_ExtEventPayload, WL_PttPlayIndData } from './external-data'
 
 type WL_PromiseResult = boolean | number | WL_IDbUserInfo | undefined
