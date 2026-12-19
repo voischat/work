@@ -1,4 +1,4 @@
-import { WLMsgHeader } from './pb-wrapper-data'
+import type { WLMsgHeader } from './pb-wrapper-data'
 
 export default class WeilaMsgHeader {
   public value: WLMsgHeader

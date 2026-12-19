@@ -41,6 +41,32 @@ bench:load` measured:
 The deltas sit inside the run-to-run noise; the changes touch the init path
 (`weila_init`), which the dynamic-import benchmark does not time. No regression.
 
+## Network worker schema split (2026-12-20)
+
+The worker child compiled the whole protobuf schema into `sdk.mjs` a second
+time: `network.worker.ts` imported `getWebsocketAddr` from `utils.ts`, whose
+top-level `import { WL }` (the result-code text table) pulled `weilapb.js`,
+`protobufjs` and `long` into the worker chunk, which the worker loader then
+embedded as a 2.42 MB escaped string — 57% of the bundle. The helper moved to
+`core-runtime/src/main/websocket-addr.ts` and the worker's transitive imports
+(`internal-data.ts`, `pb-msg-header.ts`, `pb-wrapper-data.ts`) became
+type-only, so the worker chunk now carries only the `Network` class, the frame
+header parser and two enum modules (14 KB). `pnpm -C packages/core run
+bench:load` measured:
+
+| Metric                 | Before     | After      | Delta  |
+| ---------------------- | ---------- | ---------- | ------ |
+| Load, median of 5 runs | 2,346.6 ms | 1,543.2 ms | -34.2% |
+| Transfer               | 401.3 KB   | 248.8 KB   | -38.0% |
+| Decoded                | 4,146.8 KB | 1,796.8 KB | -56.7% |
+
+`sdk.mjs` itself went from 4,246,310 bytes (gzip 410,677) to 1,839,954 bytes
+(gzip 254,454). The saving matches the bandwidth arithmetic: 152 KB less
+transfer at 1.6 Mbps is about 0.76 s, and the rest is parse/execute of 2.3 MB
+fewer decoded bytes under 4x CPU throttling. The worker chunk is not minified
+(child compilations skip the minimizer); after the split it is small enough
+that this no longer matters.
+
 ## Why the number is what it is
 
 At 1.6 Mbps, 398 KB takes about 1.99 s to transfer, and 585 KB takes about 2.93 s. Transfer is about 85% of the measured load in both runs, so the limiter is bandwidth, not parse or execute time. The measured saving (1.11 s) is slightly larger than the bandwidth arithmetic predicts (0.94 s), which is consistent with also parsing and executing 712 KB fewer bytes under 4x CPU throttling.
