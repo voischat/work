@@ -22,7 +22,6 @@ function makeGroupModule() {
     registerPbMsgHandler: (serviceId: number, handler: WL_PbMsgHandler) => {
       handlers.set(serviceId, handler)
     },
-    executeCoreFunc: vi.fn(),
     getLoginUserInfo: vi.fn(),
   }
 

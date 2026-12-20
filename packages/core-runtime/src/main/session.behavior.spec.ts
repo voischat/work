@@ -18,7 +18,6 @@ function makeSessionModule() {
     registerPbMsgHandler: (serviceId: number, handler: WL_PbMsgHandler) => {
       handlers.set(serviceId, handler)
     },
-    executeCoreFunc: vi.fn(),
     getLoginUserInfo: vi.fn(),
   }
 
@@ -26,6 +25,10 @@ function makeSessionModule() {
     coreInterface,
     createAudioPortFake(),
     createRingPlayerFake(),
+    {
+      getServiceSession: vi.fn(async () => undefined),
+      getGroupFromServer: vi.fn(async () => undefined),
+    },
   )
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_SESSION)

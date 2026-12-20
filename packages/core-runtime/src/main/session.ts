@@ -423,10 +423,16 @@ async function prepareSinglePlayback(
   return audioData.status === WL_IDbMsgDataStatus.WL_DB_MSG_DATA_STATUS_ERR ? undefined : audioData
 }
 
+export interface SessionModuleDeps {
+  getServiceSession(sessionId: string): Promise<WL_IDbServiceSessionInfo | undefined>
+  getGroupFromServer(groupId: string): Promise<WL_IDbGroup | undefined>
+}
+
 export function createSessionModule(
   coreInterface: WL_CoreInterface,
   audio: WL_AudioPort,
   ring: WLRingPlayer,
+  deps: SessionModuleDeps,
 ) {
   const responseRoutes = new Map<number, SessionResponseRoute>([
     [
@@ -661,8 +667,9 @@ export function createSessionModule(
       }
 
       if (isServiceSessionType(msgData.sessionType)) {
-        const serviceSession: WL_IDbServiceSessionInfo | undefined =
-          await coreInterface.executeCoreFunc('weila_getServiceSession', msgData.sessionId)
+        const serviceSession: WL_IDbServiceSessionInfo | undefined = await deps.getServiceSession(
+          msgData.sessionId,
+        )
 
         if (serviceSession) {
           session.sessionId = msgData.sessionId
@@ -677,7 +684,7 @@ export function createSessionModule(
       } else {
         if (isGroupSessionType(msgData.sessionType)) {
           try {
-            await coreInterface.executeCoreFunc('weila_getGroupFromServer', session.sessionId)
+            await deps.getGroupFromServer(session.sessionId)
           } catch (err) {
             log.error('新消息创建会话时获取群信息失败:', {
               sessionId: session.sessionId,

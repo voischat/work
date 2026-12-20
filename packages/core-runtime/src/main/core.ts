@@ -60,7 +60,7 @@ import { WLConfig } from './config'
 import { dbEnum } from '../database/db-enum'
 import { createLogger } from '../log/logger'
 import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from './utils'
-import { isCallable, isNumber, isRecord, isString } from './type-guards'
+import { isNumber, isRecord, isString } from './type-guards'
 import { createLoginModule } from './login'
 import { createSessionModule } from './session'
 import type { WL_AudioPort, WLRingPlayer } from './ptt-fsm'
@@ -259,15 +259,19 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     sendPbMsg,
     rspPbMsg,
     registerPbMsgHandler,
-    executeCoreFunc,
     getLoginUserInfo,
   }
 
-  const loginModule = createLoginModule(coreInterface)
+  const loginModule = createLoginModule(coreInterface, {
+    logout: () => weila_logout(),
+  })
   const friendModule = createFriendModule(coreInterface)
   const groupModule = createGroupModule(coreInterface)
   const businessModule = createBusinessModule(coreInterface)
-  const sessionModule = createSessionModule(coreInterface, audio, ring)
+  const sessionModule = createSessionModule(coreInterface, audio, ring, {
+    getServiceSession: (sessionId) => weila_getServiceSession(sessionId),
+    getGroupFromServer: (groupId) => weila_getGroupFromServer(groupId),
+  })
   const locationModule = createLocationModule(coreInterface)
   const userModule = createUserModule(coreInterface)
 
@@ -323,18 +327,6 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
 
   function rspPbMsg(seq: number, resultCode: number, data: WL_PbMsgResponse): void {
     pbDispatcher.rspPbMsg(seq, resultCode, data)
-  }
-
-  async function executeCoreFunc<T = unknown>(funcName: string, ...argvs: unknown[]): Promise<T> {
-    const method = isRecord(api) ? api[funcName] : undefined
-
-    if (isCallable(method)) {
-      // SAFETY: the caller names the function and every weila_* method keeps its promise contract for that name.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a dynamic dispatch cannot restate T
-      return method.call(api, ...argvs) as Promise<T>
-    }
-
-    return Promise.reject(new Error('Not Support Function:' + funcName))
   }
 
   function sendPbMsg<T extends WL_PbMsgResponse = WL_PbMsgResponse>(
@@ -1410,7 +1402,6 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
 
   const api = {
     sendExtEvent,
-    executeCoreFunc,
     sendPbMsg,
     getLoginUserInfo,
     registerPbMsgHandler,
