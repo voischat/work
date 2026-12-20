@@ -59,7 +59,6 @@ const log = createLogger('DB:core')
 function readInstalledSchemaVersion(dbName: string): Promise<number> {
   return new Promise((resolve, reject) => {
     let creating = false
-    let settled = false
     const request = indexedDB.open(dbName)
 
     request.addEventListener('upgradeneeded', () => {
@@ -67,37 +66,23 @@ function readInstalledSchemaVersion(dbName: string): Promise<number> {
       request.transaction?.abort()
     })
 
-    request.addEventListener('blocked', () => {
-      settled = true
-      reject(new Error(`数据库 ${dbName} 被其他连接占用`))
-    })
-
     request.addEventListener('error', () => {
       if (creating && request.error?.name === 'AbortError') {
-        settled = true
         resolve(0)
 
         return
       }
 
-      settled = true
       reject(request.error ?? new Error(`无法读取数据库 ${dbName} 的版本`))
     })
 
     request.addEventListener('success', () => {
       const db = request.result
-
-      if (settled) {
-        db.close()
-
-        return
-      }
-
-      const nativeVersion = db.version
+      const fallbackVersion = Math.floor(db.version / 10)
 
       if (!db.objectStoreNames.contains('$meta')) {
         db.close()
-        resolve(Math.floor(nativeVersion / 10))
+        resolve(fallbackVersion)
 
         return
       }
@@ -107,9 +92,7 @@ function readInstalledSchemaVersion(dbName: string): Promise<number> {
       getRequest.addEventListener('success', () => {
         const logicalVersion = getRequest.result
         db.close()
-        resolve(
-          Number.isFinite(logicalVersion) ? Number(logicalVersion) : Math.floor(nativeVersion / 10),
-        )
+        resolve(Number.isFinite(logicalVersion) ? Number(logicalVersion) : fallbackVersion)
       })
 
       getRequest.addEventListener('error', () => {
