@@ -1,4 +1,4 @@
-import { assign, createMachine, fromCallback, raise } from 'xstate'
+import { assign, createMachine, raise } from 'xstate'
 import type { StateNodeConfig } from 'xstate'
 import {
   WL_LoginParam,
@@ -21,7 +21,6 @@ export type MainFsmUserEvent =
   | { type: 'FSM_NET_CONNECTING_IND_EVT' }
   | { type: 'FSM_NET_DISCONNECT_IND_EVT' }
   | { type: 'FSM_NET_EXCEPTION_IND_EVT' }
-  | { type: 'FSM_SYSTEM_WATCH_TIMEOUT_EVT' }
   | { type: 'FSM_LOGIN_PROCEDURE_FAIL_EVT'; data?: unknown }
   | { type: 'FSM_LOGIN_PROCEDURE_SUCC_EVT'; data?: unknown }
 
@@ -30,16 +29,6 @@ type MainFsmActorEvent =
   | { type: `xstate.error.actor.${string}`; error?: unknown }
 
 type MainFsmEvent = MainFsmUserEvent | MainFsmActorEvent
-
-const WATCHDOG_TICK_MS = 2000
-
-const systemWatchdogActor = fromCallback<MainFsmUserEvent>(({ sendBack }) => {
-  const timer = setInterval(() => {
-    sendBack({ type: 'FSM_SYSTEM_WATCH_TIMEOUT_EVT' })
-  }, WATCHDOG_TICK_MS)
-
-  return () => clearInterval(timer)
-})
 
 interface MainFsmSnapshot {
   value: unknown
@@ -115,35 +104,24 @@ const loginProcedureFsm: LoginProcedureFsm = {
         },
       },
       logining: {
-        on: {
-          FSM_SYSTEM_WATCH_TIMEOUT_EVT: {
-            actions: ['onSysTimeChecking'],
-          },
+        invoke: {
+          src: 'loginServer',
+          id: 'login_server',
+          input: ({ context, event }: { context: MainFsmContext; event: MainFsmEvent }) => ({
+            context,
+            event,
+          }),
+          onDone: [
+            {
+              actions: 'onLoginServerSucc',
+            },
+          ],
+          onError: [
+            {
+              actions: 'onLoginServerFail',
+            },
+          ],
         },
-        invoke: [
-          {
-            src: 'systemWatchdog',
-            id: 'system_watchdog',
-          },
-          {
-            src: 'loginServer',
-            id: 'login_server',
-            input: ({ context, event }: { context: MainFsmContext; event: MainFsmEvent }) => ({
-              context,
-              event,
-            }),
-            onDone: [
-              {
-                actions: 'onLoginServerSucc',
-              },
-            ],
-            onError: [
-              {
-                actions: 'onLoginServerFail',
-              },
-            ],
-          },
-        ],
         description: '调用登录接口开始登录\n',
       },
     },
@@ -227,29 +205,20 @@ const mainFsm = createMachine({
     ...loginProcedureFsm,
     dataInit: {
       entry: 'onDataInit',
-      invoke: [
-        {
-          src: 'systemWatchdog',
-          id: 'system_watchdog',
+      invoke: {
+        src: 'prepareData',
+        id: 'prepare_data',
+        input: ({ context, event }) => ({ context, event }),
+        onDone: {
+          actions: 'onDataInited',
+          target: 'ready',
         },
-        {
-          src: 'prepareData',
-          id: 'prepare_data',
-          input: ({ context, event }) => ({ context, event }),
-          onDone: {
-            actions: 'onDataInited',
-            target: 'ready',
-          },
-          onError: {
-            actions: 'onDataPrepareFail',
-            target: 'inited',
-          },
+        onError: {
+          actions: 'onDataPrepareFail',
+          target: 'inited',
         },
-      ],
+      },
       on: {
-        FSM_SYSTEM_WATCH_TIMEOUT_EVT: {
-          actions: ['onSysTimeChecking'],
-        },
         FSM_NET_DISCONNECT_IND_EVT: {
           target: 'loginProcedure',
         },
@@ -280,16 +249,8 @@ const mainFsm = createMachine({
     ready: {
       entry: 'onReadyEntry',
       exit: 'onReadyExit',
-      invoke: {
-        src: 'systemWatchdog',
-        id: 'system_watchdog',
-      },
-      description: '准备状态，此时可以做很多事情。\n每隔2秒，检查一下等待消息列表是否超时。',
+      description: '准备状态，此时可以做很多事情。',
       on: {
-        FSM_SYSTEM_WATCH_TIMEOUT_EVT: {
-          actions: ['onSysTimeChecking'],
-        },
-
         FSM_NET_DISCONNECT_IND_EVT: {
           actions: 'onDisconnectInReadyState',
           target: 'loginProcedure',
@@ -760,7 +721,6 @@ const fsmEvents = {
   FSM_NET_EXCEPTION_IND_EVT: 'FSM_NET_EXCEPTION_IND_EVT',
   FSM_LOGIN_PROCEDURE_FAIL_EVT: 'FSM_LOGIN_PROCEDURE_FAIL_EVT',
   FSM_LOGIN_PROCEDURE_SUCC_EVT: 'FSM_LOGIN_PROCEDURE_SUCC_EVT',
-  FSM_SYSTEM_WATCH_TIMEOUT_EVT: 'FSM_SYSTEM_WATCH_TIMEOUT_EVT',
   FSM_LOGOUT_EVT: 'FSM_LOGOUT_EVT',
 
   FSM_END_BACK_TO_IDLE_EVT: 'FSM_END_BACK_TO_IDLE_EVT',
@@ -784,4 +744,4 @@ const fsmEvents = {
   FSM_PTT_CODED_DATA_EVT: 'FSM_PTT_CODED_DATA_EVT',
 } as const
 
-export { mainFsm, pttFsm, fsmEvents, systemWatchdogActor, type MainActor, type MainFsmContext }
+export { mainFsm, pttFsm, fsmEvents, type MainActor, type MainFsmContext }

@@ -283,7 +283,6 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
       isLoginReady = ready
     },
     requestLogout: () => weila_logout(),
-    checkWaitingTimeouts: () => pbDispatcher.checkTimeouts(),
     rejectAll: (reason) => pbDispatcher.rejectAll(reason),
     maxRetryLoginTimes,
     loginModule,

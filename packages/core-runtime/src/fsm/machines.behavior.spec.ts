@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createActor, fromCallback, fromPromise } from 'xstate'
+import { createActor, fromPromise } from 'xstate'
 import type { Actor, AnyEventObject } from 'xstate'
 import { fsmEvents, mainFsm, pttFsm } from './machines'
 import type { WL_LoginParam, WL_PromiseCallback, WL_PttAudioItem } from '../main/internal-data'
@@ -13,7 +13,6 @@ const MAIN_HANDLER_NAMES = [
   'onCoreInited',
   'onReadyEntry',
   'onReadyExit',
-  'onSysTimeChecking',
   'onDataInit',
   'onDataInited',
   'onDataPrepareFail',
@@ -110,7 +109,6 @@ function startMainMachine(
         overrides.services ?? {},
         recording,
       ),
-      systemWatchdog: fromCallback(() => {}),
     },
     actions: namedStubs(MAIN_HANDLER_NAMES, recording),
     guards: {

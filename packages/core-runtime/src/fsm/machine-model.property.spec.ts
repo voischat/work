@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createActor, fromCallback, fromPromise } from 'xstate'
+import { createActor, fromPromise } from 'xstate'
 import { fsmEvents, mainFsm, pttFsm } from './machines'
 
 interface ModelSnapshot {
@@ -39,8 +39,6 @@ const ACTOR_NAMES = [
   'checkHistoryList',
 ]
 
-const SILENT_ACTORS = { systemWatchdog: fromCallback(() => {}) }
-
 const HANDLER_NAMES = [
   'onResourceLoadFail',
   'onLoadingResource',
@@ -48,7 +46,6 @@ const HANDLER_NAMES = [
   'onCoreInited',
   'onReadyEntry',
   'onReadyExit',
-  'onSysTimeChecking',
   'onDataInit',
   'onDataInited',
   'onDataPrepareFail',
@@ -93,7 +90,6 @@ const MAIN_EVENT_NAMES = [
   fsmEvents.FSM_NET_CONNECTING_IND_EVT,
   fsmEvents.FSM_NET_DISCONNECT_IND_EVT,
   fsmEvents.FSM_NET_EXCEPTION_IND_EVT,
-  fsmEvents.FSM_SYSTEM_WATCH_TIMEOUT_EVT,
   fsmEvents.FSM_LOGIN_PROCEDURE_FAIL_EVT,
   fsmEvents.FSM_LOGIN_PROCEDURE_SUCC_EVT,
 ]
@@ -135,19 +131,16 @@ type MakeActor = (fired: string[]) => ModelActor
 function stubbedMainActor(rejectActors: boolean, fired: string[]): ModelActor {
   return createActor(
     mainFsm.provide({
-      actors: {
-        ...Object.fromEntries(
-          ACTOR_NAMES.map((name) => [
-            name,
-            fromPromise(async () => {
-              if (rejectActors) throw new Error('stub-rejected')
+      actors: Object.fromEntries(
+        ACTOR_NAMES.map((name) => [
+          name,
+          fromPromise(async () => {
+            if (rejectActors) throw new Error('stub-rejected')
 
-              return true
-            }),
-          ]),
-        ),
-        ...SILENT_ACTORS,
-      },
+            return true
+          }),
+        ]),
+      ),
       actions: Object.fromEntries(
         HANDLER_NAMES.map((name) => [
           name,
