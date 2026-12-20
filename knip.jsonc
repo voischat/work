@@ -51,9 +51,10 @@
         "scripts/*.spec.ts",
         "vitest.stryker.config.mts",
       ],
-      // The browser build bundles the runtime deps into dist/sdk.mjs; they are
-      // declared so the ali-oss external resolves from the published package.
-      // The source imports live in core-runtime.
+      // Published dependencies hold only what the tarball needs: ali-oss (the
+      // external import) and long/protobufjs/xstate (reachable from the
+      // published d.ts). These four are build-time only; their imports live
+      // in core-runtime source, bundled into dist by rspack.
       "ignoreDependencies": ["ali-oss", "crypto-js", "dexie", "tiny-pinyin"],
     },
     "packages/core-node": {
@@ -62,9 +63,10 @@
       "entry": ["tests/headless/integration/peer.worker.ts"],
       // The headless audio specs inject core's audio concretion through
       // relative source imports (../../../../core/src/...), never by name.
-      // The rspack node build bundles the runtime deps into dist/node.mjs;
-      // they are declared for the future release target. ali-oss stays
-      // external in that build, so it must resolve from the consumer.
+      // Published dependencies mirror core (ali-oss external, long/protobufjs/
+      // xstate d.ts types); these four are build-time only, bundled into
+      // dist/node.mjs by rspack. ali-oss stays external, so it must resolve
+      // from the consumer.
       "ignoreDependencies": [
         "@vois/weila-sdk-core",
         "ali-oss",

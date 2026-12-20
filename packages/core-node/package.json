@@ -42,12 +42,8 @@
   },
   "dependencies": {
     "ali-oss": "catalog:",
-    "crypto-js": "catalog:",
-    "dexie": "catalog:",
     "long": "catalog:",
     "protobufjs": "catalog:",
-    "tiny-emitter": "catalog:",
-    "tiny-pinyin": "catalog:",
     "xstate": "catalog:"
   },
   "devDependencies": {
@@ -56,7 +52,11 @@
     "@types/node": "catalog:",
     "@vois/weila-sdk-core": "workspace:*",
     "@vois/weila-sdk-runtime": "workspace:*",
+    "crypto-js": "catalog:",
+    "dexie": "catalog:",
     "fake-indexeddb": "catalog:",
+    "tiny-emitter": "catalog:",
+    "tiny-pinyin": "catalog:",
     "tsrs": "catalog:native",
     "typescript": "catalog:native",
     "vitest": "catalog:"
