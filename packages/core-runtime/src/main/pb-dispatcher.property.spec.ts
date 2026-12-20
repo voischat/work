@@ -44,8 +44,6 @@ describe('dispatcher correlation invariants', () => {
           const dispatcher = new WeilaPbDispatcher(vi.fn())
           const results = seqs.map((seq) => settled(dispatcher.sendPbMsg(buildMsg(seq))))
 
-          await vi.advanceTimersByTimeAsync(0)
-
           if (!seqs.includes(unknownSeq)) {
             dispatcher.rspPbMsg(unknownSeq, 0, { accessToken: String(unknownSeq) })
           }
@@ -74,9 +72,7 @@ describe('dispatcher correlation invariants', () => {
           const shortResult = settled(dispatcher.sendPbMsg(buildMsg(1), shortTimeout))
           const longResult = settled(dispatcher.sendPbMsg(buildMsg(2), 10_000))
 
-          await vi.advanceTimersByTimeAsync(0)
           await vi.advanceTimersByTimeAsync(advanceBy)
-          dispatcher.checkTimeouts()
 
           if (advanceBy >= shortTimeout) expect(await shortResult).toBe('err:消息超时')
           else dispatcher.rspPbMsg(1, 0, { accessToken: '1' })
@@ -84,6 +80,39 @@ describe('dispatcher correlation invariants', () => {
           dispatcher.rspPbMsg(2, 0, { accessToken: '2' })
 
           expect(await longResult).toBe(`ok:${JSON.stringify({ accessToken: '2' })}`)
+        },
+      ),
+      { numRuns: 50 },
+    )
+  })
+
+  it('settles every request exactly once, by its deadline or by its response alone', async () => {
+    await assert(
+      asyncProperty(
+        uniqueArray(integer({ min: 1, max: 200 }), { minLength: 1, maxLength: 8 }),
+        integer({ min: 1, max: 400 }),
+        async (timeouts, advanceBy) => {
+          const dispatcher = new WeilaPbDispatcher(vi.fn())
+
+          const results = timeouts.map((timeout, index) => ({
+            seq: index + 1,
+            timeout,
+            result: settled(dispatcher.sendPbMsg(buildMsg(index + 1), timeout)),
+          }))
+
+          await vi.advanceTimersByTimeAsync(advanceBy)
+
+          for (const entry of results) {
+            dispatcher.rspPbMsg(entry.seq, 0, { accessToken: String(entry.seq) })
+
+            if (entry.timeout <= advanceBy) {
+              expect(await entry.result, `seq ${entry.seq}`).toBe('err:消息超时')
+            } else {
+              expect(await entry.result, `seq ${entry.seq}`).toBe(
+                `ok:${JSON.stringify({ accessToken: String(entry.seq) })}`,
+              )
+            }
+          }
         },
       ),
       { numRuns: 50 },

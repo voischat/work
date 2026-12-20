@@ -1,6 +1,6 @@
 import { fromPromise } from 'xstate'
 import type { AnyEventObject } from 'xstate'
-import { fsmEvents, mainFsm, systemWatchdogActor } from '../fsm/machines'
+import { fsmEvents, mainFsm } from '../fsm/machines'
 import type { MainFsmContext, MainFsmUserEvent } from '../fsm/machines'
 import { createLogger } from '../log/logger'
 import { WL_LoginParam, WL_LoginResult, WL_NetworkEventID } from './internal-data'
@@ -41,7 +41,6 @@ export interface MainFsmDeps {
   setLoginUserInfo: (userInfo: WL_IDbUserInfo) => void
   setLoginReady: (ready: boolean) => void
   requestLogout: () => Promise<boolean>
-  checkWaitingTimeouts: () => void
   rejectAll: (reason: string) => void
   readonly maxRetryLoginTimes: number
   readonly loginModule: WeilaMainFsmLoginModule
@@ -306,10 +305,6 @@ export function createMainFsmMachine(deps: MainFsmDeps): typeof mainFsm {
     })
   }
 
-  function onSysTimeChecking(): void {
-    deps.checkWaitingTimeouts()
-  }
-
   function onReadyEntry(): void {
     log.info('系统已经准备好，可以接受任何消息')
     deps.setLoginReady(true)
@@ -367,7 +362,6 @@ export function createMainFsmMachine(deps: MainFsmDeps): typeof mainFsm {
       prepareData: fromPromise(() => prepareData()),
       loginServer: fromPromise(({ input }) => loginServer(input.context)),
       logout: fromPromise(() => logout()),
-      systemWatchdog: systemWatchdogActor,
     },
     actions: {
       onResourceLoadFail: ({ event }) => {
@@ -379,7 +373,6 @@ export function createMainFsmMachine(deps: MainFsmDeps): typeof mainFsm {
       },
       onReadyEntry,
       onReadyExit,
-      onSysTimeChecking,
       onDataInit,
       onDataInited,
       onDataPrepareFail,
