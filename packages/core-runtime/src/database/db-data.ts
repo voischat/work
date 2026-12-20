@@ -1,4 +1,4 @@
-import { WL } from '../proto/weilapb'
+import { WL } from '../proto/pb-common-enums'
 import type {
   WL_FriendAnswerInviteInfo,
   WL_FriendInviteInfo,
