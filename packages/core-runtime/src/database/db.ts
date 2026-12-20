@@ -227,15 +227,9 @@ class WeilaDB extends Dexie {
     this.instance = new WeilaDB(userId, version)
 
     try {
-      await this.instance.repairLegacyServiceMsgDatas()
+      await this.instance.runLegacyMigrationsOnce()
     } catch (error) {
-      log.error('修复遗留服务消息失败:', dbName, error)
-    }
-
-    try {
-      await this.instance.migrateServiceSessionsToTable()
-    } catch (error) {
-      log.error('迁移客服会话到独立表失败:', dbName, error)
+      log.error('遗留数据迁移失败:', dbName, error)
     }
   }
 
@@ -1171,6 +1165,19 @@ class WeilaDB extends Dexie {
 
   public async putMsgData(msgData: WL_IDbMsgData): Promise<string> {
     return this.msgDatas.put(msgData)
+  }
+
+  private async runLegacyMigrationsOnce(): Promise<void> {
+    const done = await this.getSettingItem(WL_IDbSettingID.SETTING_LEGACY_MIGRATIONS_DONE)
+
+    if (done !== undefined) return
+
+    await this.repairLegacyServiceMsgDatas()
+    await this.migrateServiceSessionsToTable()
+    await this.putSettingItem({
+      id: WL_IDbSettingID.SETTING_LEGACY_MIGRATIONS_DONE,
+      data: Date.now(),
+    })
   }
 
   public async repairLegacyServiceMsgDatas(): Promise<number> {
