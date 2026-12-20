@@ -71,6 +71,19 @@ function playIndStates(onPlayInd: ReturnType<typeof vi.fn>): number[] {
 }
 
 describe('PttFSM talk lifecycle', () => {
+  it('leaves the burst sequence unchanged when a talk request fails', async () => {
+    const { audio, fsm } = makePttFsm()
+
+    audio.openRecorder.mockImplementationOnce(() => Promise.reject(new Error('recorder denied')))
+
+    await expect(fsm.requestTalk()).rejects.toThrow('recorder denied')
+    expect(fsm.peekSeq()).toBe(0)
+
+    await expect(fsm.requestTalk()).resolves.toBe(true)
+    expect(fsm.peekSeq()).toBe(1)
+    await expect(fsm.releaseTalk()).resolves.toBe(true)
+  })
+
   it('resolves a talk request false when it is released while starting', async () => {
     const { audio, fsm } = makePttFsm()
     let finishOpen!: (value: boolean) => void
