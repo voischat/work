@@ -77,15 +77,6 @@ export default {
   module: {
     rules: [
       {
-        test: /\.worker\.ts$/,
-        use: [
-          {
-            loader: 'worker-rspack-loader',
-            options: { filename: '[name].ts', inline: 'no-fallback' },
-          },
-        ],
-      },
-      {
         test: /\.ts$/,
         exclude: [/node_modules/, /\.worklet\.ts$/],
         use: [

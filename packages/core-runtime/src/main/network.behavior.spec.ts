@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WL_NetworkEvent, WL_NetworkEventID } from './internal-data'
 import WeilaMsgHeader from '../proto/pb-msg-header'
+import Network from './network'
 
 class FakeWebSocket {
   static CONNECTING = 0
@@ -51,21 +52,13 @@ class FakeWebSocket {
   }
 }
 
-function postToWorker(netEvent: WL_NetworkEvent): void {
-  self.dispatchEvent(new MessageEvent('message', { data: netEvent }))
-}
-
-async function importWorker(): Promise<void> {
-  await import('./network.worker')
-}
-
 async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 10))
 }
 
-function connectWorker(): FakeWebSocket {
-  postToWorker({ eventId: WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT, eventData: 'wss://test' })
-  postToWorker({ eventId: WL_NetworkEventID.NET_CONNECT_EVT, eventData: null })
+function connect(network: Network): FakeWebSocket {
+  network.send({ eventId: WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT, eventData: 'wss://test' })
+  network.send({ eventId: WL_NetworkEventID.NET_CONNECT_EVT, eventData: null })
 
   const socket = FakeWebSocket.instances.at(-1)
 
@@ -74,11 +67,9 @@ function connectWorker(): FakeWebSocket {
   return socket
 }
 
-describe('network worker send queue', () => {
+describe('network send queue', () => {
   beforeEach(() => {
-    vi.resetModules()
     vi.stubGlobal('WebSocket', FakeWebSocket)
-    vi.stubGlobal('postMessage', vi.fn())
     FakeWebSocket.instances.length = 0
   })
 
@@ -87,12 +78,11 @@ describe('network worker send queue', () => {
   })
 
   it('keeps frames queued while the socket is not open and flushes them on open', async () => {
-    await importWorker()
-
-    const socket = connectWorker()
+    const network = new Network(() => {})
+    const socket = connect(network)
     const frame = new Uint8Array([1, 2, 3])
 
-    postToWorker({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: frame })
+    network.send({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: frame })
     await settle()
 
     expect(socket.readyState).toBe(FakeWebSocket.CONNECTING)
@@ -105,14 +95,13 @@ describe('network worker send queue', () => {
   })
 
   it('sends queued frames in order once the socket opens', async () => {
-    await importWorker()
-
-    const socket = connectWorker()
+    const network = new Network(() => {})
+    const socket = connect(network)
     const first = new Uint8Array([1])
     const second = new Uint8Array([2])
 
-    postToWorker({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: first })
-    postToWorker({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: second })
+    network.send({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: first })
+    network.send({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: second })
     socket.open()
     await settle()
 
@@ -120,9 +109,8 @@ describe('network worker send queue', () => {
   })
 
   it('closes the socket when a frame length cannot advance the receive buffer', async () => {
-    await importWorker()
-
-    const socket = connectWorker()
+    const network = new Network(() => {})
+    const socket = connect(network)
     socket.open()
 
     const header = new WeilaMsgHeader()
@@ -143,20 +131,63 @@ describe('network worker send queue', () => {
   })
 
   it('drops queued frames on an explicit disconnect', async () => {
-    await importWorker()
+    const network = new Network(() => {})
+    connect(network)
 
-    connectWorker()
-
-    postToWorker({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: new Uint8Array([9]) })
+    network.send({ eventId: WL_NetworkEventID.NET_SEND_DATA_EVT, eventData: new Uint8Array([9]) })
     await settle()
 
-    postToWorker({ eventId: WL_NetworkEventID.NET_DISCONNECT_EVT, eventData: null })
+    network.send({ eventId: WL_NetworkEventID.NET_DISCONNECT_EVT, eventData: null })
     await settle()
 
-    const nextSocket = connectWorker()
+    const nextSocket = connect(network)
     nextSocket.open()
     await settle()
 
     expect(nextSocket.sent).toEqual([])
+  })
+
+  it('delivers socket state and received frames to the receiver', async () => {
+    const received: WL_NetworkEvent[] = []
+    const network = new Network((event) => {
+      received.push(event)
+    })
+
+    const socket = connect(network)
+    socket.open()
+    await settle()
+
+    expect(received.some((event) => event.eventId === WL_NetworkEventID.NET_STATE_IND_EVT)).toBe(
+      true,
+    )
+
+    const header = new WeilaMsgHeader()
+    header.value = {
+      length: 16,
+      version: 1,
+      flag: 0,
+      serviceID: 7,
+      commandID: 8,
+      seqNum: 1,
+      reserved: 0,
+    }
+
+    socket.fireMessage(header.serializeToBuffer())
+    await settle()
+
+    const recvEvent = received.find(
+      (event) => event.eventId === WL_NetworkEventID.NET_MSG_RECV_IND_EVT,
+    )
+
+    expect(recvEvent).toBeDefined()
+  })
+
+  it('resolves the address from NET_WEBSOCK_ADDR_SET_EVT', async () => {
+    const network = new Network(() => {})
+
+    network.send({ eventId: WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT, eventData: 'wss://test' })
+    network.send({ eventId: WL_NetworkEventID.NET_CONNECT_EVT, eventData: null })
+
+    expect(FakeWebSocket.instances.at(-1)?.url).toBe('wss://test')
   })
 })

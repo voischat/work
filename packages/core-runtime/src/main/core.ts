@@ -1,4 +1,4 @@
-import Network from './network.worker'
+import Network from './network'
 import WeilaPbDispatcher from './pb-dispatcher'
 import WeilaNetworkGateway from './network-gateway'
 import { createMainFsmMachine } from './main-fsm-host'
@@ -240,7 +240,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
   let sessionProfileResolver: WL_SessionProfileResolver | undefined
   let fileUploader: WL_FileUploader | undefined
   const pbMsgHandlerList = new Map<number, WL_PbMsgHandler>()
-  const network = new Network()
+  const network = new Network(onNetworkMessage)
 
   let mainFsmService: MainActor
 
@@ -253,8 +253,6 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     dispatcher: pbDispatcher,
     pbMsgHandlers: pbMsgHandlerList,
   })
-
-  network.addEventListener('message', onNetworkMessage)
 
   const coreInterface: WL_CoreInterface = {
     sendExtEvent,
@@ -348,11 +346,10 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
   }
 
   function sendNetworkEvent(eventId: WL_NetworkEventID, eventData: WL_NetworkEventPayload) {
-    const netEvent: WL_NetworkEvent = { eventId, eventData }
-    network?.postMessage(netEvent, { transfer: [] })
+    network.send({ eventId, eventData })
   }
 
-  function onNetworkMessage(event: MessageEvent<WL_NetworkEvent>) {
+  function onNetworkMessage(event: WL_NetworkEvent) {
     networkGateway.onNetworkMessage(event)
   }
 

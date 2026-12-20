@@ -17,27 +17,27 @@ Dedup evidence: all duplicate groups produce identical patch ids except `14415fa
 
 The old layout has core at the repository root `src/`. Only one fix commit touches it, `1ad681d94` (`fix: update deps`), and its two core hunks only add a trailing newline, so no historical invariant is lost by mapping old paths to `packages/core/src/`. The current branch also renamed the modules, so commit paths differ from today's paths:
 
-| Commit-time path                          | Today                                |
-| ----------------------------------------- | ------------------------------------ |
-| `src/main/weila_core.ts`                  | `src/main/core.ts`                   |
-| `src/main/weila_session_module.ts`        | `src/main/session.ts`                |
-| `src/main/weila_pttFsm.ts`                | `src/main/ptt-fsm.ts`                |
-| `src/fsm/weila_fsmScript.ts`              | `src/fsm/machines.ts`                |
-| `src/main/weila_group_module.ts`          | `src/main/group.ts`                  |
-| `src/main/weila_friend_module.ts`         | `src/main/friend.ts`                 |
-| `src/main/weila_login_module.ts`          | `src/main/login.ts`                  |
-| `src/main/weila_main_fsm_host.ts`         | `src/main/main-fsm-host.ts`          |
-| `src/main/weila_network.worker.ts`        | `src/main/network.worker.ts`         |
-| `src/main/weila_ali_oss.ts`               | `src/main/ali-oss.ts`                |
-| `src/main/weila_audio.ts`                 | `src/audio/audio-manager.ts`         |
-| `src/main/weila_ring_player.ts`           | `src/audio/ring-player.ts`           |
-| `src/main/weila_utils.ts`                 | `src/main/utils.ts`                  |
-| `src/main/weila_audio_init_controller.ts` | `src/main/audio-init-controller.ts`  |
-| `src/main/weila_audio_runtime.ts`         | removed by `fbd83964e`               |
-| `src/database/weila_db.ts`                | `src/database/db.ts`                 |
-| `src/database/weila_db_data.ts`           | `src/database/db-data.ts`            |
-| `src/proto/weilapb_textmsg_parser.ts`     | `src/proto/pb-textmsg-parser.ts`     |
-| `src/proto/weilapb_service_msg_parser.ts` | `src/proto/pb-service-msg-parser.ts` |
+| Commit-time path                          | Today                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `src/main/weila_core.ts`                  | `src/main/core.ts`                                                 |
+| `src/main/weila_session_module.ts`        | `src/main/session.ts`                                              |
+| `src/main/weila_pttFsm.ts`                | `src/main/ptt-fsm.ts`                                              |
+| `src/fsm/weila_fsmScript.ts`              | `src/fsm/machines.ts`                                              |
+| `src/main/weila_group_module.ts`          | `src/main/group.ts`                                                |
+| `src/main/weila_friend_module.ts`         | `src/main/friend.ts`                                               |
+| `src/main/weila_login_module.ts`          | `src/main/login.ts`                                                |
+| `src/main/weila_main_fsm_host.ts`         | `src/main/main-fsm-host.ts`                                        |
+| `src/main/weila_network.worker.ts`        | `src/main/network.ts` (the old worker file was removed 2026-12-20) |
+| `src/main/weila_ali_oss.ts`               | `src/main/ali-oss.ts`                                              |
+| `src/main/weila_audio.ts`                 | `src/audio/audio-manager.ts`                                       |
+| `src/main/weila_ring_player.ts`           | `src/audio/ring-player.ts`                                         |
+| `src/main/weila_utils.ts`                 | `src/main/utils.ts`                                                |
+| `src/main/weila_audio_init_controller.ts` | `src/main/audio-init-controller.ts`                                |
+| `src/main/weila_audio_runtime.ts`         | removed by `fbd83964e`                                             |
+| `src/database/weila_db.ts`                | `src/database/db.ts`                                               |
+| `src/database/weila_db_data.ts`           | `src/database/db-data.ts`                                          |
+| `src/proto/weilapb_textmsg_parser.ts`     | `src/proto/pb-textmsg-parser.ts`                                   |
+| `src/proto/weilapb_service_msg_parser.ts` | `src/proto/pb-service-msg-parser.ts`                               |
 
 ### Strategy legend
 
@@ -248,7 +248,7 @@ The old code returned `false` there. The diff supports the invariant "a missing 
 
 Root cause: `processSending` shifted the next frame off the queue before checking socket state. A frame that arrived while the socket was `CONNECTING` or reconnecting was removed and never sent, with no error, until the next send rescheduled the queue.
 
-The fix checks the socket before dequeuing, schedules `processSending` on `open`, and clears the queue on an explicit disconnect so old-session frames cannot leak into the next session. Unexpected close keeps the queue for the reconnect. `network.worker.behavior.spec.ts` covers keep-and-flush, FIFO order, and drop-on-disconnect with a fake `WebSocket`.
+The fix checks the socket before dequeuing, schedules `processSending` on `open`, and clears the queue on an explicit disconnect so old-session frames cannot leak into the next session. Unexpected close keeps the queue for the reconnect. `network.behavior.spec.ts` covers keep-and-flush, FIFO order, and drop-on-disconnect with a fake `WebSocket`.
 
 ### NET-02 `0d2cf70df`
 

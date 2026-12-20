@@ -81,7 +81,6 @@
     "playwright": "catalog:",
     "tsrs": "catalog:native",
     "typescript": "catalog:native",
-    "vitest": "catalog:",
-    "worker-rspack-loader": "catalog:"
+    "vitest": "catalog:"
   }
 }

@@ -10,12 +10,12 @@ import {
   WL_PbMsgHandler,
 } from './internal-data'
 
-interface WorkerPbMsgData {
+interface RecvPbMsgData {
   header: WL_PbMsgData['header']
   pbMsgData: ArrayBufferView
 }
 
-function isPbMsgData(value: unknown): value is WorkerPbMsgData {
+function isPbMsgData(value: unknown): value is RecvPbMsgData {
   if (
     typeof value !== 'object' ||
     value === null ||
@@ -37,9 +37,7 @@ interface WeilaNetworkGatewayDeps {
 export default class WeilaNetworkGateway {
   constructor(private readonly deps: WeilaNetworkGatewayDeps) {}
 
-  onNetworkMessage(event: { data: WL_NetworkEvent }): void {
-    const netEvent = event.data
-
+  onNetworkMessage(netEvent: WL_NetworkEvent): void {
     switch (netEvent.eventId) {
       case WL_NetworkEventID.NET_STATE_IND_EVT:
         {

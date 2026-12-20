@@ -2,29 +2,14 @@ import { WL_NetworkEvent, WL_NetworkEventID, WL_NetworkState, WL_PbMsgData } fro
 import WeilaMsgHeader from '../proto/pb-msg-header'
 import { getWebsocketAddr } from './utils'
 
-interface WL_WorkerScope {
-  addEventListener(type: 'message', listener: (event: MessageEvent) => void): void
-  postMessage(message: WL_NetworkEvent, options?: StructuredSerializeOptions): void
-}
-
-function getWorkerScope(): WL_WorkerScope | undefined {
-  if (typeof self === 'undefined') {
-    return undefined
-  }
-
-  return {
-    addEventListener: (type, listener) => self.addEventListener(type, listener),
-    postMessage: (message, options) => self.postMessage(message, options),
-  }
-}
+type NetworkMessageHandler = (event: WL_NetworkEvent) => void
 
 function isWebsockAddr(value: unknown): value is string {
   return typeof value === 'string'
 }
 
 class Network {
-  private readonly ctx?: WL_WorkerScope
-  private readonly mainSide = new EventTarget()
+  private readonly onMessage: NetworkMessageHandler
   private readonly maxRecvBufSize = 1024 * 1024
   private socket?: WebSocket
   private recvBuffer: Uint8Array
@@ -33,43 +18,48 @@ class Network {
   private sendingPbMsgList: Uint8Array<ArrayBuffer>[]
   private webSockAddr?: string
 
-  constructor(ctx?: WL_WorkerScope) {
-    this.ctx = ctx ?? getWorkerScope()
+  constructor(onMessage: NetworkMessageHandler) {
+    this.onMessage = onMessage
     this.recvBuffer = new Uint8Array(this.maxRecvBufSize)
     this.currentRecv = 0
     this.isConnected = false
     this.sendingPbMsgList = []
   }
 
-  public start() {
-    if (!this.ctx) {
-      return
+  public send(event: WL_NetworkEvent): void {
+    switch (event.eventId) {
+      case WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT:
+        {
+          const addr = event.eventData
+          this.webSockAddr = isWebsockAddr(addr) ? addr : undefined
+        }
+
+        break
+
+      case WL_NetworkEventID.NET_CONNECT_EVT:
+        {
+          this.connect()
+        }
+
+        break
+
+      case WL_NetworkEventID.NET_DISCONNECT_EVT:
+        {
+          this.disconnect(1000, '正常断网')
+        }
+
+        break
+
+      case WL_NetworkEventID.NET_SEND_DATA_EVT:
+        {
+          const payload = event.eventData
+          const bytes = payload instanceof Uint8Array ? new Uint8Array(payload) : new Uint8Array()
+          this.sendingPbMsgList.push(bytes)
+          setTimeout(this.processSending.bind(this), 0)
+        }
+
+        break
     }
-
-    this.ctx.addEventListener('message', this.onMessage.bind(this))
-  }
-
-  public addEventListener(
-    type: 'message',
-    listener: (event: MessageEvent<WL_NetworkEvent>) => void,
-  ): void {
-    // SAFETY: the inline facade only ever dispatches WL_NetworkEvent payloads on this target.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    this.mainSide.addEventListener(type, listener as EventListener)
-  }
-
-  public postMessage(message: WL_NetworkEvent, _options?: StructuredSerializeOptions): void {
-    this.onMessage(new MessageEvent('message', { data: message }))
-  }
-
-  private postToMain(netEvent: WL_NetworkEvent): void {
-    if (this.ctx) {
-      this.ctx.postMessage(netEvent, { transfer: [] })
-
-      return
-    }
-
-    this.mainSide.dispatchEvent(new MessageEvent('message', { data: netEvent }))
   }
 
   private onSocketOpen(_event: Event): void {
@@ -90,7 +80,7 @@ class Network {
         eventData,
       }
 
-      this.postToMain(netEvent)
+      this.onMessage(netEvent)
     }
   }
 
@@ -134,7 +124,7 @@ class Network {
               eventData: wlMsgData,
             }
 
-            this.postToMain(netEvent)
+            this.onMessage(netEvent)
           } else {
             break
           }
@@ -154,7 +144,7 @@ class Network {
     }
 
     this.isConnected = false
-    this.postToMain(netEvent)
+    this.onMessage(netEvent)
   }
 
   private disconnect(code: number, reason?: string) {
@@ -164,7 +154,7 @@ class Network {
         eventData: WL_NetworkState.NET_DISCONNECTING_STATE,
       }
 
-      this.postToMain(netEvent)
+      this.onMessage(netEvent)
 
       this.socket.close(code, reason || 'normal close')
       this.socket = undefined
@@ -183,7 +173,7 @@ class Network {
     }
 
     this.isConnected = false
-    this.postToMain(netEvent)
+    this.onMessage(netEvent)
   }
 
   private connect() {
@@ -206,7 +196,7 @@ class Network {
       }
 
       this.isConnected = false
-      this.postToMain(netEvent)
+      this.onMessage(netEvent)
     }
   }
 
@@ -224,51 +214,6 @@ class Network {
       setTimeout(this.processSending.bind(this), 0)
     }
   }
-
-  private onMessage(event: MessageEvent): void {
-    const netEvent: WL_NetworkEvent = event.data
-
-    switch (netEvent.eventId) {
-      case WL_NetworkEventID.NET_WEBSOCK_ADDR_SET_EVT:
-        {
-          const addr = netEvent.eventData
-          this.webSockAddr = isWebsockAddr(addr) ? addr : undefined
-        }
-
-        break
-
-      case WL_NetworkEventID.NET_CONNECT_EVT:
-        {
-          this.connect()
-        }
-
-        break
-
-      case WL_NetworkEventID.NET_DISCONNECT_EVT:
-        {
-          this.disconnect(1000, '正常断网')
-        }
-
-        break
-
-      case WL_NetworkEventID.NET_SEND_DATA_EVT:
-        {
-          const payload = netEvent.eventData
-          const bytes = payload instanceof Uint8Array ? new Uint8Array(payload) : new Uint8Array()
-          this.sendingPbMsgList.push(bytes)
-          setTimeout(this.processSending.bind(this), 0)
-        }
-
-        break
-    }
-  }
 }
 
-const network = new Network()
-
-network.start()
-
-/**
- * SAFETY: worker-rspack-loader replaces this module under rspack (inert there); vitest and Node run the class inline.
- */
 export default Network

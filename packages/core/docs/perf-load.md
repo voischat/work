@@ -41,6 +41,27 @@ bench:load` measured:
 The deltas sit inside the run-to-run noise; the changes touch the init path
 (`weila_init`), which the dynamic-import benchmark does not time. No regression.
 
+## Inline network transport (2026-12-20)
+
+The Web Worker was removed; the inline `Network` class is the only transport.
+The worker path cost far more than a message hop: the inline worker loader
+compiled the module into a child bundle that imported `utils.ts`, whose
+top-level `WL` import pulled the whole protobuf schema, and inlined that as a
+2.42 MB escaped string inside `sdk.mjs` (57% of the bundle). `pnpm -C
+packages/core run bench:load` measured:
+
+| Metric                 | Baseline (this file) | This branch | Delta  |
+| ---------------------- | -------------------- | ----------- | ------ |
+| Load, median of 5 runs | 2,357.2 ms           | 1,538.3 ms  | -34.7% |
+| Transfer               | 401.3 KB             | 246.6 KB    | -38.6% |
+| Decoded                | 4,146.8 KB           | 1,785.1 KB  | -57.0% |
+
+`dist/sdk.mjs` is 4,246,310 bytes raw / 409,607 bytes gzip -9 before and
+1,827,885 raw / 251,022 gzip -9 after. Framing bytes (header parse + slice)
+was the worker's only job, and `ServiceMessage.decode` already ran on the main
+thread in `WeilaNetworkGateway`; the inline class removes the structured-clone
+copy in both directions as well.
+
 ## Why the number is what it is
 
 At 1.6 Mbps, 398 KB takes about 1.99 s to transfer, and 585 KB takes about 2.93 s. Transfer is about 85% of the measured load in both runs, so the limiter is bandwidth, not parse or execute time. The measured saving (1.11 s) is slightly larger than the bandwidth arithmetic predicts (0.94 s), which is consistent with also parsing and executing 712 KB fewer bytes under 4x CPU throttling.

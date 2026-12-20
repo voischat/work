@@ -54,8 +54,8 @@ pnpm exec weila call weila_getOnlineFriends --json
 
 ## 设计说明
 
-- 网络层来自 runtime 源码的内联 `Network` 类：Node 没有 Web Worker，core 在
-  `self` 不存在时以内联模式运行同一个类（见 runtime 的 `network.worker.ts`）。
+- 网络层来自 runtime 源码的内联 `Network` 类（见 runtime 的 `network.ts`），
+  浏览器与 Node 共用同一个实现，不再经过 Web Worker。
 - 内置的 wav/wasm 资源在 Node 构建里内联为 data URL，`weila_init` 的
   `loadResource` 不需要任何静态服务器。
 - 音频（AudioContext/AudioWorklet/麦克风）在 Node 里不可用，host 默认 NoAudio；
