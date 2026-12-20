@@ -47,7 +47,6 @@ function makeSessionModule(): SessionModule {
     sendPbMsg: vi.fn(),
     rspPbMsg: vi.fn(),
     registerPbMsgHandler: vi.fn(),
-    executeCoreFunc: vi.fn(),
     getLoginUserInfo: vi.fn(() => ({
       userId: LOGIN_USER_ID,
       weilaNum: '70000007',
@@ -61,7 +60,10 @@ function makeSessionModule(): SessionModule {
     })),
   }
 
-  return createSessionModule(coreInterface, createAudioPortFake(), createRingPlayerFake())
+  return createSessionModule(coreInterface, createAudioPortFake(), createRingPlayerFake(), {
+    getServiceSession: vi.fn(async () => undefined),
+    getGroupFromServer: vi.fn(async () => undefined),
+  })
 }
 
 let userSeq = 0

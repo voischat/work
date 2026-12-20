@@ -75,7 +75,11 @@ async function getExtensionList(): Promise<WL_IDbExtension[]> {
   return extensions
 }
 
-export function createLoginModule(coreInterface: WL_CoreInterface) {
+export interface LoginModuleDeps {
+  logout: () => Promise<boolean>
+}
+
+export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginModuleDeps) {
   const responseRoutes = new Map<number, LoginResponseRoute>([
     [
       WL.Login.LoginCommandId.LOGIN_COMMAND_LOGIN_APP,
@@ -239,7 +243,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface) {
             }
 
             coreInterface.sendExtEvent(WL_ExtEventID.WL_EXT_KICKOUT_IND, kickoutInfo)
-            void coreInterface.executeCoreFunc('weila_logout')
+            void deps.logout()
           }
 
           break

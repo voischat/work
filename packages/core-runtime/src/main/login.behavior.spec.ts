@@ -14,11 +14,10 @@ function makeLoginModule() {
     registerPbMsgHandler: (serviceId: number, handler: WL_PbMsgHandler) => {
       handlers.set(serviceId, handler)
     },
-    executeCoreFunc: vi.fn(),
     getLoginUserInfo: vi.fn(),
   }
 
-  createLoginModule(coreInterface)
+  createLoginModule(coreInterface, { logout: vi.fn(async () => true) })
 
   const handler = handlers.get(WL.Service.ServiceID.SERVICE_LOGIN)
 

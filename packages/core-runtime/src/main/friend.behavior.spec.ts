@@ -17,7 +17,6 @@ function makeFriendModule(send: WL_CoreInterface['sendPbMsg'] = vi.fn()) {
     registerPbMsgHandler: (serviceId: number, handler: WL_PbMsgHandler) => {
       handlers.set(serviceId, handler)
     },
-    executeCoreFunc: vi.fn(),
     getLoginUserInfo: vi.fn(),
   }
 

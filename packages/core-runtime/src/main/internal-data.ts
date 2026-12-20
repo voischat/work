@@ -107,7 +107,6 @@ interface WL_CoreInterface {
   ): Promise<T>
   rspPbMsg(seq: number, resultCode: number, data: WL_PbMsgResponse): void
   registerPbMsgHandler(serviceId: number, handler: WL_PbMsgHandler): void
-  executeCoreFunc<T = unknown>(funcName: string, ...argvs: unknown[]): Promise<T>
   getLoginUserInfo(): WL_IDbUserInfo
 }
 
