@@ -196,4 +196,47 @@ describe('createMainFsmMachine', () => {
     actor.stop()
     vi.useRealTimers()
   })
+
+  it('swallows an in-flight heartbeat rejection when ready exits on a disconnect', async () => {
+    vi.useFakeTimers()
+    const deps = makeDeps()
+    let rejectHeartbeat!: (reason: Error) => void
+
+    deps.loginModule.sendHeartbeat = vi.fn(
+      () =>
+        new Promise<boolean>((_resolve, reject) => {
+          rejectHeartbeat = reject
+        }),
+    )
+
+    const { actor } = await startActor(deps)
+
+    actor.send({ type: fsmEvents.FSM_LOGIN_SERVER_EVT, data: loginParam() })
+    await vi.advanceTimersByTimeAsync(50)
+    expect(actor.getSnapshot().matches('ready')).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(59000)
+    expect(deps.loginModule.sendHeartbeat).toHaveBeenCalledTimes(1)
+
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+
+    try {
+      actor.send({ type: fsmEvents.FSM_NET_DISCONNECT_IND_EVT })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(deps.setLoginReady).toHaveBeenCalledWith(false)
+
+      rejectHeartbeat(new Error('网络失去连接'))
+      await vi.advanceTimersByTimeAsync(0)
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(unhandled).not.toHaveBeenCalled()
+      expect(deps.loginModule.sendHeartbeat).toHaveBeenCalledTimes(1)
+    } finally {
+      process.off('unhandledRejection', unhandled)
+    }
+
+    actor.stop()
+    vi.useRealTimers()
+  })
 })
