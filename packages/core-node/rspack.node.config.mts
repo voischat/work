@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type Configuration } from '@rspack/core'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const SRC = path.resolve(ROOT, 'src')
+const require = createRequire(import.meta.url)
+const LONG_UMD = require.resolve('long')
 
 export default {
   mode: 'development',
@@ -22,6 +25,11 @@ export default {
   },
   resolve: {
     extensions: ['.ts', '...'],
+    alias: {
+      // Why: long ships ESM and UMD builds; aliasing to one file keeps a single
+      // Long class in the bundle and lets protobufjs's require("long") see it.
+      long: LONG_UMD,
+    },
   },
   externals: { 'ali-oss': 'ali-oss' },
   externalsType: 'import',
