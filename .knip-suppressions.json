@@ -87,6 +87,11 @@
       "files": {
         "packages/polyfill/scripts/verify/audioworklet-wpt/vendor/webaudio/the-audio-api/the-audioworklet-interface/processors/port-processor.js": {}
       }
+    },
+    "packages/core-runtime/scripts/gen-common-enums.mts": {
+      "files": {
+        "packages/core-runtime/scripts/gen-common-enums.mts": {}
+      }
     }
   }
 }
