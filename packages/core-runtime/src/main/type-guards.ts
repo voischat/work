@@ -18,9 +18,4 @@ function isNumber(value: unknown): value is number {
   return typeof value === 'number'
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- a callable probe cannot know the callee's return type; callers narrow what they invoke
-function isCallable(value: unknown): value is (...args: unknown[]) => unknown {
-  return typeof value === 'function'
-}
-
-export { isCallable, isNumber, isRecord, isString }
+export { isNumber, isRecord, isString }
