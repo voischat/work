@@ -267,13 +267,16 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
   const loginModule = createLoginModule(coreInterface, {
     logout: () => weila_logout(),
   })
+
   const friendModule = createFriendModule(coreInterface)
   const groupModule = createGroupModule(coreInterface)
   const businessModule = createBusinessModule(coreInterface)
+
   const sessionModule = createSessionModule(coreInterface, audio, ring, {
     getServiceSession: (sessionId) => weila_getServiceSession(sessionId),
     getGroupFromServer: (groupId) => weila_getGroupFromServer(groupId),
   })
+
   const locationModule = createLocationModule(coreInterface)
   const userModule = createUserModule(coreInterface)
 
