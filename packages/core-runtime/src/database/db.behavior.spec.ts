@@ -686,3 +686,57 @@ describe('WeilaDB migration guard', () => {
     expect(reopened.backendDB().version).toBe(CURRENT_DB_VERSION * 10 + 10)
   })
 })
+
+describe('WeilaDB legacy migration marker', () => {
+  it('repairs legacy rows on the first init and skips them once the marker is written', async () => {
+    const userId = nextUserId()
+    const dbName = `WL_${userId}_DB`
+    const legacyMsg = makeLegacyServiceMessage('5100', 41, CAPTURED_IMAGE_SERVICE_DATA)
+    const legacySession = makeSession('5101')
+    legacySession.combo_id_type = `5101_${WL.Common.SessionType.SESSION_TYPE_SERVICE}`
+    legacySession.sessionType = WL.Common.SessionType.SESSION_TYPE_SERVICE
+    legacySession.extra = {
+      serviceId: 9,
+      customerId: 7,
+      staffIds: [7],
+      serviceStatus: WL_ServiceStatus.SERVICE_STATUS_FINISH,
+      createdTime: 100,
+      updatedTime: 200,
+    }
+
+    const seed = new Dexie(dbName)
+    seed.version(CURRENT_DB_VERSION).stores({
+      sessions: 'combo_id_type, [sessionId+sessionType], status',
+      msgDatas: 'combo_id, msgType',
+      service_sessions: 'sessionId',
+      settings: 'id',
+    })
+    await seed.open()
+    await seed.table<LegacyServiceRow, string>('msgDatas').put(legacyMsg)
+    await seed.table<WL_IDbSession, string>('sessions').put(legacySession)
+    seed.close()
+
+    const db = await openDb(userId, CURRENT_DB_VERSION)
+
+    const repairedMsg = await db.getMsgData(legacyMsg.combo_id)
+    expect(repairedMsg).toHaveProperty('fileInfo')
+    expect(repairedMsg).not.toHaveProperty('serviceData')
+
+    await expect(db.getServiceSession('5101')).resolves.toMatchObject({
+      serviceId: 9,
+      customerId: 7,
+    })
+    await expect(
+      db.getSettingItem(WL_IDbSettingID.SETTING_LEGACY_MIGRATIONS_DONE),
+    ).resolves.toBeDefined()
+
+    const lateLegacyMsg = makeLegacyServiceMessage('5100', 42, CAPTURED_IMAGE_SERVICE_DATA)
+    await db.table<LegacyServiceRow, string>('msgDatas').put(lateLegacyMsg)
+    WeilaDB.close()
+
+    const reopened = await openDb(userId, CURRENT_DB_VERSION)
+
+    await expect(reopened.getMsgData(lateLegacyMsg.combo_id)).resolves.toHaveProperty('serviceData')
+    await expect(reopened.getMsgData(legacyMsg.combo_id)).resolves.toHaveProperty('fileInfo')
+  })
+})
