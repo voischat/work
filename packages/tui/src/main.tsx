@@ -23,7 +23,6 @@ async function main(): Promise<void> {
         appId: process.env.WEILA_TEST_APP_ID,
         appKey: process.env.WEILA_TEST_APP_KEY,
         webSock: process.env.WEILA_TEST_WSS,
-        silenceTimingLogs: true,
       })
 
   if (!demo) installProfileResolvers(host)

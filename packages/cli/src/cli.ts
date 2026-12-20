@@ -159,7 +159,6 @@ async function withHost(
       appKey: options.appKey ?? process.env.WEILA_TEST_APP_KEY,
       webSock: options.webSock ?? process.env.WEILA_TEST_WSS,
       logLevel: options.logLevel,
-      silenceTimingLogs: options.json === true,
     })
 
     if (!skipLogin) {
@@ -411,7 +410,6 @@ cli
           appKey: options.appKey ?? process.env.WEILA_TEST_APP_KEY,
           webSock: options.webSock ?? process.env.WEILA_TEST_WSS,
           logLevel: options.logLevel,
-          silenceTimingLogs: options.json === true,
         })
 
         const credentials = resolveCredentials(options)

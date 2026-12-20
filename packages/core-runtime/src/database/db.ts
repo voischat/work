@@ -52,7 +52,7 @@ import TinyPinyin from 'tiny-pinyin'
 import { default_group_logo } from '../main/internal-data'
 import { TextMsgDataParser } from '../proto/pb-textmsg-parser'
 import { parseSessionServiceMsg } from '../proto/pb-service-msg-parser'
-import { AsyncTime, calculateOpusDataFrame, getMsgDataIdByCombo, SyncTime } from '../main/utils'
+import { calculateOpusDataFrame, getMsgDataIdByCombo } from '../main/utils'
 
 const log = createLogger('DB:core')
 
@@ -331,7 +331,6 @@ class WeilaDB extends Dexie {
     return this.settings.get(id)
   }
 
-  @AsyncTime()
   public async fillSessionInfo(session: WL_IDbSession): Promise<WL_IDbSession> {
     session.sessionName = ''
     session.sessionAvatar = default_group_logo
@@ -373,7 +372,6 @@ class WeilaDB extends Dexie {
     return session
   }
 
-  @AsyncTime()
   public async convertFromSessionRaw(
     sessionRaws: WL.Session.ISessionInfo[],
   ): Promise<WL_IDbSession[]> {
@@ -440,7 +438,6 @@ class WeilaDB extends Dexie {
     return sessions
   }
 
-  @AsyncTime()
   public async putSessions(sessions: WL_IDbSession[]): Promise<boolean> {
     const ids = await this.sessions.bulkPut(sessions, { allKeys: true })
     log.info('存入%d个会话', ids.length)
@@ -448,7 +445,6 @@ class WeilaDB extends Dexie {
     return true
   }
 
-  @AsyncTime()
   public async putSession(session: WL_IDbSession): Promise<string> {
     const id = await this.sessions.put(session)
     log.info('存入单个会话，返回id', id)
@@ -456,12 +452,10 @@ class WeilaDB extends Dexie {
     return id
   }
 
-  @AsyncTime()
   public async getSessionSettings(): Promise<WL_IDbSessionSetting[]> {
     return this.session_setting.toCollection().toArray()
   }
 
-  @AsyncTime()
   public async getSessionSetting(
     sessionId: string,
     sessionType: number,
@@ -506,7 +500,6 @@ class WeilaDB extends Dexie {
     return sessionSetting
   }
 
-  @AsyncTime()
   public async updateSessionSetting(
     sessionId: string,
     sessionType: number,
@@ -566,7 +559,6 @@ class WeilaDB extends Dexie {
     return true
   }
 
-  @AsyncTime()
   public async delSessions(comboIds: string[]): Promise<void> {
     const sessionCombos = comboIds.map((value) => {
       const [sessionId, sessionType, ...rest] = value.split('_')
@@ -580,7 +572,6 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   public async getSessions(): Promise<WL_IDbSession[]> {
     const list = await this.sessions.toCollection().toArray()
     log.info('getSessions:', list)
@@ -588,7 +579,6 @@ class WeilaDB extends Dexie {
     return list
   }
 
-  @AsyncTime()
   public async getSession(
     sessionId: string,
     sessionType: number,
@@ -599,7 +589,6 @@ class WeilaDB extends Dexie {
     return session
   }
 
-  @AsyncTime()
   public async getServiceSession(sessionId: string): Promise<WL_IDbServiceSession | undefined> {
     return this.service_sessions.get(sessionId)
   }
@@ -615,7 +604,6 @@ class WeilaDB extends Dexie {
     return this.service_sessions.bulkPut(records)
   }
 
-  @SyncTime()
   public convertFromGroupRaw(groupRaws: WL.Group.IGroupAttribute[]): WL_IDbGroup[] {
     const count = groupRaws.length
     const groups: WL_IDbGroup[] = []
@@ -655,7 +643,6 @@ class WeilaDB extends Dexie {
     return groups
   }
 
-  @AsyncTime()
   public async putGroups(groups: WL_IDbGroup[]): Promise<boolean> {
     const ids = await this.groups.bulkPut(groups, { allKeys: true })
     log.info('存入%d个群:', ids.length)
@@ -663,7 +650,6 @@ class WeilaDB extends Dexie {
     return true
   }
 
-  @AsyncTime()
   public async putGroup(group: WL_IDbGroup): Promise<string> {
     const id = await this.groups.put(group)
     log.info('存入单个群:', id)
@@ -671,7 +657,6 @@ class WeilaDB extends Dexie {
     return id
   }
 
-  @AsyncTime()
   public async delGroups(groupIds: string[]): Promise<void> {
     return this.transaction<void>('rw', this.groups, this.group_members, async () => {
       await this.groups.bulkDelete(groupIds)
@@ -680,7 +665,6 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   public async getGroups(groupIds?: string[]): Promise<WL_IDbGroup[]> {
     if (groupIds) {
       const result = await this.groups.bulkGet(groupIds)
@@ -693,24 +677,20 @@ class WeilaDB extends Dexie {
     return this.groups.toArray()
   }
 
-  @AsyncTime()
   public async getGroup(groupId: string): Promise<WL_IDbGroup | undefined> {
     return this.groups.get(groupId)
   }
 
-  @AsyncTime()
   public async getGroupsSortByProperty(
     property: 'pinyinName' | 'groupType' | 'created',
   ): Promise<WL_IDbGroup[]> {
     return this.groups.toCollection().sortBy(property)
   }
 
-  @AsyncTime()
   public async getGroupCount(): Promise<number> {
     return this.groups.count()
   }
 
-  @SyncTime()
   public convertFromMemberRaw(
     groupId: string,
     memberRaws: WL.Group.IGroupMemberInfo[],
@@ -744,7 +724,6 @@ class WeilaDB extends Dexie {
     return memberInfos
   }
 
-  @AsyncTime()
   public async putMemberInfos(memberInfos: WL_IDbMemberInfo[]): Promise<boolean> {
     const ids = await this.group_members.bulkPut(memberInfos, { allKeys: true })
     log.info('批量存入%d个成员信息', ids.length)
@@ -752,7 +731,6 @@ class WeilaDB extends Dexie {
     return true
   }
 
-  @AsyncTime()
   public async putMemberInfo(memberInfo: WL_IDbMemberInfo): Promise<string> {
     const id = await this.group_members.put(memberInfo)
     log.info('存入成员信息', id)
@@ -760,7 +738,6 @@ class WeilaDB extends Dexie {
     return id
   }
 
-  @AsyncTime()
   public async delMemberInfos(groupId: string, userIds: number[]): Promise<void> {
     const count = this.group_members
       .where('userId')
@@ -773,7 +750,6 @@ class WeilaDB extends Dexie {
     log.info('删除了%d个群成员', count)
   }
 
-  @AsyncTime()
   public async getGroupMembers(groupId: string): Promise<WL_IDbGroupMember[]> {
     const memberInfos: WL_IDbMemberInfo[] = await this.group_members
       .where('groupId')
@@ -809,7 +785,6 @@ class WeilaDB extends Dexie {
     return groupMembers
   }
 
-  @AsyncTime()
   public async getGroupMemberInfo(
     groupId: string,
     userId: number,
@@ -819,7 +794,6 @@ class WeilaDB extends Dexie {
     return this.group_members.get(id)
   }
 
-  @AsyncTime()
   public async getGroupMember(
     groupId: string,
     userId: number,
@@ -839,7 +813,6 @@ class WeilaDB extends Dexie {
     return groupMember
   }
 
-  @AsyncTime()
   public async getGroupAdminMembers(groupId: string): Promise<WL_IDbGroupMember[]> {
     const groupMembers: WL_IDbGroupMember[] = []
 
@@ -876,7 +849,6 @@ class WeilaDB extends Dexie {
     return groupMembers
   }
 
-  @SyncTime()
   public convertFromFriendRaw(friendRaws: WL.Friend.IFriendInfo[]): WL_IDbFriendInfo[] {
     const count = friendRaws.length
     const friendInfos: WL_IDbFriendInfo[] = []
@@ -902,7 +874,6 @@ class WeilaDB extends Dexie {
     return friendInfos
   }
 
-  @AsyncTime()
   public async putFriendInfos(friendInfos: WL_IDbFriendInfo[]): Promise<boolean> {
     const ids = await this.friends.bulkPut(friendInfos, { allKeys: true })
     log.info('批量存入%d个好友:', ids.length)
@@ -910,7 +881,6 @@ class WeilaDB extends Dexie {
     return true
   }
 
-  @AsyncTime()
   public async putFriendInfo(friendInfo: WL_IDbFriendInfo): Promise<number> {
     const id = await this.friends.put(friendInfo)
     log.info('存入单个好友:', id)
@@ -918,12 +888,10 @@ class WeilaDB extends Dexie {
     return id
   }
 
-  @AsyncTime()
   public async delFriendInfos(userIds: number[]): Promise<void> {
     return this.friends.bulkDelete(userIds)
   }
 
-  @AsyncTime()
   public async getFriends(userIds?: number[]): Promise<WL_IDbFriend[]> {
     const friends: WL_IDbFriend[] = []
     let friendInfos = await this.friends.orderBy('userId').toArray()
@@ -962,12 +930,10 @@ class WeilaDB extends Dexie {
     return friends
   }
 
-  @AsyncTime()
   public async getFriendInfo(userId: number): Promise<WL_IDbFriendInfo | undefined> {
     return this.friends.get(userId)
   }
 
-  @AsyncTime()
   public async getFriendInfos(userIds?: number[]): Promise<WL_IDbFriendInfo[]> {
     if (userIds) {
       return this.friends.where('userId').anyOf(userIds).toArray()
@@ -976,7 +942,6 @@ class WeilaDB extends Dexie {
     return this.friends.toArray()
   }
 
-  @AsyncTime()
   public async getFriend(userId: number): Promise<WL_IDbFriend | undefined> {
     const friendInfo = await this.friends.get(userId)
 
@@ -992,12 +957,10 @@ class WeilaDB extends Dexie {
     return friend
   }
 
-  @AsyncTime()
   public async getFriendCount(): Promise<number> {
     return this.friends.count()
   }
 
-  @SyncTime()
   public convertFromUserRaw(userRaws: WL.Common.IUserInfo[]): WL_IDbUserInfo[] {
     const count = userRaws.length
     const userInfos: WL_IDbUserInfo[] = []
@@ -1028,7 +991,6 @@ class WeilaDB extends Dexie {
     return userInfos
   }
 
-  @AsyncTime()
   public async putUserInfos(userInfos: WL_IDbUserInfo[]): Promise<boolean> {
     const ids = await this.users.bulkPut(userInfos, { allKeys: true })
     log.info('批量存入%d个用户信息:', ids.length)
@@ -1036,7 +998,6 @@ class WeilaDB extends Dexie {
     return true
   }
 
-  @AsyncTime()
   public async putUserInfo(userInfo: WL_IDbUserInfo): Promise<number> {
     log.info('存入单个用户信息:', this, userInfo)
     const id = await this.users.put(userInfo)
@@ -1045,12 +1006,10 @@ class WeilaDB extends Dexie {
     return id
   }
 
-  @AsyncTime()
   public async delUserInfos(userIds: number[]): Promise<void> {
     return this.users.bulkDelete(userIds)
   }
 
-  @AsyncTime()
   public async getUserInfos(userIds?: number[]): Promise<WL_IDbUserInfo[]> {
     if (userIds) {
       const allUsers = await this.users.orderBy('userId').toArray()
@@ -1063,12 +1022,10 @@ class WeilaDB extends Dexie {
     return this.users.toArray()
   }
 
-  @AsyncTime()
   public async getUser(userId: number): Promise<WL_IDbUserInfo | undefined> {
     return this.users.get(userId)
   }
 
-  @AsyncTime()
   public async getMsgDataByComboIds(comboIds: string[]): Promise<WL_IDbMsgData[]> {
     const result = await this.msgDatas.bulkGet(comboIds)
 
@@ -1077,7 +1034,6 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   public async getMsgDataByMsgIds(
     sessionId: string,
     sessionType: number,
@@ -1092,7 +1048,6 @@ class WeilaDB extends Dexie {
       .sortBy('created')
   }
 
-  @SyncTime()
   public convertFromMsgDataRaws(
     msgDataRaws: WL.Session.IMsgData[],
     myUserId: number,
@@ -1203,7 +1158,6 @@ class WeilaDB extends Dexie {
     return msgDatas
   }
 
-  @AsyncTime()
   public async putMsgDatas(msgDatas: WL_IDbMsgData[]): Promise<string[]> {
     if (!msgDatas.length) {
       return []
@@ -1215,12 +1169,10 @@ class WeilaDB extends Dexie {
     return ids
   }
 
-  @AsyncTime()
   public async putMsgData(msgData: WL_IDbMsgData): Promise<string> {
     return this.msgDatas.put(msgData)
   }
 
-  @AsyncTime()
   public async repairLegacyServiceMsgDatas(): Promise<number> {
     const msgRows = await this.msgDatas
       .where('msgType')
@@ -1258,7 +1210,6 @@ class WeilaDB extends Dexie {
     return repairedMsgDatas.length
   }
 
-  @AsyncTime()
   public async migrateServiceSessionsToTable(): Promise<number> {
     const sessions = await this.sessions.toArray()
     const records: WL_IDbServiceSessionRecord[] = []
@@ -1308,14 +1259,12 @@ class WeilaDB extends Dexie {
     return records.length
   }
 
-  @AsyncTime()
   public async delMsgDataByComboId(combo_id: string): Promise<void> {
     log.info('删除单个消息:', combo_id)
 
     return this.msgDatas.delete(combo_id)
   }
 
-  @AsyncTime()
   public async updateMsgDataStatus(combo_id: string, status: WL_IDbMsgDataStatus): Promise<string> {
     return this.transaction<string>('rw', this.msgDatas, async () => {
       const msgData = await this.msgDatas.get(combo_id)
@@ -1330,7 +1279,6 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   private async applyWithdrawControlMessages(
     sessionId: string,
     sessionType: number,
@@ -1374,7 +1322,6 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   public async getLastMsgDatas(
     sessionId: string,
     sessionType: number,
@@ -1396,7 +1343,6 @@ class WeilaDB extends Dexie {
     return result
   }
 
-  @AsyncTime()
   public async getMsgDatasWithRange(
     sessionId: string,
     sessionType: number,
@@ -1424,7 +1370,6 @@ class WeilaDB extends Dexie {
     return result
   }
 
-  @AsyncTime()
   public async countUnreadMsgDatas(
     sessionId: string,
     sessionType: number,
@@ -1449,12 +1394,10 @@ class WeilaDB extends Dexie {
       .count()
   }
 
-  @AsyncTime()
   public async getMsgData(combo_id: string): Promise<WL_IDbMsgData | undefined> {
     return this.msgDatas.get(combo_id)
   }
 
-  @AsyncTime()
   public async getUnReadAudioMsg(
     sessionId: string,
     sessionType: number,
@@ -1472,7 +1415,6 @@ class WeilaDB extends Dexie {
       .sortBy('created')
   }
 
-  @AsyncTime()
   public async getMsgDataByMsgId(
     sessionId: string,
     sessionType: number,
@@ -1484,7 +1426,6 @@ class WeilaDB extends Dexie {
       .first()
   }
 
-  @AsyncTime()
   public async delMsgDatas(sessionId: string, sessionType: number): Promise<void> {
     const deletedNum = await this.msgDatas
       .where('[sessionId+sessionType]')
@@ -1494,7 +1435,6 @@ class WeilaDB extends Dexie {
     log.info('批量删除消息%d个', deletedNum)
   }
 
-  @AsyncTime()
   public async getLastMsgData(
     sessionId: string,
     sessionType: number,
@@ -1507,7 +1447,6 @@ class WeilaDB extends Dexie {
     return msg
   }
 
-  @AsyncTime()
   public async putNotification(notification: Omit<WL_IDbNotification, 'id'>): Promise<number> {
     const id = await this.notifications.put(notification)
     log.info('存入通知消息:', id)
@@ -1515,7 +1454,6 @@ class WeilaDB extends Dexie {
     return id
   }
 
-  @AsyncTime()
   public async putNotifications(notifications: WL_IDbNotification[]): Promise<number[]> {
     const ids = await this.notifications.bulkPut(notifications, { allKeys: true })
     log.info('批量存入%d条通知消息:', ids.length)
@@ -1523,7 +1461,6 @@ class WeilaDB extends Dexie {
     return ids
   }
 
-  @AsyncTime()
   public async getNotifications(
     notificationTypes: WL_IDbNotificationType[],
   ): Promise<WL_IDbNotification[]> {
@@ -1537,12 +1474,10 @@ class WeilaDB extends Dexie {
     return notifications
   }
 
-  @AsyncTime()
   public async getAllNotifications(): Promise<WL_IDbNotification[]> {
     return this.notifications.orderBy('createTime').reverse().toArray()
   }
 
-  @SyncTime()
   public convertFromExtensionInfoRaw(
     extensionInfoRaw: WL.Login.IExtensionInfo,
   ): WL_IDbExtensionInfo {
@@ -1566,22 +1501,18 @@ class WeilaDB extends Dexie {
     return extensionInfo
   }
 
-  @AsyncTime()
   public async putExtension(extension: WL_IDbExtensionInfo): Promise<number> {
     return this.extensions.put(extension)
   }
 
-  @AsyncTime()
   public async putExtensions(extensions: WL_IDbExtensionInfo[]): Promise<number[]> {
     return this.extensions.bulkPut(extensions, { allKeys: true })
   }
 
-  @AsyncTime()
   public async delExtension(userId: number): Promise<void> {
     return this.extensions.delete(userId)
   }
 
-  @AsyncTime()
   public async getExtensions(userIds?: number[]): Promise<WL_IDbExtensionInfo[]> {
     if (userIds) {
       return this.extensions.where('userId').anyOf(userIds).toArray()
@@ -1590,12 +1521,10 @@ class WeilaDB extends Dexie {
     return this.extensions.toArray()
   }
 
-  @AsyncTime()
   public async getExtension(userId: number): Promise<WL_IDbExtensionInfo | undefined> {
     return this.extensions.get(userId)
   }
 
-  @SyncTime()
   public convertFromServiceSessionRaw(
     serviceSession: WL.Business.IServiceSession,
   ): WL_IDbServiceSessionInfo {
@@ -1635,7 +1564,6 @@ class WeilaDB extends Dexie {
     return serviceSessionInfo
   }
 
-  @SyncTime()
   public convertFromServiceRaw(serviceRaw: WL.Business.IServiceAttribute): WL_IDbService {
     const service: WL_IDbService = {
       serviceId: serviceRaw.id ?? 0,
@@ -1652,22 +1580,18 @@ class WeilaDB extends Dexie {
     return service
   }
 
-  @AsyncTime()
   public async putService(service: WL_IDbService): Promise<number> {
     return this.service.put(service)
   }
 
-  @AsyncTime()
   public async putServices(services: WL_IDbService[]): Promise<number[]> {
     return this.service.bulkPut(services, { allKeys: true })
   }
 
-  @AsyncTime()
   public async getService(serviceId: number): Promise<WL_IDbService | undefined> {
     return this.service.get(serviceId)
   }
 
-  @AsyncTime()
   public async getServices(serviceIds: number[]): Promise<WL_IDbService[]> {
     const result = await this.service.bulkGet(serviceIds)
 
@@ -1676,12 +1600,10 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   public async removeService(serviceId: number): Promise<void> {
     return this.service.delete(serviceId)
   }
 
-  @SyncTime()
   public convertFromStaffRaws(staffRaws: WL.Business.IStaffAttribute[]): WL_IDbServiceStaff[] {
     return staffRaws.map((value) => {
       const dbStaff: WL_IDbServiceStaff = {
@@ -1697,17 +1619,14 @@ class WeilaDB extends Dexie {
     })
   }
 
-  @AsyncTime()
   public async putServiceStaff(staff: WL_IDbServiceStaff): Promise<number> {
     return this.service_staffs.put(staff)
   }
 
-  @AsyncTime()
   public async putServiceStaffs(staffs: WL_IDbServiceStaff[]): Promise<number[]> {
     return this.service_staffs.bulkPut(staffs, { allKeys: true })
   }
 
-  @AsyncTime()
   public async getServiceStaff(userId: number): Promise<WL_IDbServiceStaffInfo | undefined> {
     const staff = await this.service_staffs.get(userId)
 
@@ -1725,7 +1644,6 @@ class WeilaDB extends Dexie {
     return staffInfo
   }
 
-  @AsyncTime()
   public async getServiceStaffs(userIds: number[]): Promise<WL_IDbServiceStaffInfo[]> {
     const staffInfos: WL_IDbServiceStaffInfo[] = []
     const staffs = await this.service_staffs.bulkGet(userIds)
@@ -1746,7 +1664,6 @@ class WeilaDB extends Dexie {
     return staffInfos
   }
 
-  @AsyncTime()
   public async delServiceStaff(userId: number): Promise<void> {
     return this.service_staffs.delete(userId)
   }

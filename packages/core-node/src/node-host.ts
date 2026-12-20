@@ -9,7 +9,6 @@ export interface WL_NodeHostOptions {
   appKey?: string
   webSock?: string
   logLevel?: 'debug' | 'info' | 'warn' | 'error'
-  silenceTimingLogs?: boolean
   audio?: WL_AudioPort
   ring?: WLRingPlayer
 }
@@ -28,12 +27,6 @@ const MAX_EVENTS = 500
 
 export async function createNodeCoreHost(options: WL_NodeHostOptions = {}): Promise<WL_NodeHost> {
   if (options.logLevel) setLogLevel(options.logLevel)
-
-  if (options.silenceTimingLogs) {
-    console.time = () => {}
-
-    console.timeEnd = () => {}
-  }
 
   const core = createWeilaCore(options.audio ?? noAudio, options.ring ?? noRing)
   const events: WlEventRecord[] = []
