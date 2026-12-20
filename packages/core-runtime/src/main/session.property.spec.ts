@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { array, assert, asyncProperty, constantFrom, integer, tuple, uniqueArray } from 'fast-check'
-import { WL } from '../proto/weilapb'
+import { WL } from '../proto/pb-common-enums'
 import type { WL_CoreInterface } from './internal-data'
 import { createSessionModule } from './session'
 import { createAudioPortFake, createRingPlayerFake } from '../test-support/audio-port-fakes'

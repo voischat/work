@@ -65,6 +65,14 @@ test('keeps ali-oss out of the eager bundle and imports it only on demand', () =
   expect(sdk).toContain('import("ali-oss")')
 })
 
+test('keeps the protobuf schema out of the sdk-data entry', () => {
+  const sdkData = readFileSync(join(PACKAGE, 'dist/sdk-data.mjs'), 'utf8')
+
+  expect(sdkData.length).toBeLessThan(32 * 1024)
+  expect(sdkData).not.toContain('$root')
+  expect(sdkData).not.toContain('.roots')
+})
+
 test('createWeilaCore builds a core in the browser', async () => {
   const result = await page.evaluate(() => {
     try {
