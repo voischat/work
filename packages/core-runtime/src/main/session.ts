@@ -44,7 +44,7 @@ import { WeilaPBSessionWrapper } from '../proto/pb-session-wrapper'
 import { WeilaDB } from '../database/db'
 import { WLBuildMsgRet } from '../proto/pb-wrapper-data'
 import { createLogger } from '../log/logger'
-import { createPttFsm, getPttSeq, nextPttSeq } from './ptt-fsm'
+import { createPttFsm } from './ptt-fsm'
 import type { WLRingPlayer, WL_AudioPort } from './ptt-fsm'
 import { isRecord, type JsonValue } from './type-guards'
 import {
@@ -1656,7 +1656,7 @@ export function createSessionModule(
     audioData: Uint8Array,
   ): Promise<boolean> {
     let pttPayloads = decompositionAudioData(audioData)
-    nextPttSeq()
+    pttFsm.nextSeq()
     curBurstInfo = {
       curMarker: WL_PttPackType.PTT_FIRST_PACK,
       packetPayloadList: [],
@@ -1685,7 +1685,7 @@ export function createSessionModule(
         data: pttPayloads[i].data,
         sourceType: 5,
         frameCount: pttPayloads[i].frameCount,
-        seq: getPttSeq(),
+        seq: pttFsm.peekSeq(),
         seqInPackage: i,
       }
 

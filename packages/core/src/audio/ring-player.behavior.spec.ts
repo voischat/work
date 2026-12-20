@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WL_ConfigID, WLConfig } from '@vois/weila-sdk-runtime/main/config'
-import WeilaRingPlayer from './ring-player'
+import { createWeilaRingPlayer } from './ring-player'
 
-describe('WeilaRingPlayer', () => {
+describe('createWeilaRingPlayer', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
@@ -15,8 +15,8 @@ describe('WeilaRingPlayer', () => {
     })
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('blocked'))
 
-    await expect(
-      WeilaRingPlayer.weila_playRing(WL_ConfigID.WL_RES_RING_START_PLAY_ID),
-    ).resolves.toBe(false)
+    const player = createWeilaRingPlayer()
+
+    await expect(player.weila_playRing(WL_ConfigID.WL_RES_RING_START_PLAY_ID)).resolves.toBe(false)
   })
 })

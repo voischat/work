@@ -1,15 +1,15 @@
 import { WLConfig, WL_ConfigID } from '@vois/weila-sdk-runtime/main/config'
+import type { WLRingPlayer } from '@vois/weila-sdk-runtime/main/ptt-fsm'
 
-let ringAudio: HTMLAudioElement | null = null
+export function createWeilaRingPlayer(): WLRingPlayer {
+  const ringCache = new Map<number, string>()
+  let ringAudio: HTMLAudioElement | null = null
 
-const WeilaRingPlayer = {
-  ringCache: new Map<number, string>(),
-
-  async weila_playRing(id: WL_ConfigID): Promise<boolean> {
+  async function weila_playRing(id: WL_ConfigID): Promise<boolean> {
     let url = ''
 
-    if (this.ringCache.has(id)) {
-      url = this.ringCache.get(id) ?? ''
+    if (ringCache.has(id)) {
+      url = ringCache.get(id) ?? ''
     } else {
       const configData = await WLConfig.getConfigData(id)
 
@@ -23,7 +23,7 @@ const WeilaRingPlayer = {
         return false
       }
 
-      this.ringCache.set(id, url)
+      ringCache.set(id, url)
     }
 
     if (!ringAudio) {
@@ -39,7 +39,7 @@ const WeilaRingPlayer = {
       .play()
       .then(() => true)
       .catch(() => false)
-  },
-}
+  }
 
-export default WeilaRingPlayer
+  return { weila_playRing }
+}
