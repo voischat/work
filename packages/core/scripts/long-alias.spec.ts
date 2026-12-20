@@ -106,7 +106,7 @@ void test('the configured long alias keeps protobufjs int64 exact on one shared 
     assert.equal(
       parsed.decodedValue,
       INT64_OVER_2_POW_53,
-      'an int64 above 2^53 must round-trip exactly (9007199254740992 means util.Long was null)',
+      'an int64 above 2^53 must round-trip exactly through the bundled protobufjs',
     )
     assert.equal(parsed.decodedIsLongInstance, true, 'decoded int64 fields must be Long instances')
   } finally {
