@@ -690,7 +690,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return WeilaDB.getInstance().getGroup(groupId)
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function initGroups(): Promise<boolean> {
@@ -826,7 +826,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + getGroupVersionBuild.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + getGroupVersionBuild.resultCode))
   }
 
   async function getGroupUserInfosFromServer(groupId: string, userIds: number[]): Promise<boolean> {
@@ -845,7 +845,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildResult.resultCode))
   }
 
   async function createGroup(
@@ -895,7 +895,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return (await WeilaDB.getInstance().getGroup(groupId)) ?? null
     }
 
-    return Promise.reject('创建消息失败:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildResult.resultCode))
   }
 
   async function inviteUser(groupId: string, userIdList: number[]): Promise<boolean> {
@@ -907,7 +907,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildResult.resultCode))
   }
 
   async function getGroupOnlineMembers(groupId: string): Promise<number[]> {
@@ -920,7 +920,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return rspOnlineMember.userIdList ?? []
     }
 
-    return Promise.reject('创建消息失败:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildResult.resultCode))
   }
 
   async function answerGroupInvitation(
@@ -940,7 +940,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function answerGroupJoin(
@@ -960,7 +960,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function getGroupAttribute(groupId: string): Promise<WL_IDbGroup> {
@@ -974,7 +974,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return groupInfos[0]
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function deleteGroupMembers(groupId: string, userIds: number[]): Promise<boolean> {
@@ -994,7 +994,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function dismissGroup(groupId: string): Promise<boolean> {
@@ -1011,7 +1011,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function changeGroupOwner(groupId: string, ownerUserId: number): Promise<boolean> {
@@ -1045,7 +1045,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       }
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function joinGroup(
@@ -1075,7 +1075,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function quitGroup(groupId: string, subUserId?: number): Promise<boolean> {
@@ -1115,7 +1115,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function changeMemberType(
@@ -1125,7 +1125,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
   ): Promise<boolean> {
     const memberInfo = await WeilaDB.getInstance().getGroupMemberInfo(groupId, memberUserId)
 
-    if (!memberInfo) return Promise.reject('群成员不存在:' + memberUserId)
+    if (!memberInfo) return Promise.reject(new Error('群成员不存在:' + memberUserId))
 
     const nextMemberType = dbEnum<WL_IDbMemberType>(memberType)
 
@@ -1143,7 +1143,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
     })
 
     if (buildMsgRet.resultCode !== 0)
-      return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+      return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
 
     await coreInterface.sendPbMsg(buildMsgRet)
 
@@ -1169,7 +1169,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return groupList
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function addSubDeviceMember(groupId: string, userIds: number[]): Promise<number[]> {
@@ -1181,7 +1181,7 @@ export function createGroupModule(coreInterface: WL_CoreInterface) {
       return rsp.failUserIdList ?? []
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   return {

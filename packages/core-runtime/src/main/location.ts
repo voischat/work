@@ -88,7 +88,7 @@ export function createLocationModule(coreInterface: WL_CoreInterface) {
       return locationInfos
     }
 
-    return Promise.reject('创建消息失败:' + getLocationReq.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + getLocationReq.resultCode))
   }
 
   return {

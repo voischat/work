@@ -343,7 +343,7 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('获取好友信息出错:' + buildResult.resultCode)
+    return Promise.reject(new Error('获取好友信息出错:' + buildResult.resultCode))
   }
 
   async function getFriendUserInfos(userIds: number[]): Promise<boolean> {
@@ -360,7 +360,7 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
       return WeilaDB.getInstance().putUserInfos(userInfoRaws)
     }
 
-    return Promise.reject('创建信息出错:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建信息出错:' + buildResult.resultCode))
   }
 
   async function answerFriendInvite(
@@ -378,7 +378,7 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
       return coreInterface.sendPbMsg(buildMsgRet)
     }
 
-    return Promise.reject('创建信息出错:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建信息出错:' + buildMsgRet.resultCode))
   }
 
   async function deleteFriends(userIds: number[], subUserId?: number): Promise<boolean> {
@@ -413,7 +413,7 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
       return WeilaDB.getInstance().getFriends(rspGetOnlineFriend.userIds)
     }
 
-    return Promise.reject('创建获取在线好友信息出错:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建获取在线好友信息出错:' + buildMsgRet.resultCode))
   }
 
   async function inviteFriend(inviteeId: number, detail: string, remark: string): Promise<boolean> {
@@ -425,7 +425,7 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
       return true
     }
 
-    return Promise.reject('创建邀请好友信息出错:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建邀请好友信息出错:' + buildMsgRet.resultCode))
   }
 
   async function inviteFriendsForDevice(
@@ -491,7 +491,7 @@ export function createFriendModule(coreInterface: WL_CoreInterface) {
       }
     }
 
-    return Promise.reject('创建获取设备好友信息出错:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建获取设备好友信息出错:' + buildMsgRet.resultCode))
   }
 
   return {

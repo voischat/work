@@ -96,7 +96,7 @@ class AliOssHelper {
       const keyData: unknown = await response.json()
 
       if (!isStsResponse(keyData)) {
-        return Promise.reject('获取OSS健值失败')
+        return Promise.reject(new Error('获取OSS健值失败'))
       }
 
       if (keyData.errcode === 0) {
@@ -109,10 +109,10 @@ class AliOssHelper {
           stsToken: keyData.data.SecurityToken,
         }
       } else {
-        return Promise.reject('获取OSS健值失败')
+        return Promise.reject(new Error('获取OSS健值失败'))
       }
     } catch (e) {
-      return Promise.reject(e)
+      return Promise.reject(toError(e))
     }
   }
 

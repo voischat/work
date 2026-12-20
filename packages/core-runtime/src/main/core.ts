@@ -59,7 +59,7 @@ import {
 import { WLConfig } from './config'
 import { dbEnum } from '../database/db-enum'
 import { createLogger } from '../log/logger'
-import { fetchAudioDataFromUrl, getMsgDataIdByCombo } from './utils'
+import { fetchAudioDataFromUrl, getMsgDataIdByCombo, toError } from './utils'
 import { isNumber, isRecord, isString } from './type-guards'
 import { createLoginModule } from './login'
 import { createSessionModule } from './session'
@@ -846,7 +846,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     audioData: Uint8Array,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     return sessionModule.sendPttMsgByData(sessionId, sessionType, audioData)
@@ -858,7 +858,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     msgId: number,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     return sessionModule.sendMsgData(
@@ -876,7 +876,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     frameCount?: number,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     return sessionModule.sendAudioMsg(sessionId, sessionType, audioUrl, frameCount)
@@ -888,11 +888,11 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     audioData: WL_IDbAudioData,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     if (!audioData.data && !audioData.audioUrl) {
-      return Promise.reject('音频数据不能为空')
+      return Promise.reject(new Error('音频数据不能为空'))
     }
 
     return sessionModule.sendMsgData(
@@ -909,7 +909,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     audioData: Uint8Array,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     return sessionModule.sendPttPacketsByAudioData(sessionId, sessionType, audioData)
@@ -921,7 +921,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     text: string,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     const result = await sessionModule.sendMsgData(
@@ -940,7 +940,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     position: WL_IDbLocationShared,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     return sessionModule.sendMsgData(
@@ -959,7 +959,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
     msgType: WL_MediaMsgType,
   ): Promise<boolean> {
     if (!isLoginReady) {
-      return Promise.reject('微喇状态不正确')
+      return Promise.reject(new Error('微喇状态不正确'))
     }
 
     const lastMsgData = await WeilaDB.getInstance().getLastMsgData(sessionId, sessionType)
@@ -1022,7 +1022,7 @@ export function createWeilaCore(audio: WL_AudioPort, ring: WLRingPlayer) {
       await WeilaDB.getInstance().putMsgData(msgData)
       sendExtEvent(WL_ExtEventID.WL_EXT_MSG_SEND_IND, msgData)
 
-      return Promise.reject(error)
+      return Promise.reject(toError(error))
     }
 
     return sessionModule.sendMsgData(sessionId, sessionType, fileInfo, msgType, msgData)

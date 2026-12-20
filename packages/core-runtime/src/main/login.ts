@@ -275,7 +275,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       const rawUserInfo: WL.Common.IUserInfo | undefined = loginAppRsp.userInfo ?? undefined
 
       if (!rawUserInfo) {
-        return Promise.reject('登录响应缺少用户信息')
+        return Promise.reject(new Error('登录响应缺少用户信息'))
       }
 
       const dbUserInfos = WeilaDB.getInstance().convertFromUserRaw([rawUserInfo])
@@ -291,7 +291,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return dbUserInfos[0]
     }
 
-    return Promise.reject('创建登录消息失败:' + wlBuildMsgRet.resultCode)
+    return Promise.reject(new Error('创建登录消息失败:' + wlBuildMsgRet.resultCode))
   }
 
   async function logoutReq(): Promise<boolean> {
@@ -303,7 +303,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return true
     }
 
-    return Promise.reject('创建登出消息失败:' + wlBuildMsgRet.resultCode)
+    return Promise.reject(new Error('创建登出消息失败:' + wlBuildMsgRet.resultCode))
   }
 
   async function sendHeartbeat(): Promise<boolean> {
@@ -315,7 +315,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return true
     }
 
-    return Promise.reject('发送心跳失败')
+    return Promise.reject(new Error('发送心跳失败'))
   }
 
   async function refreshToken(): Promise<boolean> {
@@ -334,7 +334,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return true
     }
 
-    return Promise.reject('刷新token失败')
+    return Promise.reject(new Error('刷新token失败'))
   }
 
   async function bindDevice(verifyCode: string): Promise<number> {
@@ -349,7 +349,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return rspBindMsg.extensionState
     }
 
-    return Promise.reject('绑定设备消息创建失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('绑定设备消息创建失败:' + buildMsgRet.resultCode))
   }
 
   async function unbindDevice(deviceUserId: number): Promise<number> {
@@ -368,7 +368,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return rspUnbindMsg.extensionState
     }
 
-    return Promise.reject('解除绑定消息创建失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('解除绑定消息创建失败:' + buildMsgRet.resultCode))
   }
 
   async function initExtension(): Promise<boolean> {
@@ -417,7 +417,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return true
     }
 
-    return Promise.reject('初始化设备消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('初始化设备消息失败:' + buildMsgRet.resultCode))
   }
 
   async function setDeviceConfig(
@@ -436,7 +436,7 @@ export function createLoginModule(coreInterface: WL_CoreInterface, deps: LoginMo
       return rspConfig.config ?? ''
     }
 
-    return Promise.reject('创造消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创造消息失败:' + buildMsgRet.resultCode))
   }
 
   return {
