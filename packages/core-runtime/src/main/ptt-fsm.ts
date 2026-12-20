@@ -194,25 +194,6 @@ function onPlayNextItem({ event }: PttActionArgs) {
   log.info('onPlayNextItem', event.type)
 }
 
-function onRequestTalkResult({ context, event }: PttActionArgs) {
-  log.info('onRequestTalkResult', event)
-
-  const talk = context.talk
-
-  if (!talk) return
-
-  if ('error' in event) {
-    talk.callback.reject(toError(event.error))
-
-    return
-  }
-
-  talk.seqOfPackage = 0
-  talk.curMarker = WL_PttPackType.PTT_FIRST_PACK
-  talk.frameBuffer = []
-  talk.callback.resolve(true)
-}
-
 function appendBurstFrame({ context, event }: PttActionArgs) {
   if (event.type !== 'FSM_PTT_CODED_DATA_EVT') return
 
@@ -319,9 +300,24 @@ export function createPttFsm(
       onTalking,
       stopPlay,
       onStopPttPlay,
-      onRequestTalkResult: (args: PttActionArgs) => {
+      onRequestTalkResult({ context, event }: PttActionArgs) {
+        log.info('onRequestTalkResult', event)
+
+        const talk = context.talk
+
+        if (!talk) return
+
+        if ('error' in event) {
+          talk.callback.reject(toError(event.error))
+
+          return
+        }
+
         pttSeq++
-        onRequestTalkResult(args)
+        talk.seqOfPackage = 0
+        talk.curMarker = WL_PttPackType.PTT_FIRST_PACK
+        talk.frameBuffer = []
+        talk.callback.resolve(true)
       },
       stopAndPlayNext,
       onPausePlay,
