@@ -38,6 +38,9 @@ both tiers in parallel.
 as data URLs, `ali-oss` kept external) plus its own declarations via tsrs,
 renamed to the bundle-paired `dist/node.d.mts` so both package consumers and
 `dist/node.mjs` file imports resolve real types. No DefinePlugin: `process.env.*`
-reads stay runtime. The
+reads stay runtime. Published `dependencies` mirror core's split: `ali-oss` (the
+runtime external) plus `long`/`protobufjs`/`xstate` for the reachable declaration
+graph; `crypto-js`/`dexie`/`tiny-emitter`/`tiny-pinyin` are devDependencies.
+The
 release wiring (tag-driven publish) arrives in a later unit; the package already
 mirrors core's `"private": false`.

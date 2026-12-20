@@ -20,6 +20,8 @@ Worker files (`network.worker.ts`) live in `packages/core-runtime/src/main`. Wor
 
 `ali-oss` stays externalized and dynamically imported so it never enters the eager bundle; `tests/dist-smoke.spec.ts` fails if it reappears in `dist/sdk.mjs`, and `pnpm run bench:load` measures cold load in Chromium under Fast 3G and 4x CPU throttling. Record load changes in `docs/perf-load.md`.
 
+Published `dependencies` hold only what the tarball itself needs: `ali-oss` (the runtime external) plus `long`, `protobufjs` and `xstate`, whose types the reachable declaration graph imports (`core.d.ts` → `internal-data.d.ts`/`pb-wrapper-data.d.ts` → `weilapb.d.ts`/`long`, and `core.d.ts` → `ptt-fsm.d.ts`/`machines.d.ts` → `xstate`). `crypto-js`, `dexie`, `tiny-emitter` and `tiny-pinyin` are build-time only (devDependencies); `scripts/declaration-consumption.spec.ts` compiles a consumer against the packed tarball.
+
 `packages/core/.env` must not exist. The SDK bundle must not embed app credentials; consumers pass `appId` and `appKey` to `weila_init`. The optional `APPID`, `APPKEY` and `WSS` values `rspack.config.mts` reads from a gitignored `.env` exist only for local builds and reach code through `process.env.VARIABLE_NAME`.
 
 ## Code style
