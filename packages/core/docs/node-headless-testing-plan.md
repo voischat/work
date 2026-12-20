@@ -43,14 +43,12 @@ The spike changes (now staged as PR1) plus a scratch spec
 
 ## Approach
 
-1. **Network runs inline in Node.** `Network` takes its worker scope as an optional
-   constructor argument (default: the `self` scope, as today). When no scope exists it
-   exposes the Worker-like facade `core.ts` already calls (`addEventListener`,
-   `postMessage`) and dispatches outgoing events on an internal `EventTarget`. The
-   rspack build keeps the inline Web Worker: `worker-rspack-loader` replaces the
-   module wholesale, so an explicit `export default Network` in source is inert in
-   dist and supplies the default import vitest needs. (Boundary discipline. The
-   boundary is the `WL_NetworkEvent` port, not the Worker.)
+1. **Network runs inline.** `Network` is a plain transport class with no worker
+   scope: `core.ts` constructs `new Network(onNetworkMessage)` and calls
+   `send(event)` directly. Historically the rspack build replaced this module
+   wholesale with an inline worker loader; that loader was removed when the
+   worker was dropped (the class runs inline everywhere now). (Boundary
+   discipline. The boundary is the `WL_NetworkEvent` port, not the Worker.)
 2. **Resource loading becomes isomorphic.** `WLConfig.fetchUrl` uses `fetch` (XHR is
    absent in Node; Chrome 70 has fetch) and always returns bytes. WAV validation runs
    on bytes and the data URL is built with `btoa` chunks. The whole Blob/FileReader
@@ -90,7 +88,7 @@ branch is split).
 ### PR1 `core-node-portability` — the source runs in Node
 
 - [ ] Depends on: nothing.
-- Files: `src/main/network.worker.ts`, `src/main/core.ts` (drops the
+- Files: `src/main/network.ts`, `src/main/core.ts` (drops the
   `oxlint-disable import/default` pair), `src/main/config.ts`,
   `src/main/config.behavior.spec.ts`, `src/proto/pb-utils.ts`,
   `tests/integration/fixtures.ts`, `oxlint.config.ts`,

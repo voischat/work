@@ -16,7 +16,7 @@ function makeGateway() {
 }
 
 function stateEvent(netState: WL_NetworkState) {
-  return { data: { eventId: WL_NetworkEventID.NET_STATE_IND_EVT, eventData: netState } }
+  return { eventId: WL_NetworkEventID.NET_STATE_IND_EVT, eventData: netState }
 }
 
 function recvEvent(serviceId: number) {
@@ -30,12 +30,10 @@ function recvEvent(serviceId: number) {
   })
 
   return {
-    data: {
-      eventId: WL_NetworkEventID.NET_MSG_RECV_IND_EVT,
-      eventData: {
-        header: undefined,
-        pbMsgData: WL.Service.ServiceMessage.encode(serverMessage).finish(),
-      },
+    eventId: WL_NetworkEventID.NET_MSG_RECV_IND_EVT,
+    eventData: {
+      header: undefined,
+      pbMsgData: WL.Service.ServiceMessage.encode(serverMessage).finish(),
     },
   }
 }
@@ -112,7 +110,8 @@ describe('WeilaNetworkGateway', () => {
     const { sendToFsm, gateway } = makeGateway()
 
     gateway.onNetworkMessage({
-      data: { eventId: WL_NetworkEventID.NET_EXCEPTION_IND_EVT, eventData: null },
+      eventId: WL_NetworkEventID.NET_EXCEPTION_IND_EVT,
+      eventData: null,
     })
 
     expect(sendToFsm).toHaveBeenCalledWith({ type: 'FSM_NET_EXCEPTION_IND_EVT' })
