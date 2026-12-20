@@ -149,6 +149,7 @@ describe('network send queue', () => {
 
   it('delivers socket state and received frames to the receiver', async () => {
     const received: WL_NetworkEvent[] = []
+
     const network = new Network((event) => {
       received.push(event)
     })
