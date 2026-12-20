@@ -14,6 +14,8 @@ Services are factories (`createLoginModule(coreInterface)`, `createSessionModule
 
 `src/fsm/machines.ts` defines the machines. `src/main/main-fsm-host.ts` and `src/main/ptt-fsm.ts` build them with factory functions (`createMainFsmMachine`, `createPttFsm`), not classes. Keep playback and login state in the machine context; do not reintroduce host fields or a pointer back to the host.
 
+Instance scope decision (2026-12-20): the SDK intentionally keeps ONE instance per page — one user DB, one socket, one seq space. `WeilaDB` (singleton), `WeilaMsgHeader.globalSeqNum`, and `WLConfig`'s module config list stay process-global on purpose: per-user IndexedDB and the page-wide socket are process-level resources, and cross-instance seq sharing is harmless because seq correlation happens per-socket/per-dispatcher. The tractable module state is instance-scoped: the PTT burst seq lives on the `PttFsmController` (`nextSeq()`/`peekSeq()`) and the ring player is a factory (`createWeilaRingPlayer()`) closing over its own audio element and cache. Multi-instance composition is out of scope until a consumer asks; do not re-litigate the remaining globals without a consumer that needs it.
+
 Imports inside the package use relative paths (the path aliases were removed: declaration emit and every consumer resolve them natively); imports into `packages/core-runtime` use the `@vois/weila-sdk-runtime/<subpath>` specifier, and every consumed subpath must exist in its exports map.
 
 Worker files (`network.worker.ts`) live in `packages/core-runtime/src/main`. Worklets use `.worklet.ts`; `rspack.worklets.config.mts` builds each as a standalone IIFE and `worklet-inline-loader.ts` embeds it as a Blob URL factory.

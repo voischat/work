@@ -101,18 +101,6 @@ const PLAY_DELAY = 200
 const RECENT_COMPLETED_PTT_LIMIT = 100
 const FRAME_COUNT = 25
 
-let pttSeq = 0
-
-export function nextPttSeq(): number {
-  pttSeq += 1
-
-  return pttSeq
-}
-
-export function getPttSeq(): number {
-  return pttSeq
-}
-
 export interface PttFsmController {
   readonly service: PttActor
   initAudio(): Promise<boolean>
@@ -130,6 +118,8 @@ export interface PttFsmController {
   putAudioMsgData(msgData: WL_IDbMsgData, shouldSave: boolean): void
   putPttMsgData(msgData: WL_PttMsgData): Promise<WL_PttMsgDataResult>
   isIdle(): boolean
+  nextSeq(): number
+  peekSeq(): number
 }
 
 function getPttAudioItemId(msgData: WL_PttMsgData): string {
@@ -217,7 +207,6 @@ function onRequestTalkResult({ context, event }: PttActionArgs) {
     return
   }
 
-  pttSeq++
   talk.seqOfPackage = 0
   talk.curMarker = WL_PttPackType.PTT_FIRST_PACK
   talk.frameBuffer = []
@@ -310,6 +299,7 @@ export function createPttFsm(
   ring: WLRingPlayer,
 ): PttFsmController {
   let service: PttActor
+  let pttSeq = 0
 
   const hostMachine = pttFsm.provide({
     actions: {
@@ -329,7 +319,10 @@ export function createPttFsm(
       onTalking,
       stopPlay,
       onStopPttPlay,
-      onRequestTalkResult,
+      onRequestTalkResult: (args: PttActionArgs) => {
+        pttSeq++
+        onRequestTalkResult(args)
+      },
       stopAndPlayNext,
       onPausePlay,
       onResumePlay,
@@ -1209,6 +1202,16 @@ export function createPttFsm(
     return service.getSnapshot().matches('idle')
   }
 
+  function nextSeq(): number {
+    pttSeq += 1
+
+    return pttSeq
+  }
+
+  function peekSeq(): number {
+    return pttSeq
+  }
+
   return {
     service,
     initAudio,
@@ -1226,5 +1229,7 @@ export function createPttFsm(
     putAudioMsgData,
     putPttMsgData,
     isIdle,
+    nextSeq,
+    peekSeq,
   }
 }
