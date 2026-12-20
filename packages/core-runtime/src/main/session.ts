@@ -619,7 +619,7 @@ export function createSessionModule(
       return true
     }
 
-    return Promise.reject('创建读取消息异常:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建读取消息异常:' + buildResult.resultCode))
   }
 
   async function updateSessionReadLocally(index: number, msgId: number): Promise<boolean> {
@@ -830,16 +830,16 @@ export function createSessionModule(
 
               return audioMsgData
             } else {
-              return Promise.reject('获取音频数据失败')
+              return Promise.reject(new Error('获取音频数据失败'))
             }
           } else {
-            return Promise.reject('ptt的地址不正确')
+            return Promise.reject(new Error('ptt的地址不正确'))
           }
         } else {
-          return Promise.reject('获取ptt地址失败:' + speechRsp.errmsg)
+          return Promise.reject(new Error('获取ptt地址失败:' + speechRsp.errmsg))
         }
       } else {
-        return Promise.reject(response.statusText)
+        return Promise.reject(new Error(response.statusText))
       }
     } catch (e) {
       return Promise.reject(e)
@@ -1049,7 +1049,7 @@ export function createSessionModule(
       return true
     }
 
-    return Promise.reject('创建读取消息异常:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建读取消息异常:' + buildResult.resultCode))
   }
 
   const audioPrefetchInFlight = new Set<string>()
@@ -1214,7 +1214,7 @@ export function createSessionModule(
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildResult.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildResult.resultCode))
   }
 
   async function initSessions(): Promise<boolean> {
@@ -1275,7 +1275,7 @@ export function createSessionModule(
     const builder = MSG_BUILDERS[msgType]
 
     if (!builder) {
-      return Promise.reject('创建消息失败:不存在消息类型:' + msgType)
+      return Promise.reject(new Error('创建消息失败:不存在消息类型:' + msgType))
     }
 
     const seqSetting = await WeilaDB.getInstance().getSettingItem(
@@ -1294,7 +1294,7 @@ export function createSessionModule(
     const built = builder(sessionId, sessionType, senderId, msgType, data)
 
     if (!built) {
-      return Promise.reject('创建消息失败:不存在消息类型:' + msgType)
+      return Promise.reject(new Error('创建消息失败:不存在消息类型:' + msgType))
     }
 
     let dbMsgData: WL_IDbMsgData
@@ -1374,7 +1374,7 @@ export function createSessionModule(
       }
     }
 
-    return Promise.reject('创建消息失败:不存在消息类型:' + msgType)
+    return Promise.reject(new Error('创建消息失败:不存在消息类型:' + msgType))
   }
 
   async function deleteSession(sessionId: string, sessionType: number): Promise<boolean> {
@@ -1406,7 +1406,7 @@ export function createSessionModule(
       return true
     }
 
-    return Promise.reject('创建消息失败:' + buildMsgRet.resultCode)
+    return Promise.reject(new Error('创建消息失败:' + buildMsgRet.resultCode))
   }
 
   async function startSession(

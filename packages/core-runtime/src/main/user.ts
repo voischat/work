@@ -90,7 +90,7 @@ export function createUserModule(coreInterface: WL_CoreInterface) {
       return dbUserList
     }
 
-    return Promise.reject('创造消息失败:' + buildRet.resultCode)
+    return Promise.reject(new Error('创造消息失败:' + buildRet.resultCode))
   }
 
   return {
