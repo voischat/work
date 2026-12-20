@@ -193,50 +193,6 @@ function toError(cause: unknown): Error {
   }
 }
 
-interface DecoratorTarget {
-  readonly constructor: unknown
-}
-
-function AsyncTime(notShow?: boolean) {
-  return (_target: DecoratorTarget, propertyKey: string, descriptor: PropertyDescriptor) => {
-    const method = descriptor.value
-
-    if (!notShow) {
-      descriptor.value = async function (this: never, ...args: unknown[]) {
-        console.time(propertyKey)
-
-        try {
-          const ret = await method.apply(this, args)
-          console.timeEnd(propertyKey)
-
-          return ret
-        } catch (e) {
-          log.error(propertyKey, e)
-          console.timeEnd(propertyKey)
-
-          return Promise.reject(e)
-        }
-      }
-    }
-  }
-}
-
-function SyncTime(notShow?: boolean) {
-  return (_target: DecoratorTarget, propertyKey: string, descriptor: PropertyDescriptor) => {
-    const method = descriptor.value
-
-    if (!notShow) {
-      descriptor.value = function (this: never, ...args: unknown[]) {
-        console.time(propertyKey)
-        const ret = method.apply(this, args)
-        console.timeEnd(propertyKey)
-
-        return ret
-      }
-    }
-  }
-}
-
 interface AppAuthInfo {
   appId: string | undefined
   appKey: string | undefined
@@ -500,8 +456,6 @@ export {
   getPbResultCodeMessage,
   getErrorMsg,
   toError,
-  AsyncTime,
-  SyncTime,
   getAppKeyAndId,
   getOpusDataFrameCount,
   decompositionAudioData,

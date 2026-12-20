@@ -15,6 +15,5 @@ export async function createCoreHost(options: CoreHostOptions): Promise<CoreHost
     appKey: options.appKey,
     webSock: options.webSock,
     logLevel: options.logLevel,
-    silenceTimingLogs: options.silenceTimingLogs,
   })
 }
