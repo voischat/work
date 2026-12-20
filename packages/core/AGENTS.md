@@ -37,6 +37,7 @@ Worker files (`network.worker.ts`) live in `packages/core-runtime/src/main`. Wor
 - **New service**: create `src/main/<feature>.ts` (no `module` suffix), export a factory that takes `WL_CoreInterface`, wire it in `core.ts`, and re-export the public API in `sdk.ts`.
 - **Protobuf**: edit `src/proto/proto_raws/`, regenerate `weilapb.js` and `weilapb.d.ts`, then update the `src/proto/pb-*.ts` wrappers if the message shape changed.
 - **Database table**: define the `WL_IDb` interface in `src/database/db-data.ts`, extend `WeilaDB` in `src/database/db.ts`, and query through Dexie (`.where()`, `.toArray()`, `.put()`).
+- **Legacy data migrations**: `repairLegacyServiceMsgDatas` and `migrateServiceSessionsToTable` run once per user DB, gated by the `SETTING_LEGACY_MIGRATIONS_DONE` settings row written after both succeed (a failure leaves no marker and retries next init). Accepted edge: an upgrade → downgrade → upgrade skips re-migration on the second upgrade because the first marker persists — the same family as the no-fresh-DB-fast-path decision; revisit only with a consumer that downgrades in production.
 
 ## Integration
 
