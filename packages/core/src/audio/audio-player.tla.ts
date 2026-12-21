@@ -78,7 +78,7 @@ let restores: { round: Round; faithful: boolean }[] = []
 let settlements: Round[] = []
 
 function issue(kind: Kind): void {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   roundsIssued = countSuccessors[roundsIssued]
   const round = roundOf[roundsIssued]
@@ -95,7 +95,7 @@ function issue(kind: Kind): void {
 }
 
 export const openPlayer = () => {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   if (playerState !== 'closed') return
 
@@ -104,7 +104,7 @@ export const openPlayer = () => {
 }
 
 export const startPlay = () => {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   if (playerState !== 'stopped') return
 
@@ -113,7 +113,7 @@ export const startPlay = () => {
 }
 
 export const pausePlay = () => {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   if (playerState !== 'started') return
 
@@ -122,7 +122,7 @@ export const pausePlay = () => {
 }
 
 export const resumePlay = () => {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   if (playerState !== 'paused') return
 
@@ -131,7 +131,7 @@ export const resumePlay = () => {
 }
 
 export const stopPlay = () => {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   if (
     playerState !== 'starting' &&
@@ -147,7 +147,7 @@ export const stopPlay = () => {
 }
 
 export const closePlayer = () => {
-  if (roundsIssued >= 3) return
+  if (roundsIssued >= 5) return
 
   if (playerState === 'closed' || playerState === 'closing') return
 
