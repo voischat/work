@@ -227,6 +227,13 @@ const mainFsm = createMachine({
       },
       on: {
         FSM_NET_DISCONNECT_IND_EVT: {
+          actions: assign({
+            loginParam: ({ context }) => {
+              const param = context.loginParam
+
+              return param ? { ...param, retryCount: 0 } : param
+            },
+          }),
           target: 'loginProcedure',
         },
       },
@@ -259,7 +266,16 @@ const mainFsm = createMachine({
       description: '准备状态，此时可以做很多事情。',
       on: {
         FSM_NET_DISCONNECT_IND_EVT: {
-          actions: 'onDisconnectInReadyState',
+          actions: [
+            'onDisconnectInReadyState',
+            assign({
+              loginParam: ({ context }) => {
+                const param = context.loginParam
+
+                return param ? { ...param, retryCount: 0 } : param
+              },
+            }),
+          ],
           target: 'loginProcedure',
         },
       },

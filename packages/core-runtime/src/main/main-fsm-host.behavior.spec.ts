@@ -270,6 +270,12 @@ describe('createMainFsmMachine', () => {
     actor.send({ type: fsmEvents.FSM_NET_DISCONNECT_IND_EVT })
     await vi.waitFor(
       () => {
+        expect(deps.loginModule.loginReq.mock.calls.length).toBe(2)
+      },
+      { timeout: 12000 },
+    )
+    await vi.waitFor(
+      () => {
         expect(actor.getSnapshot().matches('inited')).toBe(true)
       },
       { timeout: 12000 },
@@ -280,5 +286,5 @@ describe('createMainFsmMachine', () => {
     expect(deps.setLoginReady).toHaveBeenLastCalledWith(false)
 
     actor.stop()
-  })
+  }, 24_000)
 })
