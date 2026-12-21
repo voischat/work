@@ -153,11 +153,11 @@ checker reports as a deadlock. A complete five-round search is
   callers; the epoch gate blocks their state restores).
 - Mutation table (base at graduation):
 
-| Mutant                                          | Invariant violated               | At                            |
-| ----------------------------------------------- | -------------------------------- | ----------------------------- |
-| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`  | 13 distinct                   |
-| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState` | 29 distinct                   |
-| timeout restore loses the settle-epoch gate     | `timeoutRestoresTheSettledState` | 4 generated, five-round space |
+| Mutant                                          | Invariant violated                                                       | At                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`                                          | 13 distinct                   |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`                                         | 29 distinct                   |
+| timeout restore loses the settle-epoch gate     | `timeoutRestoresTheSettledState` + `staleResumeTimeoutNeverYieldsPaused` | 4 generated, five-round space |
 
 ## Mutation table
 
