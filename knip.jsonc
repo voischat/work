@@ -6,7 +6,9 @@
   // cannot resolve from a package import.
   // The parity gate resolves these through require.resolve from packages/core.
   // `op` comes from the 1Password CLI install, not from node_modules.
-  "ignoreBinaries": ["op"],
+  // `tla` is the formal-model checker binary, invoked by the static job through
+  // `pnpm -C packages/core-runtime exec tla`.
+  "ignoreBinaries": ["op", "tla"],
   "workspaces": {
     ".": {
       // vue-tsc is resolved by packages/core/scripts/typecheck-parity.ts.
@@ -77,10 +79,13 @@
       ],
     },
     "packages/core-runtime": {
+      // Formal models, checked by the `tla` CLI in the gates' static job.
+      "entry": ["src/main/formal/*.tla.ts"],
       // weilapb.js is generated protocol code; its default export is unused.
       "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.
-      "ignoreDependencies": ["protobufjs-cli"],
+      // `tla` is the formal-model checker binary, invoked by the static job through `pnpm exec`.
+      "ignoreDependencies": ["protobufjs-cli", "tla"],
     },
     "packages/tui": {
       // The babel presets are referenced by name strings in scripts/babel-options.ts,
