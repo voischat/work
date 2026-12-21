@@ -13,6 +13,7 @@
     "node_modules",
     "dist",
     "src/**/*.spec.ts",
-    "src/audio/audio-fakes.ts"
+    "src/audio/audio-fakes.ts",
+    "src/**/*.tla.ts"
   ]
 }
