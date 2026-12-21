@@ -142,10 +142,15 @@ checker reports as a deadlock. A complete five-round search is
   `does not restore a superseded pause timeout after the player stopped`
   pins it. With both fixes the five-round model passes: 22,253 generated /
   21,480 distinct states, no error.
-- Known residual, recorded as a follow-up: the response gate is keyed on
+- Known residuals, recorded as follow-ups: the response gate is keyed on
   `(playerType, event)`, so a late response arriving while a NEW request of
   the same kind is pending still matches (the protocol carries no request
-  id).
+  id); and a stale pause RESPONSE landing after a stop completed turns a
+  stopped player paused — the stop does not retire the pause entry, and the
+  pause rsp's own pending entry lets the gate pass. Reproduced on the real
+  class at four requests. Follow-up fix: a settle retires every other
+  pending entry of the same player type (their timers still reject their
+  callers; the epoch gate blocks their state restores).
 - Mutation table (base at graduation):
 
 | Mutant                                          | Invariant violated               | At                            |
