@@ -93,7 +93,7 @@ is only delivered while `logining` is the current state, and the
   silent re-login: after a network drop in `ready` the machine re-enters
   `loginProcedure` without passing through `inited`, and the stored
   credentials in `loginParam` are what let that re-authentication run. An
-  intermediate invariant, `reconnectNeverRunsWithoutCredentials`
+  run. An invariant, `reconnectNeverRunsWithoutCredentials`
   (`!(phase === 'connecting' && !loginParamLive)`), fails in five steps on
   that fix. The shipped fix keeps the credentials and instead swaps the
   callback for a dead one on the success transition
@@ -162,11 +162,11 @@ checker reports as a deadlock. A complete five-round search is
   instead of resolving its promise.
 - Mutation table (base at graduation):
 
-| Mutant                                          | Invariant violated                                                       | At                            |
-| ----------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------- |
-| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`                                          | 13 distinct                   |
-| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`                                         | 29 distinct                   |
-| timeout restore loses the settle-epoch gate     | `timeoutRestoresTheSettledState` + `staleResumeTimeoutNeverYieldsPaused` | 4 generated, five-round space |
+| Mutant                                          | Invariant violated                    | At                                                        |
+| ----------------------------------------------- | ------------------------------------- | --------------------------------------------------------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`       | 13 distinct                                               |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`      | 29 distinct                                               |
+| timeout restore loses the settle-epoch gate     | `staleResumeTimeoutNeverYieldsPaused` | shortest trace 11 states; 25,710 generated at five rounds |
 
 ## Mutation table
 
