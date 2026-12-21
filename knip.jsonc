@@ -55,7 +55,6 @@
         "scripts/post-copy.ts",
         "scripts/*.spec.ts",
         "vitest.stryker.config.mts",
-        "src/audio/*.tla.ts",
       ],
       // Published dependencies hold only what the tarball needs: ali-oss (the
       // external import) and long/protobufjs/xstate (reachable from the

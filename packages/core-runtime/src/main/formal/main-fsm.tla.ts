@@ -11,19 +11,19 @@ type Outcome = 'ok' | 'serverReject' | 'netError'
 
 const retrySuccessors: Record<0 | 1 | 2, 0 | 1 | 2> = { 0: 1, 1: 2, 2: 2 }
 const callbackSuccessors: Record<0 | 1 | 2, 0 | 1 | 2> = { 0: 1, 1: 2, 2: 2 }
-const sessionSuccessors: Record<1 | 2, 1 | 2> = { 1: 2, 2: 2 }
+const sessionSuccessors: Record<1 | 2 | 3, 1 | 2 | 3> = { 1: 2, 2: 3, 3: 3 }
 
 let phase: Phase = 'inited'
 let loginParamLive = false
 let retryCount: 0 | 1 | 2 = 0
 let callbackInvocations: 0 | 1 | 2 = 0
-let session: 1 | 2 = 1
+let session: 1 | 2 | 3 = 1
 let appCallbackDead = false
 
 export const startLogin = () => {
   if (phase !== 'inited') return
 
-  if (session >= 2) return
+  if (session >= 3) return
 
   phase = 'connecting'
   loginParamLive = true
@@ -43,6 +43,7 @@ export const netDisconnected = () => {
   if (phase === 'connecting') {
     phase = 'loginTry'
   } else if (phase === 'dataInit' || phase === 'ready') {
+    retryCount = 0
     phase = 'connecting'
   }
 }

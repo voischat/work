@@ -37,8 +37,8 @@ This is the bound where the seq-reuse hazard lives.
 | ------------------------- | ---------------- | -------- | ---- | ------------------------------------ |
 | `pb-dispatcher.tla.ts`    | 16,506           | 5,032    | 0    | ~7 s per full search                 |
 | `pb-dispatcher.seq-reuse` | 349,049          | 90,410   | 0    | 1 min 28 s, one-off audit            |
-| `main-fsm.tla.ts`         | 66               | 29       | 0    | with `-checkDeadlock`                |
-| `audio-player.tla.ts`     | 190              | 182      | 0    | without `-checkDeadlock` (see below) |
+| `main-fsm.tla.ts`         | 70               | 33       | 0    | with `-checkDeadlock`                |
+| `audio-player.tla.ts`     | 22,253           | 21,480   | 0    | without `-checkDeadlock` (see below) |
 
 Invariants (both models): `atMostOneSettlementPerRound`,
 `settledRoundsNeverServeAgain`, `timeoutNeedsOwnDeadline`,
@@ -83,7 +83,14 @@ events, the two `after` timers (connecting 10 s, loginTry 2 s — cancelled on
 state exit, so the model guards them by phase), the loginServer result that
 is only delivered while `logining` is the current state, and the
 `WL_PromiseCallback` invocation counter that resets with each new
-`weila_login` session. Bounds: two sessions, two attempts per session.
+`weila_login` session. Bounds: one login session is reachable (`startLogin`
+stops after the first session), with two attempts per login, and silent
+re-logins after drops reset the attempt budget — mirroring `machines.ts`.
+Silent re-login failure is silent by decision (recorded below). Model
+fidelity gaps, recorded: `logout` does not clear `loginParamLive` or
+`appCallbackDead` (code nulls `loginParam`); every modelled response is
+successful (`data.result` is not modelled); `OPEN_RSP` bumps the settle
+epoch though the code's OPEN handler has its own state guard instead.
 
 - Invariant `callbackInvokedAtMostOnce`: the callback of one session is
   invoked at most once. **Violated by the shipped code** — a successful login
@@ -93,7 +100,7 @@ is only delivered while `logining` is the current state, and the
   silent re-login: after a network drop in `ready` the machine re-enters
   `loginProcedure` without passing through `inited`, and the stored
   credentials in `loginParam` are what let that re-authentication run. An
-  run. An invariant, `reconnectNeverRunsWithoutCredentials`
+  invariant, `reconnectNeverRunsWithoutCredentials`
   (`!(phase === 'connecting' && !loginParamLive)`), fails in five steps on
   that fix. The shipped fix keeps the credentials and instead swaps the
   callback for a dead one on the success transition
@@ -138,17 +145,16 @@ checker reports as a deadlock. A complete five-round search is
   `ignores a player response that arrives after its request timed out` pins
   it.
 - Invariant `timeoutRestoresTheSettledState` (scoped to start, pause and
-  resume, whose timeout state is the pre-request settled state; stop and
-  close intentionally land elsewhere): **violated at five rounds by the
-  shipped code** — the timeout handler also restored unconditionally, so a
-  superseded timeout (stop settled while pause was still pending) flipped a
-  stopped player to paused. Fixed by gating the restore on a settle-epoch
-  snapshot taken when the request was issued: the restore applies only when
-  nothing has settled since, while the caller is still rejected. The
-  behavior test
+  resume, whose timeout state equals the pre-request settled state by
+  construction; stop and close intentionally land elsewhere): holds. It
+  cannot see the settle-epoch gate — removing the epoch condition is
+  detected by `staleResumeTimeoutNeverYieldsPaused` below, whose mutant
+  fails with a shortest trace of 11 states (25,710 generated at five
+  rounds). What the epoch gate fixes in real code: a superseded timeout
+  (stop settled while pause was still pending) used to flip a stopped
+  player to paused; the behavior test
   `does not restore a superseded pause timeout after the player stopped`
-  pins it. With both fixes the five-round model passes: 22,253 generated /
-  21,480 distinct states, no error.
+  pins it.
 - Known residuals, recorded as follow-ups: the response gate is keyed on
   `(playerType, event)`, so a late response arriving while a NEW request of
   the same kind is pending still matches (the protocol carries no request
@@ -162,11 +168,12 @@ checker reports as a deadlock. A complete five-round search is
   instead of resolving its promise.
 - Mutation table (base at graduation):
 
-| Mutant                                          | Invariant violated                    | At                                                        |
-| ----------------------------------------------- | ------------------------------------- | --------------------------------------------------------- |
-| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`       | 13 distinct                                               |
-| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`      | 29 distinct                                               |
-| timeout restore loses the settle-epoch gate     | `staleResumeTimeoutNeverYieldsPaused` | shortest trace 11 states; 25,710 generated at five rounds |
+| Mutant                                          | Invariant violated                                     | At                                                        |
+| ----------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`                        | 13 distinct                                               |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`                       | 29 distinct                                               |
+| timeout restore loses the settle-epoch gate     | `staleResumeTimeoutNeverYieldsPaused`                  | shortest trace 11 states; 25,710 generated at five rounds |
+| concurrent same-epoch timeouts (pause + stop)   | first restore wins; the stop timeout skips its restore | documented, not a defect                                  |
 
 ## Mutation table
 
@@ -199,11 +206,12 @@ checker reports first.
 
 ## Budget and rollout
 
-Formal checking runs on demand, not in CI. Keep each model at about 5,000
-distinct states so a full search stays seconds-fast; one extra request round
-turned this model from 10 s and complete into minutes. The widened file is
-the one-off audit at the seq-reuse bound (`349,049 / 90,410` distinct states,
-no error) and stays out of the routine loop.
+Formal checking runs on demand, not in CI, so the state budget is a
+convenience bound rather than a hard rule. Keep routine models fast to
+re-run (the dispatcher at ~5,000 distinct states, main-fsm at 33); treat
+larger searches as on-demand audits that still complete on one worker — the
+seq-reuse audit at 90,410 distinct (1 min 28 s), the audio model at 21,480
+distinct (1 min 22 s).
 
 Models earn their place only where more than one independent event source
 interleaves: timers against responses here. Pure functions and single-actor
