@@ -195,12 +195,18 @@ export const requestTimesOut = (round: Round) => {
   }
 }
 
-export const finishPlay = () => {}
-
 export const atMostOneSettlementPerRequest = () =>
   settlements.every((round) => settlements.filter((x) => x === round).length === 1)
 
 export const timeoutRestoresTheSettledState = () => restores.every((r) => r.faithful)
 
-export const settledRoundsNeverSetTwice = () =>
-  settlements.every((round) => settlements.filter((x) => x === round).length === 1)
+export const staleResumeTimeoutNeverYieldsPaused = () =>
+  !(
+    playerState === 'paused' &&
+    requests.some(
+      (r, i) =>
+        r.kind === 'resume' &&
+        r.settledBy === 'timeout' &&
+        requests.slice(i + 1).some((n) => n.settledBy === 'rsp'),
+    )
+  )

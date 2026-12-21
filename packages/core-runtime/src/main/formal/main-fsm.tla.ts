@@ -18,6 +18,7 @@ let loginParamLive = false
 let retryCount: 0 | 1 | 2 = 0
 let callbackInvocations: 0 | 1 | 2 = 0
 let session: 1 | 2 = 1
+let appCallbackDead = false
 
 export const startLogin = () => {
   if (phase !== 'inited') return
@@ -28,6 +29,7 @@ export const startLogin = () => {
   loginParamLive = true
   retryCount = 0
   callbackInvocations = 0
+  appCallbackDead = false
   session = sessionSuccessors[session]
 }
 
@@ -59,11 +61,12 @@ export const retryTimerExpires = () => {
   if (canRetry) {
     phase = 'connecting'
   } else {
-    if (loginParamLive) {
+    if (loginParamLive && !appCallbackDead) {
       callbackInvocations = callbackSuccessors[callbackInvocations]
     }
 
     loginParamLive = false
+    appCallbackDead = false
     phase = 'inited'
   }
 }
@@ -80,15 +83,16 @@ export const loginSettles = (outcome: Outcome) => {
   retryCount = retrySuccessors[retryCount]
 
   if (outcome === 'ok') {
-    callbackInvocations = callbackSuccessors[callbackInvocations]
-    loginParamLive = false
+    if (!appCallbackDead) callbackInvocations = callbackSuccessors[callbackInvocations]
+    appCallbackDead = true
     phase = 'dataInit'
   } else if (outcome === 'serverReject') {
-    if (loginParamLive) {
+    if (loginParamLive && !appCallbackDead) {
       callbackInvocations = callbackSuccessors[callbackInvocations]
     }
 
     loginParamLive = false
+    appCallbackDead = false
     phase = 'inited'
   } else {
     phase = 'loginTry'
@@ -114,3 +118,6 @@ export const logoutSettles = () => {
 }
 
 export const callbackInvokedAtMostOnce = () => callbackInvocations <= 1
+
+export const reconnectNeverRunsWithoutCredentials = () =>
+  !(phase === 'connecting' && !loginParamLive)
