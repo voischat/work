@@ -79,7 +79,7 @@
       ],
     },
     "packages/core-runtime": {
-      // Formal models, checked by the `tla` CLI in the gates' static job.
+      // Formal models, checked on demand with `npx tla` (not in CI).
       "entry": ["src/main/formal/*.tla.ts"],
       // weilapb.js is generated protocol code; its default export is unused.
       "ignore": ["src/proto/weilapb.js"],

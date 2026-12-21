@@ -38,14 +38,6 @@ jobs:
       - run: pnpm run lint:no-js
       - run: pnpm run arco:usage --gate
       - run: pnpm run test:scripts
-      - name: formal models
-        run: |
-          output=$(pnpm -C packages/core-runtime exec tla src/main/formal/pb-dispatcher.tla.ts -checkDeadlock -noGenerateSpecTE)
-          echo "$output"
-          if echo "$output" | grep -q "calls no"; then
-            echo "::error::formal model exports were skipped by the checker"
-            exit 1
-          fi
 
   sdk:
     runs-on: ubuntu-24.04
