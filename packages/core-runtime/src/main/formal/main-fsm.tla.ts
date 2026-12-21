@@ -122,3 +122,6 @@ export const callbackInvokedAtMostOnce = () => callbackInvocations <= 1
 
 export const reconnectNeverRunsWithoutCredentials = () =>
   !(phase === 'connecting' && !loginParamLive)
+
+export const silentReloginNeverStuckWithBudget = () =>
+  !(phase === 'connecting' && loginParamLive && appCallbackDead && retryCount >= 2)
