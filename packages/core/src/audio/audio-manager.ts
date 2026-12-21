@@ -278,8 +278,9 @@ class WLAudio {
       case WLAudioPlayerEvent.WL_WORKLET_NODE_PAUSE_RSP:
         {
           const playerType = ev.playerType ?? 0
+          const hasPending = this.sendingEventListMap.has(playerEventKey(playerType, ev.event))
 
-          if (ev.playerType !== undefined) {
+          if (ev.playerType !== undefined && hasPending) {
             if (ev.event === WLAudioPlayerEvent.WL_WORKLET_NODE_PAUSE_RSP) {
               this.playState[ev.playerType] = WLPlayerState.WL_PLAYER_PAUSED
             } else if (ev.event === WLAudioPlayerEvent.WL_WORKLET_NODE_STOP_RSP) {
@@ -300,8 +301,9 @@ class WLAudio {
       case WLAudioPlayerEvent.WL_WORKLET_NODE_RESUME_RSP:
         {
           const playerType = ev.playerType ?? 0
+          const hasPending = this.sendingEventListMap.has(playerEventKey(playerType, ev.event))
 
-          if (ev.playerType !== undefined) {
+          if (ev.playerType !== undefined && hasPending) {
             this.playState[ev.playerType] = WLPlayerState.WL_PLAYER_STARTED
           }
 

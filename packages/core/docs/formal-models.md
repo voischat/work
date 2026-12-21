@@ -71,6 +71,56 @@ rarely runs a callback after `clearTimeout`, the model allows it in every
 case), and the base model never reuses a seq (three sends on seqs 1–3, so the
 identity check is exercised only in the widened model).
 
+## main-fsm (network events against the login lifecycle)
+
+`main-fsm.tla.ts` models `src/fsm/machines.ts` and the login host in
+`src/main/main-fsm-host.ts`: the login lifecycle phases with the network
+events, the two `after` timers (connecting 10 s, loginTry 2 s — cancelled on
+state exit, so the model guards them by phase), the loginServer result that
+is only delivered while `logining` is the current state, and the
+`WL_PromiseCallback` invocation counter that resets with each new
+`weila_login` session. Bounds: two sessions, two attempts per session.
+
+- Invariant `callbackInvokedAtMostOnce`: the callback of one session is
+  invoked at most once. **Violated by the shipped code** — a successful login
+  left `context.loginParam` in place, so a later disconnect plus a failed
+  retry rejected the already-resolved callback (inventory area-05-09). Fixed
+  by clearing `loginParam` on the success transition; the behavior test
+  `never invokes a resolved login callback again on a later failed attempt`
+  pins it. With the fix the model passes: 66 generated / 29 distinct states.
+- Mutation table (base `58ef20bd…`):
+
+| Mutant                                | Invariant violated          | At          |
+| ------------------------------------- | --------------------------- | ----------- |
+| success transition keeps `loginParam` | `callbackInvokedAtMostOnce` | 22 distinct |
+| `canRetry` stops reading `loginParam` | `callbackInvokedAtMostOnce` | 22 distinct |
+
+## audio-player (host calls against worklet responses)
+
+`packages/core/src/audio/audio-player.tla.ts` models the `WLAudio` player
+state machine (`src/audio/audio-manager.ts`): the nine host-visible states,
+the six request/response operations with the
+`playRequestTimeoutState` restoration table, and a late worklet response
+arriving after its request timed out. Bounds: three request rounds.
+
+- Invariant `atMostOneSettlementPerRequest`: a request is settled once, by
+  its response or by its timeout. **Violated by the shipped code** — the
+  worklet response handlers assigned `playState` unconditionally, so a
+  response arriving after the timeout had already restored the settled state
+  still overwrote it. Fixed by gating the response state mutation on the
+  pending request existing; the behavior test
+  `ignores a player response that arrives after its request timed out` pins
+  it. With the fix the model passes: 190 generated / 182 distinct states.
+- Invariant `timeoutRestoresTheSettledState` (scoped to start, pause and
+  resume, whose timeout state is the pre-request settled state; stop and
+  close intentionally land elsewhere): holds.
+- Mutation table (base at graduation):
+
+| Mutant                                          | Invariant violated               | At          |
+| ----------------------------------------------- | -------------------------------- | ----------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`  | 13 distinct |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState` | 29 distinct |
+
 ## Mutation table
 
 Every invariant must be shown able to fail before a model graduates. Each row
