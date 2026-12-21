@@ -33,7 +33,7 @@ This is the bound where the seq-reuse hazard lives.
 
 | Model                     | States generated | Distinct | Exit | Note                      |
 | ------------------------- | ---------------- | -------- | ---- | ------------------------- |
-| `pb-dispatcher.tla.ts`    | 16,506           | 5,032    | 0    | ~7 s, the CI-gated model  |
+| `pb-dispatcher.tla.ts`    | 16,506           | 5,032    | 0    | ~7 s per full search      |
 | `pb-dispatcher.seq-reuse` | 349,049          | 90,410   | 0    | 1 min 28 s, one-off audit |
 
 Invariants (both models): `atMostOneSettlementPerRound`,
@@ -102,11 +102,11 @@ checker reports first.
 
 ## Budget and rollout
 
-Keep each CI-gated model at about 5,000 distinct states. One extra request
-round turned this model from 10 s and complete into minutes; wider bounds are
-one-off audits run by hand, not gate models. The widened file is audited
-against main (`349,049 / 90,410` distinct states, no error) and is excluded
-from the CI step, which names the base file only.
+Formal checking runs on demand, not in CI. Keep each model at about 5,000
+distinct states so a full search stays seconds-fast; one extra request round
+turned this model from 10 s and complete into minutes. The widened file is
+the one-off audit at the seq-reuse bound (`349,049 / 90,410` distinct states,
+no error) and stays out of the routine loop.
 
 Models earn their place only where more than one independent event source
 interleaves: timers against responses here. Pure functions and single-actor
