@@ -83,14 +83,17 @@ events, the two `after` timers (connecting 10 s, loginTry 2 s — cancelled on
 state exit, so the model guards them by phase), the loginServer result that
 is only delivered while `logining` is the current state, and the
 `WL_PromiseCallback` invocation counter that resets with each new
-`weila_login` session. Bounds: one login session is reachable (`startLogin`
-stops after the first session), with two attempts per login, and silent
-re-logins after drops reset the attempt budget — mirroring `machines.ts`.
+`weila_login` session. Bounds: three login sessions are reachable (the initial one, one silent
+re-login recovery, and one fresh `weila_login` after a give-up), with two
+attempts per login, and silent re-logins after drops reset the attempt
+budget — mirroring `machines.ts`.
 Silent re-login failure is silent by decision (recorded below). Model
-fidelity gaps, recorded: `logout` does not clear `loginParamLive` or
-`appCallbackDead` (code nulls `loginParam`); every modelled response is
-successful (`data.result` is not modelled); `OPEN_RSP` bumps the settle
-epoch though the code's OPEN handler has its own state guard instead.
+fidelity gap, recorded: `logout` does not clear `loginParamLive` or
+`appCallbackDead` (code nulls `loginParam`).
+
+The audio model has two fidelity gaps of its own, recorded in its section
+below: every modelled response is successful, and `OPEN_RSP` bumps the
+settle epoch though the code's OPEN handler guards by state instead.
 
 - Invariant `callbackInvokedAtMostOnce`: the callback of one session is
   invoked at most once. **Violated by the shipped code** — a successful login
@@ -110,7 +113,10 @@ epoch though the code's OPEN handler has its own state guard instead.
   ships as an invariant. The behavior test
   `re-logs-in silently after a network drop and never invokes the settled
   callback again` pins both the recovery and the single invocation. With the
-  fix the model passes: 70 generated / 33 distinct states.
+  fix the model passes: 152 generated / 70 distinct states.
+- Invariant `silentReloginNeverStuckWithBudget`: a connecting phase with
+  live credentials, a dead callback and an exhausted budget never persists —
+  it would mean a silent re-login entered with no attempt budget left.
 - Recorded decision: a failed silent re-login is silent. It reaches `inited`
   with no rejection and no external event; the only outward trace is
   `setLoginReady(false)` and in-flight requests rejecting with "core
@@ -123,6 +129,8 @@ epoch though the code's OPEN handler has its own state guard instead.
 | --------------------------------------------------------- | -------------------------------------- | -------------------------- |
 | dead-callback swap removed (callback reused)              | `callbackInvokedAtMostOnce`            | 36 generated / 22 distinct |
 | success transition clears `loginParam` (the reverted fix) | `reconnectNeverRunsWithoutCredentials` | 16 generated / 11 distinct |
+| retryCount reset moved to `connectingInterrupts`          | `silentReloginNeverStuckWithBudget`    | 34 distinct                |
+| retryCount reset removed                                  | `silentReloginNeverStuckWithBudget`    | 34 distinct                |
 
 ## audio-player (host calls against worklet responses)
 
@@ -165,15 +173,17 @@ checker reports as a deadlock. A complete five-round search is
   pending entry of the same player type (their timers still reject their
   callers; the epoch gate blocks their state restores). The sketch costs one
   thing: a swept request's caller is rejected at its own 5-second timeout
-  instead of resolving its promise.
+  instead of resolving its promise. Related order-dependence: two timeouts
+  issued at the same epoch (pause + stop, neither answered) resolve
+  order-dependently — whichever timer fires first restores its state, and
+  the caller of the other is rejected with its request dropped.
 - Mutation table (base at graduation):
 
-| Mutant                                          | Invariant violated                                     | At                                                        |
-| ----------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`                        | 13 distinct                                               |
-| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`                       | 29 distinct                                               |
-| timeout restore loses the settle-epoch gate     | `staleResumeTimeoutNeverYieldsPaused`                  | shortest trace 11 states; 25,710 generated at five rounds |
-| concurrent same-epoch timeouts (pause + stop)   | first restore wins; the stop timeout skips its restore | documented, not a defect                                  |
+| Mutant                                          | Invariant violated                    | At                                                        |
+| ----------------------------------------------- | ------------------------------------- | --------------------------------------------------------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`       | 13 distinct                                               |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState`      | 29 distinct                                               |
+| timeout restore loses the settle-epoch gate     | `staleResumeTimeoutNeverYieldsPaused` | shortest trace 11 states; 25,710 generated at five rounds |
 
 ## Mutation table
 
@@ -208,10 +218,12 @@ checker reports first.
 
 Formal checking runs on demand, not in CI, so the state budget is a
 convenience bound rather than a hard rule. Keep routine models fast to
-re-run (the dispatcher at ~5,000 distinct states, main-fsm at 33); treat
+re-run (the dispatcher at ~5,000 distinct states, main-fsm at 70); treat
 larger searches as on-demand audits that still complete on one worker — the
 seq-reuse audit at 90,410 distinct (1 min 28 s), the audio model at 21,480
-distinct (1 min 22 s).
+distinct (1 min 22 s). The build tsconfigs exclude `src/**/*.tla.ts`, so
+model declarations stay out of the shipped tarball (a `.tla.d.ts` precedent
+from the dispatcher model remains on main and is harmless).
 
 Models earn their place only where more than one independent event source
 interleaves: timers against responses here. Pure functions and single-actor
