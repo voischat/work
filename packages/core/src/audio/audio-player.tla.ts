@@ -12,7 +12,7 @@ type PlayerState =
 
 type Kind = 'open' | 'start' | 'pause' | 'resume' | 'stop' | 'close'
 
-type Round = 1 | 2 | 3
+type Round = 1 | 2 | 3 | 4 | 5
 
 const timeoutState: Record<Kind, PlayerState> = {
   open: 'closed',
@@ -32,8 +32,33 @@ const rspState: Record<Kind, PlayerState> = {
   close: 'closed',
 }
 
-const countSuccessors: Record<0 | 1 | 2 | 3, 0 | 1 | 2 | 3> = { 0: 1, 1: 2, 2: 3, 3: 3 }
-const roundOf: Record<0 | 1 | 2 | 3, Round> = { 0: 1, 1: 1, 2: 2, 3: 3 }
+const countSuccessors: Record<0 | 1 | 2 | 3 | 4 | 5, 0 | 1 | 2 | 3 | 4 | 5> = {
+  0: 1,
+  1: 2,
+  2: 3,
+  3: 4,
+  4: 5,
+  5: 5,
+}
+
+const epochSuccessors: Record<0 | 1 | 2 | 3 | 4 | 5 | 6, 0 | 1 | 2 | 3 | 4 | 5 | 6> = {
+  0: 1,
+  1: 2,
+  2: 3,
+  3: 4,
+  4: 5,
+  5: 6,
+  6: 6,
+}
+
+const roundOf: Record<0 | 1 | 2 | 3 | 4 | 5, Round> = {
+  0: 1,
+  1: 1,
+  2: 2,
+  3: 3,
+  4: 4,
+  5: 5,
+} satisfies Record<number, Round>
 
 let playerState: PlayerState = 'closed'
 
@@ -42,11 +67,13 @@ let requests: {
   round: Round
   armed: boolean
   settledBy: 'none' | 'rsp' | 'timeout'
+  epochAtIssue: number
   snapshot: PlayerState
 }[] = []
 
 let responses: { round: Round; consumed: boolean }[] = []
-let roundsIssued: 0 | 1 | 2 | 3 = 0
+let roundsIssued: 0 | 1 | 2 | 3 | 4 | 5 = 0
+let settleEpoch: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0
 let restores: { round: Round; faithful: boolean }[] = []
 let settlements: Round[] = []
 
@@ -60,6 +87,7 @@ function issue(kind: Kind): void {
     round,
     armed: true,
     settledBy: 'none',
+    epochAtIssue: settleEpoch,
     snapshot: playerState,
   })
 
@@ -140,6 +168,7 @@ export const responseArrives = (round: Round) => {
   request.settledBy = 'rsp'
   settlements.push(round)
   playerState = rspState[request.kind]
+  settleEpoch = epochSuccessors[settleEpoch]
 }
 
 export const requestTimesOut = (round: Round) => {
@@ -150,9 +179,18 @@ export const requestTimesOut = (round: Round) => {
   request.armed = false
   request.settledBy = 'timeout'
   settlements.push(round)
-  playerState = timeoutState[request.kind]
 
-  if (request.kind === 'start' || request.kind === 'pause' || request.kind === 'resume') {
+  const superseded = settleEpoch !== request.epochAtIssue
+
+  if (!superseded) {
+    playerState = timeoutState[request.kind]
+    settleEpoch = epochSuccessors[settleEpoch]
+  }
+
+  if (
+    !superseded &&
+    (request.kind === 'start' || request.kind === 'pause' || request.kind === 'resume')
+  ) {
     restores.push({ round, faithful: playerState === request.snapshot })
   }
 }

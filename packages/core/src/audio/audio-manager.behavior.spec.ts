@@ -111,6 +111,8 @@ describe('wlaudio worklet message port', () => {
     await vi.advanceTimersByTimeAsync(5000)
     await outcome
 
+    node.port.mute = false
+
     node.port.injectReply({
       playerType,
       event: WLAudioPlayerEvent.WL_WORKLET_NODE_START_RSP,
@@ -120,6 +122,56 @@ describe('wlaudio worklet message port', () => {
 
     expect(audio.isPlayerStarted(playerType)).toBe(false)
     expect(audio.isPlayerPaused(playerType)).toBe(false)
+
+    vi.useRealTimers()
+
+    await expect(audio.startPlay(playerType)).resolves.toBe(true)
+
+    expect(
+      node.port.sent.filter((m) => m.event === WLAudioPlayerEvent.WL_WORKLET_NODE_START_REQ).length,
+    ).toBe(2)
+  }, 10_000)
+
+  it('does not restore a superseded pause timeout after the player stopped', async () => {
+    const audio = new WLAudio()
+
+    await audio.init()
+
+    const playerType = WLPlayerType.WL_PTT_SINGLE_PLAYER
+
+    await expect(audio.openPlayer(playerType, 16000)).resolves.toBe(true)
+    await expect(audio.startPlay(playerType)).resolves.toBe(true)
+
+    const node = FakeAudioWorkletNode.instances.find(
+      (candidate) => candidate.port.playerType === playerType && !candidate.port.isRecorder,
+    )
+
+    if (!node) throw new Error('player node was not created')
+
+    node.port.mute = true
+    vi.useFakeTimers()
+
+    const pause = audio.pausePlay(playerType)
+    const stop = audio.stopPlay(playerType)
+
+    node.port.injectReply({
+      playerType,
+      event: WLAudioPlayerEvent.WL_WORKLET_NODE_STOP_RSP,
+      data: { playerType, result: true },
+    })
+    await vi.advanceTimersByTimeAsync(0)
+    await expect(stop).resolves.toBe(true)
+    expect(audio.isPlayerPaused(playerType)).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await expect(pause).rejects.toThrow('请求超时')
+
+    expect(audio.isPlayerPaused(playerType)).toBe(false)
+    expect(audio.isPlayerStarted(playerType)).toBe(false)
+
+    node.port.mute = false
+    vi.useRealTimers()
+    await expect(audio.startPlay(playerType)).resolves.toBe(true)
   }, 10_000)
 
   it('stops microphone tracks when the recorder closes', async () => {

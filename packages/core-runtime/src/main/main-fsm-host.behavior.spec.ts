@@ -240,7 +240,7 @@ describe('createMainFsmMachine', () => {
     vi.useRealTimers()
   })
 
-  it('never invokes a resolved login callback again on a later failed attempt', async () => {
+  it('re-logs-in silently after a network drop and never invokes the settled callback again', async () => {
     const deps = makeDeps()
     const { actor } = await startActor(deps)
 
@@ -253,19 +253,31 @@ describe('createMainFsmMachine', () => {
     expect(param.callback.resolve).toHaveBeenCalledTimes(1)
 
     actor.send({ type: fsmEvents.FSM_NET_DISCONNECT_IND_EVT })
-    await vi.waitFor(() => {
-      expect(actor.getSnapshot().matches('loginTry')).toBe(true)
-    })
-
     await vi.waitFor(
       () => {
-        expect(actor.getSnapshot().matches('inited')).toBe(true)
+        expect(actor.getSnapshot().matches('ready')).toBe(true)
+        expect(deps.loginModule.loginReq).toHaveBeenCalledTimes(2)
       },
       { timeout: 8000 },
     )
 
     expect(param.callback.resolve).toHaveBeenCalledTimes(1)
     expect(param.callback.reject).not.toHaveBeenCalled()
+
+    deps.loginModule.loginReq = vi.fn(async () => {
+      throw new Error('server down')
+    })
+    actor.send({ type: fsmEvents.FSM_NET_DISCONNECT_IND_EVT })
+    await vi.waitFor(
+      () => {
+        expect(actor.getSnapshot().matches('inited')).toBe(true)
+      },
+      { timeout: 12000 },
+    )
+
+    expect(param.callback.resolve).toHaveBeenCalledTimes(1)
+    expect(param.callback.reject).not.toHaveBeenCalled()
+    expect(deps.setLoginReady).toHaveBeenLastCalledWith(false)
 
     actor.stop()
   })

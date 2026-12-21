@@ -39,7 +39,11 @@ class FakeMessagePort {
     for (const message of this.pending.splice(0)) this.deliver(message)
   }
 
+  public sent: WorkletRequest[] = []
+
   public postMessage(message: WorkletRequest): void {
+    this.sent.push(message)
+
     if (this.mute) return
 
     if (this.isRecorder) {

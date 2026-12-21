@@ -64,7 +64,13 @@ const loginProcedureFsm: LoginProcedureFsm = {
     on: {
       FSM_LOGIN_PROCEDURE_SUCC_EVT: {
         target: 'dataInit',
-        actions: assign({ loginParam: () => null }),
+        actions: assign({
+          loginParam: ({ context }) => {
+            const param = context.loginParam
+
+            return param ? { ...param, callback: { resolve: () => {}, reject: () => {} } } : param
+          },
+        }),
       },
 
       FSM_LOGIN_PROCEDURE_FAIL_EVT: [
