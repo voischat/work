@@ -119,7 +119,8 @@ the six request/response operations with the
 arriving after its request timed out, and a settle-epoch counter that the
 timeout restore reads. Bounds: five request rounds. Run it WITHOUT
 `-checkDeadlock`: the round budget reaches a benign terminal state that the
-checker reports as a deadlock (190/182 is a complete search).
+checker reports as a deadlock. A complete five-round search is
+22,253 generated / 21,480 distinct states, no error, single worker.
 
 - Invariant `atMostOneSettlementPerRequest`: a request is settled once, by
   its response or by its timeout. **Violated by the shipped code** — the
@@ -139,19 +140,19 @@ checker reports as a deadlock (190/182 is a complete search).
   nothing has settled since, while the caller is still rejected. The
   behavior test
   `does not restore a superseded pause timeout after the player stopped`
-  pins it. With both fixes the five-round model passes: 190 generated /
-  182 distinct states.
+  pins it. With both fixes the five-round model passes: 22,253 generated /
+  21,480 distinct states, no error.
 - Known residual, recorded as a follow-up: the response gate is keyed on
   `(playerType, event)`, so a late response arriving while a NEW request of
   the same kind is pending still matches (the protocol carries no request
   id).
 - Mutation table (base at graduation):
 
-| Mutant                                          | Invariant violated               | At                          |
-| ----------------------------------------------- | -------------------------------- | --------------------------- |
-| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`  | 13 distinct                 |
-| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState` | 29 distinct                 |
-| timeout restore loses the settle-epoch gate     | `timeoutRestoresTheSettledState` | 4 generated, at five rounds |
+| Mutant                                          | Invariant violated               | At                            |
+| ----------------------------------------------- | -------------------------------- | ----------------------------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`  | 13 distinct                   |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState` | 29 distinct                   |
+| timeout restore loses the settle-epoch gate     | `timeoutRestoresTheSettledState` | 4 generated, five-round space |
 
 ## Mutation table
 
