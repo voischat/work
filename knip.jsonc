@@ -6,8 +6,8 @@
   // cannot resolve from a package import.
   // The parity gate resolves these through require.resolve from packages/core.
   // `op` comes from the 1Password CLI install, not from node_modules.
-  // `tla` is the formal-model checker binary, invoked by the static job through
-  // `pnpm -C packages/core-runtime exec tla`.
+  // `tla` is the formal-model checker binary, run on demand via
+  // `pnpm -C packages/core-runtime exec tla` (formal checking is not in CI).
   "ignoreBinaries": ["op", "tla"],
   "workspaces": {
     ".": {
@@ -46,10 +46,12 @@
       ],
     },
     "packages/core": {
-      // Formal models, checked on demand with `npx tla` (not in CI).
-      // Manual script: copies dist/assets into the consuming app's public/
-      // (documented in packages/core/AGENTS.md, used by UniApp integrations)
       "entry": [
+        // The formal model, checked on demand via
+        // `pnpm -C packages/core-runtime exec tla ../core/src/audio/audio-player.tla.ts`.
+        "src/audio/*.tla.ts",
+        // Manual script: copies dist/assets into the consuming app's public/
+        // (documented in packages/core/AGENTS.md, used by UniApp integrations)
         "scripts/post-copy.ts",
         "scripts/*.spec.ts",
         "vitest.stryker.config.mts",
@@ -86,7 +88,7 @@
       // weilapb.js is generated protocol code; its default export is unused.
       "ignore": ["src/proto/weilapb.js"],
       // Invoked by `src/proto/proto_raws/buildjs.sh` through `pnpm exec`, which knip cannot see.
-      // `tla` is the formal-model checker binary, invoked by the static job through `pnpm exec`.
+      // `tla` is the formal-model checker binary, run on demand through `pnpm exec` (not in CI).
       "ignoreDependencies": ["protobufjs-cli", "tla"],
     },
     "packages/tui": {

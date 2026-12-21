@@ -1,8 +1,10 @@
 # Formal models
 
-TLA-ts (`tla` npm package, a TypeScript port of TLC) model-checks the formal
-models under `packages/core-runtime/src/main/formal/`. A model is a
-`[name].tla.ts` file beside its subject: top-level `let` bindings are state,
+TLA-ts (`tla` npm package, a TypeScript port of TLC) model-checks formal
+models that live beside their subjects:
+`packages/core-runtime/src/main/formal/*.tla.ts` and
+`packages/core/src/audio/*.tla.ts`. A model is a
+`[name].tla.ts` file: top-level `let` bindings are state,
 exported functions are actions, parameterless exported boolean functions are
 invariants that must hold in every reachable state. Run one locally:
 
@@ -31,10 +33,12 @@ This is the bound where the seq-reuse hazard lives.
 
 ## Results
 
-| Model                     | States generated | Distinct | Exit | Note                      |
-| ------------------------- | ---------------- | -------- | ---- | ------------------------- |
-| `pb-dispatcher.tla.ts`    | 16,506           | 5,032    | 0    | ~7 s per full search      |
-| `pb-dispatcher.seq-reuse` | 349,049          | 90,410   | 0    | 1 min 28 s, one-off audit |
+| Model                     | States generated | Distinct | Exit | Note                                 |
+| ------------------------- | ---------------- | -------- | ---- | ------------------------------------ |
+| `pb-dispatcher.tla.ts`    | 16,506           | 5,032    | 0    | ~7 s per full search                 |
+| `pb-dispatcher.seq-reuse` | 349,049          | 90,410   | 0    | 1 min 28 s, one-off audit            |
+| `main-fsm.tla.ts`         | 66               | 29       | 0    | with `-checkDeadlock`                |
+| `audio-player.tla.ts`     | 190              | 182      | 0    | without `-checkDeadlock` (see below) |
 
 Invariants (both models): `atMostOneSettlementPerRound`,
 `settledRoundsNeverServeAgain`, `timeoutNeedsOwnDeadline`,
@@ -84,24 +88,38 @@ is only delivered while `logining` is the current state, and the
 - Invariant `callbackInvokedAtMostOnce`: the callback of one session is
   invoked at most once. **Violated by the shipped code** — a successful login
   left `context.loginParam` in place, so a later disconnect plus a failed
-  retry rejected the already-resolved callback (inventory area-05-09). Fixed
-  by clearing `loginParam` on the success transition; the behavior test
-  `never invokes a resolved login callback again on a later failed attempt`
-  pins it. With the fix the model passes: 66 generated / 29 distinct states.
+  retry rejected the already-resolved callback (inventory area-05-09).
+- The first fix (clearing `loginParam` on the success transition) broke
+  silent re-login: after a network drop in `ready` the machine re-enters
+  `loginProcedure` without passing through `inited`, and the stored
+  credentials in `loginParam` are what let that re-authentication run. An
+  intermediate invariant, `reconnectNeverRunsWithoutCredentials`
+  (`!(phase === 'connecting' && !loginParamLive)`), fails in five steps on
+  that fix. The shipped fix keeps the credentials and instead swaps the
+  callback for a dead one on the success transition
+  (`FSM_LOGIN_PROCEDURE_SUCC_EVT` assigns `loginParam` with a no-op
+  callback), so silent re-logins still authenticate while the app-facing
+  callback settles exactly once. The behavior test
+  `re-logs-in silently after a network drop and never invokes the settled
+  callback again` pins both the recovery and the single invocation. With the
+  fix the model passes: 66 generated / 29 distinct states.
 - Mutation table (base `58ef20bd…`):
 
-| Mutant                                | Invariant violated          | At          |
-| ------------------------------------- | --------------------------- | ----------- |
-| success transition keeps `loginParam` | `callbackInvokedAtMostOnce` | 22 distinct |
-| `canRetry` stops reading `loginParam` | `callbackInvokedAtMostOnce` | 22 distinct |
+| Mutant                                                    | Invariant violated                     | At          |
+| --------------------------------------------------------- | -------------------------------------- | ----------- |
+| dead-callback swap removed (callback reused)              | `callbackInvokedAtMostOnce`            | 22 distinct |
+| success transition clears `loginParam` (the reverted fix) | `reconnectNeverRunsWithoutCredentials` | 22 distinct |
 
 ## audio-player (host calls against worklet responses)
 
 `packages/core/src/audio/audio-player.tla.ts` models the `WLAudio` player
-state machine (`src/audio/audio-manager.ts`): the nine host-visible states,
+state machine (`src/audio/audio-manager.ts`): the ten host-visible states,
 the six request/response operations with the
-`playRequestTimeoutState` restoration table, and a late worklet response
-arriving after its request timed out. Bounds: three request rounds.
+`playRequestTimeoutState` restoration table, a late worklet response
+arriving after its request timed out, and a settle-epoch counter that the
+timeout restore reads. Bounds: five request rounds. Run it WITHOUT
+`-checkDeadlock`: the round budget reaches a benign terminal state that the
+checker reports as a deadlock (190/182 is a complete search).
 
 - Invariant `atMostOneSettlementPerRequest`: a request is settled once, by
   its response or by its timeout. **Violated by the shipped code** — the
@@ -110,16 +128,30 @@ arriving after its request timed out. Bounds: three request rounds.
   still overwrote it. Fixed by gating the response state mutation on the
   pending request existing; the behavior test
   `ignores a player response that arrives after its request timed out` pins
-  it. With the fix the model passes: 190 generated / 182 distinct states.
+  it.
 - Invariant `timeoutRestoresTheSettledState` (scoped to start, pause and
   resume, whose timeout state is the pre-request settled state; stop and
-  close intentionally land elsewhere): holds.
+  close intentionally land elsewhere): **violated at five rounds by the
+  shipped code** — the timeout handler also restored unconditionally, so a
+  superseded timeout (stop settled while pause was still pending) flipped a
+  stopped player to paused. Fixed by gating the restore on a settle-epoch
+  snapshot taken when the request was issued: the restore applies only when
+  nothing has settled since, while the caller is still rejected. The
+  behavior test
+  `does not restore a superseded pause timeout after the player stopped`
+  pins it. With both fixes the five-round model passes: 190 generated /
+  182 distinct states.
+- Known residual, recorded as a follow-up: the response gate is keyed on
+  `(playerType, event)`, so a late response arriving while a NEW request of
+  the same kind is pending still matches (the protocol carries no request
+  id).
 - Mutation table (base at graduation):
 
-| Mutant                                          | Invariant violated               | At          |
-| ----------------------------------------------- | -------------------------------- | ----------- |
-| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`  | 13 distinct |
-| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState` | 29 distinct |
+| Mutant                                          | Invariant violated               | At                          |
+| ----------------------------------------------- | -------------------------------- | --------------------------- |
+| response handlers lose the armed gate           | `atMostOneSettlementPerRequest`  | 13 distinct                 |
+| start timeout restores `started`, not `stopped` | `timeoutRestoresTheSettledState` | 29 distinct                 |
+| timeout restore loses the settle-epoch gate     | `timeoutRestoresTheSettledState` | 4 generated, at five rounds |
 
 ## Mutation table
 
@@ -161,5 +193,7 @@ no error) and stays out of the routine loop.
 Models earn their place only where more than one independent event source
 interleaves: timers against responses here. Pure functions and single-actor
 state machines are covered by property tests and the FSM model check in
-vitest. Candidates for the next models: network events against FSM
-transitions, and the audio player state machine against worklet callbacks.
+vitest. The first two candidates are delivered above (login lifecycle
+against network events, player states against worklet responses). Remaining
+candidates: the PTT FSM against payload scheduling, and widened one-off
+audits of the dispatcher at larger bounds.

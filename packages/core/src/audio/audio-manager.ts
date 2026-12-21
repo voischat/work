@@ -118,6 +118,7 @@ class WLAudio {
   private micMedia: MediaStream | null
   private micSource: MediaStreamAudioSourceNode | null
   private emitter: TinyEmitter
+  private playerSettleEpoch: number[]
   private playSampleRate: number[]
   private playState: WLPlayerState[]
   private recordState: WLRecorderState
@@ -132,6 +133,7 @@ class WLAudio {
     this.micMedia = null
     this.micSource = null
     this.emitter = new TinyEmitter()
+    this.playerSettleEpoch = [0, 0, 0]
     this.playSampleRate = [16000, 16000, 16000]
     this.playState = [
       WLPlayerState.WL_PLAYER_CLOSED,
@@ -289,6 +291,10 @@ class WLAudio {
               this.playState[ev.playerType] = WLPlayerState.WL_PLAYER_CLOSED
             }
 
+            this.playerSettleEpoch[ev.playerType] += 1
+          }
+
+          if (ev.playerType !== undefined) {
             this.stopAudioSource(ev.playerType)
           }
 
@@ -305,6 +311,7 @@ class WLAudio {
 
           if (ev.playerType !== undefined && hasPending) {
             this.playState[ev.playerType] = WLPlayerState.WL_PLAYER_STARTED
+            this.playerSettleEpoch[ev.playerType] += 1
           }
 
           this.replyPlayRequest(playerType, ev.event, ev.data)
@@ -401,10 +408,15 @@ class WLAudio {
         sampleRate: sampleRate,
       })
       const callback: WLAudioCallback<boolean> = { resolve, reject, waitRspTimer: null }
+      const epochAtIssue = this.playerSettleEpoch[playerType]
       callback.waitRspTimer = setTimeout(
         (cb) => {
           if (cb.reject) {
-            this.playState[playerType] = WLPlayerState.WL_PLAYER_CLOSED
+            if (this.playerSettleEpoch[playerType] === epochAtIssue) {
+              this.playState[playerType] = WLPlayerState.WL_PLAYER_CLOSED
+              this.playerSettleEpoch[playerType] += 1
+            }
+
             this.sendingEventListMap.delete(key)
             cb.reject(new Error('请求超时 1'))
           }
@@ -431,10 +443,15 @@ class WLAudio {
 
       if (this.playerWorkNode[playerType]) {
         const callback: WLAudioCallback<boolean> = { resolve, reject, waitRspTimer: null }
+        const epochAtIssue = this.playerSettleEpoch[playerType]
         callback.waitRspTimer = setTimeout(
           (cb) => {
             if (cb.reject) {
-              this.playState[playerType] = playRequestTimeoutState[reqEvent]!
+              if (this.playerSettleEpoch[playerType] === epochAtIssue) {
+                this.playState[playerType] = playRequestTimeoutState[reqEvent]!
+                this.playerSettleEpoch[playerType] += 1
+              }
+
               this.sendingEventListMap.delete(key)
               cb.reject(new Error('请求超时'))
             }
