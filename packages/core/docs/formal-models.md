@@ -99,16 +99,23 @@ is only delivered while `logining` is the current state, and the
   callback for a dead one on the success transition
   (`FSM_LOGIN_PROCEDURE_SUCC_EVT` assigns `loginParam` with a no-op
   callback), so silent re-logins still authenticate while the app-facing
-  callback settles exactly once. The behavior test
+  callback settles exactly once. `reconnectNeverRunsWithoutCredentials`
+  ships as an invariant. The behavior test
   `re-logs-in silently after a network drop and never invokes the settled
   callback again` pins both the recovery and the single invocation. With the
-  fix the model passes: 66 generated / 29 distinct states.
-- Mutation table (base `58ef20bd…`):
+  fix the model passes: 70 generated / 33 distinct states.
+- Recorded decision: a failed silent re-login is silent. It reaches `inited`
+  with no rejection and no external event; the only outward trace is
+  `setLoginReady(false)` and in-flight requests rejecting with "core
+  inited". Main rejected the app callback here (the double-invocation
+  defect). Revisit if the application should be told about a dropped
+  session.
+- Mutation table (base `0166a974…`, run 70 / 33):
 
-| Mutant                                                    | Invariant violated                     | At          |
-| --------------------------------------------------------- | -------------------------------------- | ----------- |
-| dead-callback swap removed (callback reused)              | `callbackInvokedAtMostOnce`            | 22 distinct |
-| success transition clears `loginParam` (the reverted fix) | `reconnectNeverRunsWithoutCredentials` | 22 distinct |
+| Mutant                                                    | Invariant violated                     | At                         |
+| --------------------------------------------------------- | -------------------------------------- | -------------------------- |
+| dead-callback swap removed (callback reused)              | `callbackInvokedAtMostOnce`            | 36 generated / 22 distinct |
+| success transition clears `loginParam` (the reverted fix) | `reconnectNeverRunsWithoutCredentials` | 16 generated / 11 distinct |
 
 ## audio-player (host calls against worklet responses)
 
@@ -150,7 +157,9 @@ checker reports as a deadlock. A complete five-round search is
   pause rsp's own pending entry lets the gate pass. Reproduced on the real
   class at four requests. Follow-up fix: a settle retires every other
   pending entry of the same player type (their timers still reject their
-  callers; the epoch gate blocks their state restores).
+  callers; the epoch gate blocks their state restores). The sketch costs one
+  thing: a swept request's caller is rejected at its own 5-second timeout
+  instead of resolving its promise.
 - Mutation table (base at graduation):
 
 | Mutant                                          | Invariant violated                                                       | At                            |
