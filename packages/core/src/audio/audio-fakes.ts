@@ -83,6 +83,10 @@ class FakeMessagePort {
     }
   }
 
+  public injectReply(message: WorkletReply): void {
+    this.deliver(message)
+  }
+
   private enqueue(message: WorkletReply): void {
     if (this.started) this.deliver(message)
     else this.pending.push(message)

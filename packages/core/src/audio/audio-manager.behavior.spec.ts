@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { WLConfig } from '@vois/weila-sdk-runtime/main/config'
 import { WLAudio } from './audio-manager'
-import { WLPlayerType } from '@vois/weila-sdk-runtime/audio/audio-data'
+import { WLAudioPlayerEvent, WLPlayerType } from '@vois/weila-sdk-runtime/audio/audio-data'
 import { FakeAudioContext, FakeAudioWorkletNode, fakeStream, stubAudioGlobals } from './audio-fakes'
 
 describe('wlaudio worklet message port', () => {
@@ -85,6 +85,41 @@ describe('wlaudio worklet message port', () => {
     node.port.mute = false
 
     await expect(audio.startPlay(playerType)).resolves.toBe(true)
+  }, 10_000)
+
+  it('ignores a player response that arrives after its request timed out', async () => {
+    const audio = new WLAudio()
+
+    await audio.init()
+
+    const playerType = WLPlayerType.WL_PTT_SINGLE_PLAYER
+
+    await expect(audio.openPlayer(playerType, 16000)).resolves.toBe(true)
+
+    const node = FakeAudioWorkletNode.instances.find(
+      (candidate) => candidate.port.playerType === playerType && !candidate.port.isRecorder,
+    )
+
+    if (!node) throw new Error('player node was not created')
+
+    vi.useFakeTimers()
+    node.port.mute = true
+
+    const start = audio.startPlay(playerType)
+    const outcome = expect(start).rejects.toThrow('请求超时')
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await outcome
+
+    node.port.injectReply({
+      playerType,
+      event: WLAudioPlayerEvent.WL_WORKLET_NODE_START_RSP,
+      data: { playerType, result: true },
+    })
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(audio.isPlayerStarted(playerType)).toBe(false)
+    expect(audio.isPlayerPaused(playerType)).toBe(false)
   }, 10_000)
 
   it('stops microphone tracks when the recorder closes', async () => {

@@ -1,0 +1,116 @@
+type Phase =
+  | 'inited'
+  | 'connecting'
+  | 'logining'
+  | 'loginTry'
+  | 'dataInit'
+  | 'ready'
+  | 'logoutProcedure'
+
+type Outcome = 'ok' | 'serverReject' | 'netError'
+
+const retrySuccessors: Record<0 | 1 | 2, 0 | 1 | 2> = { 0: 1, 1: 2, 2: 2 }
+const callbackSuccessors: Record<0 | 1 | 2, 0 | 1 | 2> = { 0: 1, 1: 2, 2: 2 }
+const sessionSuccessors: Record<1 | 2, 1 | 2> = { 1: 2, 2: 2 }
+
+let phase: Phase = 'inited'
+let loginParamLive = false
+let retryCount: 0 | 1 | 2 = 0
+let callbackInvocations: 0 | 1 | 2 = 0
+let session: 1 | 2 = 1
+
+export const startLogin = () => {
+  if (phase !== 'inited') return
+
+  if (session >= 2) return
+
+  phase = 'connecting'
+  loginParamLive = true
+  retryCount = 0
+  callbackInvocations = 0
+  session = sessionSuccessors[session]
+}
+
+export const netConnected = () => {
+  if (phase !== 'connecting') return
+
+  phase = 'logining'
+}
+
+export const netDisconnected = () => {
+  if (phase === 'connecting') {
+    phase = 'loginTry'
+  } else if (phase === 'dataInit' || phase === 'ready') {
+    phase = 'connecting'
+  }
+}
+
+export const connectingInterrupts = () => {
+  if (phase !== 'connecting') return
+
+  phase = 'loginTry'
+}
+
+export const retryTimerExpires = () => {
+  if (phase !== 'loginTry') return
+
+  const canRetry = loginParamLive && retryCount < 2
+
+  if (canRetry) {
+    phase = 'connecting'
+  } else {
+    if (loginParamLive) {
+      callbackInvocations = callbackSuccessors[callbackInvocations]
+    }
+
+    loginParamLive = false
+    phase = 'inited'
+  }
+}
+
+export const loginSettles = (outcome: Outcome) => {
+  if (phase !== 'logining') return
+
+  if (!loginParamLive) {
+    phase = 'loginTry'
+
+    return
+  }
+
+  retryCount = retrySuccessors[retryCount]
+
+  if (outcome === 'ok') {
+    callbackInvocations = callbackSuccessors[callbackInvocations]
+    loginParamLive = false
+    phase = 'dataInit'
+  } else if (outcome === 'serverReject') {
+    if (loginParamLive) {
+      callbackInvocations = callbackSuccessors[callbackInvocations]
+    }
+
+    loginParamLive = false
+    phase = 'inited'
+  } else {
+    phase = 'loginTry'
+  }
+}
+
+export const dataInitSettles = () => {
+  if (phase !== 'dataInit') return
+
+  phase = 'ready'
+}
+
+export const logout = () => {
+  if (phase === 'logoutProcedure') return
+
+  phase = 'logoutProcedure'
+}
+
+export const logoutSettles = () => {
+  if (phase !== 'logoutProcedure') return
+
+  phase = 'inited'
+}
+
+export const callbackInvokedAtMostOnce = () => callbackInvocations <= 1
