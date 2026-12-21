@@ -152,6 +152,7 @@ describe('wlaudio worklet message port', () => {
     vi.useFakeTimers()
 
     const pause = audio.pausePlay(playerType)
+    const pauseOutcome = expect(pause).rejects.toThrow('请求超时')
     const stop = audio.stopPlay(playerType)
 
     node.port.injectReply({
@@ -164,7 +165,7 @@ describe('wlaudio worklet message port', () => {
     expect(audio.isPlayerPaused(playerType)).toBe(false)
 
     await vi.advanceTimersByTimeAsync(5000)
-    await expect(pause).rejects.toThrow('请求超时')
+    await pauseOutcome
 
     expect(audio.isPlayerPaused(playerType)).toBe(false)
     expect(audio.isPlayerStarted(playerType)).toBe(false)
