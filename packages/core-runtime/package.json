@@ -45,6 +45,7 @@
     "fast-check": "catalog:",
     "jsdom": "catalog:",
     "protobufjs-cli": "catalog:",
+    "tla": "catalog:",
     "tsrs": "catalog:native",
     "typescript": "catalog:native",
     "vitest": "catalog:"

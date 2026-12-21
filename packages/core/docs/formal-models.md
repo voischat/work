@@ -1,0 +1,115 @@
+# Formal models
+
+TLA-ts (`tla` npm package, a TypeScript port of TLC) model-checks the formal
+models under `packages/core-runtime/src/main/formal/`. A model is a
+`[name].tla.ts` file beside its subject: top-level `let` bindings are state,
+exported functions are actions, parameterless exported boolean functions are
+invariants that must hold in every reachable state. Run one locally:
+
+```shell
+pnpm -C packages/core-runtime exec tla src/main/formal/pb-dispatcher.tla.ts -checkDeadlock -noGenerateSpecTE
+```
+
+A nonzero exit fails the run; a report that the checker skipped an export
+(the line contains `calls no`) is also a failure, because the states behind a
+skipped action were never visited.
+
+## pb-dispatcher
+
+`pb-dispatcher.tla.ts` models `src/main/pb-dispatcher.ts` (PR #107) together
+with the sequence allocator in `src/proto/pb-msg-header.ts`. `requests[]`
+stands in for `waitingRspMap`, `round` stands in for the identity of one
+waiting entry (TLA-ts compares objects by value, so the identity has to be an
+explicit never-reused field), `timers[]` holds one record per armed
+`setTimeout`, and `deadlinePasses` / `timeoutCallbackRuns` split the timer
+into fire and callback steps. The seq allocator's wrap is shrunk from 32767
+to 3.
+
+`pb-dispatcher.seq-reuse.tla.ts` is the same model one request longer: the
+fourth send takes seq 1 a second time while round 1 may still be waiting.
+This is the bound where the seq-reuse hazard lives.
+
+## Results
+
+| Model                     | States generated | Distinct | Exit | Note                      |
+| ------------------------- | ---------------- | -------- | ---- | ------------------------- |
+| `pb-dispatcher.tla.ts`    | 16,506           | 5,032    | 0    | ~7 s, the CI-gated model  |
+| `pb-dispatcher.seq-reuse` | 349,049          | 90,410   | 0    | 1 min 28 s, one-off audit |
+
+Invariants (both models): `atMostOneSettlementPerRound`,
+`settledRoundsNeverServeAgain`, `timeoutNeedsOwnDeadline`,
+`mapIsKeyedBySeq` (widened only), `noLostRequest` (both), and
+`noRequestDisplaced` (widened only, as a constraint — see below). All six
+conform.
+
+## Fidelity caveats
+
+1. **`noRequestDisplaced` is an assumption, not a property.** It is a
+   `@constraint` in the widened model: the real allocator's lap of 32767
+   outlives any request (a pending request would have to survive more than a
+   thousand sends per second for the whole 30 s window). The dispatcher does
+   not satisfy it by itself — `Map.set` never settles the entry it replaces.
+   Demoted to a plain invariant the run fails at 31 states; the constraint
+   excludes those runs, which is what the real wrap does.
+2. **`mapIsKeyedBySeq`'s mutation kill lands at the constraint boundary.** The
+   checker evaluates invariants before applying the constraint, so the
+   duplicate-entry mutant is caught in a state the constrained behaviour
+   excludes. Inside the constrained behaviour that invariant cannot fail from
+   that mutation.
+3. **Actions are atomic.** "Delete before settle" is indistinguishable from
+   the reverse order, although the real ordering guards against a `resolve`
+   callback that re-enters the dispatcher.
+4. **A sending failure is not modelled.** If the transport threw, the real
+   dispatcher would reject the caller's promise but leave the entry and its
+   timer behind — a request settled and still waiting. Whether
+   `sendNetworkEvent` can throw today: no known path. Recorded as an open
+   question; a future transport change should either keep that true or wrap
+   the send and settle the entry on failure.
+
+Two further limits: stale timer callbacks are over-approximated (Node 26
+rarely runs a callback after `clearTimeout`, the model allows it in every
+case), and the base model never reuses a seq (three sends on seqs 1–3, so the
+identity check is exercised only in the widened model).
+
+## Mutation table
+
+Every invariant must be shown able to fail before a model graduates. Each row
+is one deliberate break of the model; the checker must report the named
+invariant.
+
+Base model (`103e0dd3…`):
+
+| Mutant                                  | Invariant violated             | At           |
+| --------------------------------------- | ------------------------------ | ------------ |
+| `rejectAll` keeps the map it settled    | `settledRoundsNeverServeAgain` | 7 generated  |
+| `rsp` settles without deleting          | `settledRoundsNeverServeAgain` | 6 generated  |
+| callback ignores the `fired` flag       | `timeoutNeedsOwnDeadline`      | 6 generated  |
+| timeout callback deletes, never settles | `noLostRequest`                | 18 generated |
+
+Widened model (`64e2a5b1…`):
+
+| Mutant                                  | Invariant violated             | At              |
+| --------------------------------------- | ------------------------------ | --------------- |
+| identity check dropped                  | `atMostOneSettlementPerRound`  | 1,376 generated |
+| `rsp` settles without deleting          | `settledRoundsNeverServeAgain` | 6 generated     |
+| callback ignores the `fired` flag       | `timeoutNeedsOwnDeadline`      | 6 generated     |
+| `send` keeps a displaced same-seq entry | `mapIsKeyedBySeq`              | 31 generated    |
+| timeout callback deletes, never settles | `noLostRequest`                | 18 generated    |
+| `rejectAll` clears without settling     | `noLostRequest`                | 8 generated     |
+
+A single mutant can violate several invariants; the table records the one the
+checker reports first.
+
+## Budget and rollout
+
+Keep each CI-gated model at about 5,000 distinct states. One extra request
+round turned this model from 10 s and complete into minutes; wider bounds are
+one-off audits run by hand, not gate models. The widened file is audited
+against main (`349,049 / 90,410` distinct states, no error) and is excluded
+from the CI step, which names the base file only.
+
+Models earn their place only where more than one independent event source
+interleaves: timers against responses here. Pure functions and single-actor
+state machines are covered by property tests and the FSM model check in
+vitest. Candidates for the next models: network events against FSM
+transitions, and the audio player state machine against worklet callbacks.
